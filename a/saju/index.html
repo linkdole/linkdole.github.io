@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사주뽑기 · 오늘의 운세 설치</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="사주뽑기 · 오늘의 운세">
+<meta property="og:description" content="로또 추첨기처럼 뽑는 오늘의 운세 · 눌러서 바로 설치">
+<meta property="og:image" content="https://linkdole.github.io/a/saju/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="theme-color" content="#3b2559">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#3b2559;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{width:min(360px,90vw);display:grid;gap:12px;text-align:center}
+h1{font-size:24px;margin:0} p{margin:0 0 8px;opacity:.8;font-size:15px}
+a{display:block;padding:15px;border-radius:14px;background:#fff;color:#3b2559;font-weight:700;text-decoration:none;font-size:17px}
+a.alt{background:#f2b84b;color:#fff} small{opacity:.6;font-size:12px}
+</style></head><body><main>
+<h1>사주뽑기 · 오늘의 운세</h1><p>로또 추첨기처럼 뽑는 오늘의 운세</p>
+<a id="ios" href="https://apps.apple.com/kr/app/id6830185828">아이폰 · App Store에서 받기</a>
+<a id="and" class="alt" href="https://ttiring.han0829.workers.dev">안드로이드 · 웹으로 바로 쓰기</a>
+<small id="msg">휴대폰에 맞는 스토어로 이동하고 있어요…</small>
+</main>
+<script>
+(function(){
+  var ua = navigator.userAgent || "";
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var and = /Android/i.test(ua);
+  var msg = document.getElementById("msg");
+  if (ios) { location.replace("https://apps.apple.com/kr/app/id6830185828"); }
+  else if (and) { location.replace("https://ttiring.han0829.workers.dev"); }
+  else { msg.textContent = "휴대폰에서 열면 자동으로 맞는 스토어로 이동해요"; }
+  setTimeout(function(){ if (ios||and) msg.textContent = "안 넘어가면 위 버튼을 눌러 주세요"; }, 1800);
+})();
+</script></body></html>
