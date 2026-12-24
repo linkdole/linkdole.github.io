@@ -11,13 +11,13 @@
 <meta property="og:title" content="야옹 비행 – 고양이와 창밖 멍때리기">
 <meta property="og:description" content="고양이와 창가에 앉아 집중하거나 멍때리는 비행 타이머">
 <meta property="og:url" content="https://linkdole.github.io/yaong/">
-<meta property="og:image" content="https://linkdole.github.io/yaong/og.jpg">
+<meta property="og:image" content="https://linkdole.github.io/yaong/og.jpg?21">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="야옹 비행">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="assets/icon-192.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" href="assets/icon-192.png?21">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?21">
 <style>
 @font-face{font-family:Jua;src:url(fonts/Jua-Regular.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Gowun;src:url(fonts/GowunDodum-Regular.woff2) format("woff2");font-display:swap}
@@ -33,7 +33,7 @@ html[lang=ja]{--fd:MJd,"Hiragino Maru Gothic ProN",sans-serif;--fb:MJb,"Hiragino
 html[lang=ja] body{word-break:normal;line-break:strict}
 html[lang=ja] .cta,html[lang=ja] .ghost{font-size:17px}html[lang=ja] .bubble p{font-size:17px}html[lang=ja] #arrive h2{font-size:22px}html[lang=ja] .top h1{font-size:23px}html[lang=ja] .city .j{font-size:15px}html[lang=ja] .pickers button{font-size:14px}
 html[lang=ja] .idf b{font-size:4.300cqw}html[lang=ja] .note{font-size:4cqw;padding:4cqw 3.500cqw}html[lang=ja] .pg.cover b{font-size:8cqw}
-.lang{display:block;margin:20px auto 18px;min-height:44px;padding:0 18px;font-size:15px;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+.pv{margin-top:-22px!important;width:max-content;line-height:44px;font-size:14px!important;opacity:.85}.lang{display:block;margin:20px auto 18px;min-height:44px;padding:0 18px;font-size:15px;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:#efe0c9;color:var(--ink);font:16px/1.5 var(--fb);overflow:hidden;word-break:keep-all}
@@ -322,7 +322,7 @@ dialog[open]{animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
     <section class="sec"><div class="mode" id="mode" role="group" aria-label="비행 목적"><button data-v="focus">집중</button><button data-v="rest">멍때리기</button></div><button class="from" id="from"><span class="lab">출발</span><b id="fromB"></b><small id="fromS"></small><span class="chg">바꾸기</span></button><div class="toph"><h2>어디로 떠날까요?</h2><button id="allB"></button></div><div class="deck" id="deck"><button class="go l" id="goL" aria-label="앞 도시 보기" data-end><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cities" id="cities"></div><button class="go r" id="goR" aria-label="다음 도시 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></section>
     <section class="sec"><div class="minh"><h2 id="howH"></h2><b id="minB"></b></div><div class="chips" id="chips"></div><div class="fine"><button id="minus" aria-label="1분 줄이기">−</button><input type="range" id="range" min="5" max="120" step="1" aria-label="비행 시간"><button id="plus" aria-label="1분 늘리기">+</button></div></section>
     <section class="sec"><div class="toph"><h2>어떤 소리를 들을까요?</h2></div><div class="sounds" id="sounds"></div></section>
-    <button class="lang" id="lang"></button>
+    <button class="lang" id="lang"></button><a class="lang pv" id="pv">개인정보 안내</a>
   </div>
   <div class="foot"><button class="cta" id="go">이륙하기<small id="goSub"></small></button></div>
 </main>
@@ -362,12 +362,12 @@ dialog[open]{animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
 <script>
 /* ═══════════ 여기만 바꾸면 됩니다 ═══════════ */
 
-// 고양이 이미지 경로 (배경이 투명한 PNG 권장)
+// 고양이 이미지 경로 (배경이 투명한 1200×1520 그림)
 const CAT_IMAGES = {
-  black:  'assets/black.png',
-  tabby:  'assets/tabby.png',
-  cheese: 'assets/cheese.png',
-  white:  'assets/white.png',
+  black:  'assets/black.webp',
+  tabby:  'assets/tabby.webp',
+  cheese: 'assets/cheese.webp',
+  white:  'assets/white.webp',
 };
 
 // 도시별 창밖 사진. spot: 대표 랜드마크가 사진의 왼쪽에서 몇 % 지점인지 (도착할 때 창 가운데로 옴)
@@ -393,7 +393,7 @@ const FLIGHT_VIDEOS = [
   {file:'assets/videos/sunset_2.mp4', cat:'left',  pos:'50% 100%', glow:'#f3a183'}, // 붉은 해 질 녘
 ];
 
-if (!window.claude) for (const k in CAT_IMAGES) CAT_IMAGES[k] += '?' + 17; // 그림을 바꿔 올릴 때 이 숫자를 올리면 예전에 저장된 그림 대신 새 그림이 바로 나옴
+if (!window.claude) for (const k in CAT_IMAGES) CAT_IMAGES[k] += '?' + 21; // 그림을 바꿔 올릴 때 이 숫자를 올리면 예전에 저장된 그림 대신 새 그림이 바로 나옴
 
 // 배경 소리: 파일을 바꾸려면 SOUND_DIR 폴더의 같은 이름 파일을 바꾸면 됨
 // VOLUME은 전체 크기(0~1), loud는 소리마다 맞춘 크기(클수록 큼). 파일마다 녹음 크기가 달라도 비슷하게 들리게 함
@@ -432,7 +432,7 @@ const TALK = {
   },
 };
 
-const VERSION = 'v19';
+const VERSION = 'v22';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -546,6 +546,7 @@ const JA = {
   "조용히": "しずかに",
   "기내 소리": "機内の音",
   "빗소리": "雨の音",
+  "개인정보 안내": "プライバシーポリシー",
   "기차 소리": "電車の音",
   "바람 소리": "風の音",
   "모닥불": "焚き火",
@@ -734,19 +735,33 @@ function show(id){
 
 /* ═══════════ 입체 고양이 (WebGL) ═══════════
    고양이 그림에 깊이를 입혀 고개를 돌리고, 걷고, 꼬리를 흔들고, 눈을 깜빡임.
-   네 그림의 자세와 위치가 같아야 함(600×760, 꼬리 모양은 달라도 됨). WebGL이 안 되면 그냥 그림으로 보임. */
+   네 그림의 자세와 위치가 같아야 함(1200×1520 그림을 600×760 좌표로 다룸, 꼬리와 소품은 달라도 됨). WebGL이 안 되면 그냥 그림으로 보임. */
 // 감은 눈 그림: 고양이 그림을 바꾸면 이것도 새로 만들어야 함(파일이 없으면 눈만 깜빡이지 않음)
 const TAIL = {black:[2.1,.13], tabby:[1.7,.09], cheese:[3.4,.12], white:[1.2,.10]}; // 꼬리 흔드는 [빠르기, 크기]: 뚱이는 짧은 꼬리를 파닥파닥, 하양이는 느긋하게
-const LIDS = {black:'assets/lid-black.webp', tabby:'assets/lid-tabby.webp', cheese:'assets/lid-cheese.webp', white:'assets/lid-white.webp'};
+const LIDS = {black:'assets/lid-black.webp?21', tabby:'assets/lid-tabby.webp?21', cheese:'assets/lid-cheese.webp?21', white:'assets/lid-white.webp?21'};
+// 고양이마다 다른 입체. bumps: 앞으로 튀어나온 소품 [높이, 가운데 x, y, 반지름 x, y], tail: 꼬리가 움직이기 시작하는 x와 완전히 움직이는 x, arm: 걸을 때 팔 흔드는 폭
+const GOGGLES = [[34,222,84,110,74], [14,190,146,60,54], [14,309,114,60,54]];
+const SHAPE3 = {
+  black:  {tail:[240,150], arm:13, bumps:[]},
+  tabby:  {tail:[214,140], arm:6,  bumps:[...GOGGLES, [20,311,430,90,46], [32,247,602,70,68]]},                    // 줄무늬 목도리, 가방
+  cheese: {tail:[212,178], arm:6,  bumps:[...GOGGLES, [30,258,436,76,48], [30,384,414,54,48], [32,243,593,72,68]]}, // 목베개, 가방
+  white:  {tail:[214,140], arm:6,  bumps:[[34,226,96,112,78], [16,290,450,74,60], [30,238,597,68,64]], tailUp:true}, // 승무원 모자, 스카프, 가방. 꼬리가 턱 밑까지 올라옴
+};
 const Cat3 = (() => {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, list = [];
-  let gl, cv, U = {}, count, tex = {}, lids = {}, on = false;
+  let gl, cv, U = {}, count, mesh = {}, tex = {}, lids = {}, on = false;
   const ss = (a,b,x) => { x = Math.max(0, Math.min(1, (x-a)/(b-a))); return x*x*(3-2*x) };
   const dome = (x,y,cx,cy,rx,ry,rot=0) => { const c = Math.cos(rot), s = Math.sin(rot), dx = x-cx, dy = y-cy, q = ((dx*c+dy*s)/rx)**2 + ((dy*c-dx*s)/ry)**2; return q < 1 ? 1-q : 0 }; // 가장자리가 접히지 않게 완만한 언덕 모양
-  function depth(x,y){
+  function depth(x,y,k){
     const head = 128*dome(x,y,292,252,268,226,-.2) + 26*dome(x,y,330,318,120,92);
     const body = 72*dome(x,y,350,585,132,190) + 26*dome(x,y,299,736,52,40) + 26*dome(x,y,394,736,52,40) - 34*ss(240,120,x);
-    const h = 1 - ss(424,482,y); return head*h + body*(1-h);
+    const h = 1 - ss(424,482,y); let z = head*h + body*(1-h);
+    for (const [a,cx,cy,rx,ry] of SHAPE3[k].bumps) z += a*Math.sqrt(dome(x,y,cx,cy,rx,ry))*dome(x,y,cx,cy,rx,ry)**.5;
+    return z;
+  }
+  function weights(x,y,k){ // [꼬리로 움직이는 정도, 고개로 움직이는 정도]
+    const c = SHAPE3[k], h = 1-ss(424,486,y), side = ss(c.tail[0],c.tail[1],x); if (!c.tailUp || x > 215) return [side*ss(466,500,y), h];
+    const yb = 415+(x-75)*.42, t = ss(yb-10,yb+16,y), m = ss(215,190,x); return [side*t, h*(1-m)+(1-t)*m];
   }
   function init(){
     try {
@@ -754,19 +769,19 @@ const Cat3 = (() => {
       const sh = (t,src) => { const o = gl.createShader(t); gl.shaderSource(o,src); gl.compileShader(o); if (!gl.getShaderParameter(o,gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o };
       const p = gl.createProgram();
       gl.attachShader(p, sh(gl.VERTEX_SHADER, `#version 300 es
-in vec3 a; in vec2 n; out vec2 uv; out float lit;
+in vec3 a; in vec2 n, wt; out vec2 uv; out float lit, turn;
 uniform vec3 look;   // 고개: 좌우, 상하, 갸웃
-uniform float yaw, step, amt, tail, bob;
+uniform float yaw, step, amt, tail, bob, armW;
 vec2 rot(vec2 p, float r){ float c = cos(r), s = sin(r); return vec2(p.x*c-p.y*s, p.x*s+p.y*c); }
 void main(){
   uv = a.xy/vec2(600.,760.);
   vec3 p = a; float s = sin(step);
   // 꼬리
-  float tw = smoothstep(240.,150.,p.x)*smoothstep(466.,500.,p.y);
+  float tw = wt.x;
   p.xy = mix(p.xy, rot(p.xy-vec2(246.,668.), tail)+vec2(246.,668.), tw);
   // 팔: 다리와 엇갈리게 흔들기
   float arm = smoothstep(500.,640.,p.y)*(1.-smoothstep(645.,690.,p.y));
-  p.x += amt*13.*s*arm*(smoothstep(292.,262.,p.x)*smoothstep(225.,245.,p.x) - smoothstep(425.,446.,p.x));
+  p.x += amt*armW*s*arm*(1.-tw)*(smoothstep(292.,262.,p.x)*smoothstep(225.,245.,p.x) - smoothstep(425.,446.,p.x));
   // 다리: 한 발씩 들어 앞으로
   float leg = smoothstep(676.,716.,p.y), side = p.x < 348. ? 1. : -1.;
   p.y -= amt*leg*24.*max(0., side*cos(step));
@@ -775,41 +790,47 @@ void main(){
   // 몸 전체 돌기
   vec2 b = rot(vec2(p.x-348., p.z), -yaw); p.x = b.x+348.; p.z = b.y;
   // 고개
-  float h = 1.-smoothstep(424.,486.,p.y);
+  float h = wt.y;
   vec3 q = p-vec3(330.,440.,0.);
   q.xy = rot(q.xy, look.z);
   q.xz = rot(q.xz, -look.x); q.yz = rot(q.yz, look.y);
   p = mix(p, q+vec3(330.,440.,0.), h);
   float t = yaw+look.x*h;
   lit = 1. + clamp(n.x*sin(t)*-.34 + n.y*sin(look.y)*.2*h, -.24, .16);
+  turn = sin(t);
   float w = 1.-p.z/2600.;
   vec2 c = (p.xy-vec2(300.,752.))/vec2(360.,425.6);           // 여백 포함한 화면 크기 720×851.2
   gl_Position = vec4(c.x/w, -1.+16./851.2-c.y/w, 0., 1.);
 }`));
       gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `#version 300 es
-precision highp float; in vec2 uv; in float lit; out vec4 o;
-uniform sampler2D tx, lidTx; uniform float blink;
+precision highp float; in vec2 uv; in float lit, turn; out vec4 o;
+uniform sampler2D tx, lidTx; uniform float blink, fringe;
+float lum(vec2 p){ return dot(texture(tx, p).rgb, vec3(.33)); }
 void main(){
-  vec4 c = texture(tx, uv); vec2 q = (uv*vec2(600.,760.)-vec2(150.,160.))/vec2(320.,200.);
+  vec4 c = texture(tx, uv); float relief = 1. + clamp((lum(uv+vec2(.0022,0.))-lum(uv-vec2(.0022,0.)))*turn*-.9, -.12, .12)*c.a; // 고개를 돌리면 털과 소품의 결에 빛이 다르게 닿음
+  vec2 q = (uv*vec2(600.,760.)-vec2(150.,160.))/vec2(320.,200.);
   if (blink > .001 && q.x > .004 && q.x < .996 && q.y > .006 && q.y < .994){
     vec4 f = texture(lidTx, vec2(q.x, q.y*.5)); float v = texture(lidTx, vec2(q.x, .5+q.y*.5)).r;
     float up = blink*.80, low = 1.-blink*.19;                       // 위 눈꺼풀이 내려오고 아래 눈꺼풀은 살짝 올라옴
     float k = max(smoothstep(up+.012, up-.012, v), smoothstep(low-.012, low+.012, v))*f.a;
-    float line = smoothstep(.055, .0, abs(v-up))*step(.02, up)*f.a;  // 속눈썹 선
+    float lash = v > up ? .05+fringe*pow(abs(sin(q.x*95.)),3.) : .05, line = smoothstep(lash, .0, abs(v-up))*step(.02, up)*f.a;  // 속눈썹 선
     vec3 lid = f.rgb/max(f.a, .001);
     c = mix(c, vec4(lid, 1.), k); c.rgb *= 1.-.85*line*smoothstep(.0,.25,blink);
   }
-  o = vec4(min(c.rgb*lit, vec3(c.a)), c.a);
+  o = vec4(min(c.rgb*lit*relief, vec3(c.a)), c.a);
 }`));
       gl.linkProgram(p); if (!gl.getProgramParameter(p,gl.LINK_STATUS)) throw gl.getProgramInfoLog(p); gl.useProgram(p);
-      const NX = 60, NY = 76, v = [], ix = [];
-      for (let j=0;j<=NY;j++) for (let i=0;i<=NX;i++){ const x = i*10, y = j*10, nx = (depth(x-6,y)-depth(x+6,y))/12, ny = (depth(x,y-6)-depth(x,y+6))/12, m = Math.hypot(nx,ny,1); v.push(x,y,depth(x,y),nx/m,ny/m) }
+      const NX = 80, NY = 100, ix = [];
       for (let j=0;j<NY;j++) for (let i=0;i<NX;i++){ const a = j*(NX+1)+i; ix.push(a,a+1,a+NX+1,a+1,a+NX+2,a+NX+1) }
-      count = ix.length;
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
-      const at = (n,s,o) => { const l = gl.getAttribLocation(p,n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,s,gl.FLOAT,false,20,o) }; at('a',3,0); at('n',2,12);
-      for (const n of ['look','yaw','step','amt','tail','bob','tx','lidTx','blink']) U[n] = gl.getUniformLocation(p,n);
+      count = ix.length; const eb = gl.createBuffer(), D = (x,y,k) => depth(x,y,k);
+      for (const k in SHAPE3){ const v = [];
+        for (let j=0;j<=NY;j++) for (let i=0;i<=NX;i++){ const x = i*7.5, y = j*7.6, nx = (D(x-6,y,k)-D(x+6,y,k))/12, ny = (D(x,y-6,k)-D(x,y+6,k))/12, m = Math.hypot(nx,ny,1); v.push(x,y,D(x,y,k),nx/m,ny/m,...weights(x,y,k)) }
+        const va = mesh[k] = gl.createVertexArray(); gl.bindVertexArray(va);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
+        for (const [n,z,o] of [['a',3,0],['n',2,12],['wt',2,20]]){ const l = gl.getAttribLocation(p,n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,z,gl.FLOAT,false,28,o) }
+      }
+      for (const n of ['look','yaw','step','amt','tail','bob','tx','lidTx','blink','armW','fringe']) U[n] = gl.getUniformLocation(p,n);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       cv.addEventListener('webglcontextlost', () => { on = false; list.forEach(c => c.box.classList.remove('gl')) });
       return on = true;
@@ -838,6 +859,7 @@ void main(){
     gl.uniform3f(U.look, S.hx, S.hy, Math.sin(t*1.1)*.018 + Math.sin(S.step)*.045*S.amt); gl.uniform1f(U.yaw, S.yaw); gl.uniform1f(U.step, S.step); gl.uniform1f(U.amt, S.amt);
     gl.uniform1f(U.tail, Math.sin(t*TAIL[c.k][0])*TAIL[c.k][1] + Math.sin(t*.9)*.05); gl.uniform1f(U.bob, Math.sin(t*1.9)*2.4 - Math.abs(Math.sin(S.step))*7*S.amt); gl.uniform1i(U.tx, 0); gl.uniform1i(U.lidTx, 1); gl.uniform1f(U.blink, lids[c.k] ? blink : 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lids[c.k] || null); gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1f(U.armW, SHAPE3[c.k].arm); gl.uniform1f(U.fringe, c.k === 'black' ? 0 : .07); gl.bindVertexArray(mesh[c.k]);
     gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
     c.x.clearRect(0,0,w,h); c.x.drawImage(cv, 0, cv.height-h, w, h, 0, 0, w, h);
     c.box.classList.add('gl');
@@ -865,6 +887,7 @@ const openD = d => { d.tabIndex = -1; d.showModal(); d.focus() }; // 첫 단추 
 $('cats').innerHTML = Object.keys(CATS).map(k => `<button class="cat" data-v="${k}"><span class="fig"><img src="${CAT_IMAGES[k]}" alt=""></span><span class="nm">${CATS[k].name}</span></button>`).join('');
 $('cities').innerHTML = Object.entries(CITIES).map(([k,c]) => `<button class="city" data-v="${k}"><span class="pane" style="background:${c.sky}"><img src="${small(k)}" alt=""></span><span class="j">${c.name}<b>${k}</b></span><small>${c.sight}</small><small class="m"></small></button>`).join('');
 $('lang').textContent = LANG === 'ja' ? '한국어로 보기' : '日本語で見る';
+$('pv').href = LANG === 'ja' ? 'ja/privacy.html' : 'privacy.html';
 $('lang').onclick = () => { persist(); try { localStorage.setItem('yaong-lang', LANG === 'ja' ? 'ko' : 'ja') } catch {} location.search ? location.replace(location.pathname) : location.reload() };
 
 function drawHome(pop){
@@ -978,6 +1001,15 @@ function thud(){ // 도장 '쾅'
   g.gain.setValueAtTime(.6,t); g.gain.exponentialRampToValueAtTime(.001,t+.24); k.gain.value = .25; n.buffer = b;
   o.connect(g).connect(AC.destination); n.connect(k).connect(AC.destination); o.start(t); o.stop(t+.3); n.start(t);
 }
+async function dingdong(){ // 이륙할 때 '딩동': 높은 음 뒤에 낮은 음, 부드럽게 사라짐
+  if (!audio()) return; try { await AC.resume() } catch { return }
+  const t0 = AC.currentTime + .06;
+  [[560.5,0],[471,.94]].forEach(([f,at]) => [[1,.2],[3,.009]].forEach(([m,v]) => {
+    const o = AC.createOscillator(), g = AC.createGain(), t = t0+at; o.frequency.value = f*m;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.025); g.gain.setValueAtTime(v,t+.1); g.gain.exponentialRampToValueAtTime(v*.0008,t+1.6);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t+1.65);
+  }));
+}
 async function chime(){
   if (!audio()) return; try { await AC.resume() } catch { return }
   const t0 = AC.currentTime + .08;
@@ -998,7 +1030,7 @@ async function wake(on){
 function takeoff(test){
   const ms = test ? 10000 : pick.min*60000, now = Date.now();
   run = {cat:pick.cat, city:pick.city, from:pick.from, min:pick.min, mode:pick.mode, start:now, ms, end:now+ms, test:!!test};
-  write(RUN, run); clearTimeout(tasteT); taste = false; $('sounds').querySelector('.play')?.classList.remove('play'); audio(); board();
+  write(RUN, run); clearTimeout(tasteT); taste = false; $('sounds').querySelector('.play')?.classList.remove('play'); dingdong(); board();
 }
 function board(){
   const C = CITIES[run.city]; if (!PLACES[run.from]) run.from = C.from;
@@ -1304,7 +1336,7 @@ let fresh = null, freshTest = false; // 방금 도착해서 도장을 기다리�
 $('save').onclick = () => { audio(); stampIn() };
 function again(h){ // 내렸던 곳부터 이어서
   if (!h) return; holds = holds.filter(x => x !== h); saveHolds(); clearTimeout(tasteT); taste = false;
-  const now = Date.now(); run = {cat:h.cat, city:h.city, from:h.from, min:h.min, mode:h.mode, ms:h.ms, start:h.start, end:now+h.left, again:1}; write(RUN, run); audio(); board();
+  const now = Date.now(); run = {cat:h.cat, city:h.city, from:h.from, min:h.min, mode:h.mode, ms:h.ms, start:h.start, end:now+h.left, again:1}; write(RUN, run); dingdong(); board();
 }
 const flownText = h => tr('{0}분 중 {1}분 비행했어요', h.min, Math.max(1, Math.floor((h.ms-h.left)/60000)));
 async function paintHold(b, h){ // 온 만큼만 색이 있고 나머지는 연한 항공권

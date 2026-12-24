@@ -1,7 +1,7 @@
 // 파일을 바꿔 올릴 때마다 숫자를 올려 주세요 (v1 → v2)
-const CACHE = 'yaong-flight-v19';
-const FILES = ['./', 'index.html', 'manifest.json', 'manifest.ja.json',
-  'assets/black.png', 'assets/tabby.png', 'assets/cheese.png', 'assets/white.png',
+const CACHE = 'yaong-flight-v22';
+const FILES = ['./', 'index.html', 'manifest.json', 'manifest.ja.json', 'privacy.html', 'ja/privacy.html',
+  'assets/black.webp', 'assets/tabby.webp', 'assets/cheese.webp', 'assets/white.webp',
   'assets/lid-black.webp', 'assets/lid-tabby.webp', 'assets/lid-cheese.webp', 'assets/lid-white.webp',
   'assets/cloud.webp', ...['jeju', 'seoul', 'fukuoka', 'osaka', 'kyoto', 'tokyo', 'sapporo', 'paris', 'london', 'newyork'].map(n => `assets/views/${n}-s.jpg`),
   'assets/icon-192.png', 'assets/icon-512.png',
@@ -22,9 +22,9 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin || r.url.includes('/videos/')) return; // 영상은 화면 쪽에서 따로 저장함
   if (r.mode === 'navigate') { // 화면은 새 버전 먼저, 인터넷이 없으면 저장된 것
     e.respondWith(fetch(r.url, { cache: 'no-cache' }).then(res => {
-      if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put('index.html', copy))); }
+      if (res.ok) { const copy = res.clone(), p = new URL(r.url).pathname, k = /privacy\.html$/.test(p) ? r.url.split('?')[0] : /\/ja\//.test(p) ? null : 'index.html'; if (k) e.waitUntil(caches.open(CACHE).then(c => c.put(k, copy))); }
       return res;
-    }).catch(() => caches.open(CACHE).then(c => c.match('index.html'))));
+    }).catch(() => caches.open(CACHE).then(c => c.match(/privacy\.html$/.test(new URL(r.url).pathname) ? r : 'index.html', {ignoreSearch:true}))));
     return;
   }
   const later = /\/(sounds|views)\//.test(r.url); // 소리와 창밖 사진은 처음 쓸 때 저장해 두고, 다음부터는 인터넷 없이도 나옴
