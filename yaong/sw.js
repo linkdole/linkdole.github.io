@@ -1,5 +1,5 @@
 // 파일을 바꿔 올릴 때마다 숫자를 올려 주세요 (v1 → v2)
-const CACHE = 'yaong-flight-v2';
+const CACHE = 'yaong-flight-v3';
 const FILES = ['./', 'index.html', 'manifest.json',
   'assets/black.png', 'assets/tabby.png', 'assets/cheese.png', 'assets/white.png',
   'assets/icon-192.png', 'assets/icon-512.png',
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   if (r.mode === 'navigate') { // 화면은 새 버전 먼저, 인터넷이 없으면 저장된 것
-    e.respondWith(fetch(r).then(res => {
+    e.respondWith(fetch(r.url, { cache: 'no-cache' }).then(res => {
       if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put('index.html', copy))); }
       return res;
     }).catch(() => caches.open(CACHE).then(c => c.match('index.html'))));

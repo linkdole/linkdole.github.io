@@ -96,10 +96,23 @@ h1,h2,h3,.j{font-family:Jua,Gowun,sans-serif}
 .drift{position:absolute;left:0;top:0;height:100%;width:200%;animation:drift linear infinite}
 .drift svg{position:absolute;overflow:visible}
 @keyframes drift{to{transform:translate3d(-50%,0,0)}}
-.sky .land{position:absolute;bottom:0;width:180%;height:auto;aspect-ratio:300/120;transform:translateY(100%);transition:transform .25s linear}
+.sky .land{position:absolute;bottom:0;width:180%;height:auto;aspect-ratio:300/120;transition:transform var(--slide,12s) cubic-bezier(.35,0,.3,1)}
+.sky .dep{transform:translateX(-125%)}.sky.off .dep{transform:none}
+.sky .arr{transform:translateX(125%)}.sky.land-in .arr{transform:none}
+.strip{position:absolute;left:0;bottom:0;display:flex;width:max-content;animation:drift linear infinite}
+.strip svg{height:100%;aspect-ratio:8/1;flex:none;margin-right:-.5px}
+.low{position:absolute;inset:0;transition:transform var(--slide,12s) ease}
+.off .low,.land-in .low{transform:translateY(16%)}
 .sill{position:absolute;left:-22px;right:-22px;bottom:-13px;height:18px;background:linear-gradient(#fffaf0,#e6d3b9);box-shadow:0 7px 12px #7c593626}
-.catfly{position:absolute;bottom:-10px;left:50%;height:58%;max-height:240px;width:auto;margin-left:0;transform-origin:50% 100%;translate:-50% 0;filter:drop-shadow(0 5px 5px #3b2a1c40);animation:breathe 4.2s ease-in-out infinite}
+.cat-w{position:absolute;bottom:-10px;left:50%;height:54%;max-height:226px;aspect-ratio:600/760;translate:-50% 0;transition:transform linear 0s;z-index:3}
+.cat-w.guest{height:42%;max-height:176px;bottom:-6px;z-index:2}
+.cat-w::after{content:"";position:absolute;left:30%;right:22%;bottom:-1%;height:5%;border-radius:50%;background:#3b2a1c38;z-index:-1}
+.cat-w div{height:100%;transition:transform .45s ease-in-out}
+.cat-w.left div{transform:scaleX(-1)}
+.cat-w img{height:100%;width:100%;display:block;transform-origin:52% 100%;animation:breathe 4.2s ease-in-out infinite}
+.cat-w.walk img{animation:waddle .84s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.012,1.032)}}
+@keyframes waddle{0%,100%{transform:rotate(-3.2deg)}25%{transform:translateY(-2.2%)}50%{transform:rotate(3.2deg)}75%{transform:translateY(-2.2%)}}
 .clock{text-align:center;font-size:clamp(62px,20vw,84px);line-height:1;margin:32px 0 12px;letter-spacing:.01em}
 .route{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-bottom:16px}
 .route div:not(.bar){text-align:center;line-height:1.15}
@@ -107,13 +120,15 @@ h1,h2,h3,.j{font-family:Jua,Gowun,sans-serif}
 .bar{position:relative;height:6px;border-radius:6px;background:#dcc8ae}
 .fill{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--stamp)}
 .bar svg{position:absolute;top:50%;width:32px;height:32px;margin:-16px 0 0 -16px;color:var(--stamp)}
+.bar i{position:absolute;top:-3px;width:2px;height:12px;margin-left:-1px;border-radius:2px;background:#bfa485}
+.bar p{position:absolute;top:17px;left:0;right:0;text-align:center;font-size:13px;line-height:1.2;color:var(--sub);white-space:nowrap}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:20px;background:#e9d8c0;margin-bottom:10px}
 .seg button{min-height:44px;border-radius:16px;font-size:15px;color:#5f4d3f}
 .seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 2px 6px #7c593626}
 .ctrl{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}
 .ctrl .cta{min-height:56px;font-size:19px;border-radius:20px}
 .ctrl .ghost{min-height:56px}
-.paused .drift,.paused .star,.paused .catfly{animation-play-state:paused}
+.paused .drift,.paused .strip,.paused .star,.paused .cat-w img{animation-play-state:paused}
 .paused .clock{opacity:.5}
 @media(max-height:690px){#arrive .scroll{padding-top:calc(var(--t) + 12px);padding-bottom:4px}#arrive h2{font-size:24px}#arrive .in>p{margin:2px 0 10px}#arrive .foot{padding-top:6px;padding-bottom:calc(var(--b) + 10px)}.clock{margin:24px 0 8px;font-size:58px}.route{margin-bottom:10px}#fly{padding-top:calc(var(--t) + 10px);padding-bottom:calc(var(--b) + 10px)}}
 
@@ -210,10 +225,10 @@ dialog[open]{animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
 <!-- ② 집중 진행 -->
 <main class="view" id="fly" hidden>
   <p class="phase" id="phase" aria-live="polite"></p>
-  <div class="cabin"><div class="win"><div class="sky" id="sky"></div></div><div class="sill"></div><img class="catfly" id="flyCat" alt=""></div>
+  <div class="cabin" id="cabin"><div class="win"><div class="sky" id="sky"></div></div><div class="sill"></div><div id="walkers" aria-hidden="true"></div></div>
   <div class="clock n" id="clock" role="timer">00:00</div>
   <div class="route"><div><span class="n" id="fromC"></span><small id="fromN"></small></div>
-    <div class="bar"><div class="fill" id="fill"></div><svg id="plane" viewBox="0 0 24 24"><path fill="currentColor" d="M22 12c0-1-1.100-1.700-2.300-1.700h-4.600L9.700 3H7.500l2.400 7.300H5.700L4 8H2.300l1.100 4-1.100 4H4l1.700-2.300h4.200L7.500 21h2.200l5.400-7.300h4.600C20.900 13.700 22 13 22 12z"/></svg></div>
+    <div class="bar"><div id="marks"></div><div class="fill" id="fill"></div><p id="pct"></p><svg id="plane" viewBox="0 0 24 24"><path fill="currentColor" d="M22 12c0-1-1.100-1.700-2.300-1.700h-4.600L9.700 3H7.500l2.400 7.300H5.700L4 8H2.300l1.100 4-1.100 4H4l1.700-2.300h4.200L7.500 21h2.200l5.400-7.300h4.600C20.900 13.700 22 13 22 12z"/></svg></div>
     <div><span class="n" id="toC"></span><small id="toN"></small></div></div>
   <div class="seg" id="seg" aria-label="배경 소리"></div>
   <div class="ctrl"><button class="cta" id="pause"></button><button class="ghost" id="stop">중단하기</button></div>
@@ -247,7 +262,7 @@ const CAT_IMAGES = {
   white:  'assets/white.png',
 };
 
-const VERSION = 'v2';
+const VERSION = 'v3';
 
 // c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -287,11 +302,11 @@ const LAND = {
 // 비행 화면에서 랜드마크가 고양이에 가리지 않게 옆으로 옮기는 값(%)
 const SHIFT = {JEJ:-3, SEL:-13, FUK:-33, TYO:-39, CDG:-13, JFK:-31};
 const LIGHTS = {JFK:1, TYO:1};
-const land = k => {
-  const [a,b] = CITIES[k].land;
+const land = (k, look = k, cls = '') => { // look: 하늘색에 맞춘 풍경색을 빌려 올 도시
+  const [a,b] = CITIES[look].land;
   let w = '';
-  if (LIGHTS[k]) for (let i=0;i<34;i++) w += `<rect x="${(i*53)%292+4}" y="${98+(i*7)%18}" width="3" height="3.500" fill="#ffdf94" opacity="${.5+(i%4)*.14}"/>`;
-  return `<svg class="land" viewBox="0 0 300 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="${LAND[k][0]}" fill="${a}"/><path fill-rule="evenodd" d="${LAND[k][1]}" fill="${b}"/>${w}</svg>`;
+  if (LIGHTS[look]) for (let i=0;i<34;i++) w += `<rect x="${(i*53)%292+4}" y="${98+(i*7)%18}" width="3" height="3.500" fill="#ffdf94" opacity="${.5+(i%4)*.14}"/>`;
+  return `<svg class="land ${cls}" viewBox="0 0 300 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="${LAND[k][0]}" fill="${a}"/><path fill-rule="evenodd" d="${LAND[k][1]}" fill="${b}"/>${w}</svg>`;
 };
 const PLANE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 12c0-1-1.100-1.700-2.300-1.700h-4.600L9.700 3H7.500l2.400 7.300H5.700L4 8H2.300l1.100 4-1.100 4H4l1.700-2.300h4.200L7.500 21h2.200l5.400-7.300h4.600C20.900 13.700 22 13 22 12z"/></svg>';
 const cloud = (x,y,w,o) => `<svg viewBox="0 0 120 46" style="left:${x}%;top:${y}%;width:${w}%;opacity:${o}"><path fill="#fff" d="M18 44a14 14 0 0 1-1-28 20 20 0 0 1 33-8 24 24 0 0 1 40 8 14.500 14.500 0 0 1 11 28Z"/></svg>`;
@@ -301,7 +316,27 @@ function skyHTML(k){
   if (C.night) for (let i=0;i<(k==='JFK'?44:20);i++){ const z = 1.5+(i%3); h += `<i class="star" style="left:${(i*37.7)%97}%;top:${(i*23.3)%(k==='JFK'?74:44)}%;width:${z}px;height:${z}px;animation-delay:-${(i*1.3)%4}s;animation-duration:${3+i%4}s"></i>`; }
   const f = C.night ? .5 : 1;
   const lay = (arr,dur) => `<div class="drift" style="animation-duration:${dur}s">${arr.map(([x,y,w,o]) => cloud(x,y,w,o*f)+cloud(x+50,y,w,o*f)).join('')}</div>`;
-  return h + lay([[4,26,9,.55],[29,40,11,.5]],120) + land(k) + lay([[12,56,18,.72],[36,16,13,.6]],64) + lay([[0,82,30,.85],[25,88,28,.9]],38);
+  return h + lay([[4,26,9,.55],[29,40,11,.5]],120) + stripHTML(k) + `<div class="low">${stripHTML(k, true)}</div>` + land(C.from, k, 'dep') + land(k, k, 'arr')
+    + lay([[12,50,16,.72],[36,16,13,.6]],64) + lay([[8,89,24,.8]],30);
+}
+// 창밖으로 끝없이 지나가는 산과 바다·마을 (처음과 끝이 이어지는 그림)
+function stripHTML(k, near){
+  const C = CITIES[k], W = 1600, waves = near ? [[2,30,.4],[5,22,1.9],[9,9,.7]] : [[3,34,2.2],[7,20,.3],[13,10,1.1]];
+  const y = x => (near ? 142 : 112) + waves.reduce((s,[n,a,f]) => s + a*Math.sin(2*Math.PI*n*x/W + f), 0);
+  let d = 'M0 200', o = '';
+  for (let x=0;x<=W;x+=10) d += `L${x} ${y(x).toFixed(1)}`;
+  const dark = `color-mix(in srgb,${C.land[1]} 78%,#2b2036)`, lit = C.night ? '#ffdf94' : '#fff6df', SEA = 158;
+  if (near) for (let i=0;i<34;i++){
+    const x = 18 + i*47 + (i*31)%17, g = y(x), at = (dy,h) => `<g transform="translate(${x} ${(g+dy).toFixed(1)})">${h}</g>`, t = i%6;
+    if (g > SEA+3){ if (i%3===0) o += `<g transform="translate(${x} ${SEA+6})"><path d="M-13 0h26l-5 7h-16Z" fill="${dark}"/><path d="M0-2v-22l12 20Z" fill="${lit}"/></g>`; continue }
+    if (g > SEA-8) continue;
+    if (t===0) o += at(3,`<path d="M-9 0v-13l11-9 11 9v13Z" fill="${dark}"/><path d="M-2-9h7v7h-7Z" fill="${lit}"/>`);
+    else if (t===3) o += at(4,`<path d="M-2 0l1-36h2l1 36Z" fill="${lit}"/><g fill="${lit}" transform="translate(0 -36)"><path id="b" d="M-1.500 0l1.500-21 1.500 21Z"/><path d="M-1.500 0l1.500-21 1.500 21Z" transform="rotate(120)"/><path d="M-1.500 0l1.500-21 1.500 21Z" transform="rotate(240)"/></g>`.replace('id="b" ',''));
+    else o += at(4,`<path d="M-1.500 0v-9h3v9Z" fill="${dark}"/><ellipse cy="${-15-t}" rx="${7+t}" ry="${9+t}" fill="${dark}" opacity=".82"/>`);
+  }
+  const sea = near ? `<path d="M0 ${SEA}H${W}V200H0Z" fill="color-mix(in srgb,${C.land[0]} 52%,${C.night ? '#8f8cc4' : '#d9eef7'})"/>${Array.from({length:40},(_,i) => `<path d="M${(i*173)%W} ${SEA+9+(i*13)%28}h${14+i%3*8}" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>`).join('')}` : '';
+  const svg = `<svg viewBox="0 0 ${W} 200" preserveAspectRatio="none">${sea}<path d="${d}V200Z" fill="${near ? C.land[1] : `color-mix(in srgb,${C.land[0]} 62%,${C.night ? '#8f8cc4' : '#ffffff'})`}"/>${o}</svg>`;
+  return `<div class="strip" style="height:${near?36:47}%;animation-duration:${near?56:130}s">${svg}${svg}</div>`;
 }
 let uid = 0;
 function stampSVG(r){
@@ -416,17 +451,56 @@ function board(){
   const C = CITIES[run.city];
   theme(run.cat);
   $('sky').style.background = C.sky; $('sky').innerHTML = skyHTML(run.city);
-  $('sky').querySelector('.land').style.left = SHIFT[run.city] + '%';
-  $('flyCat').src = $('askCat').src = CAT_IMAGES[run.cat];
+  const p0 = 1 - (run.left ?? run.end - Date.now())/run.ms;
+  $('sky').className = 'sky' + (p0 < .02 ? ' off' : p0 >= .85 ? ' land-in' : '');
+  $('marks').innerHTML = Array.from({length:Math.ceil(run.min/5)-1}, (_,i) => `<i style="left:${(i+1)*500/run.min}%"></i>`).join(''); // 5분마다 눈금
+  $('sky').querySelector('.dep').style.left = SHIFT[C.from] + '%'; $('sky').querySelector('.arr').style.left = SHIFT[run.city] + '%';
+  $('sky').style.setProperty('--slide', Math.min(14, run.ms*.13/1000) + 's');
+  $('askCat').src = CAT_IMAGES[run.cat];
   $('fromC').textContent = C.from; $('fromN').textContent = CITIES[C.from].name;
   $('toC').textContent = run.city; $('toN').textContent = C.name;
   $('fly').classList.toggle('night', !!C.night);
   press($('seg'), pick.sound); lastSec = -1;
-  show('fly'); drawPause(); tick(); clearInterval(timer); timer = setInterval(tick, 250);
+  show('fly'); walkers(); drawPause(); tick(); clearInterval(timer); timer = setInterval(tick, 250);
   wake(true); playBed();
+}
+/* 고양이 산책: 동행 고양이는 천천히 왔다갔다, 다른 고양이는 가끔 한 마리씩 지나감 */
+let mainCat, guests = [], walkT = [], turn = 0;
+const CALM = matchMedia('(prefers-reduced-motion:reduce)');
+const later = (fn,s) => walkT.push(setTimeout(fn, s*1000));
+const half = () => $('cabin').clientWidth/2 + 22;
+function walkers(){
+  const mk = (k,cls) => `<div class="cat-w ${cls}"><div><img src="${CAT_IMAGES[k]}" alt=""></div></div>`;
+  $('walkers').innerHTML = Object.keys(CATS).filter(k => k !== run.cat).map(k => mk(k,'guest')).join('') + mk(run.cat,'');
+  const all = [...$('walkers').children]; mainCat = all.pop(); guests = all;
+  guests.forEach(g => place(g, -half()-90)); place(mainCat, 0);
+}
+function place(el,x){ el.x = x; el.style.transitionDuration = '0s'; el.style.transform = `translateX(${x}px)` }
+function walk(el,to,speed,done){
+  const s = Math.abs(to-el.x)/speed; void el.offsetWidth;
+  el.classList.toggle('left', to < el.x); el.classList.add('walk');
+  el.style.transitionDuration = s+'s'; el.style.transform = `translateX(${to}px)`; el.x = to;
+  later(() => { el.classList.remove('walk'); done() }, s);
+}
+function halt(){ // 멈추거나 끝날 때: 지금 자리에 그대로 서 있기
+  walkT.forEach(clearTimeout); walkT = [];
+  if (mainCat) [mainCat,...guests].forEach(el => { place(el, new DOMMatrix(getComputedStyle(el).transform).m41); el.classList.remove('walk') });
+}
+function stroll(){
+  halt(); if (CALM.matches) return;
+  const go = () => { const r = half()-78, to = (mainCat.x > 0 ? -1 : 1)*r*(.45+Math.random()*.55); walk(mainCat, to, 24, () => later(go, 5+Math.random()*7)) };
+  later(go, 3);
+  const visit = () => {
+    const el = guests[turn++ % guests.length], end = half()+90, mid = Math.abs(el.x) < end-1, dir = mid ? (el.classList.contains('left') ? -1 : 1) : (Math.random() < .5 ? 1 : -1);
+    if (!mid) place(el, -dir*end);
+    walk(el, dir*end, 34, () => later(visit, 9+Math.random()*12));
+  };
+  const stay = guests.findIndex(g => Math.abs(g.x) < half()+60); if (stay >= 0) turn = stay; // 일시정지 때 서 있던 고양이부터
+  later(visit, stay >= 0 ? 1 : 7);
 }
 function drawPause(){
   const off = run.left != null;
+  off ? halt() : stroll();
   $('fly').classList.toggle('paused', off);
   $('pause').textContent = off ? '다시 비행하기' : '잠시 일시정지';
 }
@@ -436,11 +510,12 @@ function tick(){
   if (left <= 0) return land_();
   const s = Math.ceil(left/1000), p = 1 - left/run.ms;
   $('fill').style.width = $('plane').style.left = p*100 + '%';
-  $('sky').querySelector('.land').style.transform = `translateY(${100 - Math.max(0,Math.min(1,(p-.8)/.13))*100}%)`; // 도착이 가까워지면 도시가 보임
+  $('sky').classList.toggle('off', p < .02); $('sky').classList.toggle('land-in', p >= .85); // 떠나온 도시는 뒤로, 도착할 도시는 앞에서 들어옴
   $('phase').textContent = run.left != null ? '잠시 쉬는 중이에요' : p < .05 ? '이륙하고 있어요' : p < .85 ? `${CITIES[run.city].name} 가는 길, 순항 중` : `곧 ${CITIES[run.city].name}에 도착해요`;
+  $('pct').textContent = `${Math.floor(p*100)}% 왔어요`;
   if (s !== lastSec){ lastSec = s; $('clock').textContent = `${p2(s/60|0)}:${p2(s%60)}`; document.title = `${$('clock').textContent} 야옹 비행` }
 }
-function endRun(){ clearInterval(timer); hush(); wake(false); run = null; write(RUN, null); document.title = '야옹 비행'; if ($('ask').open) $('ask').close() }
+function endRun(){ clearInterval(timer); halt(); hush(); wake(false); run = null; write(RUN, null); document.title = '야옹 비행'; if ($('ask').open) $('ask').close() }
 $('go').onclick = () => takeoff();
 $('pause').onclick = () => {
   if (!run) return;
