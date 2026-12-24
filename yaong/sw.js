@@ -1,7 +1,9 @@
 // 파일을 바꿔 올릴 때마다 숫자를 올려 주세요 (v1 → v2)
-const CACHE = 'yaong-flight-v8';
+const CACHE = 'yaong-flight-v13';
 const FILES = ['./', 'index.html', 'manifest.json', 'manifest.ja.json',
   'assets/black.png', 'assets/tabby.png', 'assets/cheese.png', 'assets/white.png',
+  'assets/lid-black.webp', 'assets/lid-tabby.webp', 'assets/lid-cheese.webp', 'assets/lid-white.webp',
+  'assets/cloud.webp', ...['jeju', 'seoul', 'fukuoka', 'osaka', 'kyoto', 'tokyo', 'sapporo', 'paris', 'london', 'newyork'].map(n => `assets/views/${n}-s.jpg`),
   'assets/icon-192.png', 'assets/icon-512.png',
   'fonts/Jua-Regular.woff2', 'fonts/GowunDodum-Regular.woff2', 'fonts/MPlusRounded-Num2.woff2',
   'fonts/MPlusRounded-Ja.woff2', 'fonts/MPlusRounded-JaBold.woff2'];
@@ -25,5 +27,9 @@ self.addEventListener('fetch', e => {
     }).catch(() => caches.open(CACHE).then(c => c.match('index.html'))));
     return;
   }
-  e.respondWith(caches.open(CACHE).then(c => c.match(r)).then(hit => hit || fetch(r)));
+  const later = /\/(sounds|views)\//.test(r.url); // 소리와 창밖 사진은 처음 쓸 때 저장해 두고, 다음부터는 인터넷 없이도 나옴
+  e.respondWith(caches.open(CACHE).then(c => c.match(r).then(hit => hit || fetch(r).then(res => {
+    if (later && res.status === 200) e.waitUntil(c.put(r, res.clone()));
+    return res;
+  }))));
 });
