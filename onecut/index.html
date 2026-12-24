@@ -362,7 +362,7 @@ function applyLang(){
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   $('.links a').href='./privacy.html'+(lang==='ja'?'#ja':'');
 }
-const VERSION='v3';
+const VERSION='v4';
 const MAX_W=1080, MAX_H=3240, QUALITY=.78, THUMB_W=420, MEMO_MAX=50;
 const pad=n=>String(n).padStart(2,'0');
 
@@ -705,7 +705,7 @@ let lastTime='20:00';
 function renderSetting(){
   $('#tSwitch').setAttribute('aria-checked',!!remind);
   const i=$('#tInput');i.hidden=!remind;i.value=remind||lastTime;
-  $('#ver').textContent=`${tr('오늘의 한 컷')}, ${tr('필터 없는 하루 한 장')} ${VERSION}`;
+  $('#ver').textContent=(lang==='ja'?'今日の一枚 · フィルターなしの一日一枚':'오늘의 한 컷, 필터 없는 하루 한 장')+` ${VERSION}`;
   const inst=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
   $('#installTip').hidden=!!inst;
   $('#installTip').textContent=isIOS?tr('아이폰은 Safari 공유 버튼에서 ‘홈 화면에 추가’를 해 두어야 오래 보관돼요. 추가한 뒤 홈 화면 앱에서 기록을 시작해 주세요.'):tr('브라우저 메뉴에서 ‘홈 화면에 추가’를 하면 앱처럼 열 수 있어요.');
