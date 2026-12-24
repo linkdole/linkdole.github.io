@@ -171,8 +171,11 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .talk{display:block;position:absolute;bottom:calc(100% - 4px);left:50%;width:max-content;max-width:210px;padding:9px 15px 10px;border-radius:18px;background:var(--paper);color:var(--ink);font:17px/1.3 var(--fd);text-align:center;box-shadow:0 5px 14px #20150c55;translate:calc(-50% + var(--dx,0px)) 0;animation:pop .3s cubic-bezier(.3,1.5,.5,1);z-index:9;pointer-events:none}
 .talk::after{content:"";position:absolute;bottom:-6px;left:calc(50% - var(--dx,0px));width:15px;height:15px;margin-left:-8px;background:inherit;border-radius:0 0 4px 0;transform:rotate(45deg)}
 .talk.bye{opacity:0;transition:opacity .35s}
-.cat-w.guest{height:36%;max-height:176px;bottom:7px;z-index:2}
+.cat-w:has(.talk){z-index:5!important}.cat-w.guest{height:36%;max-height:176px;bottom:7px;z-index:2}
 .cat-w::after{content:"";position:absolute;left:30%;right:22%;bottom:-1%;height:5%;border-radius:50%;background:#20150c66;z-index:-1}
+.cat-w::after{transition:left .5s,right .5s}.paused .cat-w:not(:has(.talk))::after{left:12%;right:12%}
+.zz{display:none;position:absolute;left:74%;top:2%;font:400 22px/1 var(--fd);color:#fff;text-shadow:0 1px 3px #20150caa;pointer-events:none}.zz b{position:absolute;font-weight:400;opacity:0;animation:zz 3.6s ease-out infinite}.zz b{animation-delay:2.8s}.zz b:nth-child(2){animation-delay:4s}.zz b:nth-child(3){animation-delay:5.2s}
+.paused .cat-w:not(.guest):not(:has(.talk)):has(.gl) .zz{display:block}@keyframes zz{0%{opacity:0;transform:translate(0,14px) scale(.6)}25%{opacity:.95}100%{opacity:0;transform:translate(20px,-30px) scale(1.25)}}
 .cat-w div{height:100%;transition:transform .45s ease-in-out}
 .cat-w.left div{transform:scaleX(-1)}
 .cat-w img{height:100%;width:100%;display:block;transform-origin:52% 100%;animation:breathe 4.2s ease-in-out infinite}
@@ -354,7 +357,7 @@ dialog[open]{animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
 <dialog id="ask"><div class="box"><img id="askCat" alt=""><h2>여기서 비행을 멈출까요?</h2><p id="askP"></p>
   <button class="cta" id="askNo">계속 비행하기</button><button class="ghost" id="askYes">여기서 내리기</button></div></dialog>
 <dialog id="fromD"><div class="box" style="padding-top:22px"><h2>어디에서 출발할까요?</h2><div class="pickers" id="fromL"></div><button class="ghost" id="fromX">닫기</button></div></dialog>
-<dialog id="sndD"><div class="box" style="padding-top:22px"><h2>어떤 소리를 들을까요?</h2><div class="seg" id="seg" aria-label="배경 소리"></div><p id="sndN" aria-live="polite"></p><button class="cta" id="sndX">닫기</button></div></dialog>
+<dialog id="sndD"><div class="box" style="padding-top:22px"><h2>어떤 소리를 들을까요?</h2><div class="seg" id="seg" aria-label="배경 소리"></div><p id="sndN" aria-live="polite"></p><button class="lang" id="sndW" style="margin:0 auto 6px">소리가 안 들리나요?</button><button class="cta" id="sndX">닫기</button></div></dialog>
 <dialog id="faceD"><div class="box" style="padding-top:22px"><h2>여권 대표 고양이</h2><div class="facers" id="facers"></div><button class="ghost" id="faceA">가장 많이 함께한 고양이로</button></div></dialog>
 <dialog id="view"><div id="viewT"></div><button class="ghost savebtn" id="viewS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19.500h14"/></svg><span>티켓 이미지 저장하기</span></button><p class="saved" id="viewM" aria-live="polite"></p><button class="ghost" id="viewX">닫기</button></dialog>
 </div>
@@ -393,7 +396,7 @@ const FLIGHT_VIDEOS = [
   {file:'assets/videos/sunset_2.mp4', cat:'left',  pos:'50% 100%', glow:'#f3a183'}, // 붉은 해 질 녘
 ];
 
-if (!window.claude) for (const k in CAT_IMAGES) CAT_IMAGES[k] += '?' + 21; // 그림을 바꿔 올릴 때 이 숫자를 올리면 예전에 저장된 그림 대신 새 그림이 바로 나옴
+if (!window.claude) for (const k in CAT_IMAGES) CAT_IMAGES[k] += '?' + 24; // 그림을 바꿔 올릴 때 이 숫자를 올리면 예전에 저장된 그림 대신 새 그림이 바로 나옴
 
 // 배경 소리: 파일을 바꾸려면 SOUND_DIR 폴더의 같은 이름 파일을 바꾸면 됨
 // VOLUME은 전체 크기(0~1), loud는 소리마다 맞춘 크기(클수록 큼). 파일마다 녹음 크기가 달라도 비슷하게 들리게 함
@@ -432,7 +435,7 @@ const TALK = {
   },
 };
 
-const VERSION = 'v22';
+const VERSION = 'v24';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -547,6 +550,9 @@ const JA = {
   "기내 소리": "機内の音",
   "빗소리": "雨の音",
   "개인정보 안내": "プライバシーポリシー",
+  "소리가 안 들리나요?": "音が聞こえませんか？",
+  "화면을 한 번 누르면 소리가 나와요": "画面を一度タップすると音が出ます",
+  "다른 방식으로 틀었어요. 휴대폰 소리 크기도 확인해 주세요.": "別の方法で再生しました。本体の音量も確認してください。",
   "기차 소리": "電車の音",
   "바람 소리": "風の音",
   "모닥불": "焚き火",
@@ -738,38 +744,50 @@ function show(id){
    네 그림의 자세와 위치가 같아야 함(1200×1520 그림을 600×760 좌표로 다룸, 꼬리와 소품은 달라도 됨). WebGL이 안 되면 그냥 그림으로 보임. */
 // 감은 눈 그림: 고양이 그림을 바꾸면 이것도 새로 만들어야 함(파일이 없으면 눈만 깜빡이지 않음)
 const TAIL = {black:[2.1,.13], tabby:[1.7,.09], cheese:[3.4,.12], white:[1.2,.10]}; // 꼬리 흔드는 [빠르기, 크기]: 뚱이는 짧은 꼬리를 파닥파닥, 하양이는 느긋하게
-const LIDS = {black:'assets/lid-black.webp?21', tabby:'assets/lid-tabby.webp?21', cheese:'assets/lid-cheese.webp?21', white:'assets/lid-white.webp?21'};
+const LIDS = {black:'assets/lid-black.webp?24', tabby:'assets/lid-tabby.webp?21', cheese:'assets/lid-cheese.webp?21', white:'assets/lid-white.webp?21'};
 // 고양이마다 다른 입체. bumps: 앞으로 튀어나온 소품 [높이, 가운데 x, y, 반지름 x, y], tail: 꼬리가 움직이기 시작하는 x와 완전히 움직이는 x, arm: 걸을 때 팔 흔드는 폭
 const GOGGLES = [[34,222,84,110,74], [14,190,146,60,54], [14,309,114,60,54]];
 const SHAPE3 = {
-  black:  {tail:[240,150], arm:13, bumps:[]},
+  black:  {tail:[206,140], arm:6,  bumps:[[34,254,96,94,66], [20,330,452,88,42], [32,260,636,62,64]], scarf:true}, // 기장 모자, 목도리(왼쪽으로 늘어진 자락은 꼬리와 따로), 가방
   tabby:  {tail:[214,140], arm:6,  bumps:[...GOGGLES, [20,311,430,90,46], [32,247,602,70,68]]},                    // 줄무늬 목도리, 가방
   cheese: {tail:[212,178], arm:6,  bumps:[...GOGGLES, [30,258,436,76,48], [30,384,414,54,48], [32,243,593,72,68]]}, // 목베개, 가방
   white:  {tail:[214,140], arm:6,  bumps:[[34,226,96,112,78], [16,290,450,74,60], [30,238,597,68,64]], tailUp:true}, // 승무원 모자, 스카프, 가방. 꼬리가 턱 밑까지 올라옴
 };
+// 동작 그림. w1: 발을 벌린 걸음, w2: 발이 엇갈리는 걸음, yawn: 하품, sleep: 잠자기. 얼굴 위치가 서 있는 그림과 같아야 함(잠자기는 달라도 됨)
+const POSES = {}; for (const k in SHAPE3) for (const p of ['w1','w2','yawn','sleep']) (POSES[k] ??= {})[p] = `assets/${k}-${p}.webp${window.claude ? '' : '?24'}`;
+// 걷는 그림에서 [두 발 사이 x, 가방 왼쪽 아래 y]
+const SEAM = {black:[318,658], tabby:[306,638], cheese:[312,654], white:[318,658]};
 const Cat3 = (() => {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, list = [];
-  let gl, cv, U = {}, count, mesh = {}, tex = {}, lids = {}, on = false;
+  let gl, cv, prog, eb, U = {}, count, mesh = {}, tex = {}, lids = {}, on = false; const NX = 80, NY = 100;
   const ss = (a,b,x) => { x = Math.max(0, Math.min(1, (x-a)/(b-a))); return x*x*(3-2*x) };
   const dome = (x,y,cx,cy,rx,ry,rot=0) => { const c = Math.cos(rot), s = Math.sin(rot), dx = x-cx, dy = y-cy, q = ((dx*c+dy*s)/rx)**2 + ((dy*c-dx*s)/ry)**2; return q < 1 ? 1-q : 0 }; // 가장자리가 접히지 않게 완만한 언덕 모양
-  function depth(x,y,k){
+  const kind = p => p === 'w1' || p === 'w2' ? 'walk' : p === 'sleep' ? 'sleep' : 'stand';
+  function depth(x,y,k,m){
+    if (m === 'sleep') return 0;
     const head = 128*dome(x,y,292,252,268,226,-.2) + 26*dome(x,y,330,318,120,92);
     const body = 72*dome(x,y,350,585,132,190) + 26*dome(x,y,299,736,52,40) + 26*dome(x,y,394,736,52,40) - 34*ss(240,120,x);
     const h = 1 - ss(424,482,y); let z = head*h + body*(1-h);
     for (const [a,cx,cy,rx,ry] of SHAPE3[k].bumps) z += a*Math.sqrt(dome(x,y,cx,cy,rx,ry))*dome(x,y,cx,cy,rx,ry)**.5;
     return z;
   }
-  function weights(x,y,k){ // [꼬리로 움직이는 정도, 고개로 움직이는 정도]
-    const c = SHAPE3[k], h = 1-ss(424,486,y), side = ss(c.tail[0],c.tail[1],x); if (!c.tailUp || x > 215) return [side*ss(466,500,y), h];
-    const yb = 415+(x-75)*.42, t = ss(yb-10,yb+16,y), m = ss(215,190,x); return [side*t, h*(1-m)+(1-t)*m];
+  function weights(x,y,k,m){ // [꼬리로 움직이는 정도, 고개로 움직이는 정도]
+    if (m === 'sleep'){ const l = 488-.24*(x-120); return [0, 1-ss(l-28,l+26,y)] }
+    const c = SHAPE3[k], w = m === 'walk', T0 = w ? [212,140] : c.tail, h = 1-ss(424,486,y); let side = ss(T0[0],T0[1],x);
+    if (w) side *= 1-ss(150,164,x)*(1-ss(620,640,y)); else if (c.scarf) side *= 1-ss(156,170,x)*(1-ss(574,592,y)); // 팔과 목도리 자락은 꼬리를 따라가지 않게
+    if (!c.tailUp || x > 215) return [side*ss(466,500,y), h];
+    const yb = 415+(x-75)*.42, t = ss(yb-10,yb+16,y), u = ss(215,190,x); return [side*t, h*(1-u)+(1-t)*u];
   }
+  const limbs = (x,y,m) => m !== 'walk' ? [0,0,0,0] : [ // 걷는 그림에서 [앞발, 뒷발, 앞쪽 팔, 뒤쪽 팔]
+    ss(652,716,y)*ss(208,234,x)*(1-ss(392,408,x)*(1-ss(668,682,y))), ss(682,722,y)*ss(204,232,x), ss(0,16,x-410-Math.max(0,y-505)*.4)*ss(452,492,y)*(1-ss(622,642,y)), ss(258,234,x)*ss(140,156,x)*ss(478,525,y)*(1-ss(620,638,y))*(1-ss(204,222,x)*ss(570,598,y))];
   function init(){
     try {
       cv = document.createElement('canvas'); gl = cv.getContext('webgl2', {alpha:true, premultipliedAlpha:true, antialias:false}); if (!gl) return false;
       const sh = (t,src) => { const o = gl.createShader(t); gl.shaderSource(o,src); gl.compileShader(o); if (!gl.getShaderParameter(o,gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o };
       const p = gl.createProgram();
       gl.attachShader(p, sh(gl.VERTEX_SHADER, `#version 300 es
-in vec3 a; in vec2 n, wt; out vec2 uv; out float lit, turn;
+in vec3 a; in vec2 n, wt; in vec4 lg; out vec2 uv; out float lit, turn;
+uniform vec4 foot; uniform vec3 swing; // foot: 앞발 돌리기·들기, 뒷발 옮기기·들기 / swing: 두 팔, 숨쉬기
 uniform vec3 look;   // 고개: 좌우, 상하, 갸웃
 uniform float yaw, step, amt, tail, bob, armW;
 vec2 rot(vec2 p, float r){ float c = cos(r), s = sin(r); return vec2(p.x*c-p.y*s, p.x*s+p.y*c); }
@@ -782,11 +800,17 @@ void main(){
   // 팔: 다리와 엇갈리게 흔들기
   float arm = smoothstep(500.,640.,p.y)*(1.-smoothstep(645.,690.,p.y));
   p.x += amt*armW*s*arm*(1.-tw)*(smoothstep(292.,262.,p.x)*smoothstep(225.,245.,p.x) - smoothstep(425.,446.,p.x));
+  // 걷는 그림의 팔다리
+  p.xy = mix(p.xy, rot(p.xy-vec2(365.,655.), foot.x)+vec2(365.,655.-foot.y), lg.x);
+  p.x += foot.z*lg.y; p.y -= foot.w*lg.y;
+  p.xy = mix(p.xy, rot(p.xy-vec2(413.,481.), swing.x)+vec2(413.,481.), lg.z);
+  p.xy = mix(p.xy, rot(p.xy-vec2(258.,481.), swing.y)+vec2(258.,481.), lg.w);
+  float br = clamp((752.-a.y)/752., 0., 1.); p.y -= swing.z*br*7.; p.x += swing.z*(a.x-300.)*.008*(1.-br);
   // 다리: 한 발씩 들어 앞으로
   float leg = smoothstep(676.,716.,p.y), side = p.x < 348. ? 1. : -1.;
   p.y -= amt*leg*24.*max(0., side*cos(step));
   p.x += amt*leg*side*s*15.;
-  p.y += bob*(1.-leg);
+  p.y += bob*(1.-max(leg, max(lg.x, lg.y)));
   // 몸 전체 돌기
   vec2 b = rot(vec2(p.x-348., p.z), -yaw); p.x = b.x+348.; p.z = b.y;
   // 고개
@@ -804,63 +828,102 @@ void main(){
 }`));
       gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `#version 300 es
 precision highp float; in vec2 uv; in float lit, turn; out vec4 o;
-uniform sampler2D tx, lidTx; uniform float blink, fringe;
+uniform sampler2D tx, lidTx; uniform float blink, fringe, alpha, part; uniform vec2 seam;
 float lum(vec2 p){ return dot(texture(tx, p).rgb, vec3(.33)); }
 void main(){
-  vec4 c = texture(tx, uv); float relief = 1. + clamp((lum(uv+vec2(.0022,0.))-lum(uv-vec2(.0022,0.)))*turn*-.9, -.12, .12)*c.a; // 고개를 돌리면 털과 소품의 결에 빛이 다르게 닿음
+  vec2 P = uv*vec2(600.,760.); float cut = seam.x+max(0.,P.y-715.)*.5; // 앞발과 나머지를 나눠 그림: 1 나머지, 2 앞발
+  float bag = step(226., P.x)*step(602., P.y)*step(P.x, 311.-(P.y-602.)*.12)*step(P.y, seam.y+(P.x-216.)*.2); // 3: 가방은 다리보다 앞에
+  if (part > 2.5 ? bag < .5 : part > 1.5 && (P.y < 656. || P.x < cut)) discard;
+  vec4 c = texture(tx, uv); if (part > .5 && part < 1.5 && P.x > cut) c *= 1.-smoothstep(660., 690., P.y);
+  float relief = 1. + clamp((lum(uv+vec2(.0022,0.))-lum(uv-vec2(.0022,0.)))*turn*-.9, -.12, .12)*c.a; // 고개를 돌리면 털과 소품의 결에 빛이 다르게 닿음
   vec2 q = (uv*vec2(600.,760.)-vec2(150.,160.))/vec2(320.,200.);
   if (blink > .001 && q.x > .004 && q.x < .996 && q.y > .006 && q.y < .994){
     vec4 f = texture(lidTx, vec2(q.x, q.y*.5)); float v = texture(lidTx, vec2(q.x, .5+q.y*.5)).r;
     float up = blink*.80, low = 1.-blink*.19;                       // 위 눈꺼풀이 내려오고 아래 눈꺼풀은 살짝 올라옴
     float k = max(smoothstep(up+.012, up-.012, v), smoothstep(low-.012, low+.012, v))*f.a;
-    float lash = v > up ? .05+fringe*pow(abs(sin(q.x*95.)),3.) : .05, line = smoothstep(lash, .0, abs(v-up))*step(.02, up)*f.a;  // 속눈썹 선
+    float lash = v > up ? .05+fringe*smoothstep(.7,1.,blink)*pow(abs(sin(q.x*95.)),3.) : .05, line = smoothstep(lash, .0, abs(v-up))*step(.02, up)*f.a;  // 속눈썹 선
     vec3 lid = f.rgb/max(f.a, .001);
     c = mix(c, vec4(lid, 1.), k); c.rgb *= 1.-.85*line*smoothstep(.0,.25,blink);
   }
-  o = vec4(min(c.rgb*lit*relief, vec3(c.a)), c.a);
+  o = vec4(min(c.rgb*lit*relief, vec3(c.a)), c.a)*alpha;
 }`));
       gl.linkProgram(p); if (!gl.getProgramParameter(p,gl.LINK_STATUS)) throw gl.getProgramInfoLog(p); gl.useProgram(p);
-      const NX = 80, NY = 100, ix = [];
+      prog = p; const ix = [];
       for (let j=0;j<NY;j++) for (let i=0;i<NX;i++){ const a = j*(NX+1)+i; ix.push(a,a+1,a+NX+1,a+1,a+NX+2,a+NX+1) }
-      count = ix.length; const eb = gl.createBuffer(), D = (x,y,k) => depth(x,y,k);
-      for (const k in SHAPE3){ const v = [];
-        for (let j=0;j<=NY;j++) for (let i=0;i<=NX;i++){ const x = i*7.5, y = j*7.6, nx = (D(x-6,y,k)-D(x+6,y,k))/12, ny = (D(x,y-6,k)-D(x,y+6,k))/12, m = Math.hypot(nx,ny,1); v.push(x,y,D(x,y,k),nx/m,ny/m,...weights(x,y,k)) }
-        const va = mesh[k] = gl.createVertexArray(); gl.bindVertexArray(va);
-        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
-        for (const [n,z,o] of [['a',3,0],['n',2,12],['wt',2,20]]){ const l = gl.getAttribLocation(p,n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,z,gl.FLOAT,false,28,o) }
-      }
-      for (const n of ['look','yaw','step','amt','tail','bob','tx','lidTx','blink','armW','fringe']) U[n] = gl.getUniformLocation(p,n);
+      count = ix.length; eb = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
+      for (const n of ['look','yaw','step','amt','tail','bob','tx','lidTx','blink','armW','fringe','alpha','part','seam','foot','swing']) U[n] = gl.getUniformLocation(p,n);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       cv.addEventListener('webglcontextlost', () => { on = false; list.forEach(c => c.box.classList.remove('gl')) });
       return on = true;
     } catch (err) { console.warn('입체 고양이를 쓸 수 없어 그림으로 보여 줌', err); return false }
   }
+  function shape(k, m){ // 고양이·자세별 그물
+    const id = k+m; if (mesh[id]) return mesh[id]; const D = (x,y) => depth(x,y,k,m), v = [];
+    for (let j=0;j<=NY;j++) for (let i=0;i<=NX;i++){ const x = i*7.5, y = j*7.6, nx = (D(x-6,y)-D(x+6,y))/12, ny = (D(x,y-6)-D(x,y+6))/12, q = Math.hypot(nx,ny,1); v.push(x,y,D(x,y),nx/q,ny/q,...weights(x,y,k,m),...limbs(x,y,m)) }
+    const va = mesh[id] = gl.createVertexArray(); gl.bindVertexArray(va);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb);
+    for (const [n,z,o] of [['a',3,0],['n',2,12],['wt',2,20],['lg',4,28]]){ const l = gl.getAttribLocation(prog,n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,z,gl.FLOAT,false,44,o) }
+    return va;
+  }
+  const waiting = {};
+  function ready(k, p){ // 동작 그림은 필요할 때 받아 옴. 아직이면 false
+    if (p === 'stand') return true; const id = k+'-'+p; if (tex[id]) return true; if (waiting[id]) return false; waiting[id] = 1;
+    const im = new Image(); im.onload = async () => { try { await im.decode?.() } catch {} try { gl.activeTexture(gl.TEXTURE0); tex[id] = upload(im); shape(k, kind(p)) } catch {} }; im.onerror = () => setTimeout(() => delete waiting[id], 20000); im.src = POSES[k][p]; return false;
+  }
+  function upload(img){
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); return t;
+  }
   function texture(k, img){
     if (tex[k]) return true; if (!img.complete || !img.naturalWidth) return false;
-    try { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img); gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); tex[k] = t;
+    try { tex[k] = upload(img);
       const li = new Image(); li.onload = () => { try { const l = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,l); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,li); for (const [a,b] of [['MIN_FILTER','LINEAR'],['MAG_FILTER','LINEAR'],['WRAP_S','CLAMP_TO_EDGE'],['WRAP_T','CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+a],gl[b]); lids[k] = l } catch {} }; li.src = LIDS[k];
       return true
     } catch { on = false; return false }
   }
   function draw(c, dt){
-    const S = c.s, W = c.want(); S.t += dt; const t = S.t, go = W.walk ? 1 : 0, ease = (k,to,v) => S[k] += (to-S[k])*Math.min(1, dt*v);
+    const S = c.s, W = c.want(); S.t += dt; const t = S.t;
+    // 어떤 자세를 보여 줄지. 그림을 아직 못 받았으면 서 있는 그림으로 대신함
+    let to = 'stand'; const walkOK = W.walk && ready(c.k,'w1') & ready(c.k,'w2');
+    if (walkOK) to = 'walk';
+    else if (W.sleep){ if (S.sleepAt == null) S.sleepAt = t; const y = ready(c.k,'yawn') & ready(c.k,'sleep'); if (y) to = !W.now && t-S.sleepAt < 2.3 ? 'yawn' : 'sleep' }
+    else if (W.yawn && !W.walk && W.yaw == null){ S.nextYawn ??= t+9+Math.random()*12; if (t > S.nextYawn-6 && ready(c.k,'yawn') && t > S.nextYawn){ to = 'yawn'; if (t > S.nextYawn+2.5) S.nextYawn = t+35+Math.random()*45 } }
+    if (!W.sleep) S.sleepAt = null;
+    if (to !== S.pose && S.mix >= 1){ S.prev = S.pose; S.pose = to; S.mix = 0; if (to === 'walk') S.ph = .5; if (to === 'stand') S.nextBlink = t+.5 }
+    S.mix = Math.min(1, S.mix + dt/(S.pose === 'sleep' || S.prev === 'sleep' ? .55 : .24));
+    const go = W.walk && !walkOK && S.pose === 'stand' ? 1 : 0, still = S.pose === 'sleep' || S.pose === 'yawn', wk = S.pose === 'walk', ease = (k,to,v) => S[k] += (to-S[k])*Math.min(1, dt*v);
     ease('amt', go, 6); S.step += dt*(W.speed || 5.5)*S.amt;
     if (t > S.nextLook){ S.gaze = [0, .34, -.34, .18, -.2][Math.random()*5|0]; S.nod = (Math.random()-.5)*.22; S.nextLook = t+1.8+Math.random()*3.2 } // 가끔 두리번
-    ease('yaw', W.yaw ?? (go ? .42 : W.yaw0 || 0), W.yaw != null ? 12 : 4);
-    ease('hx', W.head ?? (go ? .08 : S.gaze), W.yaw != null ? 12 : 3.2); ease('hy', W.pitch ?? (go ? 0 : S.nod), W.yaw != null ? 12 : 3);
+    ease('yaw', W.yaw ?? (go ? .42 : wk ? .14 : still ? 0 : W.yaw0 || 0), W.yaw != null ? 12 : 4);
+    ease('hx', W.head ?? (go || wk ? .08 : still ? 0 : S.gaze), W.yaw != null ? 12 : 3.2); ease('hy', W.pitch ?? (go || wk || still ? 0 : S.nod), W.yaw != null ? 12 : 3);
     if (t > S.nextBlink) { S.b0 = t; S.nextBlink = t+2.4+Math.random()*4 }
     const b = t-S.b0, blink = W.blink ?? (b < .09 ? ss(0,.09,b) : b < .15 ? 1 : b < .33 ? 1-ss(.15,.33,b) : 0); // 빠르게 감고, 잠깐 멈췄다, 부드럽게 뜸
     const dpr = Math.min(devicePixelRatio || 1, 2.5), w = Math.round(c.cv.clientWidth*dpr), h = Math.round(c.cv.clientHeight*dpr); if (!w || !h) return;
     if (c.cv.width !== w || c.cv.height !== h){ c.cv.width = w; c.cv.height = h }
     if (cv.width < w || cv.height < h){ cv.width = Math.max(cv.width,w); cv.height = Math.max(cv.height,h) }
-    gl.viewport(0,0,w,h); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, tex[c.k]);
-    gl.uniform3f(U.look, S.hx, S.hy, Math.sin(t*1.1)*.018 + Math.sin(S.step)*.045*S.amt); gl.uniform1f(U.yaw, S.yaw); gl.uniform1f(U.step, S.step); gl.uniform1f(U.amt, S.amt);
-    gl.uniform1f(U.tail, Math.sin(t*TAIL[c.k][0])*TAIL[c.k][1] + Math.sin(t*.9)*.05); gl.uniform1f(U.bob, Math.sin(t*1.9)*2.4 - Math.abs(Math.sin(S.step))*7*S.amt); gl.uniform1i(U.tx, 0); gl.uniform1i(U.lidTx, 1); gl.uniform1f(U.blink, lids[c.k] ? blink : 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lids[c.k] || null); gl.activeTexture(gl.TEXTURE0);
-    gl.uniform1f(U.armW, SHAPE3[c.k].arm); gl.uniform1f(U.fringe, c.k === 'black' ? 0 : .07); gl.bindVertexArray(mesh[c.k]);
-    gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+    if (wk || S.prev === 'walk') S.ph = (S.ph + dt*(W.px || 30)/(118*h/dpr/851))%1; // 발이 바닥에서 미끄러지지 않게 걸음 빠르기를 이동 속도에 맞춤
+    gl.viewport(0,0,w,h); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1i(U.tx, 0); gl.uniform1i(U.lidTx, 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lids[c.k] || null); gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1f(U.yaw, S.yaw); gl.uniform1f(U.step, S.step); gl.uniform1f(U.armW, SHAPE3[c.k].arm); gl.uniform1f(U.fringe, c.k === 'black' ? 0 : .07); gl.uniform2fv(U.seam, SEAM[c.k]);
+    gl.uniform1f(U.tail, Math.sin(t*TAIL[c.k][0])*TAIL[c.k][1] + Math.sin(t*.9)*.05);
+    const blink2 = lids[c.k] ? blink : 0, sheet = (id, m, a) => { gl.bindTexture(gl.TEXTURE_2D, tex[id]); gl.bindVertexArray(shape(c.k, m)); gl.uniform1f(U.alpha, a) }, go3 = n => { gl.uniform1f(U.part, n); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0) };
+    const paint = (pose, a) => {
+      if (a <= .002) return; const zz = pose === 'sleep', yw = pose === 'yawn', wl = pose === 'walk', roll = zz ? Math.sin(t*1.05)*.022 : Math.sin(t*1.1)*.018 + (yw ? -.03 : 0) + (wl ? Math.sin(S.ph*Math.PI*2)*.012 : Math.sin(S.step)*.045*S.amt);
+      gl.uniform3f(U.look, S.hx, S.hy, roll); gl.uniform1f(U.amt, wl ? 0 : S.amt); gl.uniform1f(U.blink, zz || yw ? 0 : blink2); gl.uniform4f(U.foot, 0,0,0,0);
+      gl.uniform3f(U.swing, 0, 0, zz ? .5+.5*Math.sin(t*1.35) : 0);
+      if (!wl){ gl.uniform1f(U.bob, zz ? 0 : Math.sin(t*1.9)*2.4 - (yw ? 0 : Math.abs(Math.sin(S.step))*7*S.amt)); sheet(pose === 'stand' ? c.k : c.k+'-'+pose, kind(pose), a); return go3(0) }
+      // 걷기: 한 걸음(ph 0→1) 동안 디딘 발은 뒤로 밀리고 든 발은 앞으로. 발이 엇갈리는 가운데에서는 w2 그림으로 바꿔 두 발의 역할이 자연스럽게 바뀜
+      const f = S.ph, m2 = ss(.36,.44,f)*(1-ss(.56,.64,f)), first = f < .5, arm = 1-Math.abs(1-2*f);
+      const L = (x0,x1,y0,y1) => y0+(y1-y0)*Math.max(0,Math.min(1,(f-x0)/(x1-x0)));
+      gl.uniform1f(U.bob, -6*Math.sin(Math.PI*f)**2);
+      if (m2 < 1){
+        const fx = first ? L(0,.44,0,-54) : L(.56,1,-74,0), rx = first ? L(0,.44,0,20) : L(.56,1,44,0), lift = Math.sin(Math.PI*f);
+        gl.uniform3f(U.swing, arm*.42, -arm*.2, 0); sheet(c.k+'-w1','walk',a);
+        gl.uniform4f(U.foot, 0, 0, rx, first ? lift*11 : 0); go3(1); gl.uniform4f(U.foot, -fx/82, first ? 0 : lift*13, 0, 0); go3(2); gl.uniform4f(U.foot, 0, 0, 0, 0); go3(3);
+      }
+      if (m2 > 0){ const d = L(.36,.64,14,-14); gl.uniform4f(U.foot, -d/82, 0, 0, 0); gl.uniform3f(U.swing, arm*.42, -arm*.2, 0); sheet(c.k+'-w2','walk',a*m2); go3(0) }
+    };
+    if (S.mix < 1){ paint(S.prev, 1-ss(.45,1,S.mix)); paint(S.pose, ss(0,.6,S.mix)) } else paint(S.pose, 1);
     c.x.clearRect(0,0,w,h); c.x.drawImage(cv, 0, cv.height-h, w, h, 0, 0, w, h);
     c.box.classList.add('gl');
   }
@@ -869,13 +932,16 @@ void main(){
     requestAnimationFrame(loop); if (!on || now-last < 31) return; const dt = Math.min(.1, (now-last)/1000); last = now;
     for (let i=list.length-1;i>=0;i--){ const c = list[i];
       if (!c.cv.isConnected){ list.splice(i,1); continue }
-      if (c.show() && texture(c.k, c.img)) draw(c, dt) }
+      if (!c.show() || !texture(c.k, c.img)){ c.lag = 0; continue }
+      c.lag = (c.lag || 0)+dt; if (c.s.pose === 'sleep' && c.s.mix >= 1 && c.lag < .07) continue; // 잘 때는 천천히 그려 배터리를 아낌
+      draw(c, Math.min(.1, c.lag)); c.lag = 0 }
   }
   return {
+    warm(k, ps){ if (on) for (const p of ps) ready(k,p) },
     add(box, k, want, show){ // box 안의 그림 위에 입체 고양이를 얹음
       if (calm || (gl === undefined && !init()) || !on) return;
       const c = document.createElement('canvas'); c.className = 'c3'; box.append(c);
-      const o = {box, k, want, show, cv:c, x:c.getContext('2d'), img:box.querySelector('img'), s:{t:Math.random()*9, amt:0, step:0, yaw:0, hx:0, hy:0, gaze:0, nod:0, nextLook:0, nextBlink:2, b0:-9}};
+      const o = {box, k, want, show, cv:c, x:c.getContext('2d'), img:box.querySelector('img'), s:{t:Math.random()*9, pose:'stand', prev:'stand', mix:1, ph:.5, amt:0, step:0, yaw:0, hx:0, hy:0, gaze:0, nod:0, nextLook:0, nextBlink:2, b0:-9}};
       o.s.nextBlink += o.s.t; list.push(o); if (!last){ last = 1; requestAnimationFrame(loop) } return o;
     }
   };
@@ -911,7 +977,7 @@ function drawHome(pop){
 }
 // 고른 고양이는 입체로, 손가락으로 좌우로 밀면 돌아봄
 let drag = null;
-document.querySelectorAll('.cat').forEach(b => { const k = b.dataset.v; Cat3.add(b.querySelector('.fig'), k, () => drag ? {yaw:drag[0], head:drag[0]*.25, pitch:drag[1]} : {}, () => k === pick.cat && !$('home').hidden) });
+document.querySelectorAll('.cat').forEach(b => { const k = b.dataset.v; Cat3.add(b.querySelector('.fig'), k, () => drag ? {yaw:drag[0], head:drag[0]*.25, pitch:drag[1]} : {yawn:true}, () => k === pick.cat && !$('home').hidden) });
 $('cats').addEventListener('pointerdown', e => drag = [0,0,e.clientX,e.clientY]);
 addEventListener('pointermove', e => { if (drag){ const f = (v,m) => Math.max(-m, Math.min(m, v)); drag[0] = f((e.clientX-drag[2])/130, .5); drag[1] = f((e.clientY-drag[3])/-260, .25) } });
 for (const n of ['pointerup','pointercancel']) addEventListener(n, () => drag = null);
@@ -936,14 +1002,69 @@ for (const [id,d] of [['goL',-1],['goR',1]]) $(id).onclick = () => $('cities').s
 $('allB').onclick = () => { $('deck').classList.toggle('all'); drawDeck(); seeCity() };
 const seeCity = () => { const b = $('cities').querySelector('[aria-pressed=true]'); if (b) $('cities').scrollLeft = b.offsetLeft - 34; drawDeck() }; // 고른 도시가 보이게
 
-/* ═══════════ 소리 (Web Audio, 음원 파일 없음) ═══════════ */
+/* ═══════════ 소리 ═══════════
+   방식 두 가지. TAG=true: 음악 앱처럼 <audio>로 재생(아이폰 기본). false: Web Audio로 섞어서 재생(그 밖의 기기 기본).
+   아이폰 사파리는 새로고침한 뒤 Web Audio가 '재생 중'이면서 무음이 되는 일이 있어 나눠 둠. 소리 고르는 창의 '소리가 안 들리나요?'로 바꿀 수 있음 */
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+let TAG = read('yaong-sound-way', isIOS ? 'tag' : 'web') === 'tag', touched = false, needTap = false;
 let AC, bed, taste = false;
 function audio(){
   try { AC ??= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume().catch(()=>{}) } catch {}
   return AC;
 }
 // 아이폰은 손가락으로 누른 순간에만 소리를 켤 수 있어, 누를 때마다 꺼져 있으면 다시 깨움
-for (const n of ['touchend','click']) addEventListener(n, () => { if (AC && AC.state !== 'running' && (bed || pick.sound !== 'off')) audio() }, true);
+for (const n of ['touchend','click']) addEventListener(n, () => {
+  touched = true; if (TAG) unlockTag(); else if (AC && AC.state !== 'running' && (bed || pick.sound !== 'off')) audio();
+  if (n === 'click' && (needTap || (TAG && bed && T.bed.paused))){ needTap = false; noteEnd = 0; if (TAG && bed) T.bed.play().catch(() => {}); else playBed() }
+}, true);
+const tapFirst = () => { needTap = true; say(tr('화면을 한 번 누르면 소리가 나와요'), 15000) };
+
+/* <audio> 방식 */
+const SR = 32000, wavURL = (ch, sr = SR, gain = 1) => { // 소리 값을 WAV 파일로
+  const n = ch[0].length, c = ch.length, b = new ArrayBuffer(44+n*c*2), v = new DataView(b), t = (o,x) => [...x].forEach((q,i) => v.setUint8(o+i, q.charCodeAt(0))), d = new Int16Array(b,44);
+  t(0,'RIFF'); v.setUint32(4,36+n*c*2,true); t(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,c,true); v.setUint32(24,sr,true); v.setUint32(28,sr*c*2,true); v.setUint16(32,c*2,true); v.setUint16(34,16,true); t(36,'data'); v.setUint32(40,n*c*2,true);
+  for (let j=0;j<c;j++){ const q = ch[j]; for (let i=0;i<n;i++) d[i*c+j] = Math.max(-1, Math.min(1, q[i]*gain))*32767 }
+  return URL.createObjectURL(new Blob([b], {type:'audio/wav'}));
+};
+const tones = (len, notes) => { // notes: [높이, 시작, 크기, 사라지는 시간]
+  const d = new Float32Array(len*SR); for (const [f,at,v,fall] of notes) for (let i=0;i<fall*SR;i++){ const t = i/SR, k = i+Math.round(at*SR); if (k < d.length) d[k] += Math.sin(2*Math.PI*f*t)*v*Math.min(1,t/.025)*Math.pow(.0008, Math.max(0,t-.1)/(fall-.1)) } return d };
+const T = {bed:new Audio(), fx:new Audio(), open:false, k:null, url:null, fxURL:{}};
+T.bed.loop = true; const SILENT = TAG || isIOS ? wavURL([new Float32Array(SR/10)]) : '';
+const FX = {
+  ding: () => tones(2.7, [[560.5,0,.2,1.6],[1681.5,0,.009,1.6],[471,.94,.2,1.6],[1413,.94,.009,1.6]]),
+  chime: () => tones(4.2, [[784,0],[659,.55],[523,1.1],[1047,1.9]].flatMap(([f,t]) => [[f,t,.24,2],[f*2.01,t,.05,2]])),
+  thud: () => { const d = new Float32Array(SR*.32); let p = 0; for (let i=0;i<d.length;i++){ const t = i/SR; p += 2*Math.PI*Math.max(55,150*Math.pow(55/150,t/.14))/SR; d[i] = Math.sin(p)*.6*Math.pow(.0017,t/.24) + (t < .06 ? (Math.random()*2-1)*Math.exp(-t*114)*.25 : 0) } return d },
+};
+const fxReady = k => T.fxURL[k] ??= wavURL([FX[k]()]);
+if (TAG) setTimeout(() => ['ding','chime','thud'].forEach(fxReady), 300);
+function playFx(k){ T.open = true; T.fx.src = fxReady(k); T.fx.play().catch(() => {}); T.bed.src || (T.bed.src = SILENT, T.bed.play().catch(() => {}), restBed()) }
+function unlockTag(){ // 손가락으로 누른 순간 한 번 재생해 두면 그 뒤로는 언제든 소리를 켤 수 있음
+  if (T.open) return; T.open = true;
+  for (const el of [T.bed, T.fx]) if (!el.src){ el.src = SILENT || fxReady('ding'); el.play().catch(() => { T.open = false }) }
+  restBed();
+}
+const restBed = () => setTimeout(() => { if (!bed && T.bed.src === SILENT) T.bed.pause() }, 4000); // 고른 소리가 없으면 무음 재생도 멈춤
+async function tagFile(k){
+  if (T.k === k && T.url) return T.url;
+  const res = await fetch(SOUNDS[k].file); if (!res.ok) throw new Error(res.status);
+  const raw = await res.arrayBuffer(), oc = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, SR);
+  const b = loopBuffer(await new Promise((ok,no) => { const p = oc.decodeAudioData(raw, ok, no); p?.catch?.(no) }));
+  // 3분 넘게 이어 붙이고 맨 앞과 맨 끝만 0.5초 동안 서서히 커지고 작아지게 함(아이폰은 재생 중에 크기를 못 바꿈)
+  const n = b.length, m = Math.max(1, Math.ceil(180*b.sampleRate/n)), F = FADE*b.sampleRate|0, ch = Array.from({length:b.numberOfChannels}, (_,c) => { const q = b.getChannelData(c), d = new Float32Array(n*m); for (let i=0;i<m;i++) d.set(q, i*n); for (let i=0;i<F;i++){ d[i] *= i/F; d[d.length-1-i] *= i/F } return d });
+  const old = T.url; T.url = wavURL(ch, b.sampleRate, bedVol(k,b)); T.k = k; if (old) setTimeout(() => URL.revokeObjectURL(old), 4000);
+  return T.url;
+}
+const bedVol = (k,b) => VOLUME*Math.min(10, SOUNDS[k].loud/(b.rms || 1), 1/(b.peak || 1));
+async function playTag(k){
+  if (bed?.k === k && !T.bed.paused) return;
+  const my = ++want, btn = $('seg').querySelector(`[data-v=${k}]`); btn?.classList.add('wait');
+  let url; try { url = await tagFile(k) } catch { url = null }
+  btn?.classList.remove('wait'); if (my !== want) return;
+  if (!url){ say(tr('{0}: 아직 준비 중이에요', tr(SOUNDS[k].name))); pick.sound = 'off'; drawSound(); persist(); return }
+  T.bed.src = url; bed = {k, tag:true};
+  try { await T.bed.play(); try { navigator.mediaSession.metadata = new MediaMetadata({title:tr(SOUNDS[k].name), artist:tr('야옹 비행'), artwork:[{src:new URL('assets/icon-512.png', location.href).href, sizes:'512x512', type:'image/png'}]}) } catch {} }
+  catch (e){ if (my === want && e.name === 'NotAllowedError') tapFirst() }
+}
 
 const FADE = .5, clips = new Map(); // clips: 최근에 쓴 소리 2개까지 기억(메모리 절약)
 let want = 0;
@@ -951,7 +1072,7 @@ function loopBuffer(src){ // 앞뒤 빈 곳을 자르고, 끝과 처음을 겹�
   const sr = src.sampleRate, ch = Array.from({length:src.numberOfChannels}, (_,i) => src.getChannelData(i)), at = i => { let v = 0; for (const c of ch) v += c[i]; return v/ch.length };
   let i0 = 0, i1 = src.length; while (i0 < i1 && Math.abs(at(i0)) < .0015) i0++; while (i1 > i0 && Math.abs(at(i1-1)) < .0015) i1--;
   i1 = Math.min(i1, i0 + sr*122); const len = i1-i0; if (len < sr*.3) throw new Error('소리가 비어 있음');
-  const x = Math.min(sr*2, len>>2), n = len-x, out = AC.createBuffer(ch.length, n, sr); let sum = 0, peak = 0; // 좌우가 다른 소리는 이어폰에서 넓게 들리도록 그대로 둠
+  const x = Math.min(sr*2, len>>2), n = len-x, out = new AudioBuffer({numberOfChannels:ch.length, length:n, sampleRate:sr}); let sum = 0, peak = 0; // 좌우가 다른 소리는 이어폰에서 넓게 들리도록 그대로 둠
   ch.forEach((c,j) => {
     const d = out.getChannelData(j); d.set(c.subarray(i0,i0+n));
     for (let i=0;i<x;i++){ const k = i/x; d[i] = d[i]*Math.sqrt(k) + c[i0+n+i]*Math.sqrt(1-k) }
@@ -974,9 +1095,11 @@ async function clip(k){
   clips.set(k,b); if (clips.size > 2) clips.delete(clips.keys().next().value);
   return b;
 }
-function hush(){ want++; if (!bed) return; const {g,s} = bed; bed = null; const t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value,t); g.gain.linearRampToValueAtTime(0,t+FADE); s.stop(t+FADE+.05) }
+function hush(){ want++; needTap = false; if (!bed) return; if (bed.tag){ bed = null; T.bed.pause(); return } const {g,s} = bed; bed = null; const t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value,t); g.gain.linearRampToValueAtTime(0,t+FADE); s.stop(t+FADE+.05) }
 async function playBed(){
   const k = pick.sound; if (k==='off' || (!run && !taste) || run?.left != null){ hush(); try { if (navigator.audioSession) navigator.audioSession.type = 'auto' } catch {} return }
+  if (TAG) return playTag(k);
+  if (!touched && !navigator.userActivation?.hasBeenActive) return tapFirst(); // 새로고침 직후: 누르기 전에 미리 만들어 둔 소리 장치는 무음이 되기도 함
   if (bed?.k === k) return;
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch {} // 아이폰 무음 스위치가 켜져 있어도 들리게
   if (!audio()) return hush();
@@ -986,14 +1109,15 @@ async function playBed(){
   if (my !== want) return;            // 그사이 다른 소리를 골랐으면 그만둠
   hush();                             // 앞 소리는 0.5초 동안 줄고
   if (!b){ say(tr('{0}: 아직 준비 중이에요', tr(SOUNDS[k].name))); pick.sound = 'off'; drawSound(); persist(); return }
-  const s = AC.createBufferSource(), g = AC.createGain(), t = AC.currentTime, vol = VOLUME*Math.min(10, SOUNDS[k].loud/(b.rms || 1), 1/(b.peak || 1));
+  const s = AC.createBufferSource(), g = AC.createGain(), t = AC.currentTime, vol = bedVol(k,b);
   s.buffer = b; s.loop = true; g.gain.value = 0; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+FADE); // 새 소리는 0.5초 동안 커짐
   s.connect(g).connect(AC.destination); s.start(); bed = {s,g,k};
 }
 let note = '', noteEnd = 0;
-function say(m){ note = m; noteEnd = Date.now()+3500; $('sndN').textContent = m; if (run) tick() } // 위쪽 안내 줄에 잠깐 보여 줌
+function say(m, ms = 3500){ note = m; noteEnd = Date.now()+ms; $('sndN').textContent = m; if (run) tick() } // 위쪽 안내 줄에 잠깐 보여 줌
 
 function thud(){ // 도장 '쾅'
+  if (TAG) return playFx('thud');
   if (!AC || AC.state !== 'running') return;
   const t = AC.currentTime + .02, o = AC.createOscillator(), g = AC.createGain(), n = AC.createBufferSource(), b = AC.createBuffer(1, 3000, AC.sampleRate), d = b.getChannelData(0), k = AC.createGain();
   for (let i=0;i<3000;i++) d[i] = (Math.random()*2-1)*Math.exp(-i/420);
@@ -1002,6 +1126,7 @@ function thud(){ // 도장 '쾅'
   o.connect(g).connect(AC.destination); n.connect(k).connect(AC.destination); o.start(t); o.stop(t+.3); n.start(t);
 }
 async function dingdong(){ // 이륙할 때 '딩동': 높은 음 뒤에 낮은 음, 부드럽게 사라짐
+  if (TAG) return playFx('ding');
   if (!audio()) return; try { await AC.resume() } catch { return }
   const t0 = AC.currentTime + .06;
   [[560.5,0],[471,.94]].forEach(([f,at]) => [[1,.2],[3,.009]].forEach(([m,v]) => {
@@ -1011,6 +1136,7 @@ async function dingdong(){ // 이륙할 때 '딩동': 높은 음 뒤에 낮은 �
   }));
 }
 async function chime(){
+  if (TAG) return playFx('chime');
   if (!audio()) return; try { await AC.resume() } catch { return }
   const t0 = AC.currentTime + .08;
   [[784,0],[659,.55],[523,1.1],[1047,1.9]].forEach(([f,t]) => [1,2.01].forEach((m,j) => {
@@ -1110,12 +1236,15 @@ let mainCat, guests = [], walkT = [], turn = 0;
 const later = (fn,s) => walkT.push(setTimeout(fn, s*1000));
 const half = () => $('cabin').clientWidth/2 + 22;
 function walkers(){
-  const mk = (k,cls) => `<div class="cat-w ${cls}" data-k="${k}"><div><img src="${CAT_IMAGES[k]}" alt=""></div></div>`;
+  const mk = (k,cls) => `<div class="cat-w ${cls}" data-k="${k}"><div><img src="${CAT_IMAGES[k]}" alt=""></div><i class="zz"><b>z</b><b>z</b><b>Z</b></i></div>`;
   $('walkers').innerHTML = Object.keys(CATS).filter(k => k !== run.cat).map(k => mk(k,'guest')).join('') + mk(run.cat,'');
   const all = [...$('walkers').children]; mainCat = all.pop(); guests = all;
   guests.forEach(g => place(g, -half()-90)); place(mainCat, homeX()); face();
   const ks = [...Object.keys(CATS).filter(k => k !== run.cat), run.cat];
-  all.concat(mainCat).forEach((el,i) => Cat3.add(el.firstElementChild, ks[i], () => (el === mainCat && !el.classList.contains('walk') ? {yaw0:.3} : {walk:el.classList.contains('walk'), speed:el === mainCat ? 5.2 : 7.5}), () => !$('fly').hidden && !$('fly').classList.contains('paused') && (el === mainCat || el.classList.contains('walk'))));
+  let slept = run.left != null; const off = () => { const o = run?.left != null; if (!o) slept = false; return o }; // 멈춘 채로 다시 열었으면 하품 없이 바로 자는 모습
+  all.concat(mainCat).forEach((el,i) => Cat3.add(el.firstElementChild, ks[i], () => off() ? (el.querySelector('.talk') ? {yaw0:.3} : {sleep:true, now:slept}) : el.classList.contains('walk') ? {walk:true, speed:el === mainCat ? 5.2 : 7.5, px:el === mainCat ? 34 : 40} : {yaw0:.3, yawn:el === mainCat},
+    () => !$('fly').hidden && (el === mainCat || el.classList.contains('walk') || (off() && Math.abs(el.x) < half()+60))));
+  Cat3.warm(run.cat, ['w1','w2','yawn','sleep']); const r = run; ks.slice(0,-1).forEach((k,i) => setTimeout(() => run === r && Cat3.warm(k, ['w1','w2']), 2500+i*1200));
 }
 const homeX = () => (catRight() ? 1 : -1)*(half()-22)*.5;
 const face = () => mainCat.classList.toggle('left', mainCat.x > 0); // 서 있을 때는 창 가운데 쪽을 봄
@@ -1147,12 +1276,12 @@ const move = () => { if (run && run.left == null && mainCat && Math.abs(mainCat.
 function stroll(first = 28){
   halt(); if (CALM.matches) return;
   // 대부분은 자기 자리에 앉아 구경하고, 가끔 반대쪽까지 다녀옴
-  const go = () => { const away = Math.abs(mainCat.x-homeX()) > 30; walk(mainCat, away ? homeX()+(Math.random()-.5)*16 : -homeX(), 26, () => { face(); later(go, away ? 45+Math.random()*50 : 8+Math.random()*8) }) };
+  const go = () => { const away = Math.abs(mainCat.x-homeX()) > 30; walk(mainCat, away ? homeX()+(Math.random()-.5)*16 : -homeX(), 34, () => { face(); later(go, away ? 45+Math.random()*50 : 8+Math.random()*8) }) };
   later(go, first);
   const visit = () => {
     const el = guests[turn++ % guests.length], end = half()+90, mid = Math.abs(el.x) < end-1, dir = mid ? (el.classList.contains('left') ? -1 : 1) : (Math.random() < .5 ? 1 : -1);
     if (!mid) place(el, -dir*end);
-    walk(el, dir*end, 34, () => later(visit, 25+Math.random()*35));
+    walk(el, dir*end, 40, () => later(visit, 25+Math.random()*35));
   };
   const stay = guests.findIndex(g => Math.abs(g.x) < half()+60); if (stay >= 0) turn = stay; // 일시정지 때 서 있던 고양이부터
   later(visit, stay >= 0 ? 1 : 9);
@@ -1211,10 +1340,14 @@ onPick('sounds', async v => {
   taste = true; const b = $('sounds').querySelector(`[data-v=${v}]`); b.classList.add('play'); await playBed();
   if (pick.sound !== v){ if (!run){ $('sounds').querySelector('.play')?.classList.remove('play') } return } if (!run && taste){ clearTimeout(tasteT); tasteT = setTimeout(untaste, 5000) }
 });
+$('sndW').onclick = () => { // 재생 방식을 바꿔 봄
+  hush(); TAG = !TAG; write('yaong-sound-way', TAG ? 'tag' : 'web'); if (TAG){ T.open = false; unlockTag() } else { try { AC?.close() } catch {} AC = null; clips.clear() }
+  if (pick.sound === 'off'){ pick.sound = 'rain'; drawSound() } persist(); playBed(); say(tr('다른 방식으로 틀었어요. 휴대폰 소리 크기도 확인해 주세요.'), 7000);
+};
 onPick('seg', v => { pick.sound = v; drawSound(); playBed() });
 $('snd').onclick = () => { $('sndN').textContent = ''; openD($('sndD')) }; $('sndX').onclick = () => $('sndD').close();
 $('bg').onclick = () => { pick.bg = pick.bg === 'video' && FLIGHT_VIDEOS.some(v => !bad.has(v.file)) ? 'photo' : 'video'; persist(); if (pick.bg === 'video'){ bad.clear(); vNote = true } lastBlur = -1; startClip(); move(); tick() };
-document.addEventListener('visibilitychange', () => { if (document.visibilityState==='visible' && run){ if (run.left == null){ wake(true); if (AC) audio(); playClip() } tick() } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState==='visible' && run){ if (run.left == null){ wake(true); if (TAG){ if (bed && T.bed.paused) T.bed.play().catch(tapFirst) } else if (AC) audio(); playClip() } tick() } });
 
 /* ═══════════ ③ 도착 ═══════════ */
 /* 손으로 찍은 판화 느낌의 탑승권. 화면과 저장 이미지를 같은 그림 코드로 그림 */
@@ -1333,7 +1466,7 @@ function land_(){
   show('arrive'); chime();
 }
 let fresh = null, freshTest = false; // 방금 도착해서 도장을 기다리는 비행
-$('save').onclick = () => { audio(); stampIn() };
+$('save').onclick = () => { if (!TAG) audio(); stampIn() };
 function again(h){ // 내렸던 곳부터 이어서
   if (!h) return; holds = holds.filter(x => x !== h); saveHolds(); clearTimeout(tasteT); taste = false;
   const now = Date.now(); run = {cat:h.cat, city:h.city, from:h.from, min:h.min, mode:h.mode, ms:h.ms, start:h.start, end:now+h.left, again:1}; write(RUN, run); dingdong(); board();
