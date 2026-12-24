@@ -305,7 +305,7 @@ dialog[open]{animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
 .box{background:var(--bg);border-radius:30px;padding:0 22px 22px;text-align:center}
 .box img{height:130px;width:auto;margin-top:14px}
 .box h2{font-size:22px;line-height:1.3}.box p{margin:6px 0 18px;color:var(--sub)}
-.box .cta{min-height:54px;font-size:19px}.box .ghost{width:100%;margin-top:10px}
+#keepD h2{padding-top:24px}#keepD .mini{margin:16px 0 0}#keepD .mini:empty{aspect-ratio:700/236}#keepD p{margin:12px 0 16px}.box .cta{min-height:54px;font-size:19px}.box .ghost{width:100%;margin-top:10px}
 #view{width:min(430px,calc(100vw - 20px))}#view .ghost{width:100%;margin-top:14px}#view #viewX{display:block;margin-top:10px}#view .saved{color:#fff}
 </style>
 </head>
@@ -354,6 +354,8 @@ dialog[open]{animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
   <div class="foot" id="passFoot" hidden><button class="cta" id="passHome">홈으로</button></div>
 </main>
 
+<dialog id="keepD"><div class="box"><h2>타다 만 항공권이 있어요</h2><button class="mini" id="keepT"></button><p id="keepP"></p>
+  <button class="cta" id="keepGo">이어서 비행하기</button><button class="ghost" id="keepNew">새로 출발하기</button></div></dialog>
 <dialog id="ask"><div class="box"><img id="askCat" alt=""><h2>여기서 비행을 멈출까요?</h2><p id="askP"></p>
   <button class="cta" id="askNo">계속 비행하기</button><button class="ghost" id="askYes">여기서 내리기</button></div></dialog>
 <dialog id="fromD"><div class="box" style="padding-top:22px"><h2>어디에서 출발할까요?</h2><div class="pickers" id="fromL"></div><button class="ghost" id="fromX">닫기</button></div></dialog>
@@ -435,7 +437,7 @@ const TALK = {
   },
 };
 
-const VERSION = 'v24';
+const VERSION = 'v25';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -506,6 +508,9 @@ const JA = {
   "여기서 비행을 멈출까요?": "フライトをやめますか？",
   "탑승권은 아직이에요. 여기까지 온 만큼 내 여권에 남겨 둘 테니, 이어서 비행하면 받을 수 있어요.": "搭乗券はまだもらえません。ここまでの分はパスポートに残しておくので、続きに乗れば受け取れます。",
   "여기서 내리기": "ここで降りる",
+  "타다 만 항공권이 있어요": "途中の便があります",
+  "새로 출발하기": "新しく出発する",
+  "{0}분 남았어요.": "あと{0}分です。",
   "이어서 탈 비행": "続きから乗れるフライト",
   "이어서 비행하기": "続きから乗る",
   "{0}분 중 {1}분 비행했어요": "{0}分のうち{1}分飛びました",
@@ -1321,7 +1326,15 @@ function tick(){
   if (s !== lastSec){ lastSec = s; $('eta').textContent = tr('도착 예정 {0}',hm(Date.now()+left)); $('clock').textContent = `${p2(s/60|0)}:${p2(s%60)}`; document.title = `${$('clock').textContent} ${tr('야옹 비행')}` }
 }
 function endRun(){ clearInterval(timer); setTimeout(() => { if (!run) startClip() }); halt(); hush(); wake(false); run = null; write(RUN, null); document.title = tr('야옹 비행'); for (const d of ['ask','sndD']) if ($(d).open) $(d).close() }
-$('go').onclick = () => takeoff();
+// 같은 노선(출발지·도착지)의 타다 만 항공권이 있으면 이어서 탈지 먼저 물어봄. 여러 장이면 같은 목적(집중·멍때리기), 그다음 최근 것
+let kept = null;
+$('go').onclick = () => {
+  const same = holds.filter(h => h.from === pick.from && h.city === pick.city); kept = same.find(h => h.mode === pick.mode) || same[0];
+  if (!kept) return takeoff();
+  $('keepP').textContent = `${flownText(kept)}${LANG === 'ja' ? '。' : '. '}${tr('{0}분 남았어요.', Math.max(1, Math.ceil(kept.left/60000)))}`; $('keepT').replaceChildren(); paintHold($('keepT'), kept); openD($('keepD'));
+};
+$('keepGo').onclick = $('keepT').onclick = () => { $('keepD').close(); again(kept) };
+$('keepNew').onclick = () => { $('keepD').close(); takeoff() };
 $('pause').onclick = () => {
   if (!run || run.done) return;
   if (run.left != null){ run.end = Date.now() + run.left; delete run.left; playBed(); wake(true) }
@@ -1603,7 +1616,7 @@ $('passBody').onclick = e => {
   drawPass();
 };
 $('viewX').onclick = () => $('view').close();
-for (const d of ['ask','view','fromD','sndD','faceD']) $(d).addEventListener('click', e => { if (e.target === $(d)) $(d).close() });
+for (const d of ['ask','keepD','view','fromD','sndD','faceD']) $(d).addEventListener('click', e => { if (e.target === $(d)) $(d).close() });
 // 휴대폰 '뒤로' 버튼으로도 여권에서 홈으로 돌아가도록 주소의 # 사용
 const openPass = () => { untaste(); bookRun++; flipping = false; fresh = null; spread = 0; nTick = 10; theme(owner()); drawPass(); show('pass'); $('passBody').scrollTop = 0;
   const my = bookRun; setTimeout(() => { if (my === bookRun && !spread && !flipping && !sw && !$('pass').hidden) flip(1) }, 1000) }; // 표지를 잠깐 보여 주고 저절로 펼침
