@@ -396,7 +396,7 @@ const SOUNDS = {
   wind:  {name:'바람 소리', file:'sounds/wind.mp3',  loud:.050},
 };
 
-const VERSION = 'v15';
+const VERSION = 'v16';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -676,8 +676,9 @@ function show(id){
 
 /* ═══════════ 입체 고양이 (WebGL) ═══════════
    고양이 그림에 깊이를 입혀 고개를 돌리고, 걷고, 꼬리를 흔들고, 눈을 깜빡임.
-   네 그림의 자세와 위치가 같아야 함(600×760). WebGL이 안 되면 그냥 그림으로 보임. */
+   네 그림의 자세와 위치가 같아야 함(600×760, 꼬리 모양은 달라도 됨). WebGL이 안 되면 그냥 그림으로 보임. */
 // 감은 눈 그림: 고양이 그림을 바꾸면 이것도 새로 만들어야 함(파일이 없으면 눈만 깜빡이지 않음)
+const TAIL = {black:[2.1,.13], tabby:[1.7,.09], cheese:[3.4,.12], white:[1.2,.10]}; // 꼬리 흔드는 [빠르기, 크기]: 뚱이는 짧은 꼬리를 파닥파닥, 하양이는 느긋하게
 const LIDS = {black:'assets/lid-black.webp', tabby:'assets/lid-tabby.webp', cheese:'assets/lid-cheese.webp', white:'assets/lid-white.webp'};
 const Cat3 = (() => {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, list = [];
@@ -703,7 +704,7 @@ void main(){
   uv = a.xy/vec2(600.,760.);
   vec3 p = a; float s = sin(step);
   // 꼬리
-  float tw = smoothstep(238.,95.,p.x)*smoothstep(505.,545.,p.y);
+  float tw = smoothstep(240.,150.,p.x)*smoothstep(466.,500.,p.y);
   p.xy = mix(p.xy, rot(p.xy-vec2(246.,668.), tail)+vec2(246.,668.), tw);
   // 팔: 다리와 엇갈리게 흔들기
   float arm = smoothstep(500.,640.,p.y)*(1.-smoothstep(645.,690.,p.y));
@@ -777,7 +778,7 @@ void main(){
     if (cv.width < w || cv.height < h){ cv.width = Math.max(cv.width,w); cv.height = Math.max(cv.height,h) }
     gl.viewport(0,0,w,h); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, tex[c.k]);
     gl.uniform3f(U.look, S.hx, S.hy, Math.sin(t*1.1)*.018 + Math.sin(S.step)*.045*S.amt); gl.uniform1f(U.yaw, S.yaw); gl.uniform1f(U.step, S.step); gl.uniform1f(U.amt, S.amt);
-    gl.uniform1f(U.tail, Math.sin(t*2.1)*.13 + Math.sin(t*.9)*.07); gl.uniform1f(U.bob, Math.sin(t*1.9)*2.4 - Math.abs(Math.sin(S.step))*7*S.amt); gl.uniform1i(U.tx, 0); gl.uniform1i(U.lidTx, 1); gl.uniform1f(U.blink, lids[c.k] ? blink : 0);
+    gl.uniform1f(U.tail, Math.sin(t*TAIL[c.k][0])*TAIL[c.k][1] + Math.sin(t*.9)*.05); gl.uniform1f(U.bob, Math.sin(t*1.9)*2.4 - Math.abs(Math.sin(S.step))*7*S.amt); gl.uniform1i(U.tx, 0); gl.uniform1i(U.lidTx, 1); gl.uniform1f(U.blink, lids[c.k] ? blink : 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lids[c.k] || null); gl.activeTexture(gl.TEXTURE0);
     gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
     c.x.clearRect(0,0,w,h); c.x.drawImage(cv, 0, cv.height-h, w, h, 0, 0, w, h);
