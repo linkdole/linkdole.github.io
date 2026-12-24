@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">그대로 한 장</string>
+    <string name="title_activity_main">그대로 한 장</string>
+    <string name="package_name">com.linkdole.onecut</string>
+    <string name="custom_url_scheme">com.linkdole.onecut</string>
+</resources>

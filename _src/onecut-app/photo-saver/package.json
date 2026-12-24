@@ -1,0 +1,8 @@
+{
+  "name": "photo-saver",
+  "version": "1.0.0",
+  "private": true,
+  "description": "사진 앱에 추가만 하는 작은 플러그인 (사진첩을 읽지 않음)",
+  "peerDependencies": { "@capacitor/core": ">=9.0.0" },
+  "capacitor": { "ios": { "src": "ios" }, "android": { "src": "android" } }
+}

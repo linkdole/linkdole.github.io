@@ -1,0 +1,66 @@
+name: 그대로 한 장 앱 빌드 검사
+
+# 스토어용 앱이 실제로 만들어지고 켜지는지 확인한다. 서명과 스토어 업로드는 하지 않는다.
+on:
+  push:
+    branches: [ main ]
+    paths: [ '_src/onecut-app/**', '!_src/onecut-app/store/**', '.github/workflows/onecut-app-check.yml' ]
+  workflow_dispatch:
+
+permissions: { contents: write }
+concurrency: { group: onecut-app-check, cancel-in-progress: true }
+defaults: { run: { working-directory: _src/onecut-app } }
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npm run sync
+      - run: cd android && chmod +x gradlew && ./gradlew --no-daemon bundleRelease
+      - name: 최종 권한 확인
+        run: find android/app/build/intermediates/merged_manifests/release -name AndroidManifest.xml -exec grep -E "uses-permission|allowBackup|targetSdk" {} +
+      - uses: actions/upload-artifact@v4
+        with: { name: android-unsigned, path: _src/onecut-app/android/app/build/outputs/bundle/release/*.aab }
+
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: 최신 Xcode 선택
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+          xcodebuild -version
+      - run: npm ci && npm run sync
+      - name: 시뮬레이터용 빌드
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build \
+            > "$RUNNER_TEMP/x.log" 2>&1 || { grep -E "error:|BUILD" "$RUNNER_TEMP/x.log" | sort -u | head -40; exit 1; }
+          tail -3 "$RUNNER_TEMP/x.log"
+      - name: 실제로 켜서 화면 찍기
+        run: |
+          APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app)
+          plutil -p "$APP/Info.plist" | grep -E "DisplayName|Identifier|Camera|Photo|Encryption|DeviceFamily" ; ls "$APP" | grep -E "lproj|xcprivacy|public"
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[x for k in sorted(d) if 'iOS' in k for x in d[k] if 'Pro Max' in x['name']];print(c[-1]['udid'])")
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b; xcrun simctl install $ID "$APP"
+          mkdir -p "$RUNNER_TEMP/shots"
+          for L in ko ja; do
+            xcrun simctl launch $ID com.linkdole.onecut -AppleLanguages "($L)" -AppleLocale $L; sleep 25
+            xcrun simctl io $ID screenshot "$RUNNER_TEMP/shots/ios-$L.png"
+            xcrun simctl terminate $ID com.linkdole.onecut || true
+          done
+      - name: 찍은 화면을 검사용 가지에 남기기
+        run: |
+          cd "$RUNNER_TEMP/shots" && git init -q -b onecut-app-check && git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add . && git commit -qm "앱 화면 검사 #${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" onecut-app-check

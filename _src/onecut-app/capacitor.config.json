@@ -1,0 +1,11 @@
+{
+  "appId": "com.linkdole.onecut",
+  "appName": "그대로 한 장",
+  "webDir": "www",
+  "backgroundColor": "#EFE7DA",
+  "ios": { "contentInset": "never", "scheme": "App" },
+  "plugins": {
+    "SystemBars": { "style": "LIGHT" },
+    "LocalNotifications": { "smallIcon": "ic_stat_photo", "iconColor": "#43322A" }
+  }
+}
