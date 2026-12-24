@@ -24,14 +24,17 @@ const DEFAULT_CAT = 'black';
 const CAT_HEIGHT  = 214;                  // 그림 전체 높이(px). 고양이 키는 이 값의 약 84%로 보입니다.
 const CAT_FOOT    = 0.979;                // 그림 위=0, 아래=1 일 때 발바닥 높이
 
-// 산책길 배경: 가로로 긴 그림(3:2 이상), 길이 아래에서 약 4분의 1 높이에 가로로 이어진 그림
+// 산책길 배경: 왼쪽 끝과 오른쪽 끝이 이어지는 가로로 긴 그림. 길의 가운데가 아래에서 약 13% 높이
 // 파일이 없으면 파스텔 그라데이션 배경이 나옵니다.
-const BG_IMAGE    = 'assets/bg_trail.png';
+const BG_IMAGE    = 'assets/bg_trail.jpg';
+
+const BG_ZOOM     = 1.16;                 // 산책길 화면 높이에 대한 배경 그림의 크기
+const GROUND      = 86;                   // 화면 아래에서 고양이가 서는 길까지의 높이(px)
 
 const WALK_FRAME  = 200;                  // 걷는 두 장을 바꾸는 간격(ms)
 const REST_AFTER  = 10000;                // 이만큼 가만히 있으면 하품하거나 잡니다(ms)
 const STORAGE_KEY      = 'today-footprints-v1';
-const APP_VERSION      = 'v2';
+const APP_VERSION      = 'v3';
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="숫자 없는 가벼운 산책 기록">
@@ -81,10 +84,10 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
  radial-gradient(66% 21% at 92% 65%,var(--h2) 25%,transparent 100%),
  radial-gradient(34% 26% at 84% 13%,var(--sun) 12%,transparent 100%),
  linear-gradient(var(--a),var(--b) 62%)}
-.bg[data-sky=sunset]{--a:#D3BCE8;--b:#FFD9B0;--sun:#FFB48F;--h1:#DDB3C6;--h2:#EDBFA9;--g1:#F3D3A2;--g2:#E2BC8C;--tint:linear-gradient(#C9A2E0,#FFC79C 60%,#F6CFA0);--mix:multiply}
+.bg[data-sky=sunset]{--a:#D3BCE8;--b:#FFD9B0;--sun:#FFB48F;--h1:#DDB3C6;--h2:#EDBFA9;--g1:#F3D3A2;--g2:#E2BC8C;--tint:linear-gradient(#DCC3EC,#FFD9BC 60%,#FBE0C0);--mix:multiply}
 .bg[data-sky=night]{--a:#4C5595;--b:#B3ABDC;--sun:#8A88C6;--h1:#7F85C0;--h2:#9594CB;--g1:#97A3CB;--g2:#7988B4;--ti:#fff;--tint:linear-gradient(#4A5394,#8F92CE);--mix:multiply}
 .bg[data-sky=snow]{--a:#D3E0F2;--b:#FCF4F0;--sun:#FFF6DC;--h1:#DDE7F3;--h2:#E8EEF7;--g1:#F3F6FC;--g2:#E6ECF6;--tint:rgba(240,246,255,.5)}
-.hasbg .bg{background-image:var(--img);background-size:cover;background-position:var(--pan,0%) 100%;background-repeat:no-repeat}
+.hasbg .bg{background-image:var(--img);background-size:auto var(--zoom);background-position:var(--pan,0px) 100%;background-repeat:repeat-x}
 .hasbg .bg::before{content:'';position:absolute;inset:0;background:var(--tint);mix-blend-mode:var(--mix)}
 .hasbg .road{display:none}
 .scene,.pic{isolation:isolate}.pic svg{position:relative}
@@ -347,7 +350,7 @@ const line = (f, a, b, st=14) => { let s=''; for (let x=a; x<=b; x+=st) s += `${
 const PETALS = ['#F8ABA0','#fff','#FFC857','#BBA9E4'];
 
 function drawWorld(id, W, H, from, to, o) {
-  const G = H - 112, ox = W*CAT_AT, has = p => o.props.includes(p), night = o.sky === NIGHT;
+  const G = H - GROUND, ox = W*CAT_AT, has = p => o.props.includes(p), night = o.sky === NIGHT;
   const lo = Math.min(from,to), hi = Math.max(from,to);
   const L = lo*GAP - ox - 60, R = hi*GAP + W - ox + 60;
   const [s1,s2,s3] = night ? ['#E6E0F4','#BDB4DC','#8F89BC'] : ['#FFF8E8','#F1DDB6','#C9A877'];
@@ -363,12 +366,12 @@ function drawWorld(id, W, H, from, to, o) {
   for (let i=Math.max(0,Math.floor(L/GAP)); i<=R/GAP; i++) {
     const x=i*GAP, yy=y(x);
     s += `<ellipse cx="${x}" cy="${yy+9}" rx="42" ry="13" fill="url(#${id}sh)"/><ellipse cx="${x}" cy="${yy+6}" rx="33" ry="10" fill="${s3}"/><ellipse cx="${x}" cy="${yy+2}" rx="33" ry="9.500" fill="url(#${id}st)"/>`;
-    if (i && i <= st.length) s += `<g transform="translate(${x-12} ${yy+30})"><g data-s="${i}" fill="${moodOf(st[i-1]).c}" stroke="#fff" stroke-width="3" paint-order="stroke"><g transform="scale(.52)">${PAWS}</g></g></g>`;
+    if (i && i <= st.length) s += `<g transform="translate(${x-12} ${yy+22})"><g data-s="${i}" fill="${moodOf(st[i-1]).c}" stroke="#fff" stroke-width="3" paint-order="stroke"><g transform="scale(.52)">${PAWS}</g></g></g>`;
     if (i > st.length && GIFTS.some(g => g.at===i && !state.opened.includes(g.id)))
       s += `<g transform="translate(${x} ${yy+1})"><ellipse cy="2" rx="25" ry="6" fill="url(#${id}sh)"/><rect x="-17" y="-24" width="34" height="26" rx="7" fill="url(#${id}g1)"/><rect x="-20" y="-31" width="40" height="11" rx="5.500" fill="url(#${id}g2)"/><path d="M-4-31h8V2h-8z" fill="url(#${id}g3)"/><path d="M0-31c-17 0-16-15-7-13S0-31 0-31s-2-15 7-13S17-31 0-31z" fill="url(#${id}g3)"/></g>`;
   }
   for (let i=Math.floor(L/23); i<=R/23; i++) {
-    const x=i*23, h=((i*37)%50+50)%50, yy=y(x)+36+h*.95;
+    const x=i*23, h=((i*37)%50+50)%50, yy=y(x)+28+h*.55;
     if (Math.abs(((x%GAP)+GAP)%GAP - GAP/2) > 27 && h < 22) continue;
     if (has('flower') && i%2) s += `<g transform="translate(${x} ${yy})"><path d="M0 0v11" stroke="#7FB07A" stroke-width="2.500"/>${[0,72,144,216,288].map(r=>`<ellipse cy="-5" rx="3.400" ry="4.800" transform="rotate(${r})" fill="${PETALS[((i%8+8)%8)>>1]}"/>`).join('')}<circle r="2.800" fill="#E9A23B"/></g>`;
   }
@@ -402,7 +405,7 @@ function loadCat() {
   }
 }
 /* 배경 그림이 있을 때만 켭니다 */
-if (BG_IMAGE) { const im = new Image(); im.onload = () => { const r = document.documentElement; r.style.setProperty('--img', `url("${im.src}")`); r.classList.add('hasbg'); }; im.src = BG_IMAGE; }
+if (BG_IMAGE) { const im = new Image(); im.onload = () => { const r = document.documentElement; r.style.setProperty('--img', `url("${im.src}")`); r.style.setProperty('--zoom', BG_ZOOM*100 + '%'); r.classList.add('hasbg'); }; im.src = BG_IMAGE; }
 
 /* 가만히 두면 하품하고, 가끔 잠듭니다 */
 let restTimer;
@@ -424,12 +427,12 @@ for (const e of ['pointerdown','keydown','scroll']) addEventListener(e, wake, {p
 
 const size = () => { const r = $('scene').getBoundingClientRect(); return [Math.round(r.width) || 390, Math.round(r.height) || 440]; };
 let hopping = false, tall = CAT_HEIGHT;
-const fit = () => { tall = Math.min(CAT_HEIGHT, size()[1] - 252 - ($('bubble').offsetTop - 88)); cat.style.height = tall + 'px'; cat.style.width = tall*680/760 + 'px'; };   // 작은 화면에서는 말풍선을 가리지 않게 조금 작게
-const catPos = n => { const [W,H] = size(); return [W*CAT_AT - tall*340/760, H-112+lift(n*GAP)+5 - tall*CAT_FOOT]; };
-const shadePos = n => { const [W,H] = size(); return [W*CAT_AT - 46, H-112+lift(n*GAP)-6]; };
+const fit = () => { tall = Math.min(CAT_HEIGHT, size()[1] - 226 - ($('bubble').offsetTop - 88)); cat.style.height = tall + 'px'; cat.style.width = tall*680/760 + 'px'; };   // 작은 화면에서는 말풍선을 가리지 않게 조금 작게
+const catPos = n => { const [W,H] = size(); return [W*CAT_AT - tall*340/760, H-GROUND+lift(n*GAP)+5 - tall*CAT_FOOT]; };
+const shadePos = n => { const [W,H] = size(); return [W*CAT_AT - 46, H-GROUND+lift(n*GAP)-6]; };
 const at = ([x,y], more='') => `translate(${x}px,${y}px) ${more}`;
 function place(n = steps()) { fit(); cat.style.transform = at(catPos(n)); shade.style.transform = at(shadePos(n)); }
-const pan = n => { const t = (n*7) % 200; return (t > 100 ? 200-t : t) + '%'; };   // 배경 그림은 천천히 끝까지 갔다가 되돌아옵니다
+const pan = n => -n*GAP + 'px';   // 배경도 디딤돌과 같은 빠르기로 함께 지나갑니다
 function paint(from = steps(), to = from) {
   const [W,H] = size(), w = $('world');
   w.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -448,7 +451,7 @@ async function hop(from, to, text) {
   // 1) 걷는 두 장을 번갈아 보이며 다음 칸으로
   const T = WALK_FRAME*8, [W] = size(), opt = {duration:T, easing:'cubic-bezier(.3,.1,.5,1)', fill:'both'};
   for (const g of $('world').querySelectorAll('[data-p]')) g.animate([{transform:`translate(${W*CAT_AT-from*GAP}px,0)`},{transform:`translate(${W*CAT_AT-to*GAP}px,0)`}], opt);
-  $('scene').animate([{backgroundPosition:`${pan(from)} 100%`},{backgroundPosition:`${pan(to)} 100%`}], {duration:T, easing:opt.easing});
+  if (document.documentElement.classList.contains('hasbg')) $('scene').animate([{backgroundPosition:`${pan(from)} 100%`},{backgroundPosition:`${pan(to)} 100%`}], {duration:T, easing:opt.easing});
   cat.animate([{transform:at(catPos(from))},{transform:at(catPos(to))}], opt);
   shade.animate([{transform:at(shadePos(from))},{transform:at(shadePos(to))}], opt);
   const side = !!loaded.walk1;   // 옆모습 그림이 아직 없으면 서 있는 그림으로 뒤뚱뒤뚱
@@ -516,7 +519,7 @@ function album() {
   $('gifts').innerHTML = GIFTS.map(g => {
     const open = state.opened.includes(g.id), on = g.kind==='sky' ? state.sky===g.id : state.props.includes(g.id);
     const o = {sky:g.kind==='sky'?g.id:'clear', props:g.kind==='prop'?[g.id]:[], still:true};
-    return open ? `<button class="gift" data-g="${g.id}" aria-pressed="${on}"><span class="pic bg" data-sky="${o.sky}"><svg viewBox="${['rainbow','petal'].includes(g.id) ? '0 48 390 312' : '70 95 250 200'}" aria-hidden="true">${drawWorld('g'+g.id,390,g.id==='flower'?330:360,2,2,o)}</svg>${on?'<em>보는 중</em>':''}</span><b>${g.name}</b><small>${g.note}</small></button>`
+    return open ? `<button class="gift" data-g="${g.id}" aria-pressed="${on}"><span class="pic bg" data-sky="${o.sky}"><svg viewBox="${['rainbow','petal'].includes(g.id) ? '0 48 390 312' : '70 128 250 200'}" aria-hidden="true">${drawWorld('g'+g.id,390,g.id==='flower'?330:360,2,2,o)}</svg>${on?'<em>보는 중</em>':''}</span><b>${g.name}</b><small>${g.note}</small></button>`
       : `<button class="gift" disabled><span class="pic"><svg viewBox="-62 -66 124 100" aria-hidden="true"><rect x="-17" y="-24" width="34" height="26" rx="6" fill="#DFCBA4"/><rect x="-20" y="-31" width="40" height="11" rx="5" fill="#EADBBD"/><path d="M-4-31h8V2h-8z" fill="#FFF9EC"/><path d="M0-31c-17 0-16-15-7-13S0-31 0-31s-2-15 7-13S17-31 0-31z" fill="#FFF9EC"/></svg></span><b>아직 비밀이에요</b><small>${g.at}번째 발자취에서 만나요</small></button>`;
   }).join('');
 }

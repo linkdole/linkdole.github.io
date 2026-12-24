@@ -1,9 +1,10 @@
-// 파일을 고쳐 다시 올릴 때마다 아래 버전을 v3, v4 … 으로 올려 주세요.
+// 파일을 고쳐 다시 올릴 때마다 아래 버전을 v4, v5 … 으로 올려 주세요.
 const PREFIX = 'today-footprints-';
-const CACHE = PREFIX + 'v2';
+const CACHE = PREFIX + 'v3';
 const FILES = [
-  './', 'index.html', 'manifest.json',
+  './', 'index.html', 'manifest.json', 'assets/bg_trail.jpg',
   'assets/cats/black_idle.png', 'assets/cats/black_jump.png', 'assets/cats/black_yawn.png', 'assets/cats/black_sleep.png',
+  'assets/cats/black_walk1.png', 'assets/cats/black_walk2.png',
   'icons/icon-192.png', 'icons/icon-512.png',
   'fonts/jua-korean.woff2', 'fonts/jua-latin.woff2',
   'fonts/gowun-dodum-korean.woff2', 'fonts/gowun-dodum-latin.woff2'
