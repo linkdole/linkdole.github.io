@@ -1,5 +1,5 @@
 // 파일을 바꿔 올릴 때마다 숫자를 올려 주세요 (v1 → v2)
-const CACHE = 'yaong-flight-v1';
+const CACHE = 'yaong-flight-v2';
 const FILES = ['./', 'index.html', 'manifest.json',
   'assets/black.png', 'assets/tabby.png', 'assets/cheese.png', 'assets/white.png',
   'assets/icon-192.png', 'assets/icon-512.png',
