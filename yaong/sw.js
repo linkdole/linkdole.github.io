@@ -1,9 +1,9 @@
 // 파일을 바꿔 올릴 때마다 숫자를 올려 주세요 (v1 → v2)
-const CACHE = 'yaong-flight-v3';
+const CACHE = 'yaong-flight-v4';
 const FILES = ['./', 'index.html', 'manifest.json',
   'assets/black.png', 'assets/tabby.png', 'assets/cheese.png', 'assets/white.png',
   'assets/icon-192.png', 'assets/icon-512.png',
-  'fonts/Jua-Regular.woff2', 'fonts/GowunDodum-Regular.woff2', 'fonts/MPlusRounded-Num.woff2'];
+  'fonts/Jua-Regular.woff2', 'fonts/GowunDodum-Regular.woff2', 'fonts/MPlusRounded-Num2.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

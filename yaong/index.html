@@ -21,7 +21,7 @@
 <style>
 @font-face{font-family:Jua;src:url(fonts/Jua-Regular.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Gowun;src:url(fonts/GowunDodum-Regular.woff2) format("woff2");font-display:swap}
-@font-face{font-family:MNum;src:url(fonts/MPlusRounded-Num.woff2) format("woff2");font-display:swap}
+@font-face{font-family:MNum;src:url(fonts/MPlusRounded-Num2.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light;
   --bg:#fbf4e8;--paper:#fffdf8;--ink:#43352b;--sub:#7a6758;--line:#eadcc7;--shadow:0 10px 26px #8a65401f;
   --c:#2c3357;--on:#f8dc9c;--soft:#f3deb2;--stamp:#2c3357; /* 고양이 테마색: 자바스크립트가 바꿔 줌 */
@@ -179,14 +179,47 @@ h1,h2,h3,.j{font-family:Jua,Gowun,sans-serif}
 .tally div{overflow:hidden;font-size:14px;line-height:1.25}.tally b{display:block;font:400 18px/1.2 Jua,Gowun,sans-serif}
 #pass h2{font-size:20px;margin:24px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
 #pass h2 small{font:14px Gowun,sans-serif;color:var(--sub)}
-.page{border-radius:26px;padding:18px 14px;background:var(--paper) repeating-radial-gradient(circle at 50% 120%,#0000 0 9px,#f3e7d3 9px 10px);box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+.book{position:relative;container-type:inline-size;width:100%;aspect-ratio:1.45/2;perspective:1500px;transition:transform .7s cubic-bezier(.4,0,.2,1);cursor:pointer}
+.book.shut{transform:translateY(-25%)}
+.half{position:absolute;left:0;right:0;height:50%}.half.up{top:0}.half.dn{bottom:0}
+.leaf{position:absolute;left:0;right:0;bottom:0;height:50%;transform-origin:50% 0;transform-style:preserve-3d;z-index:3}
+.leaf>*{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}.leaf>:last-child{transform:rotateX(180deg)}
+.pg{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(80% 90% at 20% 10%,#fbe3dc,#fff0 70%),radial-gradient(80% 90% at 90% 90%,#dcebf5,#fff0 70%),#fffaf0;border-radius:0 0 5cqw 5cqw;box-shadow:0 8px 18px #7c593630;font-size:4cqw;line-height:1.35}
+.up .pg,.leaf>:last-child .pg{border-radius:5cqw 5cqw 0 0}
+.pg::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 100%,#0000 5.4cqw,#eadcc48c 5.5cqw 5.8cqw,#0000 5.900cqw) 0 0/12cqw 6cqw}
+.pg::after{content:"";position:absolute;left:0;right:0;top:0;height:9cqw;background:linear-gradient(#7c593630,#fff0);pointer-events:none}
+.up .pg::after,.leaf>:last-child .pg::after{top:auto;bottom:0;background:linear-gradient(#fff0,#7c593630)}
+.pg>*{position:absolute}
+.pg.cover{background:var(--c);color:var(--on);border-radius:5cqw;display:grid;place-content:center;justify-items:center;text-align:center;box-shadow:0 12px 26px #7c593650}
+.pg.cover::before{inset:3cqw;background:none;border:1.5px solid currentColor;border-radius:3.500cqw;opacity:.5}.pg.cover::after{display:none}
+.pg.cover>*{position:static}.pg.cover svg{width:22cqw;height:22cqw}
+.pg.cover b{font:400 9.500cqw/1.2 Jua,Gowun,sans-serif;margin-top:1cqw}.pg.cover span{font:4.200cqw/1.3 MNum,sans-serif;letter-spacing:.08em}
+.note{left:8cqw;right:8cqw;top:9cqw;padding:4cqw 5cqw;border:1.5px solid #7a6758;border-radius:4cqw;font-size:4.600cqw;line-height:1.55}
+.sign{left:8cqw;right:8cqw;bottom:9cqw;display:flex;align-items:flex-end;gap:5cqw;border-bottom:2px solid #7a6758;color:var(--stamp)}
+.sign small{font-size:4cqw;color:var(--sub);padding-bottom:2cqw}.sign svg{width:15cqw;height:15cqw;transform:rotate(-12deg);margin-bottom:-2cqw}
+.idh{left:6cqw;right:6cqw;top:5cqw;font:5.200cqw/1.2 Jua,Gowun,sans-serif;display:flex;justify-content:space-between;align-items:baseline}.idh span:last-child{font:3.600cqw MNum,sans-serif;color:var(--sub)}
+.face{left:6cqw;top:14cqw;width:29cqw;height:36cqw;border-radius:3cqw;background:var(--soft);overflow:hidden}
+.face img{position:absolute;height:58cqw;left:50%;top:3cqw;transform:translateX(-50%)}
+.idf{left:39cqw;right:5cqw;top:13.500cqw;display:grid;grid-template-columns:1fr 1fr;gap:2cqw 3cqw}.idf .w{grid-column:1/-1}
+.idf small{display:block;font-size:3.400cqw;color:var(--sub);line-height:1.2}.idf b{font:400 4.800cqw/1.25 Jua,Gowun,sans-serif;white-space:nowrap}
+.mrz{left:6cqw;right:0;bottom:3.500cqw;font:3.900cqw/1.4 MNum,monospace;letter-spacing:.12em;white-space:pre;color:#5f4d3f;overflow:hidden}
+.pgt{left:6cqw;top:4.500cqw;font:5.600cqw/1.2 Jua,Gowun,sans-serif;z-index:1}.pgt small{font:4cqw Gowun,sans-serif;color:var(--sub);margin-left:1.500cqw}
+.pg .land{left:0;bottom:0;width:100%;height:auto;aspect-ratio:300/120;opacity:.2}
+.vac{inset:0;display:grid;place-content:center;text-align:center;color:var(--sub);font-size:4.600cqw;padding:0 8cqw}
+.visa{color:var(--ks);mix-blend-mode:multiply}.visa svg{display:block;width:100%}
+.visa.wait{visibility:hidden}.visa.hit{animation:hit .42s cubic-bezier(.3,1.5,.5,1)}
+@keyframes hit{from{scale:2.300;opacity:0}60%{scale:.94;opacity:1}}
+.book.shake{animation:shk .28s .1s}@keyframes shk{25%{transform:translateY(5px)}60%{transform:translateY(-2px)}}
+.turn{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:14px 0 22px}
+.turn span{font:15px Gowun,sans-serif;color:var(--sub);white-space:nowrap}.turn .ghost{min-height:46px;padding:0 10px;font-size:16px}.turn .ghost:disabled{opacity:.35}
+.said{text-align:center;font:21px/1.35 Jua,Gowun,sans-serif;min-height:58px;margin:18px 0 0}.said small{display:block;font:15px/1.4 Gowun,sans-serif;color:var(--sub)}
 .mini{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--paper);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:12px;padding-right:16px;min-height:84px}
 .mini i{align-self:stretch;background:var(--kf);position:relative;overflow:hidden}
 .mini i img{position:absolute;height:104px;width:auto;left:50%;top:6px;transform:translateX(-50%)}
 .mini b{display:flex;align-items:center;gap:6px;font:400 20px/1.2 MNum,Jua,sans-serif}.mini b svg{width:20px;height:20px;color:var(--ks)}
 .mini small{font-size:14px;color:var(--sub);display:block}
 .mini .j{font-size:18px}
-.empty{text-align:center;padding:30px 10px 0}
+.empty{text-align:center;padding:4px 10px 0}
 .empty img{height:210px;width:auto;opacity:.95}
 .empty h3{font-size:21px;line-height:1.4;margin:10px 0 20px}
 .more{width:100%}
@@ -237,13 +270,14 @@ dialog[open]{animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
 <!-- ③ 도착 -->
 <main class="view" id="arrive" hidden>
   <div class="scroll"><div class="in"><h2 id="arrH"></h2><p id="arrP"></p><div id="arrT"></div></div></div>
-  <div class="foot"><button class="cta" id="save">여권에 저장하고 홈으로</button></div>
+  <div class="foot"><button class="cta" id="save">여권에 도장 찍기</button></div>
 </main>
 
 <!-- ④ 내 여권 -->
 <main class="view" id="pass" hidden>
   <header class="top"><button class="back" id="back" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>내 여권</h1></header>
   <div class="scroll" id="passBody"></div>
+  <div class="foot" id="passFoot" hidden><button class="cta" id="passHome">홈으로</button></div>
 </main>
 
 <dialog id="ask"><div class="box"><img id="askCat" alt=""><h2>여기서 비행을 멈출까요?</h2><p>지금 내리면 탑승권은 남지 않아요.</p>
@@ -262,24 +296,24 @@ const CAT_IMAGES = {
   white:  'assets/white.png',
 };
 
-const VERSION = 'v3';
+const VERSION = 'v4';
 
 // c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
-  black:  {name:'까망이', say:'조용히 집중하기 좋은 시간이네요.',           c:'#2c3357', on:'#f8dc9c', soft:'#f3deb2', stamp:'#2c3357'},
-  tabby:  {name:'회색이', say:'창밖 구경은 제가 맡을게요. 편히 보세요!',     c:'#7b5a42', on:'#fdf0dc', soft:'#e8d6be', stamp:'#7b5a42'},
-  cheese: {name:'뚱이',   say:'천천히, 쉬엄쉬엄 가도 괜찮아요.',             c:'#f2b63d', on:'#47300f', soft:'#fdeabb', stamp:'#b8740c'},
-  white:  {name:'하양이', say:'오늘 목적지까지 함께 집중해 볼까요?',         c:'#38739f', on:'#ffffff', soft:'#cbe4f3', stamp:'#38739f'},
+  black:  {name:'까망이', en:'KKAMANGI', hobby:'밤하늘 보기', say:'조용히 집중하기 좋은 시간이네요.',           c:'#2c3357', on:'#f8dc9c', soft:'#f3deb2', stamp:'#2c3357'},
+  tabby:  {name:'회색이', en:'HOESAEGI', hobby:'창밖 구경', say:'창밖 구경은 제가 맡을게요. 편히 보세요!',     c:'#7b5a42', on:'#fdf0dc', soft:'#e8d6be', stamp:'#7b5a42'},
+  cheese: {name:'뚱이', en:'TTUNGI', hobby:'천천히 가기',   say:'천천히, 쉬엄쉬엄 가도 괜찮아요.',             c:'#f2b63d', on:'#47300f', soft:'#fdeabb', stamp:'#b8740c'},
+  white:  {name:'하양이', en:'HAYANGI', hobby:'구름 세기', say:'오늘 목적지까지 함께 집중해 볼까요?',         c:'#38739f', on:'#ffffff', soft:'#cbe4f3', stamp:'#38739f'},
 };
 
 // from: 출발 도시, min: 추천 시간(분), sky: 창밖 그라데이션, land: 풍경색 [먼 곳, 가까운 곳]
 const CITIES = {
-  JEJ: {name:'제주',   from:'SEL', min:15, sky:'linear-gradient(#5fa9de,#a9d6f0 55%,#fdf1d3)', land:['#7fa7b8','#5c8a72'], orb:['18%','66%',44,'#fff6d6','#fff3c099']},
-  SEL: {name:'서울',   from:'JEJ', min:25, sky:'linear-gradient(#6f86b8,#f0a583 52%,#ffd9a0)', land:['#b77e78','#7d5563'], orb:['44%','22%',52,'#fff0cf','#ffd48a99']},
-  FUK: {name:'후쿠오카',from:'JEJ', min:25, sky:'linear-gradient(#a8c8ec,#f8cfd8 55%,#fff0e2)', land:['#d8a5b2','#a8788e'], orb:['20%','20%',42,'#fffaf0','#ffffff99']},
-  TYO: {name:'도쿄',   from:'SEL', min:45, night:1, sky:'linear-gradient(#37406f,#8a6a9e 50%,#f2a48e)', land:['#6d5a88','#40375f'], orb:['16%','64%',34,'#fff3d2','#ffe9b055']},
-  CDG: {name:'파리',   from:'SEL', min:60, sky:'linear-gradient(#8e9ccf,#d9b3cf 48%,#fbd9b0)', land:['#b08fae','#775f86'], orb:['40%','68%',46,'#fff2d8','#ffe0a899']},
-  JFK: {name:'뉴욕',   from:'SEL', min:90, night:1, sky:'linear-gradient(#141c40,#2d3a6e 55%,#6c6496)', land:['#3b4374','#1b2347'], orb:['16%','22%',38,'#fff6dc','#fff0c044']},
+  JEJ: {name:'제주', en:'JEJU',   from:'SEL', min:15, sky:'linear-gradient(#5fa9de,#a9d6f0 55%,#fdf1d3)', land:['#7fa7b8','#5c8a72'], orb:['18%','66%',44,'#fff6d6','#fff3c099']},
+  SEL: {name:'서울', en:'SEOUL',   from:'JEJ', min:25, sky:'linear-gradient(#6f86b8,#f0a583 52%,#ffd9a0)', land:['#b77e78','#7d5563'], orb:['44%','22%',52,'#fff0cf','#ffd48a99']},
+  FUK: {name:'후쿠오카', en:'FUKUOKA',from:'JEJ', min:25, sky:'linear-gradient(#a8c8ec,#f8cfd8 55%,#fff0e2)', land:['#d8a5b2','#a8788e'], orb:['20%','20%',42,'#fffaf0','#ffffff99']},
+  TYO: {name:'도쿄', en:'TOKYO',   from:'SEL', min:45, night:1, sky:'linear-gradient(#37406f,#8a6a9e 50%,#f2a48e)', land:['#6d5a88','#40375f'], orb:['16%','64%',34,'#fff3d2','#ffe9b055']},
+  CDG: {name:'파리', en:'PARIS',   from:'SEL', min:60, sky:'linear-gradient(#8e9ccf,#d9b3cf 48%,#fbd9b0)', land:['#b08fae','#775f86'], orb:['40%','68%',46,'#fff2d8','#ffe0a899']},
+  JFK: {name:'뉴욕', en:'NEW YORK',   from:'SEL', min:90, night:1, sky:'linear-gradient(#141c40,#2d3a6e 55%,#6c6496)', land:['#3b4374','#1b2347'], orb:['16%','22%',38,'#fff6dc','#fff0c044']},
 };
 
 const TIMES = [15, 25, 45, 60, 90];
@@ -347,6 +381,19 @@ function stampSVG(r){
   <ellipse cx="42" cy="55" rx="6" ry="8" transform="rotate(-24 42 55)"/><ellipse cx="53" cy="43" rx="6.300" ry="8.600" transform="rotate(-7 53 43)"/><ellipse cx="68" cy="43" rx="6.300" ry="8.600" transform="rotate(7 68 43)"/><ellipse cx="79" cy="55" rx="6" ry="8" transform="rotate(24 79 55)"/>
   <path d="M60.500 56c8 0 11 8 15.500 13.500 5 6 1 14-6.500 13-4-.6-6-1.500-9-1.500s-5 .9-9 1.500c-7.500 1-11.500-7-6.500-13C49.500 64 52.500 56 60.500 56Z"/></g></svg>`;
 }
+
+const PAW = '<svg viewBox="28 28 65 58" aria-hidden="true"><g fill="currentColor"><ellipse cx="42" cy="55" rx="6" ry="8" transform="rotate(-24 42 55)"/><ellipse cx="53" cy="43" rx="6.3" ry="8.6" transform="rotate(-7 53 43)"/><ellipse cx="68" cy="43" rx="6.3" ry="8.6" transform="rotate(7 68 43)"/><ellipse cx="79" cy="55" rx="6" ry="8" transform="rotate(24 79 55)"/><path d="M60.5 56c8 0 11 8 15.5 13.5 5 6 1 14-6.5 13-4-.6-6-1.5-9-1.5s-5 .9-9 1.5c-7.500 1-11.500-7-6.500-13C49.500 64 52.500 56 60.500 56Z"/></g></svg>';
+// 도시마다 다른 모양의 입국 도장 [바깥선, 안쪽선]
+const SHAPE = {
+  JEJ:['M80 4C130 4 156 28 156 57S130 110 80 110 4 86 4 57 30 4 80 4Z','M80 10C126 10 149 32 149 57S126 104 80 104 11 82 11 57 34 10 80 10Z'],
+  SEL:['M16 5H144Q155 5 155 16V98Q155 109 144 109H16Q5 109 5 98V16Q5 5 16 5Z','M18 11H142Q149 11 149 18V96Q149 103 142 103H18Q11 103 11 96V18Q11 11 18 11Z'],
+  FUK:['M34 5H126L156 57 126 109H34L4 57Z','M38 12H122L148 57 122 102H38L12 57Z'],
+  TYO:['M5 5H155V109H5Z','M10 10H150V104H10Z'],
+  CDG:['M26 5H134Q134 26 155 26V88Q134 88 134 109H26Q26 88 5 88V26Q26 26 26 5Z','M32 11H128Q130 29 149 32V82Q130 85 128 103H32Q30 85 11 82V32Q30 29 32 11Z'],
+  JFK:['M28 5H132L155 28V86L132 109H28L5 86V28Z','M31 12H129L148 31V83L129 102H31L12 83V31Z'],
+};
+const visaSVG = r => `<svg viewBox="0 0 160 114" role="img" aria-label="${CITIES[r.city].name} 도착 도장 ${ymd(r.end)}"><g fill="none" stroke="currentColor"><path d="${SHAPE[r.city][0]}" stroke-width="3.5"/><path d="${SHAPE[r.city][1]}" stroke-width="1.3"/></g>
+  <g fill="currentColor" text-anchor="middle" font-family="MNum,sans-serif"><text x="80" y="33" font-size="17">${CITIES[r.city].en}</text><path d="M20 41H140V42.500H20ZM20 65H140V66.500H20Z"/><text x="80" y="60" font-size="18">${ymd(r.end)}</text><text x="100" y="87" font-size="15" font-family="Jua,sans-serif">${CATS[r.cat].name}</text></g><g transform="translate(45 69) scale(.42)">${PAW.replace('<svg','<svg width="65" height="58"')}</g></svg>`;
 
 /* ═══════════ 저장 ═══════════ */
 const KEY = 'yaong-flight', RUN = 'yaong-flight-run';
@@ -425,6 +472,14 @@ function playBed(){
   f.type = 'lowpass'; f.frequency.value = pick.sound==='cabin' ? 620 : 3800;
   g.gain.value = 0; g.gain.setTargetAtTime(pick.sound==='cabin' ? .5 : .2, AC.currentTime, .6);
   s.connect(f).connect(g).connect(AC.destination); s.start(); bed = {s,g};
+}
+function thud(){ // 도장 '쾅'
+  if (!AC || AC.state !== 'running') return;
+  const t = AC.currentTime + .02, o = AC.createOscillator(), g = AC.createGain(), n = AC.createBufferSource(), b = AC.createBuffer(1, 3000, AC.sampleRate), d = b.getChannelData(0), k = AC.createGain();
+  for (let i=0;i<3000;i++) d[i] = (Math.random()*2-1)*Math.exp(-i/420);
+  o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(55,t+.14);
+  g.gain.setValueAtTime(.6,t); g.gain.exponentialRampToValueAtTime(.001,t+.24); k.gain.value = .25; n.buffer = b;
+  o.connect(g).connect(AC.destination); n.connect(k).connect(AC.destination); o.start(t); o.stop(t+.3); n.start(t);
 }
 async function chime(){
   if (!audio()) return; try { await AC.resume() } catch { return }
@@ -547,39 +602,101 @@ function land_(){
   if (!test && !DB.logs.some(l => l.start === r.start)){ DB.logs.unshift(r); persist() }
   endRun(); theme(r.cat);
   $('arrH').textContent = `${CITIES[r.city].name}에 도착했어요`;
-  $('arrP').textContent = test ? '10초 시험 비행이라 여권에는 남지 않아요.' : `${CATS[r.cat].name}와 ${r.min}분 동안 집중했어요.`;
-  $('save').textContent = test ? '홈으로' : '여권에 저장하고 홈으로';
+  $('arrP').textContent = test ? '10초 시험 비행이라 기록에는 남지 않아요.' : `${CATS[r.cat].name}와 ${r.min}분 동안 집중했어요.`;
+  $('save').textContent = '여권에 도장 찍기'; fresh = r; freshTest = test;
   $('arrT').innerHTML = ticketHTML(r, true);
   show('arrive'); chime();
 }
-$('save').onclick = () => goHome();
-function goHome(){ show('home'); drawHome() }
+let fresh = null, freshTest = false; // 방금 도착해서 도장을 기다리는 비행
+$('save').onclick = () => { audio(); stampIn() };
+function goHome(){ bookRun++; fresh = null; show('home'); drawHome() }
 
 /* ═══════════ ④ 여권 ═══════════ */
-let nStamp = 9, nTick = 10;
+/* 여권책: 표지 → 안내/고양이 정보 → 도시마다 한 장(처음 간 순서대로) */
+let nTick = 10, spread = 0, bookRun = 0, flipping = false, BP = [];
+const book = () => $('book');
+function buildBook(){
+  const L = [...(fresh && freshTest ? [fresh] : []), ...DB.logs].reverse(), k = CATS[pick.cat], order = [...new Set(L.map(r => r.city))];
+  const mine = L.filter(r => r.cat === pick.cat), pg = (h,c='') => `<div class="pg ${c}">${h}</div>`;
+  const cityPage = c => {
+    const R = L.filter(r => r.city === c), S = R.slice(-6), n = S.length;
+    const at = n===1 ? [[24,20,52]] : n===2 ? [[4,20,45],[51,25,45]] : [[3,15,32],[34,17,32],[65,14,32],[4,39,32],[35,42,32],[65,39,32]];
+    return pg(`${land(c)}<div class="pgt">${CITIES[c].name}<small>${R.length}번 도착</small></div>` + S.map((r,i) => `<div class="visa${r===fresh?' wait':''}" style="--ks:${CATS[r.cat].stamp};left:${at[i][0]}cqw;top:${at[i][1]}cqw;width:${at[i][2]}cqw;rotate:${(r.start/1000|0)%19-9}deg">${visaSVG(r)}</div>`).join(''));
+  };
+  const blank = first => pg(`<div class="vac">${first ? (order.length ? '다음 도시의 도장이<br>찍힐 자리예요' : '첫 비행을 완료하고<br>고양이 도장을 모아보세요') : ''}</div>`);
+  BP = [
+    pg(`${PAW}<b>야옹 여권</b><span>YAONG PASSPORT</span>`,'cover'),
+    pg(`<div class="note">이 여권은 고양이가 곁에 있는 동안<br>모든 하늘에서 쓸 수 있습니다.<br>진짜 공항에서는 간식만 받습니다.</div><div class="sign"><small>고양이 서명</small>${PAW}</div>`),
+    pg(`<div class="idh"><span>야옹 여권</span><span>YAONG AIR</span></div><div class="face"><img src="${CAT_IMAGES[pick.cat]}" alt="${k.name}"></div>
+      <div class="idf"><div><small>이름</small><b>${k.name}</b></div><div><small>국적</small><b>구름나라</b></div><div><small>취미</small><b>${k.hobby}</b></div><div><small>함께한 비행</small><b>${mine.length}번</b></div><div class="w"><small>첫 비행</small><b>${mine.length ? ymd(mine[0].end) : '아직 준비 중'}</b></div></div>
+      <div class="mrz">YAONG<<${k.en.padEnd(24,'<')}\n${'MEOW<<FLY<WITH<ME'.padEnd(31,'<')}</div>`.replace(/(<div class="mrz">)([\s\S]*)(<\/div>)$/, (_,a,t,z) => a+t.replace(/</g,'&lt;')+z)),
+    ...order.map(cityPage),
+  ];
+  BP.push(blank(true)); if (BP.length % 2 === 0) BP.push(blank(false));
+  return order;
+}
+const up = s => s > 0 ? BP[2*s-1] : '', dn = s => BP[2*s] || '', lastSpread = () => (BP.length-1)/2;
+function setSpread(s){
+  spread = s; book().classList.toggle('shut', s === 0);
+  book().innerHTML = `<div class="half up">${up(s)}</div><div class="half dn">${dn(s)}</div>`;
+  if ($('pgno')){ $('pgno').textContent = s ? `${s} / ${lastSpread()} 장` : '눌러서 펼치기'; $('prevP').disabled = s === 0; $('nextP').disabled = s >= lastSpread() }
+}
+async function flip(t){ // 한 장 넘기기 (위아래로 펼쳐지는 여권)
+  t = Math.max(0, Math.min(lastSpread(), t)); if (flipping || t === spread) return;
+  const fwd = t > spread, lo = Math.min(t,spread), hi = Math.max(t,spread), my = bookRun; flipping = true;
+  book().classList.toggle('shut', t === 0);
+  book().innerHTML = `<div class="half up">${up(lo)}</div><div class="half dn">${dn(hi)}</div><div class="leaf"><div>${dn(lo)}</div><div>${up(hi)}</div></div>`;
+  const a = book().querySelector('.leaf').animate([{transform:`rotateX(${fwd?0:180}deg)`},{transform:`rotateX(${fwd?180:0}deg)`}], {duration:CALM.matches ? 1 : 750, easing:'cubic-bezier(.45,.05,.3,1)', fill:'forwards'});
+  await a.finished.catch(()=>{}); flipping = false;
+  if (my === bookRun && book()) setSpread(t);
+}
+const wait = ms => new Promise(f => setTimeout(f, ms));
+async function stampIn(){ // 도착 → 여권이 열리고 → 그 도시 장으로 넘어가 → 도장
+  const my = ++bookRun, r = fresh; flipping = false; theme(pick.cat);
+  const page = 3 + buildBook().indexOf(r.city), target = Math.ceil(page/2), ok = () => my === bookRun;
+  $('passBody').innerHTML = `<section class="book" id="book"></section><p class="said" id="said" aria-live="polite">여권을 펼치고 있어요</p>`;
+  $('passFoot').hidden = false; show('pass'); $('passBody').scrollTop = 0; setSpread(0);
+  await wait(650); if (!ok()) return; await flip(1);
+  await wait(550); if (!ok()) return; await flip(target);
+  await wait(450); if (!ok()) return;
+  const v = book().querySelector('.visa.wait'); v.classList.replace('wait','hit'); book().classList.add('shake'); thud(); navigator.vibrate?.(40);
+  const n = [...DB.logs, ...(freshTest ? [r] : [])].filter(x => x.city === r.city).length;
+  $('said').innerHTML = `${CITIES[r.city].name} 도장을 찍었어요<small>${freshTest ? '시험 비행 도장은 저장되지 않아요' : n === 1 ? '처음 온 도시라 새 장이 생겼어요' : `${CITIES[r.city].name}에 ${n}번째 왔어요`}</small>`;
+  fresh = null;
+}
+$('passHome').onclick = () => leavePass();
+let sx = null;
+$('passBody').addEventListener('pointerdown', e => sx = e.target.closest('.book') ? e.clientX : null);
+$('passBody').addEventListener('pointerup', e => {
+  if (sx === null || !$('passFoot').hidden || !e.target.closest('.book')) return;
+  const d = e.clientX - sx; sx = null;
+  if (Math.abs(d) > 30) return flip(spread + (d < 0 ? 1 : -1));
+  const b = book().getBoundingClientRect(); flip(spread + (spread && e.clientY < b.top + b.height/2 ? -1 : 1)); // 아래 장을 누르면 다음, 위 장을 누르면 이전
+});
 function drawPass(){
-  const L = DB.logs, body = $('passBody');
-  if (!L.length){ body.innerHTML = `<div class="empty"><img src="${CAT_IMAGES[pick.cat]}" alt=""><h3>첫 비행을 완료하고<br>고양이 도장을 모아보세요</h3><button class="cta" data-a="home">첫 비행 떠나기</button></div>`; return }
-  const sum = L.reduce((a,r) => a+r.min, 0), cities = new Set(L.map(r => r.city)).size;
-  body.innerHTML = `<section class="total"><p>지금까지 집중한 시간</p><p class="big">${dur(sum)}</p><div class="tally">${Object.entries(CATS).map(([k,c]) => { const n = L.filter(r => r.cat===k).length; return `<div>${c.name}<b>${n}번</b><img class="${n?'':'z'}" src="${CAT_IMAGES[k]}" alt="" style="margin-bottom:-22px"></div>` }).join('')}</div></section>
-  <h2>도장 <small>도시 ${Object.keys(CITIES).length}곳 중 ${cities}곳 방문</small></h2>
-  <section class="page">${L.slice(0,nStamp).map(r => `<div style="--ks:${CATS[r.cat].stamp};transform:rotate(${r.start/1000%25-12|0}deg)">${stampSVG(r)}</div>`).join('')}</section>
-  ${L.length>nStamp ? '<button class="ghost more" data-a="stamps" style="margin-top:12px">도장 더 보기</button>' : ''}
+  const L = DB.logs, body = $('passBody'), sum = L.reduce((a,r) => a+r.min, 0), keep = spread;
+  $('passFoot').hidden = true; buildBook();
+  body.innerHTML = `<section class="book" id="book" aria-label="야옹 여권"></section>
+  <div class="turn"><button class="ghost" id="prevP" data-a="prev">이전 장</button><span id="pgno"></span><button class="ghost" id="nextP" data-a="next">다음 장</button></div>
+  ${L.length ? `<section class="total"><p>지금까지 집중한 시간</p><p class="big">${dur(sum)}</p><div class="tally">${Object.entries(CATS).map(([k,c]) => { const n = L.filter(r => r.cat===k).length; return `<div>${c.name}<b>${n}번</b><img class="${n?'':'z'}" src="${CAT_IMAGES[k]}" alt="" style="margin-bottom:-22px"></div>` }).join('')}</div></section>
   <h2>지난 탑승권 <small>${L.length}장</small></h2>
   ${L.slice(0,nTick).map((r,i) => `<button class="mini" data-i="${i}" style="--kf:${CATS[r.cat].soft};--ks:${CATS[r.cat].stamp}"><i><img src="${CAT_IMAGES[r.cat]}" alt="${CATS[r.cat].name}"></i><span><b>${r.from}${PLANE}${r.city}</b><small>${ymd(r.end)} ${hm(r.start)} 출발</small></span><span class="j">${r.min}분</span></button>`).join('')}
-  ${L.length>nTick ? '<button class="ghost more" data-a="tickets">탑승권 더 보기</button>' : ''}`;
+  ${L.length>nTick ? '<button class="ghost more" data-a="tickets">탑승권 더 보기</button>' : ''}` : `<div class="empty"><h3>첫 비행을 완료하고<br>고양이 도장을 모아보세요</h3><button class="cta" data-a="home">첫 비행 떠나기</button></div>`}`;
+  setSpread(Math.min(keep, lastSpread()));
 }
 $('passBody').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.i){ $('viewT').innerHTML = ticketHTML(DB.logs[b.dataset.i]); $('view').showModal(); return }
   if (b.dataset.a==='home') return leavePass();
-  if (b.dataset.a==='stamps') nStamp += 30; else nTick += 30;
+  if (b.dataset.a==='prev') return flip(spread-1);
+  if (b.dataset.a==='next') return flip(spread+1);
+  nTick += 30;
   drawPass();
 };
 $('viewX').onclick = () => $('view').close();
 for (const d of ['ask','view']) $(d).addEventListener('click', e => { if (e.target === $(d)) $(d).close() });
 // 휴대폰 '뒤로' 버튼으로도 여권에서 홈으로 돌아가도록 주소의 # 사용
-const openPass = () => { nStamp = 9; nTick = 10; theme(pick.cat); drawPass(); show('pass'); $('passBody').scrollTop = 0 };
+const openPass = () => { bookRun++; flipping = false; fresh = null; spread = 0; nTick = 10; theme(pick.cat); drawPass(); show('pass'); $('passBody').scrollTop = 0 };
 const leavePass = () => { if (location.hash === '#passport') location.hash = ''; goHome() };
 $('toPass').onclick = () => { openPass(); if (location.hash !== '#passport') location.hash = 'passport' };
 $('back').onclick = leavePass;
