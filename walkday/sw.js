@@ -1,6 +1,6 @@
-// 파일을 고쳐 다시 올릴 때마다 아래 버전을 v9, v10 … 으로 올려 주세요.
+// 파일을 고쳐 다시 올릴 때마다 아래 버전을 v10, v11 … 으로 올려 주세요.
 const PREFIX = 'today-footprints-';
-const CACHE = PREFIX + 'v8';
+const CACHE = PREFIX + 'v9';
 const FILES = [
   './', 'index.html', 'manifest.json', 'assets/bg_trail.jpg',
   'assets/cats/black_idle.png', 'assets/cats/black_jump.png', 'assets/cats/black_yawn.png', 'assets/cats/black_sleep.png',

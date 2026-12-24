@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>오늘의 발자취</title>
-<meta name="claude:search" content="숫자 없는 가벼운 산책 기록 앱. 버튼을 누르고 기분과 짧은 메모를 남기면 고른 고양이가 산책길을 한 칸 걸어가 폴짝 뛰고 발바닥 도장이 찍힌다. 월별 발자취 달력과 노을·꽃길·별밤 같은 풍경 선물이 있다. 만보기 대신 쓰는 산책 일기, 산책 도장판.">
+<meta name="claude:search" content="걸은 날마다 도장 하나를 찍는 산책 기록 앱. 버튼을 누르고 기분과 짧은 메모를 남기면 고른 고양이가 산책길을 한 칸 걸어가 폴짝 뛰고 발바닥 도장이 찍힌다. 월별 발자취 달력과 노을·꽃길·별밤 같은 풍경 선물이 있다. 만보기 대신 쓰는 산책 일기, 산책 도장판.">
 <script>
 /* ============================================================
    여기만 바꾸면 됩니다 — 캐릭터와 앱 기본 설정
    ============================================================ */
-const APP_VERSION      = 'v8';   // 그림을 바꾸면 이 숫자도 올리세요. 새 그림이 바로 보입니다.
+const APP_VERSION      = 'v9';   // 그림을 바꾸면 이 숫자도 올리세요. 새 그림이 바로 보입니다.
 
 // 고양이 그림: 같은 이름으로 파일을 바꿔 넣으면 그대로 바뀝니다. 없는 동작은 앱이 알아서 idle 그림으로 대신합니다.
 // 권장 규격: 배경 투명 PNG, 680×760, 발바닥이 아래에서 16px, 두 발의 가운데가 그림 가로 한가운데
@@ -38,11 +38,11 @@ const REST_AFTER  = 10000;                // 이만큼 가만히 있으면 하�
 const STORAGE_KEY      = 'today-footprints-v1';
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="숫자 없는 가벼운 산책 기록">
+<meta name="description" content="산책하고 돌아와서 한 번만 누르면 끝. 걸은 날마다 도장 하나">
 <meta name="theme-color" content="#BFD9F8">
 <meta property="og:type" content="website">
 <meta property="og:title" content="오늘의 발자취">
-<meta property="og:description" content="숫자 없는 가벼운 산책 기록">
+<meta property="og:description" content="산책하고 돌아와서 한 번만 누르면 끝. 걸은 날마다 도장 하나">
 <meta property="og:url" content="https://linkdole.github.io/walkday/">
 <meta property="og:image" content="https://linkdole.github.io/walkday/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -116,6 +116,7 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .below{position:relative;margin-top:-26px;background:var(--cream);border-radius:30px 30px 0 0;padding:22px 20px 12px}
 .walk{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:72px;border-radius:36px;background:var(--honey);box-shadow:0 6px 0 var(--honey-d);font:400 23px/1.2 var(--display);transition:transform .1s,box-shadow .1s}
 .walk:active{transform:translateY(5px);box-shadow:0 1px 0 var(--honey-d)}
+.hint{margin-top:16px;text-align:center;font-size:15px;color:var(--soft)}
 .walk.done{background:var(--oat);box-shadow:0 6px 0 var(--line);font-size:20px}
 .recent{margin-top:28px}.recent h2{font-size:18px}
 .trace{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 0;min-height:60px}
@@ -175,6 +176,13 @@ nav [aria-current]{color:var(--ink)}nav [aria-current] svg{background:var(--hone
 
 /* 기록 시트 */
 dialog{border:0;padding:24px 20px calc(20px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:430px;max-height:92dvh;overflow:auto;background:var(--cream);color:var(--ink);border-radius:32px 32px 0 0}
+.how{list-style:none;margin:16px 0 22px;padding:0;display:grid;gap:10px}
+.how li{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;background:var(--milk);border-radius:24px;padding:10px 16px 10px 10px}
+.how .bg{position:relative;height:96px;border-radius:18px;overflow:hidden;display:grid;place-items:center}
+.how .bg img{position:absolute;height:92px;bottom:2px;left:50%;translate:-50% 0}
+.how .key{background:var(--honey);box-shadow:0 4px 0 var(--honey-d);border-radius:24px;width:84px;height:46px;display:grid;place-items:center}
+.how .press{background:#FFF4DA}
+.how b{display:block;font:400 18px/1.3 var(--display)}.how span{font-size:14.500px;line-height:1.45;color:var(--soft)}
 dialog::backdrop{background:rgba(67,53,61,.42)}
 dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{transform:translateY(60%)}}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}.top h2{font-size:23px}
@@ -205,11 +213,12 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
         <svg id="world" aria-hidden="true"></svg>
         <i class="shade" id="shade"></i>
         <button class="cat" id="cat"><span class="in" id="poses"></span><span class="zz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span></button>
-        <header><h1>오늘의 발자취</h1><p>숫자 없는 가벼운 산책 기록</p></header>
+        <header><h1>오늘의 발자취</h1><p>걸은 날마다 도장 하나</p></header>
         <p class="bubble" id="bubble" role="status"></p>
       </div>
       <div class="below">
         <button class="walk" id="walk"></button>
+        <p class="hint" id="hint"></p>
         <div class="recent"><h2>최근 발자취</h2><div id="recent"></div></div>
       </div>
     </section>
@@ -234,7 +243,9 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
       <p class="quiet">천천히 걷다 보면 하나씩 열려요. 열린 선물을 누르면 산책길 풍경이 바뀌어요.</p>
       <div class="gifts" id="gifts"></div>
       <div class="keep">
-        <h2>기록 보관</h2>
+        <h2>사용 방법</h2>
+        <button class="text" id="showGuide">안내 다시 보기</button>
+        <h2 style="margin-top:18px">기록 보관</h2>
         <p class="quiet">기록은 이 기기에만 저장돼요. 홈 화면에 추가해서 쓰면 더 오래 안전하게 남고, 휴대폰을 바꿀 때는 아래에서 옮길 수 있어요.</p>
         <div class="row"><button class="text" id="copy">기록 복사하기</button><button class="text" id="paste">기록 불러오기</button></div>
         <div id="box" hidden><label for="code" class="quiet" id="codeLabel"></label><textarea id="code" spellcheck="false"></textarea><button class="text" id="load">이 기록 합치기</button></div>
@@ -249,6 +260,16 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
     <button data-tab="album"><svg viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h18v10H4zM2.500 7h21v4h-21zM13 7v14M13 7C8 7 7 2 10 2s3 5 3 5 0-5 3-5 2 5-3 5"/></svg>선물</button>
   </nav>
 </div>
+
+<dialog id="guide" aria-labelledby="gtitle">
+  <h2 id="gtitle">이렇게 쓰면 돼요</h2>
+  <ol class="how">
+    <li><div class="bg"><img id="how1" alt=""></div><div><b>1. 산책하고 와요</b><span>걷는 동안 앱은 꺼 두어도 돼요. 걸음 수는 재지 않아요.</span></div></li>
+    <li><div class="bg press" style="background-image:none"><div class="key" id="how2"></div></div><div><b>2. 돌아와서 한 번 눌러요</b><span>노란 버튼을 누르고 저장하면 오늘은 끝이에요.</span></div></li>
+    <li><div class="bg"><img id="how3" alt=""></div><div><b>3. 고양이가 한 칸 가요</b><span>달력에 도장이 찍히고, 가끔 풍경 선물도 열려요.</span></div></li>
+  </ol>
+  <button class="walk" id="gok">알겠어요</button>
+</dialog>
 
 <dialog id="sheet" aria-labelledby="stitle">
   <form id="form">
@@ -417,7 +438,7 @@ function wake() {
   restTimer = setTimeout(rest, REST_AFTER);
 }
 function rest() {
-  if (hopping || tab !== 'home' || sheet.open || document.hidden) { restTimer = setTimeout(rest, REST_AFTER); return; }
+  if (hopping || tab !== 'home' || sheet.open || $('guide').open || document.hidden) { restTimer = setTimeout(rest, REST_AFTER); return; }
   show('yawn', true);
   restTimer = setTimeout(() => {
     const nap = Math.random() < .6; show(nap ? 'sleep' : 'idle', true);
@@ -492,6 +513,7 @@ function greet() {
 function home() {
   const done = !!state.records[today()], w = $('walk');
   w.classList.toggle('done', done);
+  $('hint').textContent = done ? '오늘은 이걸로 끝이에요. 내일 또 만나요.' : '산책하고 돌아와서 한 번만 눌러 주세요.';
   w.innerHTML = done ? '오늘 발자취 다시 보기' : '오늘 조금 걸었어요' + PAW_ICON;
   const l = days().reverse().slice(0, 3);
   $('recent').innerHTML = l.length ? l.map(k => { const r = state.records[k]; return `<button class="trace" data-k="${k}">${paw(r.mood,42)}<span><b>${esc(r.memo || moodOf(r.mood).name)}</b><small>${near(k)}${r.memo ? ', ' + moodOf(r.mood).name : ''}</small></span></button>`; }).join('')
@@ -619,6 +641,15 @@ $('load').onclick = () => {
 $('ver').textContent = APP_VERSION;
 loadCat();
 go('home'); greet(); wake();
+/* 처음 온 사람에게만 한 번 보여 주는 안내 */
+const guide = $('guide'), GUIDE_KEY = STORAGE_KEY + '-guide';
+const showGuide = () => { $('how1').src = CAT_SPRITES[state.cat].walk2; $('how2').innerHTML = PAW_ICON; $('how3').src = CAT_SPRITES[state.cat].jump; guide.showModal(); $('gok').focus(); };
+guide.addEventListener('close', () => { try { localStorage.setItem(GUIDE_KEY, '1'); } catch {} });
+$('gok').onclick = () => guide.close();
+guide.onclick = e => { if (e.target === guide) guide.close(); };
+$('showGuide').onclick = showGuide;
+let guided = false; try { guided = !!localStorage.getItem(GUIDE_KEY); } catch {}
+if (!guided && !steps()) showGuide();
 new ResizeObserver(() => { if (tab === 'home' && !hopping) { paint(); place(); } }).observe($('scene'));
 let seen = today();
 document.addEventListener('visibilitychange', () => {   // 자정이 지나 다시 열면 새 하루로
