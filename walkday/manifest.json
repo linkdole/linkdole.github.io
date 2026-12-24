@@ -2,7 +2,7 @@
   "id": "./",
   "name": "오늘의 발자취",
   "short_name": "오늘의 발자취",
-  "description": "산책하고 돌아와서 한 번만 누르면 끝. 걸은 날마다 도장 하나",
+  "description": "시작하고, 걷고, 마치면 끝. 걸은 날마다 도장 하나",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>오늘의 발자취</title>
-<meta name="claude:search" content="걸은 날마다 도장 하나를 찍는 산책 기록 앱. 버튼을 누르고 기분과 짧은 메모를 남기면 고른 고양이가 산책길을 한 칸 걸어가 폴짝 뛰고 발바닥 도장이 찍힌다. 월별 발자취 달력과 노을·꽃길·별밤 같은 풍경 선물이 있다. 만보기 대신 쓰는 산책 일기, 산책 도장판.">
+<meta name="claude:search" content="걸은 날마다 도장 하나를 찍는 산책 기록 앱. 산책 시작하기를 누르고 다녀와서 마치기를 누른 뒤 기분과 짧은 메모를 남기면 고른 고양이가 산책길을 한 칸 걸어가 폴짝 뛰고 발바닥 도장이 찍힌다. 월별 발자취 달력과 노을·꽃길·별밤 같은 풍경 선물이 있다. 만보기 대신 쓰는 산책 일기, 산책 도장판.">
 <script>
 /* ============================================================
    여기만 바꾸면 됩니다 — 캐릭터와 앱 기본 설정
    ============================================================ */
-const APP_VERSION      = 'v10';   // 그림을 바꾸면 이 숫자도 올리세요. 새 그림이 바로 보입니다.
+const APP_VERSION      = 'v11';   // 그림을 바꾸면 이 숫자도 올리세요. 새 그림이 바로 보입니다.
 
 // 고양이 그림: 같은 이름으로 파일을 바꿔 넣으면 그대로 바뀝니다. 없는 동작은 앱이 알아서 idle 그림으로 대신합니다.
 // 권장 규격: 배경 투명 PNG, 680×760, 발바닥이 아래에서 16px, 두 발의 가운데가 그림 가로 한가운데
@@ -31,6 +31,7 @@ const CAT_FOOT    = 0.979;                // 그림 위=0, 아래=1 일 때 발�
 const BG_IMAGE    = `assets/bg_trail.jpg?${APP_VERSION}`;
 
 const BG_ZOOM     = 1.16;                 // 산책길 화면 높이에 대한 배경 그림의 크기
+const BG_RATIO    = 3;                    // 배경 그림의 가로÷세로 (3480÷1160)
 const GROUND      = 86;                   // 화면 아래에서 고양이가 서는 길까지의 높이(px)
 
 const WALK_FRAME  = 200;                  // 걷는 두 장을 바꾸는 간격(ms)
@@ -38,11 +39,11 @@ const REST_AFTER  = 10000;                // 이만큼 가만히 있으면 하�
 const STORAGE_KEY      = 'today-footprints-v1';
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="산책하고 돌아와서 한 번만 누르면 끝. 걸은 날마다 도장 하나">
+<meta name="description" content="시작하고, 걷고, 마치면 끝. 걸은 날마다 도장 하나">
 <meta name="theme-color" content="#BFD9F8">
 <meta property="og:type" content="website">
 <meta property="og:title" content="오늘의 발자취">
-<meta property="og:description" content="산책하고 돌아와서 한 번만 누르면 끝. 걸은 날마다 도장 하나">
+<meta property="og:description" content="시작하고, 걷고, 마치면 끝. 걸은 날마다 도장 하나">
 <meta property="og:url" content="https://linkdole.github.io/walkday/">
 <meta property="og:image" content="https://linkdole.github.io/walkday/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -123,6 +124,9 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .card{margin:14px 0 18px;aspect-ratio:3/4;max-height:58dvh;margin-inline:auto;border-radius:18px;overflow:hidden;background:var(--oat)}.card img{display:block;width:100%;height:100%}
 .post{display:flex;gap:12px;align-items:center;width:100%;text-align:left;min-height:64px;padding:8px 0}.post+.post{border-top:2px dotted var(--line)}.post i{flex:none;width:52px;height:44px;border-radius:12px;background:#FFE3A3;display:grid;place-items:center}.post b{display:block;font:400 17px/1.3 var(--display)}.post small{font-size:14px;color:var(--soft)}
 #cards h2{font-size:20px;margin:32px 0 4px}
+.scene [data-p]{transition:opacity .5s}.scene.out [data-p]{opacity:0}
+.fin{display:flex;align-items:center;justify-content:center;gap:12px;min-height:78px;font:400 22px/1.3 var(--display)}
+.sub{display:block;margin:6px auto 0}
 .hint{margin-top:16px;text-align:center;font-size:15px;color:var(--soft)}
 .walk.done{background:var(--oat);box-shadow:0 6px 0 var(--line);font-size:20px}
 .recent{margin-top:28px}.recent h2{font-size:18px}
@@ -225,7 +229,9 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
       </div>
       <div class="below">
         <button class="walk" id="walk"></button>
+        <p class="fin" id="fin" hidden></p>
         <p class="hint" id="hint"></p>
+        <button class="text sub" id="sub"></button>
         <div class="recent"><h2>최근 발자취</h2><div id="recent"></div></div>
       </div>
     </section>
@@ -279,9 +285,9 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
 <dialog id="guide" aria-labelledby="gtitle">
   <h2 id="gtitle">이렇게 쓰면 돼요</h2>
   <ol class="how">
-    <li><div class="bg"><img id="how1" alt=""></div><div><b>1. 산책하고 와요</b><span>걷는 동안 앱은 꺼 두어도 돼요. 걸음 수는 재지 않아요.</span></div></li>
-    <li><div class="bg press" style="background-image:none"><div class="key" id="how2"></div></div><div><b>2. 돌아와서 한 번 눌러요</b><span>노란 버튼을 누르고 저장하면 오늘은 끝이에요.</span></div></li>
-    <li><div class="bg"><img id="how3" alt=""></div><div><b>3. 고양이가 한 칸 가요</b><span>달력에 도장이 찍히고, 가끔 풍경 선물도 열려요.</span></div></li>
+    <li><div class="bg press" style="background-image:none"><div class="key" id="how2"></div></div><div><b>1. 산책 시작하기를 눌러요</b><span>누르고 나면 앱은 꺼 두어도 돼요.</span></div></li>
+    <li><div class="bg"><img id="how1" alt=""></div><div><b>2. 가볍게 걷고 와요</b><span>걸음 수도 시간도 재지 않아요.</span></div></li>
+    <li><div class="bg"><img id="how3" alt=""></div><div><b>3. 산책 마치기를 눌러요</b><span>기분을 남기면 고양이가 한 칸 가고 달력에 도장이 찍혀요.</span></div></li>
   </ol>
   <button class="walk" id="gok">알겠어요</button>
 </dialog>
@@ -308,9 +314,12 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
 /* ---------- 문구 ---------- */
 const SAY = {
-  first:  '반가워요! 문밖에 잠깐 나갔다 왔다면, 그걸로 충분해요.',
+  first:  '반가워요! 시작하기를 누르고 가볍게 다녀와요.',
   ready:  ['오늘은 어디를 걸어 볼까요?', '잠깐 바람만 쐬어도 산책이에요.', '천천히 와도 괜찮아요. 여기 있을게요.'],
   rested: ['푹 쉬었나요? 언제든 편하게 들러주세요.', '다시 만나서 반가워요. 오늘은 가볍게 어때요?'],
+  start:  '잘 다녀와요! 천천히 걸어요.',
+  out:    ['돌아오면 산책 마치기를 눌러 주세요.', '바람 쐬고 천천히 와요. 같이 걷고 있을게요.'],
+  stale:  '지난번 산책, 잘 다녀왔나요?',
   done:   ['오늘 발자취는 잘 남겨 뒀어요. 편히 쉬어요.', '오늘 걸은 길, 여기 잘 있어요.'],
   saved:  '오늘도 가볍게 한 걸음, 정말 좋아요!',
   back:   '오랜만에 다시 걸었네요! 언제든 편하게 들러주세요.',
@@ -357,12 +366,13 @@ const toDate = k => { const [y,m,d] = k.split('-').map(Number); return new Date(
 const today = () => key(new Date());
 const gap = (a, b) => Math.round((toDate(b) - toDate(a)) / 864e5);
 const clean = raw => {
-  const s = {records:{}, opened:['clear'], sky:'clear', props:[], cat:DEFAULT_CAT};
+  const s = {records:{}, opened:['clear'], sky:'clear', props:[], cat:DEFAULT_CAT, walk:''};   // walk = 산책을 시작한 날짜(아직 마치지 않았을 때만)
   if (!raw || typeof raw !== 'object') return s;
   for (const [k, r] of Object.entries(raw.records || {}))
     if (DAY.test(k) && key(toDate(k)) === k && k <= today() && r && typeof r === 'object')
       s.records[k] = {mood: Object.hasOwn(MOODS, r.mood) ? r.mood : '', memo: String(r.memo || '').slice(0, 30)};
   if (Object.hasOwn(CAT_SPRITES, raw.cat)) s.cat = raw.cat;
+  if (DAY.test(raw.walk) && raw.walk <= today() && !s.records[raw.walk]) s.walk = raw.walk;
   const known = kind => id => GIFTS.some(g => g.id === id && g.kind === kind);
   if (Array.isArray(raw.opened)) s.opened = [...new Set(['clear', ...raw.opened.filter(id => GIFTS.some(g => g.id === id))])];
   if (known('sky')(raw.sky) && s.opened.includes(raw.sky)) s.sky = raw.sky;
@@ -457,17 +467,19 @@ function loadCat() {
   }
 }
 /* 배경 그림이 있을 때만 켭니다 */
-if (BG_IMAGE) { const im = new Image(); im.onload = () => { const r = document.documentElement; r.style.setProperty('--img', `url("${im.src}")`); r.style.setProperty('--zoom', BG_ZOOM*100 + '%'); r.classList.add('hasbg'); }; im.src = BG_IMAGE; }
+if (BG_IMAGE) { const im = new Image(); im.onload = () => { const r = document.documentElement; r.style.setProperty('--img', `url("${im.src}")`); r.style.setProperty('--zoom', BG_ZOOM*100 + '%'); r.classList.add('hasbg'); if (strolling && !slide) { clearInterval(strolling); strolling = 0; stroll(); } }; im.src = BG_IMAGE; }
 
 /* 가만히 두면 하품하고, 가끔 잠듭니다 */
 let restTimer;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function wake() {
   clearTimeout(restTimer);
+  if (strolling) return;
   if (!hopping && (pose === 'yawn' || pose === 'sleep')) show('idle', true);
   restTimer = setTimeout(rest, REST_AFTER);
 }
 function rest() {
+  if (strolling) return;
   if (hopping || tab !== 'home' || sheet.open || $('guide').open || $('cardBox').open || document.hidden) { restTimer = setTimeout(rest, REST_AFTER); return; }
   show('yawn', true);
   restTimer = setTimeout(() => {
@@ -491,6 +503,18 @@ function paint(from = steps(), to = from) {
   w.innerHTML = drawWorld('w', W, H, from, to, {sky:state.sky, props:state.props, stamps:days().map(k => state.records[k].mood)});
   const sc = $('scene'); sc.dataset.sky = state.sky; sc.style.setProperty('--pan', pan(to));
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(sc).getPropertyValue('--a').trim();
+}
+/* 산책을 나가 있는 동안에는 화면 속 고양이도 계속 걷습니다 */
+let strolling = 0, slide = null;
+function stroll() {
+  const on = tab === 'home' && !hopping && mode() === 'out';
+  $('scene').classList.toggle('out', on && !calm.matches);
+  if (!on || calm.matches || !cat.animate) { if (strolling) { clearInterval(strolling); strolling = 0; slide?.cancel(); slide = null; show('idle'); wake(); } return; }
+  if (strolling) return;
+  clearTimeout(restTimer);
+  let i = 0; const step = () => { if (document.hidden) return; show(i++ % 2 ? 'walk2' : 'walk1'); poses.animate([{transform:'none'},{transform:'translateY(-3px)'},{transform:'none'}], {duration:300}); };
+  step(); strolling = setInterval(step, 300);
+  if (document.documentElement.classList.contains('hasbg')) { const x = parseFloat(pan(steps())), w = size()[1]*BG_ZOOM*BG_RATIO; slide = $('scene').animate([{backgroundPosition:`${x}px 100%`},{backgroundPosition:`${x-w}px 100%`}], {duration:w/42*1000, iterations:Infinity}); }
 }
 async function hop(from, to, text) {
   clearTimeout(restTimer);
@@ -536,15 +560,23 @@ const PAW_ICON = '<svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="t
 const say = t => { $('bubble').textContent = t; };
 const nice = k => { const d = toDate(k); return `${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`; };
 const near = k => ({0:'오늘',1:'어제'}[gap(k, today())] || nice(k));
+const mode = () => state.records[today()] ? 'done' : !state.walk ? 'ready' : state.walk === today() ? 'out' : 'stale';
 function greet() {
-  const d = days(), last = d.at(-1);
-  say(!last ? SAY.first : state.records[today()] ? pick(SAY.done) : gap(last, today()) > 3 ? pick(SAY.rested) : pick(SAY.ready));
+  const last = days().at(-1), m = mode();
+  say(m === 'done' ? pick(SAY.done) : m === 'out' ? pick(SAY.out) : m === 'stale' ? SAY.stale : !last ? SAY.first : gap(last, today()) > 3 ? pick(SAY.rested) : pick(SAY.ready));
 }
+const HOME = {
+  ready: ['산책 시작하기', '누르고 나서 가볍게 걷고 오세요.', '이미 다녀왔어요'],
+  out:   ['산책 마치기', '앱은 꺼 두어도 돼요. 돌아와서 눌러 주세요.', '시작 취소하기'],
+  stale: ['산책 마치기', '마치기를 누르면 나갔던 날에 도장이 찍혀요.', '그날은 안 걸었어요'],
+  done:  ['', '내일 또 만나요.', '오늘의 기분 고치기']
+};
 function home() {
-  const done = !!state.records[today()], w = $('walk');
-  w.classList.toggle('done', done);
-  $('hint').textContent = done ? '오늘은 이걸로 끝이에요. 내일 또 만나요.' : '산책하고 돌아와서 한 번만 눌러 주세요.';
-  w.innerHTML = done ? '오늘 발자취 다시 보기' : '오늘 조금 걸었어요' + PAW_ICON;
+  const m = mode(), [btn, hint, sub] = HOME[m], w = $('walk');
+  w.hidden = m === 'done'; $('fin').hidden = m !== 'done';
+  w.innerHTML = btn + PAW_ICON;
+  $('fin').innerHTML = m === 'done' ? paw(state.records[today()].mood, 46) + '<span>오늘 산책 끝! 잘 다녀왔어요</span>' : '';
+  $('hint').textContent = hint; $('sub').textContent = sub;
   const l = days().reverse().slice(0, 3);
   $('recent').innerHTML = l.length ? l.map(k => { const r = state.records[k]; return `<button class="trace" data-k="${k}">${paw(r.mood,42)}<span><b>${esc(r.memo || moodOf(r.mood).name)}</b><small>${near(k)}${r.memo ? ', ' + moodOf(r.mood).name : ''}</small></span></button>`; }).join('')
     : `<div class="first">${face(state.cat)}<div><b>아직 첫 발자취가 없어요</b><p>가볍게 산책하고 첫 발자취를 남겨보세요! 🐾</p></div></div>`;
@@ -638,7 +670,7 @@ function go(t) {
   tab = t;
   for (const id of ['home','history','album']) $(id).hidden = id !== t;
   for (const b of document.querySelectorAll('nav button')) b.dataset.tab === t ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current');
-  if (t === 'home') { home(); if (!hopping) { paint(); place(); } } else t === 'history' ? calendar() : album();
+  if (t === 'home') { home(); if (!hopping) { paint(); place(); } stroll(); } else t === 'history' ? calendar() : album();
   scrollTo(0, 0);
 }
 
@@ -647,10 +679,10 @@ const sheet = $('sheet'); let editing = today();
 $('moods').innerHTML = Object.entries(MOODS).map(([id,m]) => `<label><input type="radio" name="mood" value="${id}">${paw(id,50)}${m.name}</label>`).join('');
 function openSheet(k) {
   editing = k; const r = state.records[k];
-  $('stitle').textContent = k === today() ? '오늘 산책은 어땠어요?' : `${toDate(k).getMonth()+1}월 ${toDate(k).getDate()}일 산책은 어땠어요?`;
+  $('stitle').textContent = k === today() ? '오늘의 기분' : `${toDate(k).getMonth()+1}월 ${toDate(k).getDate()}일의 기분`;
   for (const i of $('moods').querySelectorAll('input')) i.checked = i.value === r?.mood;
   $('memo').value = r?.memo || '';
-  $('save').textContent = r ? '이대로 고치기' : '발자취 남기기';
+  $('save').textContent = '기분 남기기';
   $('del').hidden = !r;
   const mine = days().reverse().map(d => state.records[d].memo).filter(Boolean);
   $('chips').innerHTML = [...new Set([...mine, '집 앞 골목', '바닷가 산책', '장 보러 다녀온 길'])].slice(0, 3).map(t => `<button type="button">${esc(t)}</button>`).join('');
@@ -666,11 +698,12 @@ $('form').onsubmit = async e => {
   if (hopping) return;
   const k = editing, had = !!state.records[k], from = steps(), prev = days().at(-1);
   state.records[k] = {mood: $('moods').querySelector(':checked')?.value || '', memo: $('memo').value.trim().slice(0, 30)};
+  if (k === state.walk || k === today()) state.walk = '';
   const back = !had && k === today() && prev && gap(prev, k) > 3;
   const fresh = openGifts();
   const stored = persist();
   sheet.close();
-  if (had) { go(tab); if (stored) snack('발자취를 고쳐 뒀어요.'); return; }
+  if (had) { go(tab); if (stored) snack('기분을 남겼어요.'); return; }
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
   go('home');
   await hop(from, steps(), back ? SAY.back : k === today() ? SAY.saved : SAY.past);
@@ -687,7 +720,17 @@ $('chips').onclick = e => { const b = e.target.closest('button'); if (b) $('memo
 if (window.visualViewport) visualViewport.addEventListener('resize', () => { sheet.style.marginBottom = Math.max(0, innerHeight - visualViewport.height - visualViewport.offsetTop) + 'px'; });
 
 /* ---------- 누르기 ---------- */
-$('walk').onclick = () => { if (!hopping) openSheet(today()); };
+$('walk').onclick = () => {
+  if (hopping) return;
+  if (mode() !== 'ready') return openSheet(state.walk || today());
+  state.walk = today(); if (!persist()) return;
+  go('home'); say(SAY.start);
+};
+$('sub').onclick = () => {
+  if (hopping) return;
+  if (['ready','done'].includes(mode())) return openSheet(today());
+  state.walk = ''; persist(); go('home'); greet();
+};
 $('recent').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { sel = b.dataset.k; view = toDate(sel); go('history'); } };
 cat.onclick = () => {
   if (hopping) return; say(pick(SAY.poke));
@@ -700,7 +743,7 @@ $('cal').onclick = e => { const b = e.target.closest('[data-k]'); if (b && !b.di
 $('day').onclick = e => { if (e.target.closest('[data-edit]') && !hopping) openSheet(sel); };
 $('cats').onclick = e => {
   const c = e.target.closest('[data-cat]')?.dataset.cat; if (!c || c === state.cat || hopping) return;
-  state.cat = c; persist(); show('idle'); loadCat(); album(); $('cats').querySelector(`[data-cat="${c}"]`).focus(); say(SAY.hello(CAT_NAMES[c]));
+  state.cat = c; persist(); show(strolling ? pose : 'idle'); loadCat(); album(); $('cats').querySelector(`[data-cat="${c}"]`).focus(); say(SAY.hello(CAT_NAMES[c]));
 };
 $('gifts').onclick = e => {
   const b = e.target.closest('[data-g]'); if (!b) return;
@@ -738,7 +781,7 @@ guide.onclick = e => { if (e.target === guide) guide.close(); };
 $('showGuide').onclick = showGuide;
 let guided = false; try { guided = !!localStorage.getItem(GUIDE_KEY); } catch {}
 if (!guided && !steps()) showGuide();
-new ResizeObserver(() => { if (tab === 'home' && !hopping) { paint(); place(); } }).observe($('scene'));
+new ResizeObserver(() => { if (tab === 'home' && !hopping) { paint(); place(); if (slide) { clearInterval(strolling); strolling = 0; slide.cancel(); slide = null; } stroll(); } }).observe($('scene'));
 let seen = today();
 document.addEventListener('visibilitychange', () => {   // 자정이 지나 다시 열면 새 하루로
   if (document.hidden || seen === today() || sheet.open) return;
