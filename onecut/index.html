@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>오늘의 한 컷</title>
+<title>그대로 한 장</title>
 <meta name="claude:search" content="하루에 한 번 사진 한 장과 한 줄 메모를 남기는 폴라로이드 감성 사진 다이어리 앱. 사진을 찍어 저장하고, 사진첩과 달력으로 다시 봅니다. 웜 베이지 종이 배경의 모바일 PWA.">
-<meta name="description" content="필터 없는 하루 한 장. 사진 한 장과 한 줄 메모만 남기는 다이어리">
+<meta name="description" content="필터 없이 하루 사진 한 장. 사진 한 장과 한 줄 메모만 남기는 다이어리">
 <meta property="og:type" content="website">
-<meta property="og:title" content="오늘의 한 컷">
-<meta property="og:description" content="필터 없는 하루 한 장">
+<meta property="og:title" content="그대로 한 장">
+<meta property="og:description" content="필터 없이 하루 사진 한 장">
 <meta property="og:url" content="https://linkdole.github.io/onecut/">
-<meta property="og:image" content="https://linkdole.github.io/onecut/og.jpg">
+<meta property="og:image" content="https://linkdole.github.io/onecut/og.jpg?v=5">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#EFE7DA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="오늘의 한 컷">
+<meta name="apple-mobile-web-app-title" content="그대로 한 장">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" id="mf" href="./manifest.json">
 <link rel="icon" href="./icons/icon-192.png">
@@ -257,10 +257,10 @@ const $=s=>document.querySelector(s);
 /* ── 언어 ──
    한국어 문장이 곧 열쇠이고, 일본어는 아래 표에서 찾는다 */
 const JA={
- "오늘의 한 컷": "今日の一枚",
- "필터 없는 하루 한 장": "フィルターなしの、一日一枚",
- "오늘의한컷": "今日の一枚",
- "오늘의한컷_백업": "今日の一枚_バックアップ",
+ "그대로 한 장": "そのまま一枚",
+ "필터 없이 하루 사진 한 장": "フィルターなしの一日一枚",
+ "그대로한장": "そのまま一枚",
+ "그대로한장_백업": "そのまま一枚_バックアップ",
  "사진첩": "アルバム",
  "보기 방식": "表示の切り替え",
  "폴라로이드 보기": "ポラロイド",
@@ -355,14 +355,14 @@ function applyLang(){
     document.querySelectorAll('[aria-label]').forEach(e=>{if(!e.hasAttribute('data-raw'))fixed.push([v=>e.setAttribute('aria-label',v),e.getAttribute('aria-label')])});
   }
   for(const[set,k]of fixed)set(tr(k));
-  document.documentElement.lang=lang;document.title=tr('오늘의 한 컷');
-  $('meta[name=apple-mobile-web-app-title]').content=tr('오늘의 한 컷');
-  $('meta[name=description]').content=tr('필터 없는 하루 한 장');
+  document.documentElement.lang=lang;document.title=tr('그대로 한 장');
+  $('meta[name=apple-mobile-web-app-title]').content=tr('그대로 한 장');
+  $('meta[name=description]').content=tr('필터 없이 하루 사진 한 장');
   $('#mf').href=lang==='ja'?'./manifest.ja.json':'./manifest.json';
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   $('.links a').href='./privacy.html'+(lang==='ja'?'#ja':'');
 }
-const VERSION='v4';
+const VERSION='v5';
 const MAX_W=1080, MAX_H=3240, QUALITY=.78, THUMB_W=420, MEMO_MAX=50;
 const pad=n=>String(n).padStart(2,'0');
 
@@ -528,7 +528,7 @@ async function renderHome(){
     return;
   }
   st.replaceChildren(
-    el('div',{class:'pola empty tape'},el('div',{class:'shot'},tr('아직 비어 있는 오늘')),el('p',{class:'chin memo'},tr('필터 없는 하루 한 장'))),
+    el('div',{class:'pola empty tape'},el('div',{class:'shot'},tr('아직 비어 있는 오늘')),el('p',{class:'chin memo'},tr('필터 없이 하루 사진 한 장'))),
     el('label',{class:'shutter'},el('i'),el('span',{},tr('카메라로 찍기')),camInput(tr('카메라로 찍기'))));
 }
 // 한 줄 메모 입력칸 (찍은 직후와 나중에 적을 때 함께 쓴다)
@@ -684,7 +684,7 @@ async function makeCard(rec,buf){
   g.fillStyle='#6F5B4E';g.font=`${36*k}px ${ui}`;
   g.fillText(`${fullText(rec.date)} ${showClock(rec.clock)}`,p,y+(lines.length?18*k:0));
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));c.width=c.height=0;
-  return new File([b],`${tr('오늘의한컷')}_${rec.date}.jpg`,{type:'image/jpeg'});
+  return new File([b],`${tr('그대로한장')}_${rec.date}.jpg`,{type:'image/jpeg'});
 }
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function download(f){
@@ -705,7 +705,7 @@ let lastTime='20:00';
 function renderSetting(){
   $('#tSwitch').setAttribute('aria-checked',!!remind);
   const i=$('#tInput');i.hidden=!remind;i.value=remind||lastTime;
-  $('#ver').textContent=(lang==='ja'?'今日の一枚 · フィルターなしの一日一枚':'오늘의 한 컷, 필터 없는 하루 한 장')+` ${VERSION}`;
+  $('#ver').textContent=(lang==='ja'?'そのまま一枚 · フィルターなしの一日一枚':'그대로 한 장, 필터 없이 하루 사진 한 장')+` ${VERSION}`;
   const inst=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
   $('#installTip').hidden=!!inst;
   $('#installTip').textContent=isIOS?tr('아이폰은 Safari 공유 버튼에서 ‘홈 화면에 추가’를 해 두어야 오래 보관돼요. 추가한 뒤 홈 화면 앱에서 기록을 시작해 주세요.'):tr('브라우저 메뉴에서 ‘홈 화면에 추가’를 하면 앱처럼 열 수 있어요.');
@@ -789,7 +789,7 @@ async function makeBackup(){
       z.add(`photos/${s.date}.jpg`,buf);z.add(`thumbs/${s.date}.jpg`,s.thumb);
     }
     z.add('data.json',new TextEncoder().encode(JSON.stringify({app:'today-one-cut',format:1,shots:list.map(({thumb,...r})=>r)},null,1)));
-    bkFile=new File(z.end(),`${tr('오늘의한컷_백업')}_${keyOf(new Date())}.zip`,{type:'application/zip'});
+    bkFile=new File(z.end(),`${tr('그대로한장_백업')}_${keyOf(new Date())}.zip`,{type:'application/zip'});
     bkFile.madeAt=Date.now();bkBusy=false;renderBk();
   }catch(e){console.error(e);bkBusy=false;renderBk(tr('백업하지 못했어요. 다시 한 번 눌러 주세요.'))}
 }

@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "今日の一枚",
-  "short_name": "今日の一枚",
-  "description": "フィルターなしの、一日一枚",
+  "name": "そのまま一枚",
+  "short_name": "そのまま一枚",
+  "description": "フィルターなしの一日一枚",
   "lang": "ja",
   "start_url": "./?lang=ja",
   "scope": "./",

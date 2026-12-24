@@ -1,6 +1,6 @@
 // 앱을 고칠 때마다 index.html의 VERSION과 함께 올려 주세요.
 const PREFIX = 'today-one-cut-';
-const CACHE = PREFIX + 'v4';
+const CACHE = PREFIX + 'v5';
 const SHELL = [
   './', './index.html', './manifest.json', './manifest.ja.json', './privacy.html',
   './fonts/gowun-dodum.woff2', './fonts/nanum-pen.woff2',
