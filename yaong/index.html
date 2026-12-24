@@ -437,7 +437,7 @@ const TALK = {
   },
 };
 
-const VERSION = 'v25';
+const VERSION = 'v26';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -1331,7 +1331,7 @@ let kept = null;
 $('go').onclick = () => {
   const same = holds.filter(h => h.from === pick.from && h.city === pick.city); kept = same.find(h => h.mode === pick.mode) || same[0];
   if (!kept) return takeoff();
-  $('keepP').textContent = `${flownText(kept)}${LANG === 'ja' ? '。' : '. '}${tr('{0}분 남았어요.', Math.max(1, Math.ceil(kept.left/60000)))}`; $('keepT').replaceChildren(); paintHold($('keepT'), kept); openD($('keepD'));
+  $('keepP').textContent = `${flownText(kept)}${LANG === 'ja' ? '。' : '. '}${tr('{0}분 남았어요.', Math.max(1, kept.min-Math.max(1, Math.floor((kept.ms-kept.left)/60000))))}`; $('keepT').replaceChildren(); paintHold($('keepT'), kept); openD($('keepD'));
 };
 $('keepGo').onclick = $('keepT').onclick = () => { $('keepD').close(); again(kept) };
 $('keepNew').onclick = () => { $('keepD').close(); takeoff() };
