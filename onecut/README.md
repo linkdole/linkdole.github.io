@@ -10,4 +10,9 @@
 기록은 IndexedDB `today-one-cut`에 있습니다. 이름을 바꾸거나 다른 주소로 옮기면 기존 기록이 보이지 않습니다.
 
 ## 글꼴
-고운돋움, 나눔손글씨 펜 (SIL Open Font License, `fonts/OFL.txt`)
+고운돋움, 나눔손글씨 펜, Yomogi, Zen Maru Gothic (SIL Open Font License, `fonts/OFL.txt`)
+
+## 일본어
+`index.html`의 `JA` 표에 한국어 문장과 일본어 문장이 짝으로 있습니다. 새 문구를 넣으면 이 표에도 넣어 주세요.
+`fonts/ui-ja.woff2`에는 화면에 쓰는 일본어 글자만 들어 있어, 없는 글자는 기기 글꼴로 나옵니다.
+일본에 보낼 주소는 `ja/`입니다.
