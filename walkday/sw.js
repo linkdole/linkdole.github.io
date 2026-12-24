@@ -1,6 +1,6 @@
-// 파일을 고쳐 다시 올릴 때마다 아래 버전을 v5, v6 … 으로 올려 주세요.
+// 파일을 고쳐 다시 올릴 때마다 아래 버전을 v6, v7 … 으로 올려 주세요.
 const PREFIX = 'today-footprints-';
-const CACHE = PREFIX + 'v4';
+const CACHE = PREFIX + 'v5';
 const FILES = [
   './', 'index.html', 'manifest.json', 'assets/bg_trail.jpg',
   'assets/cats/black_idle.png', 'assets/cats/black_jump.png', 'assets/cats/black_yawn.png', 'assets/cats/black_sleep.png',
@@ -35,8 +35,8 @@ self.addEventListener('fetch', e => {
   }
   // 그림은 저장본을 먼저 보여 주고 뒤에서 새 그림을 받아 둡니다. 나중에 넣은 걷는 그림과 배경도 저절로 담깁니다.
   if (request.url.includes('/assets/')) {
-    e.respondWith(caches.open(CACHE).then(c => c.match(request)).then(hit => {
-      const net = fetch(request).then(r => save(request, r));
+    e.respondWith(caches.open(CACHE).then(c => c.match(request, { ignoreSearch: true })).then(hit => {
+      const net = fetch(request).then(r => save(request.url.split('?')[0], r));
       if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
       return net;
     }));

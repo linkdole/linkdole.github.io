@@ -8,15 +8,17 @@
 /* ============================================================
    여기만 바꾸면 됩니다 — 캐릭터와 앱 기본 설정
    ============================================================ */
+const APP_VERSION      = 'v5';   // 그림을 바꾸면 이 숫자도 올리세요. 새 그림이 바로 보입니다.
+
 // 고양이 그림: 같은 이름으로 파일을 바꿔 넣으면 그대로 바뀝니다. 없는 동작은 앱이 알아서 idle 그림으로 대신합니다.
 // 권장 규격: 배경 투명 PNG, 680×760, 발바닥이 아래에서 16px, 두 발의 가운데가 그림 가로 한가운데
 const catSprites = cat => ({
-  idle:  `assets/cats/${cat}_idle.png`,   // 정면으로 서 있는 모습
-  walk1: `assets/cats/${cat}_walk1.png`,  // 오른쪽으로 걷는 옆모습 1
-  walk2: `assets/cats/${cat}_walk2.png`,  // 오른쪽으로 걷는 옆모습 2
-  jump:  `assets/cats/${cat}_jump.png`,   // 기뻐하며 점프
-  yawn:  `assets/cats/${cat}_yawn.png`,   // 하품
-  sleep: `assets/cats/${cat}_sleep.png`   // 자는 모습
+  idle:  `assets/cats/${cat}_idle.png?${APP_VERSION}`,   // 정면으로 서 있는 모습
+  walk1: `assets/cats/${cat}_walk1.png?${APP_VERSION}`,  // 오른쪽으로 걷는 옆모습 1
+  walk2: `assets/cats/${cat}_walk2.png?${APP_VERSION}`,  // 오른쪽으로 걷는 옆모습 2
+  jump:  `assets/cats/${cat}_jump.png?${APP_VERSION}`,   // 기뻐하며 점프
+  yawn:  `assets/cats/${cat}_yawn.png?${APP_VERSION}`,   // 하품
+  sleep: `assets/cats/${cat}_sleep.png?${APP_VERSION}`   // 자는 모습
 });
 const CAT_SPRITES = { black: catSprites('black'), gray: catSprites('gray'), orange: catSprites('orange'), white: catSprites('white') };
 const CAT_NAMES   = { black: '까망이', gray: '회색이', orange: '뚱이', white: '하양이' };
@@ -26,7 +28,7 @@ const CAT_FOOT    = 0.979;                // 그림 위=0, 아래=1 일 때 발�
 
 // 산책길 배경: 왼쪽 끝과 오른쪽 끝이 이어지는 가로로 긴 그림. 길의 가운데가 아래에서 약 13% 높이
 // 파일이 없으면 파스텔 그라데이션 배경이 나옵니다.
-const BG_IMAGE    = 'assets/bg_trail.jpg';
+const BG_IMAGE    = `assets/bg_trail.jpg?${APP_VERSION}`;
 
 const BG_ZOOM     = 1.16;                 // 산책길 화면 높이에 대한 배경 그림의 크기
 const GROUND      = 86;                   // 화면 아래에서 고양이가 서는 길까지의 높이(px)
@@ -34,7 +36,6 @@ const GROUND      = 86;                   // 화면 아래에서 고양이가 �
 const WALK_FRAME  = 200;                  // 걷는 두 장을 바꾸는 간격(ms)
 const REST_AFTER  = 10000;                // 이만큼 가만히 있으면 하품하거나 잡니다(ms)
 const STORAGE_KEY      = 'today-footprints-v1';
-const APP_VERSION      = 'v4';
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="숫자 없는 가벼운 산책 기록">
