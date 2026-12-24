@@ -8,7 +8,7 @@
 /* ============================================================
    여기만 바꾸면 됩니다 — 캐릭터와 앱 기본 설정
    ============================================================ */
-const APP_VERSION      = 'v9';   // 그림을 바꾸면 이 숫자도 올리세요. 새 그림이 바로 보입니다.
+const APP_VERSION      = 'v10';   // 그림을 바꾸면 이 숫자도 올리세요. 새 그림이 바로 보입니다.
 
 // 고양이 그림: 같은 이름으로 파일을 바꿔 넣으면 그대로 바뀝니다. 없는 동작은 앱이 알아서 idle 그림으로 대신합니다.
 // 권장 규격: 배경 투명 PNG, 680×760, 발바닥이 아래에서 16px, 두 발의 가운데가 그림 가로 한가운데
@@ -88,6 +88,7 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .bg[data-sky=sunset]{--a:#D3BCE8;--b:#FFD9B0;--sun:#FFB48F;--h1:#DDB3C6;--h2:#EDBFA9;--g1:#F3D3A2;--g2:#E2BC8C;--tint:linear-gradient(#DCC3EC,#FFD9BC 60%,#FBE0C0);--mix:multiply}
 .bg[data-sky=night]{--a:#4C5595;--b:#B3ABDC;--sun:#8A88C6;--h1:#7F85C0;--h2:#9594CB;--g1:#97A3CB;--g2:#7988B4;--ti:#fff;--tint:linear-gradient(#4A5394,#8F92CE);--mix:multiply}
 .bg[data-sky=snow]{--a:#D3E0F2;--b:#FCF4F0;--sun:#FFF6DC;--h1:#DDE7F3;--h2:#E8EEF7;--g1:#F3F6FC;--g2:#E6ECF6;--tint:rgba(240,246,255,.5)}
+.bg[data-sky=rain]{--a:#B9C6D6;--b:#E3E4E0;--sun:#D9DDE0;--h1:#B8CBB8;--h2:#C6D3BE;--g1:#D3D5B8;--g2:#BECBA0;--tint:linear-gradient(#B4C2D4,#CFD8DD);--mix:multiply}
 .hasbg .bg{background-image:var(--img);background-size:auto var(--zoom);background-position:var(--pan,0px) 100%;background-repeat:repeat-x}
 .hasbg .bg::before{content:'';position:absolute;inset:0;background:var(--tint);mix-blend-mode:var(--mix)}
 .hasbg .road{display:none}
@@ -110,12 +111,18 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .shade{width:92px;height:20px;border-radius:50%;background:radial-gradient(closest-side,rgba(74,52,44,.42),rgba(74,52,44,.2) 55%,transparent)}
 .flap{animation:flap .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes flap{to{transform:scaleX(.35)}}
 .fly{animation:fly 9s ease-in-out infinite alternate}@keyframes fly{33%{transform:translate(34px,-22px)}66%{transform:translate(64px,10px)}to{transform:translate(98px,-16px)}}
+.rise{animation:rise linear infinite}@keyframes rise{from{transform:translate(0,60px);opacity:0}15%,80%{opacity:1}to{transform:translate(34px,-240px);opacity:0}}
+.glow{animation:glow 2.6s ease-in-out infinite alternate}@keyframes glow{from{opacity:.15}to{opacity:1}}
 .fall{animation:fall linear infinite}@keyframes fall{from{transform:translate(0,-30px)}to{transform:translate(-36px,520px)}}
 .stampin{animation:stamp .5s cubic-bezier(.3,1.7,.5,1) both;transform-box:fill-box;transform-origin:center}@keyframes stamp{from{transform:scale(2.4);opacity:0}}
 
 .below{position:relative;margin-top:-26px;background:var(--cream);border-radius:30px 30px 0 0;padding:22px 20px 12px}
 .walk{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:72px;border-radius:36px;background:var(--honey);box-shadow:0 6px 0 var(--honey-d);font:400 23px/1.2 var(--display);transition:transform .1s,box-shadow .1s}
 .walk:active{transform:translateY(5px);box-shadow:0 1px 0 var(--honey-d)}
+.walk:disabled{opacity:.5}
+.card{margin:14px 0 18px;aspect-ratio:3/4;max-height:58dvh;margin-inline:auto;border-radius:18px;overflow:hidden;background:var(--oat)}.card img{display:block;width:100%;height:100%}
+.post{display:flex;gap:12px;align-items:center;width:100%;text-align:left;min-height:64px;padding:8px 0}.post+.post{border-top:2px dotted var(--line)}.post i{flex:none;width:52px;height:44px;border-radius:12px;background:#FFE3A3;display:grid;place-items:center}.post b{display:block;font:400 17px/1.3 var(--display)}.post small{font-size:14px;color:var(--soft)}
+#cards h2{font-size:20px;margin:32px 0 4px}
 .hint{margin-top:16px;text-align:center;font-size:15px;color:var(--soft)}
 .walk.done{background:var(--oat);box-shadow:0 6px 0 var(--line);font-size:20px}
 .recent{margin-top:28px}.recent h2{font-size:18px}
@@ -242,6 +249,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
       <h2>길에서 만난 선물</h2>
       <p class="quiet">천천히 걷다 보면 하나씩 열려요. 열린 선물을 누르면 산책길 풍경이 바뀌어요.</p>
       <div class="gifts" id="gifts"></div>
+      <div id="cards"></div>
       <div class="keep">
         <h2>사용 방법</h2>
         <button class="text" id="showGuide">안내 다시 보기</button>
@@ -260,6 +268,13 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
     <button data-tab="album"><svg viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h18v10H4zM2.500 7h21v4h-21zM13 7v14M13 7C8 7 7 2 10 2s3 5 3 5 0-5 3-5 2 5-3 5"/></svg>선물</button>
   </nav>
 </div>
+
+<dialog id="cardBox" aria-labelledby="ctitle">
+  <div class="top"><h2 id="ctitle">추억 엽서</h2><button type="button" class="x" id="cclose" aria-label="닫기"><svg width="18" height="18" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m3 3 12 12M15 3 3 15"/></svg></button></div>
+  <div class="card"><img id="cimg" alt=""></div>
+  <button class="walk" id="csave" disabled>사진으로 저장하기</button>
+  <p class="hint">그림을 길게 눌러도 저장할 수 있어요.</p>
+</dialog>
 
 <dialog id="guide" aria-labelledby="gtitle">
   <h2 id="gtitle">이렇게 쓰면 돼요</h2>
@@ -328,7 +343,11 @@ const GIFTS = [
   {id:'night', at:21, kind:'sky', name:'별밤', note:'조용히 걷기 좋은 밤'},
   {id:'rainbow', at:30, kind:'prop', name:'무지개', note:'비 온 뒤의 선물'},
   {id:'snow', at:45, kind:'sky', name:'첫눈', note:'뽀득뽀득 소리가 나요'},
-  {id:'petal', at:60, kind:'prop', name:'벚꽃 바람', note:'꽃잎이 흩날려요'}
+  {id:'petal', at:60, kind:'prop', name:'벚꽃 바람', note:'꽃잎이 흩날려요'},
+  {id:'firefly', at:80, kind:'prop', show:'night', name:'반딧불', note:'별밤과 잘 어울려요'},
+  {id:'lantern', at:100, kind:'prop', show:'night', name:'풍등', note:'소원을 싣고 두둥실'},
+  {id:'maple', at:130, kind:'prop', show:'sunset', name:'단풍잎', note:'바스락 소리가 나요'},
+  {id:'rain', at:160, kind:'sky', name:'비 오는 날', note:'촉촉한 산책길'}
 ];
 
 /* ---------- 저장 (이 기기의 localStorage) ---------- */
@@ -358,6 +377,11 @@ const persist = () => {
 };
 const days = () => Object.keys(state.records).sort();
 const steps = () => days().length;   // 캐릭터가 서 있는 칸 = 남긴 발자취 수
+/* 풍경 선물을 다 연 뒤에는 추억 엽서가 계속 도착합니다 */
+const CARD_FROM = 190, CARD_EVERY = 30;
+const cardAt = k => CARD_FROM + k*CARD_EVERY;
+const cardCount = () => Math.max(0, Math.floor((steps()-CARD_FROM)/CARD_EVERY) + 1);
+const isCard = n => n >= CARD_FROM && (n-CARD_FROM) % CARD_EVERY === 0;
 const openGifts = () => {
   const fresh = GIFTS.filter(g => g.at <= steps() && !state.opened.includes(g.id));
   for (const g of fresh) { state.opened.push(g.id); g.kind === 'sky' ? state.sky = g.id : state.props.push(g.id); }
@@ -377,7 +401,7 @@ function drawWorld(id, W, H, from, to, o) {
   const L = lo*GAP - ox - 60, R = hi*GAP + W - ox + 60;
   const [s1,s2,s3] = night ? ['#E6E0F4','#BDB4DC','#8F89BC'] : ['#FFF8E8','#F1DDB6','#C9A877'];
   const grad = (n, a, b, x=0) => `<linearGradient id="${id+n}" x1="0" y1="0" x2="${x}" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
-  let s = `<defs>${grad('st',s1,s2)}${grad('g1','#FBC2B6','#E98F86',.6)}${grad('g2','#FFD9D0','#F3A498',.6)}${grad('g3','#FFFDF4','#F3DDB9')}<radialGradient id="${id}sh"><stop stop-color="#4A342C" stop-opacity=".3"/><stop offset="1" stop-color="#4A342C" stop-opacity="0"/></radialGradient></defs>`;
+  let s = `<defs>${grad('st',s1,s2)}${grad('g1','#FBC2B6','#E98F86',.6)}${grad('g2','#FFD9D0','#F3A498',.6)}${grad('g3','#FFFDF4','#F3DDB9')}<radialGradient id="${id}gl"><stop stop-color="#FFD27A" stop-opacity=".75"/><stop offset="1" stop-color="#FFC46B" stop-opacity="0"/></radialGradient><radialGradient id="${id}sh"><stop stop-color="#4A342C" stop-opacity=".3"/><stop offset="1" stop-color="#4A342C" stop-opacity="0"/></radialGradient></defs>`;
   if (night) s += Array.from({length:26}, (_,i) => `<circle cx="${(i*83.7)%W}" cy="${12+(i*47.3)%(H*.42)}" r="${1+i%3*.6}" fill="#FFF3C4" opacity="${.5+i%3*.22}"/>`).join('') + `<path transform="translate(${W-64} 62) rotate(-24)" d="M8-26A27 27 0 1 0 8 26A21 21 0 1 1 8-26z" fill="#FFF0BE"/>`;
   if (has('rainbow')) s += `<defs><linearGradient id="${id}rb" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="${id}rm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${G-34}"><rect width="${W}" height="${G-34}" fill="url(#${id}rb)"/></mask></defs><g fill="none" stroke-width="10" opacity=".6" mask="url(#${id}rm)">` + ['#F8ABA0','#FFD98A','#BFE0A6','#A5CDEE','#C6B6EC'].map((k,i) => `<circle cx="${W*.44}" cy="${G-34}" r="${W*.46-i*9}" stroke="${k}"/>`).join('') + '</g>';
   const y = x => G + lift(x);
@@ -389,7 +413,7 @@ function drawWorld(id, W, H, from, to, o) {
     const x=i*GAP, yy=y(x);
     s += `<ellipse cx="${x}" cy="${yy+9}" rx="42" ry="13" fill="url(#${id}sh)"/><ellipse cx="${x}" cy="${yy+6}" rx="33" ry="10" fill="${s3}"/><ellipse cx="${x}" cy="${yy+2}" rx="33" ry="9.500" fill="url(#${id}st)"/>`;
     if (i && i <= st.length) s += `<g transform="translate(${x-12} ${yy+22})"><g data-s="${i}" fill="${moodOf(st[i-1]).c}" stroke="#fff" stroke-width="3" paint-order="stroke"><g transform="scale(.52)">${PAWS}</g></g></g>`;
-    if (i > st.length && GIFTS.some(g => g.at===i && !state.opened.includes(g.id)))
+    if (i > st.length && (isCard(i) || GIFTS.some(g => g.at===i && !state.opened.includes(g.id))))
       s += `<g transform="translate(${x} ${yy+1})"><ellipse cy="2" rx="25" ry="6" fill="url(#${id}sh)"/><rect x="-17" y="-24" width="34" height="26" rx="7" fill="url(#${id}g1)"/><rect x="-20" y="-31" width="40" height="11" rx="5.500" fill="url(#${id}g2)"/><path d="M-4-31h8V2h-8z" fill="url(#${id}g3)"/><path d="M0-31c-17 0-16-15-7-13S0-31 0-31s-2-15 7-13S17-31 0-31z" fill="url(#${id}g3)"/></g>`;
   }
   for (let i=Math.floor(L/23); i<=R/23; i++) {
@@ -399,8 +423,14 @@ function drawWorld(id, W, H, from, to, o) {
   }
   s += '</g>';
   if (has('butterfly')) s += [[W*.6,G-86,'#F8ABA0',0],[W*.05,G-120,'#FFC857',-4]].map(([x,yy,k,d]) => `<g transform="translate(${x} ${yy})"><g class="fly" style="animation-delay:${d}s"><g class="flap"><path d="M0 0C-4-14-19-13-15-3S-5 3 0 0C4-14 19-13 15-3S5 3 0 0M0 1C-5 1-13 5-9 11S0 7 0 1C5 1 13 5 9 11S0 7 0 1" fill="${k}"/></g><path d="M0-5v13" stroke="#43353D" stroke-width="2.500" stroke-linecap="round"/></g></g>`).join('');
-  const falling = o.sky==='snow' || has('petal');
-  if (falling) s += Array.from({length:22}, (_,i) => { const x=(i*61.3)%(W+30), t=8+i%5*1.700, p=has('petal')&&(i%2||o.sky!=='snow'); return `<g transform="translate(${x} ${o.still?20+(i*53)%(H-60):0})"><g class="${o.still?'':'fall'}" style="animation-duration:${t}s;animation-delay:${-i*1.370}s">${p?`<ellipse rx="5" ry="3.200" transform="rotate(${i*40})" fill="#FFC4CB"/>`:`<circle r="${2+i%3}" fill="#fff"/>`}</g></g>`; }).join('');
+  if (has('lantern')) s += Array.from({length:6}, (_,i) => { const k=.62+(i*37%10)/16; return `<g transform="translate(${20+(i*83.3)%(W-60)} ${o.still?G-190+(i*47)%120:G-60}) scale(${k})"><g class="${o.still?'':'rise'}" style="animation-duration:${15+i*2.3}s;animation-delay:${-i*4.1}s"><circle cy="-6" r="44" fill="url(#${id}gl)"/><path d="M-13-24q13-7 26 0l-4 32h-18z" fill="#FFB25C"/><path d="M-7-24q7-4 14 0l-2 32h-10z" fill="#FFE1A0"/><path d="M-9 8h18" stroke="#B5703A" stroke-width="2.500" stroke-linecap="round"/></g></g>`; }).join('');
+  if (has('firefly')) s += Array.from({length:16}, (_,i) => `<g transform="translate(${(i*71.7)%W} ${G-70+(i*43)%112})"><g class="${o.still?'':'fly'}" style="animation-delay:${-i*1.7}s"><g class="${o.still?'':'glow'}" style="animation-delay:${-i*.7}s"><circle r="12" fill="url(#${id}gl)"/><circle r="2.800" fill="#FFF6BE" stroke="#F1C84B" stroke-width=".8"/></g></g></g>`).join('');
+  if (o.sky === 'rain') s += `<g stroke="#fff" stroke-width="1.800" stroke-linecap="round" opacity=".75">${Array.from({length:44}, (_,i) => `<g transform="translate(${(i*53.9)%(W+40)} ${o.still?(i*67)%H:0})"><path class="${o.still?'':'fall'}" style="animation-duration:${1.1+i%5*.16}s;animation-delay:${-i*.21}s" d="M0 0l-2 15"/></g>`).join('')}</g>`;
+  const LEAF = 'M-.8 11V4.500L-5 6l1-3-6-2 2.500-1.500L-9-5l4 .8L-4.500-6l2.300 1.800L0-11l2.200 6.800L4.500-6 5-4.200 9-5 7.500-.5 10 1 4 3l1 3-4.200-1.500V11z';
+  const kinds = [o.sky==='snow' && 'snow', has('petal') && 'petal', has('maple') && 'maple'].filter(Boolean);
+  if (kinds.length) s += Array.from({length:22}, (_,i) => { const x=(i*61.3)%(W+30), t=8+i%5*1.7, k=kinds[i%kinds.length];
+    const it = k==='petal' ? `<ellipse rx="5" ry="3.200" transform="rotate(${i*40})" fill="#FFC4CB"/>` : k==='maple' ? `<path d="${LEAF}" transform="rotate(${i*50}) scale(${.85+i%3*.2})" fill="${['#E2703A','#F0A03C','#C94F3B'][i%3]}"/>` : `<circle r="${2+i%3}" fill="#fff"/>`;
+    return `<g transform="translate(${x} ${o.still?20+(i*53)%(H-60):0})"><g class="${o.still?'':'fall'}" style="animation-duration:${t}s;animation-delay:${-i*1.37}s">${it}</g></g>`; }).join('');
   return s;
 }
 
@@ -438,7 +468,7 @@ function wake() {
   restTimer = setTimeout(rest, REST_AFTER);
 }
 function rest() {
-  if (hopping || tab !== 'home' || sheet.open || $('guide').open || document.hidden) { restTimer = setTimeout(rest, REST_AFTER); return; }
+  if (hopping || tab !== 'home' || sheet.open || $('guide').open || $('cardBox').open || document.hidden) { restTimer = setTimeout(rest, REST_AFTER); return; }
   show('yawn', true);
   restTimer = setTimeout(() => {
     const nap = Math.random() < .6; show(nap ? 'sleep' : 'idle', true);
@@ -537,12 +567,69 @@ function calendar() {
     ? `<div class="day">${paw(r.mood,64)}<div><b>${nice(sel)}</b><p>${moodOf(r.mood).name}</p>${r.memo?`<p>${esc(r.memo)}</p>`:''}<button class="text" data-edit>고치기</button></div></div>`
     : `<div class="day empty"><div><b>${nice(sel)}</b><p>${sel===t?'오늘 조금 걸었다면 남겨 보세요.':'쉬어 간 날이에요. 혹시 걸었다면 지금 남겨도 돼요.'}</p><button class="text" data-edit>발자취 남기기</button></div></div>`;
 }
+const span = k => { const d = days(), end = cardAt(k); return d.slice(k ? end-CARD_EVERY : 0, end); };
+const ymd = k => { const d = toDate(k); return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`; };
+const most = list => { const n = new Map(); for (const x of list) if (x) n.set(x, (n.get(x)||0)+1); return [...n].sort((a,b) => b[1]-a[1]).map(x => x[0]); };
+const pic = src => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+/* 엽서 한 장을 그림(1080×1440)으로 그립니다 */
+async function drawCard(k) {
+  const list = span(k), rec = list.map(d => state.records[d]);
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1440;
+  const x = c.getContext('2d'), center = 540;
+  const places = most(rec.map(r => r.memo)).slice(0, 3), mood = most(rec.map(r => r.mood))[0];
+  const line2 = `${ymd(list[0])}부터 ${ymd(list.at(-1))}까지`, title = '여기까지 함께 걸었어요';
+  const line3 = places.length ? places.join(', ') : mood ? `「${MOODS[mood].name}」 날이 가장 많았어요` : '가벼운 산책이 차곡차곡 쌓였어요';
+  await Promise.all([document.fonts?.load('60px Jua', title), document.fonts?.load('36px Gowun', line2+line3)].map(p => Promise.resolve(p).catch(() => {})));
+  const [bg, kitty, ...paws] = await Promise.all([pic(BG_IMAGE), pic(CAT_SPRITES[state.cat].jump),
+    ...rec.slice(-30).map(r => pic('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(paw(r.mood, 84).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))))]);
+  x.fillStyle = '#FFF9EC'; x.fillRect(0, 0, 1080, 1440);
+  x.save(); x.beginPath(); x.roundRect ? x.roundRect(40, 40, 1000, 780, 44) : x.rect(40, 40, 1000, 780); x.clip();
+  const g = x.createLinearGradient(0, 40, 0, 820); g.addColorStop(0, '#CFE2F8'); g.addColorStop(.6, '#FFF1D9'); g.addColorStop(1, '#D5DFA9'); x.fillStyle = g; x.fillRect(40, 40, 1000, 780);
+  if (bg) { const h = bg.height*.9, w = h*1000/780; x.drawImage(bg, (k*90)%180, bg.height-h, w, h, 40, 40, 1000, 780); }
+  const sh = x.createRadialGradient(0,0,0,0,0,1); sh.addColorStop(0,'rgba(74,52,44,.4)'); sh.addColorStop(1,'rgba(74,52,44,0)');
+  x.save(); x.translate(540, 716); x.scale(120, 22); x.fillStyle = sh; x.beginPath(); x.arc(0,0,1,0,7); x.fill(); x.restore();
+  if (kitty) { const h = 560, w = h*kitty.width/kitty.height; x.drawImage(kitty, 540-w/2, 690-h*CAT_FOOT, w, h); }
+  x.restore();
+  const put = (t, y, font, col) => { x.font = font; x.fillStyle = col; x.textAlign = 'center'; while (x.measureText(t).width > 980 && t.length > 4) t = t.replace(/….?$|.$/u, '').trimEnd() + '…'; x.fillText(t, center, y); };
+  put(title, 916, '62px Jua, sans-serif', '#43353D');
+  put(line2, 978, '35px Gowun, sans-serif', '#76656B');
+  put(line3, 1034, '35px Gowun, sans-serif', '#43353D');
+  paws.forEach((p, i) => p && x.drawImage(p, 70+(i%10)*95, 1074+Math.floor(i/10)*96, 84, 84));
+  put('오늘의 발자취', 1410, '30px Jua, sans-serif', '#B08A4A');
+  return new Promise(ok => c.toBlob(ok, 'image/jpeg', .92));
+}
+let cardFile = null, cardURL = '', cardNo = 0;
+async function openCard(k) {
+  const no = ++cardNo;
+  cardFile = null; $('csave').disabled = true; $('cimg').removeAttribute('src'); $('cardBox').showModal();
+  let blob = null; try { blob = await drawCard(k); } catch {}
+  if (no !== cardNo) return;
+  if (!blob) { $('cardBox').close(); return snack('엽서를 그리지 못했어요. 앱을 닫았다가 다시 열어 주세요.'); }
+  cardFile = new File([blob], `오늘의발자취_엽서${k+1}.jpg`, {type:'image/jpeg'});
+  URL.revokeObjectURL(cardURL); cardURL = URL.createObjectURL(blob);
+  $('cimg').src = cardURL; $('cimg').alt = `${k+1}번째 추억 엽서. ${ymd(span(k)[0])}부터 ${ymd(span(k).at(-1))}까지`; $('csave').disabled = false;
+}
+$('cclose').onclick = () => $('cardBox').close();
+$('cardBox').onclick = e => { if (e.target === $('cardBox')) $('cardBox').close(); };
+$('cardBox').addEventListener('close', () => cardNo++);
+$('csave').onclick = async () => {
+  if (!cardFile) return;
+  if (navigator.canShare?.({files:[cardFile]})) { try { await navigator.share({files:[cardFile]}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = cardURL; a.download = cardFile.name; a.click();
+};
+$('cards').onclick = e => { const b = e.target.closest('[data-c]'); if (b) openCard(+b.dataset.c); };
+function cards() {
+  const n = cardCount(), all = GIFTS.every(g => state.opened.includes(g.id));
+  $('cards').innerHTML = !n && !all ? '' : `<h2>추억 엽서</h2><p class="quiet">${n ? '눌러서 보고, 사진으로 간직하세요.' : ''} 다음 엽서는 ${cardAt(n)}번째 발자취에서 도착해요.</p>`
+    + Array.from({length:n}, (_, i) => n-1-i).map(k => `<button class="post" data-c="${k}"><i>${paw(state.records[span(k).at(-1)].mood, 32)}</i><span><b>${k+1}번째 엽서</b><small>${ymd(span(k)[0])}부터 ${ymd(span(k).at(-1))}까지</small></span></button>`).join('');
+}
 function album() {
+  cards();
   $('cats').innerHTML = Object.keys(CAT_SPRITES).map(c => `<button data-cat="${c}" aria-pressed="${c===state.cat}">${face(c)}${CAT_NAMES[c]}</button>`).join('');
   $('gifts').innerHTML = GIFTS.map(g => {
     const open = state.opened.includes(g.id), on = g.kind==='sky' ? state.sky===g.id : state.props.includes(g.id);
-    const o = {sky:g.kind==='sky'?g.id:'clear', props:g.kind==='prop'?[g.id]:[], still:true};
-    return open ? `<button class="gift" data-g="${g.id}" aria-pressed="${on}"><span class="pic bg" data-sky="${o.sky}"><svg viewBox="${['rainbow','petal'].includes(g.id) ? '0 48 390 312' : '70 128 250 200'}" aria-hidden="true">${drawWorld('g'+g.id,390,g.id==='flower'?330:360,2,2,o)}</svg>${on?'<em>보는 중</em>':''}</span><b>${g.name}</b><small>${g.note}</small></button>`
+    const o = {sky:g.kind==='sky'?g.id:g.show||'clear', props:g.kind==='prop'?[g.id]:[], still:true};
+    return open ? `<button class="gift" data-g="${g.id}" aria-pressed="${on}"><span class="pic bg" data-sky="${o.sky}"><svg viewBox="${['rainbow','petal','firefly','lantern','maple','rain'].includes(g.id) ? '0 48 390 312' : '70 128 250 200'}" aria-hidden="true">${drawWorld('g'+g.id,390,g.id==='flower'?330:360,2,2,o)}</svg>${on?'<em>보는 중</em>':''}</span><b>${g.name}</b><small>${g.note}</small></button>`
       : `<button class="gift" disabled><span class="pic"><svg viewBox="-62 -66 124 100" aria-hidden="true"><rect x="-17" y="-24" width="34" height="26" rx="6" fill="#DFCBA4"/><rect x="-20" y="-31" width="40" height="11" rx="5" fill="#EADBBD"/><path d="M-4-31h8V2h-8z" fill="#FFF9EC"/><path d="M0-31c-17 0-16-15-7-13S0-31 0-31s-2-15 7-13S17-31 0-31z" fill="#FFF9EC"/></svg></span><b>아직 비밀이에요</b><small>${g.at}번째 발자취에서 만나요</small></button>`;
   }).join('');
 }
@@ -587,7 +674,8 @@ $('form').onsubmit = async e => {
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
   go('home');
   await hop(from, steps(), back ? SAY.back : k === today() ? SAY.saved : SAY.past);
-  if (fresh.length && stored) snack(`선물이 열렸어요: ${fresh.map(g => g.name).join(', ')}`, '보러 가기', () => go('album'));
+  if (isCard(steps()) && stored) snack('추억 엽서가 도착했어요.', '열어 보기', () => { go('album'); openCard(cardCount()-1); });
+  else if (fresh.length && stored) snack(`선물이 열렸어요: ${fresh.map(g => g.name).join(', ')}`, '보러 가기', () => go('album'));
 };
 $('del').onclick = () => {
   const k = editing, r = state.records[k]; delete state.records[k]; persist(); sheet.close(); go(tab); greet();
