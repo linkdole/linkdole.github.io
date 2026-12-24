@@ -33,7 +33,7 @@ html[lang=ja]{--fd:MJd,"Hiragino Maru Gothic ProN",sans-serif;--fb:MJb,"Hiragino
 html[lang=ja] body{word-break:normal;line-break:strict}
 html[lang=ja] .cta,html[lang=ja] .ghost{font-size:17px}html[lang=ja] .bubble p{font-size:17px}html[lang=ja] #arrive h2{font-size:22px}html[lang=ja] .top h1{font-size:23px}html[lang=ja] .city .j{font-size:15px}html[lang=ja] .pickers button{font-size:14px}
 html[lang=ja] .idf b{font-size:4.300cqw}html[lang=ja] .note{font-size:4cqw;padding:4cqw 3.500cqw}html[lang=ja] .pg.cover b{font-size:8cqw}
-.lang{display:block;margin:20px auto 0;min-height:44px;padding:0 18px;font-size:15px;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+.lang{display:block;margin:20px auto 18px;min-height:44px;padding:0 18px;font-size:15px;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:#efe0c9;color:var(--ink);font:16px/1.5 var(--fb);overflow:hidden;word-break:keep-all}
@@ -60,6 +60,7 @@ h1,h2,h3,.j{font-family:var(--fd)}
 /* ── ① 홈 ── */
 .top{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--t) + 12px) 20px 8px;background:var(--soft);transition:background .35s}
 .top h1{font-size:27px;line-height:1.1}
+.holdr{display:flex;align-items:center;gap:12px}.holdr p{flex:1;font:16px/1.35 var(--fd)}.holdr .cta{width:auto;min-height:50px;padding:0 20px;border-radius:20px;font-size:18px;white-space:nowrap;flex:none}#hold .mini{margin-bottom:10px}html[lang=ja] .holdr p{font-size:14px}html[lang=ja] .holdr .cta{font-size:15px;padding:0 16px}
 .top .tag{font-size:14px;line-height:1.3;margin-top:4px}
 .mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:22px;background:#eedfc9;margin-bottom:12px}
 .mode button{min-height:46px;border-radius:18px;font:18px/1 var(--fd);color:#6b5848;transition:background .2s}
@@ -100,7 +101,7 @@ h1,h2,h3,.j{font-family:var(--fd)}
 .deck::after{content:"";position:absolute;top:0;bottom:0;right:-20px;width:64px;background:linear-gradient(90deg,#fbf4e800,var(--bg));pointer-events:none;transition:opacity .25s}.deck.end::after,.deck.all::after{opacity:0}
 .deck.all .go{display:none}.deck.all .cities{flex-wrap:wrap;overflow:visible;margin:-6px 0 0;padding:6px 0 0;gap:16px 10px}.deck.all .city{flex:0 0 calc((100% - 20px)/3)}
 .toph{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.sec .toph h2{margin:0}.toph button{min-height:44px;font:16px/1 var(--fd);text-decoration:underline;text-underline-offset:4px;padding-left:12px}
-.sounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sounds .chip{display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;white-space:nowrap}html[lang=ja] .sounds .chip{font-size:14px}
+#sndT.long{font-size:13px;letter-spacing:-.05em}html[lang=ja] #sndT.long{font-size:11px;letter-spacing:-.08em}html[lang=ja] .seg [data-v=brown]{font-size:12px!important}.sounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sounds .chip{display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;white-space:nowrap}html[lang=ja] .sounds .chip{font-size:14px}html[lang=ja] :is(.sounds,.seg) [data-v=singingbowl]{font-size:12.5px;letter-spacing:-.06em;padding-inline:2px}:is(.sounds,.seg) [data-v=brown]{font-size:14px;letter-spacing:-.04em;padding-inline:2px}html[lang=ja] :is(.sounds,.seg) [data-v=brown]{font-size:13px;letter-spacing:-.05em}html[lang=ja] .sounds .play[data-v=singingbowl]::before,.sounds .play[data-v=brown]::before{display:none}
 .sounds .chip.play::before{content:"";width:12px;height:12px;border-radius:50%;background:currentColor;animation:blinkw .6s ease-in-out infinite alternate}
 .city{flex:0 0 33%;text-align:center;line-height:1.3;scroll-snap-align:start;display:flex;flex-direction:column}
 .pane{position:relative;display:block;aspect-ratio:.86;border-radius:40%/33%;overflow:hidden;border:6px solid var(--paper);background-size:cover;box-shadow:0 0 0 1.5px var(--line),0 6px 14px #8a654022;transition:box-shadow .2s}
@@ -121,7 +122,6 @@ h1,h2,h3,.j{font-family:var(--fd)}
 .chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .chip{min-height:48px;border-radius:18px;background:var(--paper);border:1.5px solid var(--line);font:17px/1 var(--fd);transition:background .2s,color .2s}
 .chip[aria-pressed=true]{background:var(--c);color:var(--on);border-color:var(--c)}
-.ver{display:block;margin:12px auto 0;padding:6px 14px;font-size:11px;color:#a08d7b}
 .foot{padding:12px 20px calc(var(--b) + 16px);background:linear-gradient(#fbf4e800,var(--bg) 14px)}
 
 /* ── ② 비행 ── */
@@ -150,9 +150,9 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .vid .photo{visibility:hidden;transition:visibility 0s 1.6s}
 .photo{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .photo img{display:block;height:100%;width:auto;max-width:none}
-.dep{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;opacity:0;transform:scale(1.25);transition:opacity 5s ease,transform 9s ease-in}
-.sky.off .dep{opacity:1;transform:none}
-.clip{position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;opacity:0;transition:opacity 1.2s linear;pointer-events:none}
+.dep{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;object-position:center bottom;transform-origin:center bottom;opacity:0;transform:scale(1.25);transition:opacity 3.5s ease,transform 7s ease-in}
+.sky.off .dep{opacity:1;transform:scale(1.08)}
+.clip{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;object-position:var(--pos,center bottom);transform:scale(1.08);transform-origin:var(--pos,center bottom);opacity:0;transition:opacity 1.8s linear;pointer-events:none}
 .fog{transition:opacity 3s}.vid .fog{opacity:0}
 .fog{position:absolute;left:0;top:0;height:100%;width:400%;display:flex;animation:drift linear infinite;opacity:var(--fog,.8)}
 .fog::before,.fog::after{content:"";flex:1;background:url(assets/cloud.webp) 0 50%/100% 100%}
@@ -161,12 +161,16 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .sky::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 12px 26px #20150c66,inset 0 0 14px #20150c55;
   background:linear-gradient(116deg,#ffffff30 0 14%,#fff0 14.500% 19%,#ffffff1c 19.500% 24%,#fff0 24.500%),radial-gradient(70% 45% at 78% 40%,color-mix(in srgb,var(--glow) 26%,transparent),#fff0)}
 .drops{position:absolute;inset:0;width:100%;height:100%}
-.shade{position:absolute;left:-2%;right:-2%;top:-58%;height:70%;border-radius:0 0 50%/0 0 12%;border-radius:0 0 50% 50%/0 0 9% 9%;background:linear-gradient(#8b775f,#b7a184 80%,#cdb898 90%,#8a7357);box-shadow:0 5px 12px #20150c66;transition:transform 2.6s cubic-bezier(.5,0,.2,1)}
+.shade{position:absolute;left:-2%;right:-2%;top:-67%;height:70%;border-radius:0 0 50%/0 0 12%;border-radius:0 0 50% 50%/0 0 9% 9%;background:linear-gradient(#8b775f,#b7a184 80%,#cdb898 90%,#8a7357);box-shadow:0 5px 12px #20150c66;transition:transform 1.6s cubic-bezier(.5,0,.2,1)}
 .shade::after{content:"";position:absolute;left:24%;right:24%;bottom:7.500%;height:3.500%;border-radius:20px;background:linear-gradient(#7c684f,#e0ceb0);box-shadow:0 1px 1px #fff5}
-.sky.shut .shade{transform:translateY(80%)}
+.sky.shut .shade{transform:translateY(92%)}
 .ledge{position:absolute;left:-16px;right:-16px;bottom:-2px;height:22px;background:linear-gradient(#b79f7e,#8d7558 35%,#57452f);box-shadow:0 8px 14px #2a1c1055,inset 0 1.5px 0 #ffffff40}
 .night .ledge{background:linear-gradient(#8a745c,#66533f 35%,#3a2d20)}
 .cat-w{position:absolute;bottom:4px;left:50%;height:50%;max-height:250px;aspect-ratio:600/760;translate:-50% 0;transition:transform linear 0s;z-index:3}
+.cat-w{cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.talk{display:block;position:absolute;bottom:calc(100% - 4px);left:50%;width:max-content;max-width:210px;padding:9px 15px 10px;border-radius:18px;background:var(--paper);color:var(--ink);font:17px/1.3 var(--fd);text-align:center;box-shadow:0 5px 14px #20150c55;translate:calc(-50% + var(--dx,0px)) 0;animation:pop .3s cubic-bezier(.3,1.5,.5,1);z-index:9;pointer-events:none}
+.talk::after{content:"";position:absolute;bottom:-6px;left:calc(50% - var(--dx,0px));width:15px;height:15px;margin-left:-8px;background:inherit;border-radius:0 0 4px 0;transform:rotate(45deg)}
+.talk.bye{opacity:0;transition:opacity .35s}
 .cat-w.guest{height:36%;max-height:176px;bottom:7px;z-index:2}
 .cat-w::after{content:"";position:absolute;left:30%;right:22%;bottom:-1%;height:5%;border-radius:50%;background:#20150c66;z-index:-1}
 .cat-w div{height:100%;transition:transform .45s ease-in-out}
@@ -180,8 +184,8 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .time{border-radius:26px;padding:10px 26px 12px;align-self:center;width:min(100%,320px);position:relative;z-index:4}
 .clock{text-align:center;font-size:clamp(52px,16.500vw,66px);line-height:1.05;margin:0 0 12px;letter-spacing:.01em}
 .bar{position:relative;height:8px;border-radius:8px;background:#ffffff47;margin:0 4px}
-.fill{position:absolute;inset:0 auto 0 0;border-radius:8px;background:#fff}
-.bar svg{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;color:#fff;filter:drop-shadow(0 0 2px #4b3c30) drop-shadow(0 0 2px #4b3c30)}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:8px;background:#fff;transition:width .3s linear}
+.bar svg{transition:left .3s linear;position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;color:#fff;filter:drop-shadow(0 0 2px #4b3c30) drop-shadow(0 0 2px #4b3c30)}
 .bar i{position:absolute;top:0;width:1.5px;height:8px;margin-left:-1px;background:#4b3c3066}
 #pct{font-size:14px;line-height:1.2;text-align:center;margin-top:12px;opacity:.86}
 .pill{display:flex;align-items:center;gap:10px;border-radius:32px;padding:6px 7px 6px 24px;min-height:62px;position:relative;z-index:4}
@@ -200,6 +204,8 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .box #sndN{min-height:24px;margin:8px 0 0;font-size:15px}
 .paused .sway,.paused .fog,.paused .cat-w img{animation-play-state:paused}
 .paused .clock{opacity:.6}
+@media(max-height:770px){#fly{gap:8px;padding-top:calc(var(--t) + 8px);padding-bottom:calc(var(--b) + 10px)}.win{aspect-ratio:.9;border-radius:38%/34%}.reveal{border-radius:37%/34%}.sky{border-radius:36%/33%}
+  .info{padding:6px 10px 6px 18px}.time{padding:7px 24px 9px}.clock{font-size:50px;margin-bottom:9px}#pct{margin-top:10px}.pill{min-height:54px;padding:3px 4px 3px 22px}.ctrl button{min-height:50px}.cabin{margin-top:-20px}}
 @media(max-height:690px){#arrive .scroll{padding-top:calc(var(--t) + 12px);padding-bottom:4px}#arrive h2{font-size:24px}#arrive .in>p{margin:2px 0 10px}#arrive .foot{padding-top:6px;padding-bottom:calc(var(--b) + 10px)}
   #fly{gap:8px;padding-top:calc(var(--t) + 8px);padding-bottom:calc(var(--b) + 8px)}.info{padding:5px 10px 5px 16px}.info .leg{font-size:20px}.post{height:66px;padding:5px 4px}.post svg{height:22px}.clock{font-size:44px;margin-bottom:8px}.time{padding:6px 24px 8px}#pct{margin-top:9px}.pill{min-height:54px;padding:3px 4px 3px 22px}.ctrl button{min-height:48px}}
 
@@ -313,10 +319,11 @@ dialog[open]{animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
       <div class="bubble" id="bubble" aria-live="polite"><b></b><p></p><i id="tail"></i></div>
       <div class="cats" id="cats"></div>
     </section>
+    <section class="sec" id="hold" hidden><div class="toph"><h2>이어서 탈 비행</h2><button id="holdX">지우기</button></div><button class="mini" id="holdB"></button><div class="holdr"><p id="holdP"></p><button class="cta" id="holdG">이어서 비행하기</button></div></section>
     <section class="sec"><div class="mode" id="mode" role="group" aria-label="비행 목적"><button data-v="focus">집중</button><button data-v="rest">멍때리기</button></div><button class="from" id="from"><span class="lab">출발</span><b id="fromB"></b><small id="fromS"></small><span class="chg">바꾸기</span></button><div class="toph"><h2>어디로 떠날까요?</h2><button id="allB"></button></div><div class="deck" id="deck"><button class="go l" id="goL" aria-label="앞 도시 보기" data-end><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cities" id="cities"></div><button class="go r" id="goR" aria-label="다음 도시 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></section>
     <section class="sec"><div class="minh"><h2 id="howH"></h2><b id="minB"></b></div><div class="chips" id="chips"></div><div class="fine"><button id="minus" aria-label="1분 줄이기">−</button><input type="range" id="range" min="5" max="120" step="1" aria-label="비행 시간"><button id="plus" aria-label="1분 늘리기">+</button></div></section>
     <section class="sec"><div class="toph"><h2>어떤 소리를 들을까요?</h2></div><div class="sounds" id="sounds"></div></section>
-    <button class="lang" id="lang"></button><button class="ver" id="ver"></button>
+    <button class="lang" id="lang"></button>
   </div>
   <div class="foot"><button class="cta" id="go">이륙하기<small id="goSub"></small></button></div>
 </main>
@@ -345,8 +352,8 @@ dialog[open]{animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
   <div class="foot" id="passFoot" hidden><button class="cta" id="passHome">홈으로</button></div>
 </main>
 
-<dialog id="ask"><div class="box"><img id="askCat" alt=""><h2>여기서 비행을 멈출까요?</h2><p>지금 내리면 탑승권은 남지 않아요.</p>
-  <button class="cta" id="askNo">계속 비행하기</button><button class="ghost" id="askYes">중단하고 홈으로</button></div></dialog>
+<dialog id="ask"><div class="box"><img id="askCat" alt=""><h2>여기서 비행을 멈출까요?</h2><p id="askP"></p>
+  <button class="cta" id="askNo">계속 비행하기</button><button class="ghost" id="askYes">여기서 내리기</button></div></dialog>
 <dialog id="fromD"><div class="box" style="padding-top:22px"><h2>어디에서 출발할까요?</h2><div class="pickers" id="fromL"></div><button class="ghost" id="fromX">닫기</button></div></dialog>
 <dialog id="sndD"><div class="box" style="padding-top:22px"><h2>어떤 소리를 들을까요?</h2><div class="seg" id="seg" aria-label="배경 소리"></div><p id="sndN" aria-live="polite"></p><button class="cta" id="sndX">닫기</button></div></dialog>
 <dialog id="faceD"><div class="box" style="padding-top:22px"><h2>여권 대표 고양이</h2><div class="facers" id="facers"></div><button class="ghost" id="faceA">가장 많이 함께한 고양이로</button></div></dialog>
@@ -366,7 +373,7 @@ const CAT_IMAGES = {
 
 // 도시별 창밖 사진. spot: 대표 랜드마크가 사진의 왼쪽에서 몇 % 지점인지 (도착할 때 창 가운데로 옴)
 const CITY_BACKGROUNDS = {
-  JEJ: {file:'assets/views/jeju.jpg',    spot:50},
+  CJU: {file:'assets/views/jeju.jpg',    spot:50},
   SEL: {file:'assets/views/seoul.jpg',   spot:64},
   FUK: {file:'assets/views/fukuoka.jpg', spot:27},
   OSA: {file:'assets/views/osaka.jpg',   spot:67},
@@ -381,22 +388,52 @@ const CITY_BACKGROUNDS = {
 const small = k => CITY_BACKGROUNDS[k].file.replace(/\.(\w+)$/, '-s.$1');
 
 // 비행하는 동안 창밖에 반복되는 실제 비행 영상 (비행마다 번갈아 나옴, 비우면 [] 도시 사진만 나옴)
-// cat: 해와 날개가 가리지 않게 고양이가 서는 쪽, glow: 창틀에 비치는 빛
+// cat: 해와 날개가 가리지 않게 고양이가 서는 쪽, pos: 확대할 때 기준점(가로 세로), glow: 창틀에 비치는 빛
 const FLIGHT_VIDEOS = [
-  {file:'assets/videos/sunset_1.mp4', cat:'right', glow:'#ff9a4d'}, // 구름 위 황금빛 노을
-  {file:'assets/videos/sunset_2.mp4', cat:'left',  glow:'#f3a183'}, // 붉은 해 질 녘
+  {file:'assets/videos/sunset_1.mp4', cat:'right', pos:'14% 100%', glow:'#ff9a4d'}, // 구름 위 황금빛 노을
+  {file:'assets/videos/sunset_2.mp4', cat:'left',  pos:'50% 100%', glow:'#f3a183'}, // 붉은 해 질 녘
 ];
 
-// 배경 소리: file은 소리 파일 경로, loud는 들리는 크기(클수록 큼). 파일마다 녹음 크기가 달라도 이 크기에 맞춰 줌
+if (!window.claude) for (const k in CAT_IMAGES) CAT_IMAGES[k] += '?' + 17; // 그림을 바꿔 올릴 때 이 숫자를 올리면 예전에 저장된 그림 대신 새 그림이 바로 나옴
+
+// 배경 소리: 파일을 바꾸려면 SOUND_DIR 폴더의 같은 이름 파일을 바꾸면 됨
+// VOLUME은 전체 크기(0~1), loud는 소리마다 맞춘 크기(클수록 큼). 파일마다 녹음 크기가 달라도 비슷하게 들리게 함
+const SOUND_DIR = 'assets/sounds/', VOLUME = .6;
 const SOUNDS = {
-  cabin: {name:'기내 소리', file:'sounds/cabin.mp3', loud:.050},
-  rain:  {name:'빗소리',   file:'sounds/rain.mp3',  loud:.026},
-  purr:  {name:'골골송',   file:'sounds/purr.mp3',  loud:.050},
-  train: {name:'기차 소리', file:'sounds/train.mp3', loud:.031},
-  wind:  {name:'바람 소리', file:'sounds/wind.mp3',  loud:.050},
+  cabin:       {name:'기내 소리', file:SOUND_DIR+'cabin.mp3',       loud:.083},
+  rain:        {name:'빗소리',   file:SOUND_DIR+'rain.mp3',        loud:.043},
+  train:       {name:'기차 소리', file:SOUND_DIR+'train.mp3',       loud:.052},
+  wind:        {name:'바람 소리', file:SOUND_DIR+'wind.mp3',        loud:.083},
+  campfire:    {name:'모닥불',   file:SOUND_DIR+'campfire.mp3',    loud:.038},
+  singingbowl: {name:'싱잉볼',   file:SOUND_DIR+'singingbowl.mp3', loud:.095},
+  ocean:       {name:'파도 소리', file:SOUND_DIR+'ocean.mp3',       loud:.042},
+  stream:      {name:'시냇물',   file:SOUND_DIR+'stream.mp3',      loud:.042},
+  birds:       {name:'새소리',   file:SOUND_DIR+'birds.mp3',       loud:.023},
+  crickets:    {name:'풀벌레',   file:SOUND_DIR+'crickets.mp3',    loud:.025},
+  brown:       {name:'브라운 노이즈', file:SOUND_DIR+'brown.mp3',   loud:.079}, // 낮고 고른 소리
 };
 
-const VERSION = 'v16';
+// 비행 중에 고양이를 누르면 하는 말. up: 이륙 직후, fly: 순항, down: 도착 직전, rest: 일시정지, 고양이 이름: 그 고양이만 하는 말 ({0}은 도착 도시)
+const TALK = {
+  ko: {
+    up:   ['귀가 먹먹해!', '안전벨트 맸어?', '으아, 뜬다 뜬다!', '집이 콩알만 해졌어!', '발바닥에 땀 나…'],
+    fly:  ['인터넷도 안 되네!', '간식은 언제 나와?', '창가 자리는 내 거야.', '저 구름, 생선 닮았지?', '기내식은 참치로 주세요.', '조종사도 고양이일까?', '구름 위에 눕고 싶다.', '졸려… 담요 있어?', '화장실 줄이 길어…', '의자 젖혀도 돼?', '멍… 아무 생각이 없어.', '비행기 모드 켰어?', '밑에 우리 집 보여?', '여기 츄르는 안 팔아?', '하늘은 털이 안 날려서 좋아.'],
+    down: ['내릴 준비 하자!', '귀가 또 먹먹해!', '벌써 도착이야?', '{0} 냄새가 나!', '짐은 네가 들어 줘.'],
+    rest: ['잠깐 스트레칭!', '물 한 모금 마시고 와.', '언제 다시 가?', '나 여기서 기다릴게.'],
+    black:['별은 언제 떠?', '나 창문에 비쳐서 안 보이지?'], tabby:['날개 이상 무!', '창밖은 내가 보고 있어.'],
+    cheese:['간식 하나만 더…', '배가 나와서 벨트가 짧아.'], white:['구름 하나, 둘, 셋…', '저 구름, 나랑 닮았다.'],
+  },
+  ja: {
+    up:   ['耳がキーンとする！', 'シートベルトした？', 'わあ、浮いた浮いた！', 'おうちが豆つぶみたい！', '肉球に汗が…'],
+    fly:  ['ネットもつながらない！', 'おやつはまだ？', '窓側はゆずらないよ。', 'あの雲、おさかなみたい。', '機内食はマグロでお願い。', '機長もねこかな？', '雲の上で寝てみたい。', 'ねむい…毛布ある？', 'トイレが並んでる…', '席、たおしてもいい？', 'ぼーっ…なにも考えてない。', '機内モードにした？', 'うち、見える？', 'おやつの販売はないの？', '空は毛が舞わなくていいね。'],
+    down: ['おりる準備しよう！', 'また耳がキーン！', 'もう着いたの？', '{0}のにおいがする！', '荷物はお願いね。'],
+    rest: ['ちょっとストレッチ！', 'お水のんできてね。', 'いつ出発する？', 'ここで待ってるね。'],
+    black:['星はいつ出るの？', '窓に映ると見えないでしょ？'], tabby:['つばさ、異常なし！', '窓の外は見張ってるよ。'],
+    cheese:['おやつ、もうひとつだけ…', 'おなかが出てベルトが短い。'], white:['雲がひとつ、ふたつ…', 'あの雲、わたしに似てる。'],
+  },
+};
+
+const VERSION = 'v18';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -409,8 +446,8 @@ const CATS = {
 // from: 처음 보이는 출발지(앱에서 바꿀 수 있음), sight: 랜드마크, min: 추천 시간(분), light: 창밖 빛(day·dusk·night)
 // glow: 창틀에 비치는 빛, sky: 사진이 뜨기 전 하늘색, land: 여권 속 그림색 [먼 곳, 가까운 곳]
 const CITIES = {
-  JEJ: {name:'제주', en:'JEJU', from:'SEL', sight:'한라산과 푸른 바다', min:25, light:'day', glow:'#fff3d6', sky:'linear-gradient(#5b9bd0,#cfe4f0 52%,#2f7f93)', land:['#7fa7b8','#5c8a72']},
-  SEL: {name:'서울', en:'SEOUL', from:'JEJ', sight:'한강과 남산타워', min:25, light:'dusk', glow:'#ffb87a', sky:'linear-gradient(#6d7ba4,#e2a27c 52%,#5b4a4a)', land:['#b77e78','#7d5563']},
+  CJU: {name:'제주', en:'JEJU', from:'SEL', sight:'한라산과 푸른 바다', min:25, light:'day', glow:'#fff3d6', sky:'linear-gradient(#5b9bd0,#cfe4f0 52%,#2f7f93)', land:['#7fa7b8','#5c8a72']},
+  SEL: {name:'서울', en:'SEOUL', from:'CJU', sight:'한강과 남산타워', min:25, light:'dusk', glow:'#ffb87a', sky:'linear-gradient(#6d7ba4,#e2a27c 52%,#5b4a4a)', land:['#b77e78','#7d5563']},
   FUK: {name:'후쿠오카', en:'FUKUOKA', from:'SEL', sight:'노을 해변과 타워', min:45, light:'dusk', glow:'#ffb48a', sky:'linear-gradient(#cdb3bd,#f0a980 45%,#7b6460)', land:['#d8a5b2','#a8788e']},
   OSA: {name:'오사카', en:'OSAKA', from:'SEL', sight:'오사카성과 쓰텐카쿠', min:45, light:'day', glow:'#fff6e2', sky:'linear-gradient(#7fa6c9,#dfe7ec 48%,#8d918c)', land:['#8fa9bb','#6d7f78']},
   UKY: {name:'교토', en:'KYOTO', from:'SEL', sight:'오층탑과 가모강', min:45, light:'dusk', glow:'#ffc67c', sky:'linear-gradient(#b9b5b2,#f3cd92 35%,#5d5140)', land:['#a9906a','#6d5a3f']},
@@ -437,6 +474,7 @@ const JA = {
   "바꾸기": "変更",
   "어디로 떠날까요?": "どこへ行く？",
   "고양이와 창밖 멍때리기": "ねこと窓の外をぼーっと",
+  "100% 도착": "100% 到着",
   "다음 도시 보기": "次の街を見る",
   "앞 도시 보기": "前の街を見る",
   "{0}곳 모두 보기": "{0}都市すべて見る",
@@ -464,9 +502,15 @@ const JA = {
   "여권에 도장 찍기": "パスポートにスタンプを押す",
   "홈으로": "ホームへ",
   "여기서 비행을 멈출까요?": "フライトをやめますか？",
+  "탑승권은 아직이에요. 여기까지 온 만큼 남겨 둘 테니, 이어서 비행하면 받을 수 있어요.": "搭乗券はまだもらえません。ここまでの分は残しておくので、続きに乗れば受け取れます。",
+  "여기서 내리기": "ここで降りる",
+  "이어서 탈 비행": "続きから乗れるフライト",
+  "이어서 비행하기": "続きから乗る",
+  "{0}분 중 {1}분 비행했어요": "{0}分のうち{1}分飛びました",
+  "지우기": "消す",
+  "정말 지울까요?": "本当に消しますか？",
   "지금 내리면 탑승권은 남지 않아요.": "いま降りると搭乗券は残りません。",
   "계속 비행하기": "フライトを続ける",
-  "중단하고 홈으로": "中断してホームへ",
   "어디에서 출발할까요?": "どこから出発する？",
   "닫기": "閉じる",
   "동행 고양이 선택": "いっしょに乗るねこ",
@@ -503,13 +547,18 @@ const JA = {
   "조용히": "しずかに",
   "기내 소리": "機内の音",
   "빗소리": "雨の音",
-  "골골송": "ゴロゴロ音",
   "기차 소리": "電車の音",
   "바람 소리": "風の音",
-  "골골송은 아직 준비 중이에요": "ゴロゴロ音はまだ準備中です",
-  "{0}는 아직 준비 중이에요": "{0}はまだ準備中です",
+  "모닥불": "焚き火",
+  "싱잉볼": "シンギングボウル",
+  "파도 소리": "波の音",
+  "시냇물": "小川の音",
+  "새소리": "鳥の声",
+  "풀벌레": "虫の音",
+  "브라운 노이즈": "ブラウンノイズ",
+  "{0}: 아직 준비 중이에요": "{0}はまだ準備中です",
   "야옹 비행 탑승권": "にゃんこフライト搭乗券",
-  "동행 {0}": "同行 {0}",
+  "탑승자 {0}": "搭乗者 {0}",
   "날짜": "日付",
   "도착": "到着",
   "좌석": "座席",
@@ -564,8 +613,8 @@ const JA_CATS = {
   cheese: {name:'プク', en:'PUKU', hobby:'のんびり', say:'ゆっくり、のんびりで大丈夫ですよ。', rest:'じっとしているだけでいいんですよ。'},
   white: {name:'シロ', en:'SHIRO', hobby:'雲かぞえ', say:'目的地まで、いっしょに集中しませんか？', rest:'雲を数えるだけでもいいですよ。'},
 };
-const JA_CITIES = {"JEJ": "済州", "SEL": "ソウル", "FUK": "福岡", "TYO": "東京", "CDG": "パリ", "JFK": "ニューヨーク", "PUS": "釜山", "OSA": "大阪", "CTS": "札幌", "UKY": "京都", "LHR": "ロンドン"};
-const JA_SIGHT = {JEJ:"漢拏山と青い海", SEL:"漢江とタワー", FUK:"夕焼けの浜とタワー", OSA:"大阪城と通天閣", UKY:"五重塔と鴨川", TYO:"タワーと富士山", CTS:"テレビ塔と雪山", CDG:"エッフェル塔", LHR:"ビッグ・ベン", JFK:"自由の女神"};
+const JA_CITIES = {"CJU": "済州", "SEL": "ソウル", "FUK": "福岡", "TYO": "東京", "CDG": "パリ", "JFK": "ニューヨーク", "PUS": "釜山", "OSA": "大阪", "CTS": "札幌", "UKY": "京都", "LHR": "ロンドン"};
+const JA_SIGHT = {CJU:"漢拏山と青い海", SEL:"漢江とタワー", FUK:"夕焼けの浜とタワー", OSA:"大阪城と通天閣", UKY:"五重塔と鴨川", TYO:"タワーと富士山", CTS:"テレビ塔と雪山", CDG:"エッフェル塔", LHR:"ビッグ・ベン", JFK:"自由の女神"};
 let LANG = new URLSearchParams(location.search).get('lang'); // 주소 끝에 ?lang=ja 로도 고를 수 있음
 try { if (LANG) localStorage.setItem('yaong-lang', LANG); LANG = localStorage.getItem('yaong-lang') } catch {}
 if (LANG !== 'ja' && LANG !== 'ko') LANG = /^ja/i.test(navigator.language) ? 'ja' : 'ko';
@@ -584,7 +633,7 @@ if (LANG === 'ja'){
 
 /* ═══════════ 그림 ═══════════ */
 const LAND = {
-  JEJ:['M0 74Q60 66 100 38Q122 22 134 25L150 28L164 23Q190 34 226 60Q262 72 300 74V120H0Z',
+  CJU:['M0 74Q60 66 100 38Q122 22 134 25L150 28L164 23Q190 34 226 60Q262 72 300 74V120H0Z',
        'M0 100Q40 92 84 98Q150 106 196 98L206 80Q226 72 252 79L262 97Q284 95 300 98V120H0ZM40 98l3-26h4l2 26ZM45 73q-16-10-24 2q12-5 24 0q-10-16 2-20q0 10 0 19q8-16 20-9q-10 1-19 10q14-2 18 9q-8-8-21-9Z'],
   SEL:['M0 84Q50 58 92 70Q124 36 152 34Q184 38 210 66Q260 56 300 78V120H0ZM149 36V10h1.500V0h2v10h1.500v26ZM145 14h13l-2 8h-9Z',
        'M0 92h18V78h22v14h10V66h24v28h16V84h26v12h40V82h20v12h14V62l20-6v38h16V74h22v16h14V80h38v40H0Z'],
@@ -624,7 +673,7 @@ let uid = 0;
 const PAW = '<svg viewBox="28 28 65 58" aria-hidden="true"><g fill="currentColor"><ellipse cx="42" cy="55" rx="6" ry="8" transform="rotate(-24 42 55)"/><ellipse cx="53" cy="43" rx="6.3" ry="8.6" transform="rotate(-7 53 43)"/><ellipse cx="68" cy="43" rx="6.3" ry="8.6" transform="rotate(7 68 43)"/><ellipse cx="79" cy="55" rx="6" ry="8" transform="rotate(24 79 55)"/><path d="M60.5 56c8 0 11 8 15.5 13.5 5 6 1 14-6.5 13-4-.6-6-1.5-9-1.5s-5 .9-9 1.5c-7.500 1-11.500-7-6.500-13C49.500 64 52.500 56 60.500 56Z"/></g></svg>';
 // 도시마다 다른 모양의 입국 도장 [바깥선, 안쪽선]
 const SHAPE = {
-  JEJ:['M80 4C130 4 156 28 156 57S130 110 80 110 4 86 4 57 30 4 80 4Z','M80 10C126 10 149 32 149 57S126 104 80 104 11 82 11 57 34 10 80 10Z'],
+  CJU:['M80 4C130 4 156 28 156 57S130 110 80 110 4 86 4 57 30 4 80 4Z','M80 10C126 10 149 32 149 57S126 104 80 104 11 82 11 57 34 10 80 10Z'],
   SEL:['M16 5H144Q155 5 155 16V98Q155 109 144 109H16Q5 109 5 98V16Q5 5 16 5Z','M18 11H142Q149 11 149 18V96Q149 103 142 103H18Q11 103 11 96V18Q11 11 18 11Z'],
   FUK:['M34 5H126L156 57 126 109H34L4 57Z','M38 12H122L148 57 122 102H38L12 57Z'],
   TYO:['M5 5H155V109H5Z','M10 10H150V104H10Z'],
@@ -641,7 +690,8 @@ const visaSVG = r => `<svg viewBox="0 0 160 114" role="img" aria-label="${tr('{0
 /* ═══════════ 저장 ═══════════ */
 const KEY = 'yaong-flight', RUN = 'yaong-flight-run';
 const mem = {};
-const read = (k,d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return mem[k] ?? d } };
+const read = (k,d) => { try { return JSON.parse((localStorage.getItem(k) ?? 'null').replaceAll('"JEJ"','"CJU"')) ?? d } // 예전 버전은 제주를 JEJ로 저장했음
+  catch { return mem[k] ?? d } };
 const write = (k,v) => { mem[k] = v; try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } };
 const okRec = r => r && CATS[r.cat] && CITIES[r.city] && PLACES[r.from] && r.min > 0 && r.end > 0;
 const saved = read(KEY, {});
@@ -649,7 +699,7 @@ const DB = {logs:(Array.isArray(saved.logs)?saved.logs:[]).filter(okRec), last:s
 const pick = {
   cat:  CATS[DB.last.cat] ? DB.last.cat : 'black',
   mode: DB.last.mode === 'rest' ? 'rest' : 'focus',
-  city: CITIES[DB.last.city] ? DB.last.city : 'JEJ',
+  city: CITIES[DB.last.city] ? DB.last.city : 'CJU',
   min:  DB.last.min >= 5 && DB.last.min <= 120 ? Math.round(DB.last.min) : 25,
   bg:   DB.last.bg || (navigator.connection?.saveData || matchMedia('(prefers-reduced-motion:reduce)').matches ? 'photo' : 'video'), // 창밖: 영상 / 도시 사진
   sound:SOUNDS[DB.last.sound] ? DB.last.sound : 'off',
@@ -657,6 +707,15 @@ const pick = {
 if (!DB.last.city && LANG === 'ja'){ pick.city = 'FUK'; pick.min = 45; DB.last.from = 'TYO' } // 일본어 첫 화면은 도쿄 → 후쿠오카
 if (CATS[DB.last.face]) pick.face = DB.last.face; // 직접 고른 여권 대표 고양이 (없으면 가장 많이 함께한 고양이)
 pick.from = PLACES[DB.last.from] && DB.last.from !== pick.city ? DB.last.from : CITIES[pick.city].from;
+// 도착 전에 내린 비행: 여기까지 온 만큼만 색칠된 항공권으로 남겨 두고, 이어서 타면 완성 (최근 5개)
+const HOLD = 'yaong-flight-hold';
+const okHold = h => h && CATS[h.cat] && CITIES[h.city] && PLACES[h.from] && h.min > 0 && h.ms > 0 && h.left > 0 && h.left < h.ms;
+let holds = read(HOLD, []); holds = (Array.isArray(holds) ? holds : []).filter(okHold);
+const saveHolds = () => write(HOLD, holds);
+function hold(q, left){ // 15초도 안 탄 비행과 시험 비행은 남기지 않음
+  if (q.test || q.ms-left < 15000 || left <= 0) return false;
+  holds = [{cat:q.cat, city:q.city, from:q.from, min:q.min, mode:q.mode, ms:q.ms, start:q.start, left:Math.round(left), at:Date.now()}, ...holds.filter(h => h.start !== q.start)].slice(0,5); saveHolds(); return true;
+}
 const persist = () => write(KEY, {logs:DB.logs, last:pick});
 
 /* ═══════════ 도우미 ═══════════ */
@@ -806,7 +865,6 @@ const openD = d => { d.tabIndex = -1; d.showModal(); d.focus() }; // 첫 단추 
 /* ═══════════ ① 홈 ═══════════ */
 $('cats').innerHTML = Object.keys(CATS).map(k => `<button class="cat" data-v="${k}"><span class="fig"><img src="${CAT_IMAGES[k]}" alt=""></span><span class="nm">${CATS[k].name}</span></button>`).join('');
 $('cities').innerHTML = Object.entries(CITIES).map(([k,c]) => `<button class="city" data-v="${k}"><span class="pane" style="background:${c.sky}"><img src="${small(k)}" alt=""></span><span class="j">${c.name}<b>${k}</b></span><small>${c.sight}</small><small class="m"></small></button>`).join('');
-$('ver').textContent = VERSION;
 $('lang').textContent = LANG === 'ja' ? '한국어로 보기' : '日本語で見る';
 $('lang').onclick = () => { persist(); try { localStorage.setItem('yaong-lang', LANG === 'ja' ? 'ko' : 'ja') } catch {} location.search ? location.replace(location.pathname) : location.reload() };
 
@@ -871,10 +929,12 @@ function loopBuffer(src){ // 앞뒤 빈 곳을 자르고, 끝과 처음을 겹�
   const sr = src.sampleRate, ch = Array.from({length:src.numberOfChannels}, (_,i) => src.getChannelData(i)), at = i => { let v = 0; for (const c of ch) v += c[i]; return v/ch.length };
   let i0 = 0, i1 = src.length; while (i0 < i1 && Math.abs(at(i0)) < .0015) i0++; while (i1 > i0 && Math.abs(at(i1-1)) < .0015) i1--;
   i1 = Math.min(i1, i0 + sr*122); const len = i1-i0; if (len < sr*.3) throw new Error('소리가 비어 있음');
-  const x = Math.min(sr*2, len>>2), n = len-x, out = AC.createBuffer(1, n, sr), d = out.getChannelData(0); let sum = 0, peak = 0;
-  for (let i=0;i<n;i++) d[i] = at(i0+i);
-  for (let i=0;i<x;i++){ const k = i/x; d[i] = d[i]*Math.sqrt(k) + at(i0+n+i)*Math.sqrt(1-k) }
-  for (let i=0;i<n;i++){ sum += d[i]*d[i]; const v = Math.abs(d[i]); if (v > peak) peak = v }
+  const x = Math.min(sr*2, len>>2), n = len-x, out = AC.createBuffer(ch.length, n, sr); let sum = 0, peak = 0; // 좌우가 다른 소리는 이어폰에서 넓게 들리도록 그대로 둠
+  ch.forEach((c,j) => {
+    const d = out.getChannelData(j); d.set(c.subarray(i0,i0+n));
+    for (let i=0;i<x;i++){ const k = i/x; d[i] = d[i]*Math.sqrt(k) + c[i0+n+i]*Math.sqrt(1-k) }
+    for (let i=0;i<n;i++){ sum += d[i]*d[i]/ch.length; const v = Math.abs(d[i]); if (v > peak) peak = v }
+  });
   out.rms = Math.sqrt(sum/n); out.peak = peak; return out;
 }
 function cabinNoise(){ // cabin.mp3가 없을 때만 쓰는 낮은 기내 소음
@@ -903,9 +963,9 @@ async function playBed(){
   btn?.classList.remove('wait');
   if (my !== want) return;            // 그사이 다른 소리를 골랐으면 그만둠
   hush();                             // 앞 소리는 0.5초 동안 줄고
-  if (!b){ say(tr(k === 'purr' ? '골골송은 아직 준비 중이에요' : '{0}는 아직 준비 중이에요', tr(SOUNDS[k].name))); pick.sound = 'off'; drawSound(); persist(); return }
-  const s = AC.createBufferSource(), g = AC.createGain(), t = AC.currentTime, vol = Math.min(6, SOUNDS[k].loud/(b.rms || 1), .8/(b.peak || 1));
-  s.buffer = b; s.loop = true; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+FADE); // 새 소리는 0.5초 동안 커짐
+  if (!b){ say(tr('{0}: 아직 준비 중이에요', tr(SOUNDS[k].name))); pick.sound = 'off'; drawSound(); persist(); return }
+  const s = AC.createBufferSource(), g = AC.createGain(), t = AC.currentTime, vol = VOLUME*Math.min(10, SOUNDS[k].loud/(b.rms || 1), 1/(b.peak || 1));
+  s.buffer = b; s.loop = true; g.gain.value = 0; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+FADE); // 새 소리는 0.5초 동안 커짐
   s.connect(g).connect(AC.destination); s.start(); bed = {s,g,k};
 }
 let note = '', noteEnd = 0;
@@ -946,7 +1006,7 @@ function board(){
   theme(run.cat);
   const sky = $('sky'), p0 = 1 - (run.left ?? run.end - Date.now())/run.ms;
   sky.style.background = C.sky; sky.innerHTML = skyHTML(run.city, run.from);
-  sky.className = 'sky' + (p0 < .02 ? ' off shut' : ''); lastBlur = -1;
+  sky.className = 'sky' + (p0*run.ms < depMs() ? ' off shut' : run.again ? ' shut' : ''); delete run.again; lastBlur = -1;
   
   $('marks').innerHTML = Array.from({length:Math.ceil(run.min/5)-1}, (_,i) => `<i style="left:${(i+1)*500/run.min}%"></i>`).join(''); // 5분마다 눈금
   $('askCat').src = CAT_IMAGES[run.cat];
@@ -959,15 +1019,15 @@ function board(){
 /* 창밖 사진: 비행하는 동안 옆으로 천천히 흐르면서 다가가, 도착할 때 랜드마크가 고양이에 가리지 않는 쪽에 옴 */
 let filmA, lastBlur = -1, lastSide;
 const cityRight = () => CITY_BACKGROUNDS[run.city].spot < 40; // 랜드마크가 왼쪽이면 고양이는 오른쪽에
-const catRight = () => (vOn || vWant) && flightP() < V0 ? (vOn || vWant).cat === 'right' : cityRight();
+const catRight = () => (vOn || vWant) && run.ms-goneMs() > arrMs()+8000 ? (vOn || vWant).cat === 'right' : cityRight();
 function film(){
   const box = $('photo'), img = box.firstElementChild, W = $('sky').clientWidth, H = $('sky').clientHeight, id = run.start; filmA?.cancel(); filmA = null;
   const set = () => {
     if (!run || run.start !== id || !box.isConnected || !img.naturalWidth) return;
     const h = H*1.08, w = h*img.naturalWidth/img.naturalHeight, m = W*.045, spot = CITY_BACKGROUNDS[run.city].spot/100;
     box.style.height = h+'px';
-    const at = (s,x) => `translate3d(${Math.min(-m, Math.max(W+m-w*s, x)).toFixed(1)}px,${(-(h*s-H)*.6).toFixed(1)}px,0) scale(${s})`;
-    const end = at(1.16, W*(cityRight() ? .36 : .64) - w*1.16*spot), start = at(1.02, cityRight() ? -w : 0);
+    const at = (s,x) => `translate3d(${Math.min(-m, Math.max(W+m-w*s, x)).toFixed(1)}px,${(-(h*s-H)*.88).toFixed(1)}px,0) scale(${s})`;
+    const end = at(1.16, W*(cityRight() ? .36 : .64) - w*1.16*spot), start = at(1.08, cityRight() ? -w : 0);
     box.style.transform = end; if (CALM.matches) return;
     filmA = box.animate([{transform:start},{transform:end}], {duration:run.ms, fill:'both'});
     filmA.currentTime = Math.max(0, run.ms - (run.left ?? run.end - Date.now())); if (run.left != null) filmA.pause();
@@ -977,18 +1037,30 @@ function film(){
 }
 /* 창밖 비행 영상: 85%까지 반복 재생하고, 그다음 서서히 투명해지며 아래의 도착 도시 사진이 드러남.
    파일이 없거나 재생이 막히면(저전력 모드 등) 도시 사진이 그대로 보임 */
-const V0 = .85, V1 = .94, bad = new Set();
+const bad = new Set();
+// 출발 도시가 보이는 시간, 도착 몇 초 전부터 도착 도시가 나타나는지 (아주 짧은 비행은 비율로 줄임)
+const DEP_S = 6, ARR_S = 15;
+const depMs = () => Math.min(DEP_S*1000, run.ms*.25), arrMs = () => Math.min(ARR_S*1000, run.ms*.35);
+const goneMs = () => run.ms-(run.left ?? run.end-Date.now());
+// 한 번 본 영상은 휴대폰에 통째로 저장해 두고, 다음부터는 저장본으로 재생 (앱 버전이 바뀌어도 다시 받지 않음)
+const VIDEO_CACHE = 'yaong-video-1', localClip = {}, canKeep = !window.claude && 'caches' in window;
+if (canKeep) caches.open(VIDEO_CACHE).then(c => Promise.all(FLIGHT_VIDEOS.map(async o => { const hit = await c.match(o.file); if (hit) localClip[o.file] = URL.createObjectURL(await hit.blob()) }))).catch(()=>{});
+async function keepClip(o){
+  if (!canKeep || localClip[o.file]) return;
+  try { const res = await fetch(o.file); if (res.status !== 200) return; const b = await res.blob(); localClip[o.file] = URL.createObjectURL(b); await (await caches.open(VIDEO_CACHE)).put(o.file, new Response(b, {headers:{'Content-Type':'video/mp4'}})) } catch {}
+}
+let vTry = 0;
 let vOn = null, vWant = null, vEl = null, vNote = false;
-const flightP = () => 1 - (run.left ?? run.end - Date.now())/run.ms;
-function startClip(){
+function startClip(again){
+  if (!again) vTry = 0;
   if (vEl){ vEl.onplaying = vEl.onerror = null; vEl.pause(); vEl.removeAttribute('src'); vEl.load(); vEl.remove(); vEl = null } vOn = vWant = null;
   const ok = FLIGHT_VIDEOS.filter(v => !bad.has(v.file)), n = (run?.start/60000|0) % (ok.length || 1);
-  if (run && pick.bg === 'video' && ok.length && flightP() < V1){
-    const o = vWant = ok[n], v = vEl = document.createElement('video'), fail = () => { if (vEl === v){ bad.add(o.file); startClip(); move(); if (run && !vOn && vNote){ vNote = false; say(tr('영상을 틀 수 없어 도시 사진을 보여 드려요')) } } };
-    v.className = 'clip'; v.muted = v.defaultMuted = v.loop = v.playsInline = v.autoplay = true; v.disablePictureInPicture = true; v.preload = 'auto';
+  if (run && pick.bg === 'video' && ok.length && run.ms-goneMs() > arrMs()*.5){
+    const o = vWant = ok[n], v = vEl = document.createElement('video'), fail = () => { if (vEl === v){ if (vTry < 2){ vTry++; v.onerror = null; setTimeout(() => { if (vEl === v) startClip(true) }, 900*vTry); return } vTry = 0; bad.add(o.file); startClip(); move(); if (run && !vOn && vNote){ vNote = false; say(tr('영상을 틀 수 없어 도시 사진을 보여 드려요')) } } };
+    v.className = 'clip'; if (o.pos) v.style.setProperty('--pos', o.pos); v.muted = v.defaultMuted = v.loop = v.playsInline = v.autoplay = true; v.disablePictureInPicture = true; v.preload = 'auto';
     for (const a of ['muted','loop','playsinline','webkit-playsinline','autoplay']) v.setAttribute(a,''); v.tabIndex = -1; v.setAttribute('aria-hidden','true');
-    v.onplaying = () => { if (vEl !== v || vOn) return; vOn = o; look(); move(); tick(); fetch(o.file).catch(()=>{}) }; // 다음부터 인터넷 없이도 나오게 저장
-    v.onerror = fail; v.src = o.file; $('clipBox').replaceChildren(v); playClip();
+    v.onplaying = () => { if (vEl !== v || vOn) return; vOn = o; look(); move(); tick(); setTimeout(keepClip, 8000, o) };
+    v.onerror = fail; v.src = localClip[o.file] || o.file; $('clipBox').replaceChildren(v); playClip();
   }
   look();
 }
@@ -1001,13 +1073,13 @@ function look(){ // 영상일 때는 노을빛 기내, 사진일 때는 도시 �
   $('fly').style.setProperty('--glow', vOn ? vOn.glow : C.glow); for (const k of ['day','dusk','night']) $('fly').classList.toggle(k, k === (vOn ? 'dusk' : C.light));
   const t = tr(on ? '영상 배경' : '도시 사진'); $('bgT').textContent = t; $('bg').setAttribute('aria-label', tr('창밖 배경: {0}', t));
 }
-function drawSound(){ press($('sounds'), pick.sound);  press($('seg'), pick.sound); const n = tr(pick.sound === 'off' ? '조용히' : SOUNDS[pick.sound].name); $('sndT').textContent = n; $('snd').setAttribute('aria-label', tr('소리: {0}', n)) }
+function drawSound(){ press($('sounds'), pick.sound);  press($('seg'), pick.sound); const n = tr(pick.sound === 'off' ? '조용히' : SOUNDS[pick.sound].name); $('sndT').textContent = n; $('sndT').className = n.length > 6 ? 'long' : ''; $('snd').setAttribute('aria-label', tr('소리: {0}', n)) }
 /* 고양이 산책: 동행 고양이는 천천히 왔다갔다, 다른 고양이는 가끔 한 마리씩 지나감 */
 let mainCat, guests = [], walkT = [], turn = 0;
 const later = (fn,s) => walkT.push(setTimeout(fn, s*1000));
 const half = () => $('cabin').clientWidth/2 + 22;
 function walkers(){
-  const mk = (k,cls) => `<div class="cat-w ${cls}"><div><img src="${CAT_IMAGES[k]}" alt=""></div></div>`;
+  const mk = (k,cls) => `<div class="cat-w ${cls}" data-k="${k}"><div><img src="${CAT_IMAGES[k]}" alt=""></div></div>`;
   $('walkers').innerHTML = Object.keys(CATS).filter(k => k !== run.cat).map(k => mk(k,'guest')).join('') + mk(run.cat,'');
   const all = [...$('walkers').children]; mainCat = all.pop(); guests = all;
   guests.forEach(g => place(g, -half()-90)); place(mainCat, homeX()); face();
@@ -1023,6 +1095,19 @@ function walk(el,to,speed,done){
   el.style.transitionDuration = s+'s'; el.style.transform = `translateX(${to}px)`; el.x = to;
   later(() => { el.classList.remove('walk'); done() }, s);
 }
+let said = [], talkT;
+function talk(el, k){ // 같은 말을 되풀이하지 않게, 다 하고 나면 처음부터
+  if (!run) return; const T = TALK[LANG], left = run.left ?? run.end-Date.now(), gone = run.ms-left;
+  const pool = run.left != null ? T.rest : gone < Math.min(60000, run.ms*.15) ? T.up : left < Math.min(60000, run.ms*.2) ? T.down : [...T.fly, ...T[k], ...T[k]];
+  let left2 = pool.filter(t => !said.includes(t)); if (!left2.length){ said = said.filter(t => !pool.includes(t)); left2 = pool }
+  const t = left2[Math.random()*left2.length|0]; said.push(t);
+  $('walkers').querySelectorAll('.talk').forEach(b => b.remove()); clearTimeout(talkT);
+  const b = document.createElement('span'); b.className = 'talk'; b.textContent = t.replace('{0}', CITIES[run.city].name); el.append(b);
+  const c = el.getBoundingClientRect(), m = c.left+c.width/2, half = b.offsetWidth/2, w = $('fly').getBoundingClientRect(), dx = Math.max(w.left+10-(m-half), 0) + Math.min(w.right-10-(m+half), 0); b.style.setProperty('--dx', dx+'px'); // 화면 밖으로 안 나가게
+  if (!CALM.matches) el.firstElementChild.animate([{translate:'0 0'},{translate:'0 -7%'},{translate:'0 0'}], {duration:360, easing:'ease-out'});
+  talkT = setTimeout(() => { b.classList.add('bye'); talkT = setTimeout(() => b.remove(), 400) }, 3200);
+}
+$('walkers').addEventListener('click', e => { const el = e.target.closest('.cat-w'); if (el) talk(el, el.dataset.k) });
 function halt(){ // 멈추거나 끝날 때: 지금 자리에 그대로 서 있기
   walkT.forEach(clearTimeout); walkT = [];
   if (mainCat) [mainCat,...guests].forEach(el => { place(el, new DOMMatrix(getComputedStyle(el).transform).m41); el.classList.remove('walk') });
@@ -1041,6 +1126,7 @@ function stroll(first = 28){
   const stay = guests.findIndex(g => Math.abs(g.x) < half()+60); if (stay >= 0) turn = stay; // 일시정지 때 서 있던 고양이부터
   later(visit, stay >= 0 ? 1 : 9);
 }
+let hi; // 이번 비행에서 먼저 말을 걸었는지
 function drawPause(){
   const off = run.left != null;
   off ? halt() : stroll();
@@ -1053,33 +1139,38 @@ function drawPause(){
 function tick(){
   if (!run) return;
   const left = run.left ?? run.end - Date.now();
-  if (left <= 0) return land_();
+  if (left <= 0){ // 100% 도착을 잠깐 보여 준 뒤 탑승권으로 (화면을 떠나 있다가 돌아오면 바로)
+    if (run.done) return; run.done = true; if (left < -4000) return land_();
+    $('fill').style.width = $('plane').style.left = '100%'; $('pct').textContent = tr('100% 도착'); $('clock').textContent = '00:00'; $('phase').textContent = tr('{0}에 도착했어요',CITIES[run.city].name);
+    const r = run; setTimeout(() => { if (run === r) land_() }, 1300); return;
+  }
   const s = Math.ceil(left/1000), p = 1 - left/run.ms;
   $('fill').style.width = $('plane').style.left = p*100 + '%';
-  $('sky').classList.toggle('off', p < .02); // 떠나온 도시가 먼저 보이다가 멀어짐
+  $('sky').classList.toggle('off', goneMs() < depMs()); // 떠나온 도시가 먼저 보이다가 멀어짐
   // 멍때리기는 창밖이 주인공이라 늘 또렷하게. 집중하는 동안은 살짝 흐리게, 마지막 10%부터 서서히 또렷하게
   if (vEl){
-    const o = vOn ? 1 - Math.min(1, Math.max(0, (p-V0)/(V1-V0))) : 0; vEl.style.opacity = o; $('sky').classList.toggle('vid', p < V0 && o > 0);
-    if (vOn && p >= V0 && lastSide !== run.start){ lastSide = run.start; move() } // 도시가 보이기 시작하면 고양이가 비켜 줌
-    if (p >= V1+.01) startClip();
+    const A = arrMs(), o = vOn && goneMs() >= depMs() ? Math.min(1, Math.max(0, (left/A-.5)/.5)) : 0; vEl.style.opacity = o; $('sky').classList.toggle('vid', left > A && o > 0);
+    if (vOn && left <= A+8000 && lastSide !== run.start){ lastSide = run.start; move() } // 도시가 보이기 전에 고양이가 비켜 줌
+    if (left < A*.35) startClip();
   } else $('sky').classList.remove('vid');
-  const blur = vOn ? Math.round(3*Math.min(1, Math.max(0, (.96-p)/(.96-V0)))*5)/5 : run.mode === 'rest' ? 0 : Math.round(1.5*Math.min(1, Math.max(0, (p-.02)/.05), (1-p)/.1)*5)/5;
+  const blur = vOn ? Math.round(3*Math.min(1, Math.max(0, (left/arrMs()-.4)/.6))*5)/5 : run.mode === 'rest' ? 0 : Math.round(1.5*Math.min(1, Math.max(0, (goneMs()-depMs())/20000), (1-p)/.1)*5)/5;
   if (blur !== lastBlur){ lastBlur = blur; $('photo').firstElementChild.style.filter = blur ? `blur(${blur}px)` : 'none' }
-  $('phase').textContent = Date.now() < noteEnd ? note : run.left != null ? tr('잠시 쉬는 중이에요') : p < .05 ? tr('이륙하고 있어요') : p < .85 ? tr(run.mode === 'rest' ? '멍… 창밖 구경 중 ({0}분)' : '창밖 구경 중… (집중 {0}분)',run.min) : tr('곧 {0}에 도착해요',CITIES[run.city].name);
+  $('phase').textContent = Date.now() < noteEnd ? note : run.left != null ? tr('잠시 쉬는 중이에요') : goneMs() < Math.min(45000, run.ms*.15) ? tr('이륙하고 있어요') : left > Math.min(60000, run.ms*.25) ? tr(run.mode === 'rest' ? '멍… 창밖 구경 중 ({0}분)' : '창밖 구경 중… (집중 {0}분)',run.min) : tr('곧 {0}에 도착해요',CITIES[run.city].name);
   $('pct').textContent = tr('{0}% 왔어요',Math.floor(p*100));
+  if (hi !== run.start && goneMs() > 9000 && goneMs() < 40000 && mainCat){ hi = run.start; talk(mainCat, run.cat) }
   if (s !== lastSec){ lastSec = s; $('eta').textContent = tr('도착 예정 {0}',hm(Date.now()+left)); $('clock').textContent = `${p2(s/60|0)}:${p2(s%60)}`; document.title = `${$('clock').textContent} ${tr('야옹 비행')}` }
 }
 function endRun(){ clearInterval(timer); setTimeout(() => { if (!run) startClip() }); halt(); hush(); wake(false); run = null; write(RUN, null); document.title = tr('야옹 비행'); for (const d of ['ask','sndD']) if ($(d).open) $(d).close() }
 $('go').onclick = () => takeoff();
 $('pause').onclick = () => {
-  if (!run) return;
+  if (!run || run.done) return;
   if (run.left != null){ run.end = Date.now() + run.left; delete run.left; playBed(); wake(true) }
   else { run.left = Math.max(1, run.end - Date.now()); hush(); wake(false) }
   write(RUN, run); drawPause(); tick();
 };
-$('stop').onclick = () => openD($('ask'));
+$('stop').onclick = () => { if (!run || run.done) return; $('askP').textContent = run.test || goneMs() < 15000 ? tr('지금 내리면 탑승권은 남지 않아요.') : tr('탑승권은 아직이에요. 여기까지 온 만큼 남겨 둘 테니, 이어서 비행하면 받을 수 있어요.'); openD($('ask')) };
 $('askNo').onclick = () => $('ask').close();
-$('askYes').onclick = () => { endRun(); goHome() };
+$('askYes').onclick = () => { if (run?.done) return $('ask').close(); if (run) hold(run, run.left ?? run.end-Date.now()); endRun(); goHome(); document.querySelector('#home .scroll').scrollTop = 0 };
 $('sounds').innerHTML = $('seg').innerHTML = [['off','조용히'], ...Object.entries(SOUNDS).map(([k,c]) => [k,c.name])].map(([v,n]) => `<button data-v="${v}">${tr(n)}</button>`).join('');
 document.querySelectorAll('#sounds button').forEach(b => b.className = 'chip'); press($('sounds'), pick.sound);
 // 홈에서 소리를 누르면 5초 동안 미리 들려줌 (이륙하면 끊기지 않고 이어짐)
@@ -1157,17 +1248,17 @@ function drawTicket(x, r, cat, stamp){ // 큰 탑승권 (1000×850 기준)
   if (stamp) drawStamp(x,r,...STAMP_AT);
 }
 const STAMP_AT = [640,536,1.06,-.2];
-function drawMini(x, r, cat){ // 지난 탑승권 목록의 작은 표 (700×236 기준)
+function drawMini(x, r, cat, half){ // 지난 탑승권 목록의 작은 표 (700×236 기준)
   const R = rng(r.start), k = CATS[r.cat], P = 528, e = outline(MW,MH,26,140,20,6);
   trace(x,e); x.fillStyle = PAPER; x.fill(); x.save(); trace(x,e); x.clip();
   x.fillStyle = k.soft; x.fillRect(0,50,148,MH); x.fillStyle = INK; x.fillRect(0,0,MW,52);
   word(x,'BOARDING PASS',30,38,30,{c:PAPER,sx:.86}); icon(x,PLANE_P,470,8,1.5,PAPER); word(x,tr('{0}분',r.min),(P+MW-4)/2,38,30,{c:PAPER,f:FD,a:'center'});
   word(x,'FROM',172,80,20); word(x,r.from,171,132,54,{sx:.94}); icon(x,PLANE_P,291,92,1.7,INK); word(x,'TO',348,80,20); word(x,r.city,347,132,54,{sx:.94});
-  rough(x,[[172,150],[500,150]],3.5,R); word(x,`${ymd(r.end)} ${tr('{0} 출발',hm(r.start))}`,172,186,27,{f:FD,max:268}); word(x,tr('동행 {0}',k.name) + (r.mode === 'rest' ? ` / ${tr('멍때리기')}` : ''),172,217,24,{f:FD,max:262});
+  rough(x,[[172,150],[500,150]],3.5,R); word(x,`${ymd(r.end)} ${tr('{0} 출발',hm(r.start))}`,172,186,27,{f:FD,max:268}); word(x,tr('탑승자 {0}',k.name) + (r.mode === 'rest' ? ` / ${tr('멍때리기')}` : ''),172,217,24,{f:FD,max:262});
   word(x,'SEAT',P+26,80,20); word(x,seatOf(r),P+25,128,48,{max:120}); bars(x,P+26,152,104,58,r.start % 99991);
   wear(x,MW,MH,230,R,11); perf(x,P,14,MH-10,18,4,52);
   if (cat) x.drawImage(cat, 0, 56, 150, 190); x.restore(); rough(x,e,6,R);
-  x.save(); x.beginPath(); x.rect(0,0,P-8,MH-12); x.clip(); drawStamp(x,r,466,196,.36,-.2); x.restore();
+  x.save(); x.beginPath(); x.rect(0,0,P-8,MH-12); x.clip(); if (!half) drawStamp(x,r,466,196,.36,-.2); x.restore();
 }
 const canvasOf = (W,H,s) => { const c = document.createElement('canvas'); c.width = W*s; c.height = H*s; const x = c.getContext('2d'); x.scale(s,s); return [c,x] };
 const label = r => tr('{0} 탑승권, {1}에서 {2}', ymd(r.end), PLACES[r.from].name, CITIES[r.city].name);
@@ -1205,14 +1296,34 @@ function land_(){
   if (!test && !DB.logs.some(l => l.start === r.start)){ DB.logs.unshift(r); persist() }
   endRun(); theme(r.cat);
   $('arrH').textContent = tr('{0}에 도착했어요',CITIES[r.city].name);
-  $('arrP').textContent = test ? tr('10초 시험 비행이라 기록에는 남지 않아요.') : tr(r.mode === 'rest' ? '{0}와 {1}분 동안 푹 쉬었어요.' : '{0}와 {1}분 동안 집중했어요.',CATS[r.cat].name,r.min);
+  $('arrP').textContent = test ? `${tr('10초 시험 비행이라 기록에는 남지 않아요.')} ${VERSION}` : tr(r.mode === 'rest' ? '{0}와 {1}분 동안 푹 쉬었어요.' : '{0}와 {1}분 동안 집중했어요.',CATS[r.cat].name,r.min);
   $('save').textContent = tr('여권에 도장 찍기'); fresh = r; freshTest = test;
   shown = r; $('arrM').textContent = ''; putTicket($('arrT'), r, true);
   show('arrive'); chime();
 }
 let fresh = null, freshTest = false; // 방금 도착해서 도장을 기다리는 비행
 $('save').onclick = () => { audio(); stampIn() };
-function goHome(){ bookRun++; fresh = null; show('home'); drawHome(); seeCity() }
+function again(h){ // 내렸던 곳부터 이어서
+  if (!h) return; holds = holds.filter(x => x !== h); saveHolds(); clearTimeout(tasteT); taste = false;
+  const now = Date.now(); run = {cat:h.cat, city:h.city, from:h.from, min:h.min, mode:h.mode, ms:h.ms, start:h.start, end:now+h.left, again:1}; write(RUN, run); audio(); board();
+}
+const flownText = h => tr('{0}분 중 {1}분 비행했어요', h.min, Math.max(1, Math.floor((h.ms-h.left)/60000)));
+async function paintHold(b, h){ // 온 만큼만 색이 있고 나머지는 연한 항공권
+  await fontsReady(); const cat = await catPic(h.cat), [c,x] = canvasOf(MW,MH,1.5), p = 1-h.left/h.ms, X = 12+(MW-24)*p;
+  drawMini(x, {...h, end:h.at, seat:'--'}, cat, true);
+  x.save(); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(250,243,230,.80)'; x.fillRect(X,0,MW,MH); x.restore();
+  x.save(); x.strokeStyle = CATS[h.cat].stamp; x.lineWidth = 3; x.setLineDash([7,6]); x.beginPath(); x.moveTo(X,14); x.lineTo(X,MH-14); x.stroke(); x.restore();
+  x.fillStyle = CATS[h.cat].stamp; x.beginPath(); x.arc(X,29,19,0,7); x.fill(); x.strokeStyle = PAPER; x.lineWidth = 2.5; x.stroke(); icon(x, PLANE_P, X-13, 16, 1.08, PAPER);
+  b.style.aspectRatio = `${MW}/${MH}`; b.setAttribute('aria-label', `${PLACES[h.from].name} → ${CITIES[h.city].name}, ${flownText(h)}. ${tr('이어서 비행하기')}`); b.replaceChildren(c);
+}
+let sureT;
+function drawHold(){
+  const h = holds[0]; $('hold').hidden = !h; clearTimeout(sureT); $('holdX').textContent = tr('지우기'); if (!h) return;
+  $('holdP').textContent = flownText(h); paintHold($('holdB'), h);
+}
+$('holdG').onclick = $('holdB').onclick = () => again(holds[0]);
+$('holdX').onclick = () => { if ($('holdX').textContent !== tr('정말 지울까요?')){ $('holdX').textContent = tr('정말 지울까요?'); clearTimeout(sureT); sureT = setTimeout(() => $('holdX').textContent = tr('지우기'), 3000); return } holds.shift(); saveHolds(); drawHold() };
+function goHome(){ bookRun++; fresh = null; show('home'); drawHome(); seeCity(); drawHold() }
 
 /* ═══════════ ④ 여권 ═══════════ */
 /* 여권책: 표지 → 안내/고양이 정보 → 도시 수집판 → 도시마다 한 장(처음 간 순서대로) */
@@ -1312,15 +1423,17 @@ function drawPass(){
   $('passFoot').hidden = true; buildBook();
   body.innerHTML = `<section class="book" id="book" aria-label="${tr('야옹 여권')}"></section>
   <div class="turn"><button class="ghost" id="prevP" data-a="prev">${tr('이전 장')}</button><span id="pgno"></span><button class="ghost" id="nextP" data-a="next">${tr('다음 장')}</button></div><p class="tipb">${tr('여권을 옆으로 밀어도 넘어가요')}</p>
+  ${holds.length ? `<h2>${tr('이어서 탈 비행')} <small>${tr('{0}장',holds.length)}</small></h2>${holds.map((h,i) => `<button class="mini" data-h="${i}"></button>`).join('')}<div style="height:12px"></div>` : ''}
   ${L.length ? `<section class="total"><p>${rest ? tr('지금까지 함께한 시간') : tr('지금까지 집중한 시간')}</p><p class="big">${dur(sum)}</p>${rest ? `<p class="split">${tr('집중 {0}, 멍때리기 {1}',dur(sum-rest),dur(rest))}</p>` : ''}<div class="tally">${Object.entries(CATS).map(([k,c]) => { const n = L.filter(r => r.cat===k).length; return `<div>${c.name}<b>${tr('{0}번',n)}</b><img class="${n?'':'z'}" src="${CAT_IMAGES[k]}" alt="" style="margin-bottom:-22px"></div>` }).join('')}</div></section>
   <h2>${tr('지난 탑승권')} <small>${tr('{0}장',L.length)}</small></h2>
   ${L.slice(0,nTick).map((r,i) => `<button class="mini" data-i="${i}" style="aspect-ratio:${MW}/${MH}" aria-label="${label(r)}"></button>`).join('')}
   ${L.length>nTick ? '<button class="ghost more" data-a="tickets">'+tr('탑승권 더 보기')+'</button>' : ''}` : `<div class="empty"><h3>${tr('첫 비행을 완료하고')}<br>${tr('고양이 도장을 모아보세요')}</h3><button class="cta" data-a="home">${tr('첫 비행 떠나기')}</button></div>`}`;
-  setSpread(Math.min(keep, lastSpread())); drawMinis();
+  setSpread(Math.min(keep, lastSpread())); drawMinis(); body.querySelectorAll('[data-h]').forEach(b => paintHold(b, holds[b.dataset.h]));
 }
 $('passBody').onclick = e => {
   const b = e.target.closest('button'); if (!b || Date.now()-slid < 300) return;
   if (b.dataset.a==='face') return $('passFoot').hidden && pickFace();
+  if (b.dataset.h){ const h = holds[b.dataset.h]; bookRun++; if (location.hash === '#passport') history.replaceState(null, '', location.pathname+location.search); return again(h) }
   if (b.dataset.i){ shown = DB.logs[b.dataset.i]; $('viewM').textContent = ''; putTicket($('viewT'), shown); openD($('view')); return }
   if (b.dataset.a==='home') return leavePass();
   if (b.dataset.a==='prev') return flip(spread-1);
@@ -1339,10 +1452,12 @@ $('back').onclick = leavePass;
 addEventListener('hashchange', () => { if (run || !$('arrive').hidden) return; if (location.hash === '#passport') openPass(); else if (!$('pass').hidden){ for (const d of ['view','faceD']) if ($(d).open) $(d).close(); goHome() } });
 
 /* ═══════════ 시작 ═══════════ */
-// 맨 아래 버전 글씨를 5번 누르면 10초 시험 비행 (기록 안 됨)
-let taps = 0, tapT; $('ver').onclick = () => { clearTimeout(tapT); tapT = setTimeout(() => taps = 0, 1500); if (++taps >= 5){ taps = 0; takeoff(true) } };
+// 홈의 '야옹 비행' 제목을 5번 누르면 10초 시험 비행 (기록 안 됨, 도착 화면에 버전이 보임)
+let taps = 0, tapT; document.querySelector('#home h1').onclick = () => { clearTimeout(tapT); tapT = setTimeout(() => taps = 0, 1500); if (++taps >= 5){ taps = 0; takeoff(true) } };
 
-const prev = read(RUN, null);
+addEventListener('pagehide', e => { if (run && run.left == null && !run.done && !e.persisted) write(RUN, {...run, out:Date.now()}) });
+let prev = read(RUN, null);
+if (prev?.out){ const gone = Date.now()-prev.out; if (gone > 10000){ hold(prev, prev.end-prev.out); write(RUN, null); prev = null } else { delete prev.out; write(RUN, prev) } } // 10초 안에 돌아오면(새로고침 등) 그대로 이어짐
 if (prev && CATS[prev.cat] && CITIES[prev.city] && prev.ms > 0 && prev.end > 0){ run = prev; board() } // 새로고침해도 비행이 이어짐
 else if (location.hash === '#passport') openPass();
 else goHome();
