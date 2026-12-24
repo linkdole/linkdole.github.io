@@ -1,5 +1,5 @@
 // 파일을 바꿔 올릴 때마다 숫자를 올려 주세요 (v1 → v2)
-const CACHE = 'yaong-flight-v13';
+const CACHE = 'yaong-flight-v15';
 const FILES = ['./', 'index.html', 'manifest.json', 'manifest.ja.json',
   'assets/black.png', 'assets/tabby.png', 'assets/cheese.png', 'assets/white.png',
   'assets/lid-black.webp', 'assets/lid-tabby.webp', 'assets/lid-cheese.webp', 'assets/lid-white.webp',
@@ -27,7 +27,16 @@ self.addEventListener('fetch', e => {
     }).catch(() => caches.open(CACHE).then(c => c.match('index.html'))));
     return;
   }
-  const later = /\/(sounds|views)\//.test(r.url); // 소리와 창밖 사진은 처음 쓸 때 저장해 두고, 다음부터는 인터넷 없이도 나옴
+  const later = /\/(sounds|views|videos)\//.test(r.url); // 소리와 창밖 사진은 처음 쓸 때 저장해 두고, 다음부터는 인터넷 없이도 나옴
+  const part = /bytes=(\d+)-(\d*)/.exec(r.headers.get('range') || ''); // 아이폰은 영상을 조각으로 나눠 달라고 함
+  if (part){
+    e.respondWith(caches.open(CACHE).then(c => c.match(r.url)).then(async hit => {
+      if (!hit) return fetch(r);
+      const b = await hit.blob(), from = +part[1], to = Math.min(part[2] ? +part[2] : b.size-1, b.size-1);
+      return new Response(b.slice(from, to+1), {status:206, headers:{'Content-Type':hit.headers.get('Content-Type') || 'video/mp4', 'Content-Range':`bytes ${from}-${to}/${b.size}`, 'Content-Length':to-from+1, 'Accept-Ranges':'bytes'}});
+    }));
+    return;
+  }
   e.respondWith(caches.open(CACHE).then(c => c.match(r).then(hit => hit || fetch(r).then(res => {
     if (later && res.status === 200) e.waitUntil(c.put(r, res.clone()));
     return res;
