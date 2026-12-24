@@ -199,7 +199,7 @@ h1,h2,h3,.j{font-family:Jua,Gowun,sans-serif}
 .sign small{font-size:4cqw;color:var(--sub);padding-bottom:2cqw}.sign svg{width:15cqw;height:15cqw;transform:rotate(-12deg);margin-bottom:-2cqw}
 .idh{left:6cqw;right:6cqw;top:5cqw;font:5.200cqw/1.2 Jua,Gowun,sans-serif;display:flex;justify-content:space-between;align-items:baseline}.idh span:last-child{font:3.600cqw MNum,sans-serif;color:var(--sub)}
 .face{left:6cqw;top:14cqw;width:29cqw;height:36cqw;border-radius:3cqw;background:var(--soft);overflow:hidden}
-.face img{position:absolute;height:58cqw;left:50%;top:3cqw;transform:translateX(-50%)}
+.face img{position:absolute;height:45cqw;left:50%;top:1cqw;transform:translateX(-49.500%)}
 .idf{left:39cqw;right:5cqw;top:13.500cqw;display:grid;grid-template-columns:1fr 1fr;gap:2cqw 3cqw}.idf .w{grid-column:1/-1}
 .idf small{display:block;font-size:3.400cqw;color:var(--sub);line-height:1.2}.idf b{font:400 4.800cqw/1.25 Jua,Gowun,sans-serif;white-space:nowrap}
 .mrz{left:6cqw;right:0;bottom:3.500cqw;font:3.900cqw/1.4 MNum,monospace;letter-spacing:.12em;white-space:pre;color:#5f4d3f;overflow:hidden}
@@ -296,14 +296,14 @@ const CAT_IMAGES = {
   white:  'assets/white.png',
 };
 
-const VERSION = 'v4';
+const VERSION = 'v5';
 
-// c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
+// born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
-  black:  {name:'까망이', en:'KKAMANGI', hobby:'밤하늘 보기', say:'조용히 집중하기 좋은 시간이네요.',           c:'#2c3357', on:'#f8dc9c', soft:'#f3deb2', stamp:'#2c3357'},
-  tabby:  {name:'회색이', en:'HOESAEGI', hobby:'창밖 구경', say:'창밖 구경은 제가 맡을게요. 편히 보세요!',     c:'#7b5a42', on:'#fdf0dc', soft:'#e8d6be', stamp:'#7b5a42'},
-  cheese: {name:'뚱이', en:'TTUNGI', hobby:'천천히 가기',   say:'천천히, 쉬엄쉬엄 가도 괜찮아요.',             c:'#f2b63d', on:'#47300f', soft:'#fdeabb', stamp:'#b8740c'},
-  white:  {name:'하양이', en:'HAYANGI', hobby:'구름 세기', say:'오늘 목적지까지 함께 집중해 볼까요?',         c:'#38739f', on:'#ffffff', soft:'#cbe4f3', stamp:'#38739f'},
+  black:  {name:'까망이', en:'KKAMANGI', born:'2022.10.31', hobby:'밤하늘 보기', say:'조용히 집중하기 좋은 시간이네요.',           c:'#2c3357', on:'#f8dc9c', soft:'#f3deb2', stamp:'#2c3357'},
+  tabby:  {name:'회색이', en:'HOESAEGI', born:'2021.04.05', hobby:'창밖 구경', say:'창밖 구경은 제가 맡을게요. 편히 보세요!',     c:'#7b5a42', on:'#fdf0dc', soft:'#e8d6be', stamp:'#7b5a42'},
+  cheese: {name:'뚱이', en:'TTUNGI', born:'2020.08.08', hobby:'천천히 가기',   say:'천천히, 쉬엄쉬엄 가도 괜찮아요.',             c:'#f2b63d', on:'#47300f', soft:'#fdeabb', stamp:'#b8740c'},
+  white:  {name:'하양이', en:'HAYANGI', born:'2023.12.24', hobby:'구름 세기', say:'오늘 목적지까지 함께 집중해 볼까요?',         c:'#38739f', on:'#ffffff', soft:'#cbe4f3', stamp:'#38739f'},
 };
 
 // from: 출발 도시, min: 추천 시간(분), sky: 창밖 그라데이션, land: 풍경색 [먼 곳, 가까운 곳]
@@ -628,7 +628,7 @@ function buildBook(){
     pg(`${PAW}<b>야옹 여권</b><span>YAONG PASSPORT</span>`,'cover'),
     pg(`<div class="note">이 여권은 고양이가 곁에 있는 동안<br>모든 하늘에서 쓸 수 있습니다.<br>진짜 공항에서는 간식만 받습니다.</div><div class="sign"><small>고양이 서명</small>${PAW}</div>`),
     pg(`<div class="idh"><span>야옹 여권</span><span>YAONG AIR</span></div><div class="face"><img src="${CAT_IMAGES[pick.cat]}" alt="${k.name}"></div>
-      <div class="idf"><div><small>이름</small><b>${k.name}</b></div><div><small>국적</small><b>구름나라</b></div><div><small>취미</small><b>${k.hobby}</b></div><div><small>함께한 비행</small><b>${mine.length}번</b></div><div class="w"><small>첫 비행</small><b>${mine.length ? ymd(mine[0].end) : '아직 준비 중'}</b></div></div>
+      <div class="idf"><div><small>이름</small><b>${k.name}</b></div><div><small>국적</small><b>구름나라</b></div><div><small>생년월일</small><b>${k.born}</b></div><div><small>취미</small><b>${k.hobby}</b></div><div><small>첫 비행</small><b>${mine.length ? ymd(mine[0].end) : '준비 중'}</b></div><div><small>함께한 비행</small><b>${mine.length}번</b></div></div>
       <div class="mrz">YAONG<<${k.en.padEnd(24,'<')}\n${'MEOW<<FLY<WITH<ME'.padEnd(31,'<')}</div>`.replace(/(<div class="mrz">)([\s\S]*)(<\/div>)$/, (_,a,t,z) => a+t.replace(/</g,'&lt;')+z)),
     ...order.map(cityPage),
   ];
