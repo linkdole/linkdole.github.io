@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오늘의 한 컷</title>
+<meta name="claude:search" content="하루에 한 번 사진 한 장과 한 줄 메모를 남기는 폴라로이드 감성 사진 다이어리 앱. 사진을 찍어 저장하고, 사진첩과 달력으로 다시 봅니다. 웜 베이지 종이 배경의 모바일 PWA.">
+<meta name="description" content="필터 없는 하루 한 장. 사진 한 장과 한 줄 메모만 남기는 다이어리">
+<meta property="og:type" content="website">
+<meta property="og:title" content="오늘의 한 컷">
+<meta property="og:description" content="필터 없는 하루 한 장">
+<meta property="og:url" content="https://linkdole.github.io/onecut/">
+<meta property="og:image" content="https://linkdole.github.io/onecut/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#EFE7DA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오늘의 한 컷">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Gowun Dodum";src:url("./fonts/gowun-dodum.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Gowun Dodum";src:url("./fonts/gowun-dodum-latin.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2013-2026}
+@font-face{font-family:"Nanum Pen";src:url("./fonts/nanum-pen.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Nanum Pen";src:url("./fonts/nanum-pen-latin.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2013-2026}
+:root{
+  color-scheme:light;
+  --desk:#EFE7DA;      /* 책상 위 종이 */
+  --paper:#FFFDF8;     /* 폴라로이드 흰 테두리 */
+  --film:#DCD1C1;      /* 아직 현상되지 않은 필름 */
+  --ink:#43322A;       /* 본문 */
+  --ink-soft:#6F5B4E;  /* 보조 글 */
+  --line:#D9CDBC;
+  --sky:#A9C0C8;       /* 빛바랜 하늘: 오늘 표시, 마스킹 테이프 */
+  --danger:#9A3B30;
+  --shadow:0 1px 1px rgba(80,55,35,.10),0 10px 22px -8px rgba(80,55,35,.28);
+  --tab:58px;
+  --safe:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--desk);-webkit-text-size-adjust:100%}
+body{font-family:"Gowun Dodum","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);font-size:16px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;font-synthesis:none}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+h1,h2{font-weight:400}
+.app{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:calc(env(safe-area-inset-top,0px) + 22px) 22px calc(var(--tab) + var(--safe) + 28px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* 오늘 */
+.date{display:flex;align-items:baseline;gap:10px}
+.date h1{font-size:32px;line-height:1.2;letter-spacing:-.02em}
+.date span{font-size:17px;color:var(--ink-soft)}
+.guide{margin-top:6px}
+.remind{color:var(--ink-soft);font-size:14px;margin-top:2px}
+.stage{display:flex;flex-direction:column;align-items:center;margin-top:24px}
+
+.pola{background:var(--paper);box-shadow:var(--shadow);border-radius:2px;padding:14px 14px 0;width:100%;position:relative}
+.pola .shot{position:relative;overflow:hidden;background:var(--film)}
+.pola img{display:block;width:100%;height:auto}
+.stage .pola{max-width:300px}
+.stage .pola.wide{max-width:none}
+.tape::before{content:"";position:absolute;z-index:1;top:-12px;left:50%;width:84px;height:24px;margin-left:-42px;background:var(--sky);opacity:.72;transform:rotate(-2deg)}
+.empty .shot{height:min(300px,35vh);height:min(300px,35dvh);display:grid;place-items:center;color:var(--ink-soft);font-size:15px;text-align:center}
+.empty .chin{height:58px;text-align:center;color:var(--ink-soft)}
+.chin{padding:10px 2px 16px;min-height:58px}
+.memo{font-family:"Nanum Pen","Gowun Dodum",cursive;font-size:25px;line-height:1.12}
+.stamp{font-size:13px;color:var(--ink-soft);margin-top:4px}
+.chin textarea{display:block;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;resize:none;overflow:hidden;padding:2px 0 6px;outline:0}
+.chin textarea:focus{border-bottom-color:var(--ink)}
+.chin textarea::placeholder{color:#857163;opacity:1}
+.count{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-soft);margin-top:6px}
+
+/* 촬영 직후 필름이 떠오르는 연출. 사진 자체는 건드리지 않는다 */
+.develop .shot::after{content:"";position:absolute;inset:0;background:var(--film);animation:dev 1.8s ease-out forwards}
+@keyframes dev{to{opacity:0}}
+
+.shutter{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:24px;cursor:pointer;font-size:17px}
+.shutter i{display:block;width:88px;height:88px;border-radius:50%;background:var(--ink);border:6px solid var(--desk);box-shadow:0 0 0 2px var(--ink);transition:transform .12s}
+.shutter:active i{transform:scale(.93)}
+.shutter input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.shutter:focus-within:has(:focus-visible) i{outline:2px solid var(--ink);outline-offset:7px}
+.row{display:flex;gap:10px;width:100%;margin-top:22px}
+.btn{position:relative;flex:1;min-height:52px;border-radius:10px;padding:10px 14px;text-align:center;border:1px solid var(--ink);display:grid;place-items:center}
+.btn.main{background:var(--ink);color:var(--paper);flex:1.7}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.danger.main{background:var(--danger);color:var(--paper)}
+.btn:disabled{opacity:.5}
+.btn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
+.done{margin-top:26px;text-align:center;font-size:18px;line-height:1.5}
+
+/* 사진첩 */
+.title{font-size:26px;line-height:1.3;letter-spacing:-.02em}
+.toggle{display:flex;margin-top:14px;border-bottom:1px solid var(--line)}
+.toggle button{flex:1;min-height:46px;color:var(--ink-soft);border-bottom:2px solid transparent;margin-bottom:-1px}
+.toggle button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.month{font-size:17px;margin:26px 0 14px}
+.wall{display:flex;gap:16px;align-items:flex-start}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px}
+.mini{display:block;width:100%;text-align:left;background:var(--paper);box-shadow:var(--shadow);border-radius:2px;padding:8px 8px 10px;transform:rotate(var(--r,0deg));transition:transform .15s}
+.mini:active{transform:rotate(0) scale(.98)}
+.mini img{display:block;width:100%;height:auto;background:var(--film)}
+.mini .memo{font-size:20px;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini .stamp{margin-top:3px}
+.none{margin-top:56px;text-align:center;color:var(--ink-soft)}
+.none .btn{display:inline-grid;margin-top:18px;color:var(--ink);padding:10px 24px}
+
+.calnav{display:flex;align-items:center;justify-content:space-between;margin:18px 0 8px}
+.calnav h2{font-size:19px}
+.calnav button{width:44px;height:44px;display:grid;place-items:center}
+.calnav button:disabled{opacity:.28}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .wd{font-size:13px;text-align:center;color:var(--ink-soft);padding:4px 0}
+.day{aspect-ratio:1/1.12;position:relative;display:grid;place-items:center;font-size:15px;color:var(--ink-soft);padding:0}
+.day.future{opacity:.45}
+.day.today::after{content:"";position:absolute;bottom:3px;left:28%;right:28%;height:4px;background:var(--sky)}
+.day.has{background:var(--paper);box-shadow:0 1px 4px rgba(80,55,35,.25);padding:3px 3px 15px;display:block;border-radius:1px;color:var(--ink)}
+.day.has.today::after{display:none}
+.day.has.today{box-shadow:0 0 0 2.5px var(--sky)}
+.day.has img{display:block;width:100%;height:100%;object-fit:cover}
+.day.has b{position:absolute;bottom:0;left:0;right:0;font-weight:400;font-size:12px;line-height:15px;text-align:center}
+
+/* 설정 */
+.sec{padding:22px 0;border-bottom:1px solid var(--line)}
+.sec:last-of-type{border-bottom:0}
+.sec h2{font-size:18px}
+.sec p{font-size:15px;color:var(--ink-soft);margin-top:4px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch{position:relative;flex:none;width:52px;height:44px}
+.switch::before{content:"";position:absolute;inset:7px 0;border-radius:15px;background:#B9AB9B;transition:background .15s}
+.switch::after{content:"";position:absolute;top:10px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--paper);transition:transform .15s}
+.switch[aria-checked=true]::before{background:var(--ink)}
+.switch[aria-checked=true]::after{transform:translateX(22px)}
+.time{margin-top:14px;width:100%;min-height:52px;font-size:20px;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:8px 14px;-webkit-appearance:none;appearance:none}
+.seats{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:16px 0}
+.seats i{aspect-ratio:1/1.2;border:1px dashed #A8978A;border-radius:2px}
+.foot{font-size:12px;color:var(--ink-soft);margin-top:18px}
+
+/* 하단 탭 */
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--desk);border-top:1px solid var(--line);padding-bottom:var(--safe);z-index:5}
+.tabs div{max-width:430px;margin:0 auto;display:flex}
+.tabs button{flex:1;height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--ink-soft)}
+.tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.tabs button[aria-current=page]{color:var(--ink)}
+.tabs button[aria-current=page] .f{fill:var(--sky)}
+.tabs button:focus-visible{outline-offset:-4px}
+
+/* 상세 */
+dialog{border:0;padding:0;background:transparent;color:inherit;width:100%;max-width:430px;max-height:100dvh;margin:auto;overflow:auto}
+dialog::backdrop{background:rgba(52,38,30,.72)}
+.sheet{padding:calc(env(safe-area-inset-top,0px) + 14px) 20px calc(var(--safe) + 20px)}
+.close{display:grid;place-items:center;width:44px;height:44px;margin:0 -8px 6px auto;color:var(--paper)}
+.sheet .shot{display:grid;place-items:center}
+.sheet .shot img{max-height:58vh;max-height:58dvh;width:auto;max-width:100%}
+.sheet .btn{background:var(--paper);border-color:transparent}
+.sheet .btn.main.danger{background:var(--danger)}
+.sheet :focus-visible{outline-color:var(--sky)}
+.ask{color:var(--paper);margin-top:18px;text-align:center}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--tab) + var(--safe) + 16px);transform:translateX(-50%);width:max-content;max-width:min(390px,calc(100vw - 32px));background:var(--ink);color:var(--paper);padding:11px 16px;border-radius:8px;font-size:15px;z-index:20;border:0;inset-inline-end:auto;top:auto;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <section id="home">
+    <header>
+      <div class="date"><h1 id="hDate"></h1><span id="hDay"></span></div>
+      <p class="guide" id="hGuide"></p>
+      <p class="remind" id="hRemind" hidden></p>
+    </header>
+    <div class="stage" id="stage" aria-live="polite"></div>
+  </section>
+
+  <section id="album" hidden>
+    <h1 class="title">사진첩</h1>
+    <div class="toggle" role="group" aria-label="보기 방식">
+      <button type="button" data-mode="wall">폴라로이드 보기</button>
+      <button type="button" data-mode="cal">달력 보기</button>
+    </div>
+    <div id="albumBody"></div>
+  </section>
+
+  <section id="setting" hidden>
+    <h1 class="title">설정</h1>
+    <div class="sec">
+      <div class="line">
+        <h2 id="tLabel">나만의 촬영 시간</h2>
+        <button type="button" class="switch" id="tSwitch" role="switch" aria-labelledby="tLabel"></button>
+      </div>
+      <p>정해 둔 시간을 오늘 화면에 문구로 보여 드려요. 알림이 울리지는 않아요.</p>
+      <input class="time" id="tInput" type="time" aria-labelledby="tLabel" hidden>
+    </div>
+    <div class="sec">
+      <h2>함께 보는 사람 (준비 중)</h2>
+      <p>가족이나 친구를 최대 10명까지 초대하는 자리예요. 지금은 나만 볼 수 있어요.</p>
+      <div class="seats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <button type="button" class="btn" style="width:100%" disabled>초대 링크 만들기</button>
+    </div>
+    <div class="sec">
+      <h2>사진 보관</h2>
+      <p>사진과 메모는 이 기기에만 저장돼요. 앱을 지우거나 브라우저 기록을 삭제하면 함께 사라지니, 간직할 사진은 상세 화면에서 이미지로 저장해 두세요.</p>
+      <p id="installTip" hidden></p>
+      <p id="usage"></p>
+    </div>
+    <p class="foot" id="ver"></p>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="화면 이동"><div>
+  <button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4z"/><path class="f" d="M7 6h10v9H7z"/></svg>오늘</button>
+  <button type="button" data-tab="album"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h13v14H8"/><path class="f" d="M3 7h13v14H3z"/></svg>사진첩</button>
+  <button type="button" data-tab="setting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle class="f" cx="15" cy="7" r="3"/><circle class="f" cx="9" cy="17" r="3"/></svg>설정</button>
+</div></nav>
+
+<dialog id="detail" aria-label="사진 상세 보기"><div class="sheet" id="sheet"></div></dialog>
+<div class="toast" id="toast" role="status" popover="manual"></div>
+
+<script>
+'use strict';
+const VERSION='v1';
+const MAX_W=1080, MAX_H=3240, QUALITY=.78, THUMB_W=420, MEMO_MAX=50;
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+
+/* ── 저장소 (IndexedDB) ──
+   shots: 날짜별 기록+작은 사진 / photos: 큰 사진 / kv: 설정·저장 전 사진
+   사진은 Safari 호환을 위해 ArrayBuffer로 저장 */
+let dbp;
+function db(){
+  return dbp||=new Promise((ok,no)=>{
+    const r=indexedDB.open('today-one-cut',1);
+    r.onupgradeneeded=()=>{const d=r.result;
+      d.createObjectStore('shots',{keyPath:'date'});
+      d.createObjectStore('photos');
+      d.createObjectStore('kv');};
+    r.onsuccess=()=>{const d=r.result;
+      d.onversionchange=()=>{d.close();dbp=null};
+      d.onclose=()=>{dbp=null};
+      ok(d)};
+    r.onerror=()=>{dbp=null;no(r.error)};
+  });
+}
+async function tx(stores,mode,fn){
+  const d=await db();
+  return new Promise((ok,no)=>{
+    const t=d.transaction(stores,mode);let q;
+    t.oncomplete=()=>ok(q&&q.result);
+    t.onerror=e=>no(e.target.error||t.error);t.onabort=()=>no(t.error);
+    q=fn(t);
+  });
+}
+const store={
+  all:()=>tx('shots','readonly',t=>t.objectStore('shots').getAll()),
+  photo:k=>tx('photos','readonly',t=>t.objectStore('photos').get(k)),
+  // add: 같은 날짜가 이미 있으면 실패 → 하루 한 장을 저장소에서 보장
+  add:(rec,buf)=>tx(['shots','photos','kv'],'readwrite',t=>{
+    t.objectStore('shots').add(rec);t.objectStore('photos').put(buf,rec.date);t.objectStore('kv').delete('draft')}),
+  del:k=>tx(['shots','photos'],'readwrite',t=>{t.objectStore('shots').delete(k);t.objectStore('photos').delete(k)}),
+  get:k=>tx('kv','readonly',t=>t.objectStore('kv').get(k)),
+  set:(k,v)=>tx('kv','readwrite',t=>t.objectStore('kv').put(v,k)),
+};
+
+/* ── 날짜 ── */
+const WD=['일','월','화','수','목','금','토'];
+const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromKey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const mdText=k=>{const d=fromKey(k);return `${d.getMonth()+1}월 ${d.getDate()}일`};
+const fullText=k=>{const d=fromKey(k);return `${d.getFullYear()}년 ${mdText(k)} ${WD[d.getDay()]}요일`};
+const clock=(h,m)=>`${h<12?'오전':'오후'} ${h%12||12}:${pad(m)}`;
+// 여행 중 시간대가 바뀌어도 찍은 순간의 시각이 그대로 보이도록 글자로 저장
+const nowClock=d=>clock(d.getHours(),d.getMinutes());
+
+/* ── 상태 ── */
+let shots=[], draft=null, remind=null, tab='home', mode='wall', calAt=null, fresh=false, busy=false, dayShown='';
+const urls=new Map();
+function urlFor(id,buf){
+  if(!urls.has(id))urls.set(id,URL.createObjectURL(new Blob([buf],{type:'image/jpeg'})));
+  return urls.get(id);
+}
+function dropUrl(id){if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}}
+
+function el(tag,props={},...kids){
+  const n=document.createElement(tag);
+  for(const[k,v]of Object.entries(props)){
+    if(k==='class')n.className=v;
+    else if(k.startsWith('on'))n.addEventListener(k.slice(2),v);
+    else if(k in n)n[k]=v; else n.setAttribute(k,v);
+  }
+  n.append(...kids.filter(x=>x!=null&&x!==false));return n;
+}
+let toastT;
+function toast(msg){
+  const t=$('#toast');t.textContent=msg;
+  // popover라서 상세 창 위에도 보인다
+  try{t.hidePopover();t.showPopover()}catch{t.hidden=false}
+  clearTimeout(toastT);toastT=setTimeout(()=>{try{t.hidePopover()}catch{t.hidden=true}},3200);
+}
+
+/* ── 사진 줄이기 (보정·자르기 없음) ── */
+async function loadImage(file){
+  const u=URL.createObjectURL(file);
+  try{const i=new Image();i.src=u;await i.decode();return i}finally{setTimeout(()=>URL.revokeObjectURL(u),1000)}
+}
+async function shrink(img,maxW,q){
+  const w0=img.naturalWidth,h0=img.naturalHeight;
+  const s=Math.min(1,maxW/w0,MAX_H/h0);
+  const c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w0*s));c.height=Math.max(1,Math.round(h0*s));
+  const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+  g.imageSmoothingQuality='high';g.drawImage(img,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));
+  const out={buf:await b.arrayBuffer(),w:c.width,h:c.height};
+  c.width=c.height=0;return out;
+}
+async function onPick(e){
+  const f=e.target.files[0];e.target.value='';
+  if(!f||busy)return;
+  busy=true;
+  try{
+    const at=new Date(), img=await loadImage(f);
+    const big=await shrink(img,MAX_W,QUALITY), th=await shrink(img,THUMB_W,.75);
+    dropUrl('draft');
+    draft={date:keyOf(at),at:at.getTime(),clock:nowClock(at),memo:draft?.memo||'',w:big.w,h:big.h,buf:big.buf,thumb:th.buf};
+    fresh=true;
+    // 카메라에서 돌아오다 앱이 다시 열려도 사진을 잃지 않도록 임시 보관
+    store.set('draft',draft).catch(()=>{});
+    renderHome();scrollTo(0,0);
+  }catch(err){console.error(err);toast('이 사진은 열 수 없어요. JPG나 PNG 사진으로 다시 골라 주세요.')}
+  finally{busy=false}
+}
+const camInput=label=>el('input',{type:'file',accept:'image/*',capture:'environment','aria-label':label,onchange:onPick});
+
+async function saveDraft(){
+  if(busy||!draft)return;busy=true;
+  const{buf,...rec}=draft;rec.memo=rec.memo.trim();
+  try{
+    await store.add(rec,buf);
+    shots.push(rec);shots.sort((a,b)=>a.date<b.date?1:-1);
+    draft=null;dropUrl('draft');fresh=false;
+    navigator.storage?.persist?.().catch(()=>{});
+    renderHome();scrollTo(0,0);
+    if(rec.date!==keyOf(new Date()))toast(`${mdText(rec.date)}의 한 컷을 남겼어요.`);
+  }catch(err){
+    console.error(err);
+    if(err?.name==='ConstraintError'){draft=null;dropUrl('draft');store.set('draft',null).catch(()=>{});await reload();toast('이 날의 한 컷은 이미 남겨져 있어요.')}
+    else if(err?.name==='QuotaExceededError')toast('기기 저장 공간이 부족해요. 공간을 비운 뒤 다시 눌러 주세요.');
+    else toast('저장하지 못했어요. 다시 한 번 눌러 주세요.');
+  }finally{busy=false}
+}
+
+/* ── 오늘 ── */
+function photoEl(src,r,alt){return el('img',{src,width:r.w,height:r.h,alt,decoding:'async'})}
+async function renderHome(){
+  const now=new Date(), today=keyOf(now), rec=shots.find(s=>s.date===today);
+  dayShown=today;
+  $('#hDate').textContent=mdText(today);$('#hDay').textContent=WD[now.getDay()]+'요일';
+  const late=draft&&draft.date!==today;
+  $('#hGuide').textContent=late?`${mdText(draft.date)}에 찍은 사진이 아직 저장되지 않았어요.`
+    :draft?'찍은 그대로 담았어요. 한 줄만 적어 볼까요?'
+    :rec?'오늘 하루, 한 장이면 충분해요.':'오늘의 한 컷을 남겨보세요.';
+  const r=$('#hRemind');r.hidden=!(remind&&!draft&&!rec);
+  if(!r.hidden){
+    const[h,m]=remind.split(':').map(Number), past=now.getHours()*60+now.getMinutes()>=h*60+m;
+    r.textContent=past?`${clock(h,m)}, 정해 둔 시간이 됐어요.`:`오늘은 ${clock(h,m)}에 남기기로 했어요.`;
+  }
+  const st=$('#stage');
+  if(draft)return st.replaceChildren(...draftView());
+  if(rec){
+    const buf=await store.photo(rec.date).catch(()=>null);
+    if(dayShown!==today||draft||!shots.includes(rec))return;
+    st.replaceChildren(
+      el('button',{type:'button',class:'pola tape'+(rec.w>rec.h?' wide':''),style:'text-align:left','aria-label':'오늘의 한 컷 크게 보기',onclick:()=>openDetail(rec)},
+        el('div',{class:'shot'},photoEl(buf?urlFor('p'+rec.at,buf):urlFor('t'+rec.at,rec.thumb),rec,'')),
+        el('div',{class:'chin'},rec.memo&&el('p',{class:'memo'},rec.memo),el('p',{class:'stamp'},rec.clock))),
+      el('p',{class:'done'},'오늘의 기록 완료!',el('br'),'내일 다시 만나요'));
+    return;
+  }
+  st.replaceChildren(
+    el('div',{class:'pola empty tape'},el('div',{class:'shot'},'아직 비어 있는 오늘'),el('p',{class:'chin memo'},'필터 없는 하루 한 장')),
+    el('label',{class:'shutter'},el('i'),el('span',{},'카메라로 찍기'),camInput('카메라로 찍기')));
+}
+function draftView(){
+  const cnt=el('span',{},`${draft.memo.length}/${MEMO_MAX}`);
+  const fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};
+  let t;
+  const ta=el('textarea',{class:'memo',rows:1,maxLength:MEMO_MAX,value:draft.memo,placeholder:'한 줄 메모','aria-label':`한 줄 메모, 최대 ${MEMO_MAX}자`,enterKeyHint:'done',
+    oninput:()=>{
+      if(ta.value.includes('\n'))ta.value=ta.value.replace(/\n+/g,' ');
+      if(!draft)return;
+      draft.memo=ta.value;cnt.textContent=`${ta.value.length}/${MEMO_MAX}`;fit();
+      clearTimeout(t);t=setTimeout(()=>draft&&store.set('draft',draft).catch(()=>{}),500)},
+    onkeydown:e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();ta.blur()}}});
+  requestAnimationFrame(fit);document.fonts?.ready.then(fit);
+  const v=[
+    el('div',{class:'pola tape'+(draft.w>draft.h?' wide':'')+(fresh?' develop':'')},
+      el('div',{class:'shot'},photoEl(urlFor('draft',draft.buf),draft,'방금 찍은 사진')),
+      el('div',{class:'chin'},ta,el('div',{class:'count'},el('span',{},draft.clock),cnt))),
+    el('div',{class:'row'},
+      el('label',{class:'btn'},'다시 찍기',camInput('다시 찍기')),
+      el('button',{type:'button',class:'btn main',onclick:()=>{clearTimeout(t);saveDraft()}},'이 한 컷 남기기'))];
+  fresh=false;return v;
+}
+
+/* ── 사진첩 ── */
+function renderAlbum(){
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+  const box=$('#albumBody');
+  if(mode==='cal')return box.replaceChildren(...calendar());
+  if(!shots.length)return box.replaceChildren(el('div',{class:'none'},el('p',{},'아직 남긴 한 컷이 없어요.'),
+    el('button',{type:'button',class:'btn',onclick:()=>go('home')},'오늘의 한 컷 찍으러 가기')));
+  const out=[];let cur='',cols,hs;
+  for(const s of shots){
+    const m=s.date.slice(0,7);
+    if(m!==cur){cur=m;hs=[0,0];cols=[el('div',{class:'col'}),el('div',{class:'col'})];
+      out.push(el('h2',{class:'month'},`${+m.slice(0,4)}년 ${+m.slice(5)}월`),el('div',{class:'wall'},...cols))}
+    // 자르지 않고 원래 비율로 걸되, 짧은 줄부터 채운다
+    const i=hs[0]<=hs[1]?0:1;hs[i]+=s.h/s.w+.45+(s.memo?.15:0);
+    const d=fromKey(s.date);
+    const b=el('button',{type:'button',class:'mini','aria-label':`${mdText(s.date)} ${s.memo}`,onclick:()=>openDetail(s)},
+      photoEl(urlFor('t'+s.at,s.thumb),s,''),
+      s.memo&&el('p',{class:'memo'},s.memo),
+      el('p',{class:'stamp'},`${d.getDate()}일 ${WD[d.getDay()]}요일`));
+    b.style.setProperty('--r',[-1.2,.9,.5,-.7,1.1][d.getDate()%5]+'deg');
+    cols[i].append(b);
+  }
+  box.replaceChildren(...out);
+}
+function calendar(){
+  const now=new Date(), today=keyOf(now);
+  calAt||=new Date(now.getFullYear(),now.getMonth(),1);
+  const y=calAt.getFullYear(),m=calAt.getMonth(),map=new Map(shots.map(s=>[s.date,s]));
+  const move=n=>{calAt=new Date(y,m+n,1);renderAlbum();
+    const bs=document.querySelectorAll('.calnav button'),b=bs[n<0?0:1];(b.disabled?bs[0]:b).focus({preventScroll:true})};
+  const arrow=(d,label,n,dis)=>{const b=el('button',{type:'button','aria-label':label,disabled:dis,onclick:()=>move(n)});
+    b.innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;return b};
+  const g=el('div',{class:'cal'},...WD.map(w=>el('div',{class:'wd'},w)));
+  for(let i=new Date(y,m,1).getDay();i--;)g.append(el('span'));
+  for(let d=1,n=new Date(y,m+1,0).getDate();d<=n;d++){
+    const k=`${y}-${pad(m+1)}-${pad(d)}`,s=map.get(k),c=k===today?' today':k>today?' future':'';
+    g.append(s?el('button',{type:'button',class:'day has'+c,'aria-label':`${mdText(k)} 사진 보기`,onclick:()=>openDetail(s)},
+      el('img',{src:urlFor('t'+s.at,s.thumb),alt:''}),el('b',{},String(d))):el('div',{class:'day'+c},String(d)));
+  }
+  return[el('div',{class:'calnav'},arrow('M15 5l-7 7 7 7','이전 달',-1,false),el('h2',{'aria-live':'polite'},`${y}년 ${m+1}월`),
+    arrow('M9 5l7 7-7 7','다음 달',1,y===now.getFullYear()&&m===now.getMonth()||calAt>now)),g];
+}
+
+/* ── 상세 ── */
+const dlg=$('#detail');let openId=0,cardP=null;
+async function openDetail(rec){
+  const id=++openId;
+  const buf=await store.photo(rec.date).catch(()=>null);
+  if(id!==openId)return;
+  if(!buf)return toast('사진을 불러오지 못했어요. 앱을 닫았다가 다시 열어 주세요.');
+  // iOS는 누른 직후에만 공유 창이 열리므로 저장용 이미지를 미리 만든다
+  cardP=makeCard(rec,buf);cardP.catch(()=>{});
+  const acts=el('div');
+  const base=()=>acts.replaceChildren(el('div',{class:'row'},
+    el('button',{type:'button',class:'btn',onclick:()=>saveImage(rec)},'이미지 저장'),
+    el('button',{type:'button',class:'btn danger',onclick:ask},'삭제')));
+  const ask=()=>{const no=el('button',{type:'button',class:'btn',onclick:base},'취소');
+    acts.replaceChildren(
+    el('p',{class:'ask',role:'alert'},'이 한 컷을 삭제할까요? 되돌릴 수 없어요.'),
+    el('div',{class:'row',style:'margin-top:12px'},no,
+      el('button',{type:'button',class:'btn main danger',onclick:()=>remove(rec)},'삭제하기')));
+    no.focus();acts.scrollIntoView({block:'end'})};
+  base();
+  const x=el('button',{type:'button',class:'close','aria-label':'닫기',onclick:()=>closeDetail()});
+  x.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+  $('#sheet').replaceChildren(x,
+    el('div',{class:'pola'},el('div',{class:'shot'},photoEl(urlFor('p'+rec.at,buf),rec,rec.memo||`${mdText(rec.date)}의 사진`)),
+      el('div',{class:'chin'},rec.memo&&el('p',{class:'memo'},rec.memo),el('p',{class:'stamp'},`${fullText(rec.date)} ${rec.clock}`))),
+    acts);
+  if(!dlg.open){dlg.showModal();try{history.pushState({detail:1},'')}catch{}}
+  dlg.scrollTop=0;
+}
+function closeDetail(){if(dlg.open)dlg.close()}
+dlg.addEventListener('close',()=>{openId++;cardP=null;if(history.state?.detail)history.back()});
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.id==='sheet')closeDetail()});
+addEventListener('popstate',()=>closeDetail()); // 안드로이드 뒤로 가기로 닫기
+
+async function remove(rec){
+  try{
+    await store.del(rec.date);
+    shots=shots.filter(s=>s.date!==rec.date);
+    closeDetail();dropUrl('p'+rec.at);dropUrl('t'+rec.at);
+    renderHome();renderAlbum();
+    toast(rec.date===keyOf(new Date())?'삭제했어요. 오늘의 한 컷을 다시 찍을 수 있어요.':'삭제했어요.');
+  }catch(e){console.error(e);toast('삭제하지 못했어요. 다시 한 번 눌러 주세요.')}
+}
+// 폴라로이드 카드 한 장으로 만든다. 사진은 원래 크기 그대로 얹는다
+async function makeCard(rec,buf){
+  const img=await loadImage(new Blob([buf],{type:'image/jpeg'}));
+  const k=Math.max(rec.w,600)/1080,p=56*k,W=rec.w+p*2,fs=84*k,lh=fs*1.12;
+  await Promise.all([document.fonts.load(`${fs}px "Nanum Pen"`,rec.memo||'가'),document.fonts.load('30px "Gowun Dodum"','가1:')]).catch(()=>{});
+  const c=document.createElement('canvas'),g=c.getContext('2d');
+  const font=`${fs}px "Nanum Pen","Gowun Dodum",sans-serif`;g.font=font;
+  const lines=[];let ln='';
+  for(const ch of Array.from(rec.memo||'')){
+    if(ln&&g.measureText(ln+ch).width>rec.w){
+      const sp=ln.lastIndexOf(' ');
+      if(ch!==' '&&sp>0){lines.push(ln.slice(0,sp));ln=ln.slice(sp+1)+ch}else{lines.push(ln);ln=ch.trim()}
+    }else ln+=ch;
+  }
+  if(ln)lines.push(ln);
+  c.width=Math.round(W);c.height=Math.round(p+rec.h+40*k+lines.length*lh+(lines.length?18*k:30*k)+40*k+p);
+  g.fillStyle='#FFFDF8';g.fillRect(0,0,c.width,c.height);
+  g.drawImage(img,Math.round(p),Math.round(p),rec.w,rec.h);
+  g.textBaseline='top';g.fillStyle='#43322A';g.font=font;
+  let y=p+rec.h+40*k;for(const l of lines){g.fillText(l,p,y);y+=lh}
+  g.fillStyle='#6F5B4E';g.font=`${36*k}px "Gowun Dodum",sans-serif`;
+  g.fillText(`${fullText(rec.date)} ${rec.clock}`,p,y+(lines.length?18*k:0));
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));c.width=c.height=0;
+  return new File([b],`오늘의한컷_${rec.date}.jpg`,{type:'image/jpeg'});
+}
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+async function saveImage(rec){
+  let f;try{f=await cardP}catch(e){console.error(e);return toast('이미지를 만들지 못했어요. 다시 열어 주세요.')}
+  if(isIOS&&navigator.canShare?.({files:[f]})){
+    try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}
+  }
+  if(self!==top)return toast('미리보기에서는 저장할 수 없어요. 배포한 앱에서 저장해 주세요.');
+  const u=URL.createObjectURL(f),a=el('a',{href:u,download:f.name});
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+  toast('이미지를 저장했어요.');
+}
+
+/* ── 설정 ── */
+let lastTime='20:00';
+function renderSetting(){
+  $('#tSwitch').setAttribute('aria-checked',!!remind);
+  const i=$('#tInput');i.hidden=!remind;i.value=remind||lastTime;
+  $('#ver').textContent=`오늘의 한 컷, 필터 없는 하루 한 장 ${VERSION}`;
+  const inst=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+  $('#installTip').hidden=!!inst;
+  $('#installTip').textContent=isIOS?'아이폰은 Safari 공유 버튼에서 ‘홈 화면에 추가’를 해 두어야 오래 보관돼요. 추가한 뒤 홈 화면 앱에서 기록을 시작해 주세요.':'브라우저 메뉴에서 ‘홈 화면에 추가’를 하면 앱처럼 열 수 있어요.';
+  const n=shots.length;
+  $('#usage').textContent=n?`지금까지 ${n}장을 남겼어요.`:'';
+}
+async function setRemind(v){
+  remind=v;if(v)lastTime=v;renderSetting();renderHome();
+  try{await store.set('remind',v)}catch{toast('설정을 저장하지 못했어요. 다시 시도해 주세요.')}
+}
+$('#tSwitch').onclick=()=>setRemind(remind?null:lastTime);
+$('#tInput').onchange=e=>{if(e.target.value)setRemind(e.target.value);else e.target.value=remind};
+
+/* ── 이동 ── */
+function go(t){
+  tab=t;
+  for(const s of['home','album','setting'])$('#'+s).hidden=s!==t;
+  document.querySelectorAll('[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  ({home:renderHome,album:renderAlbum,setting:renderSetting})[t]();scrollTo(0,0);
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;renderAlbum()});
+
+async function reload(){shots=(await store.all()).sort((a,b)=>a.date<b.date?1:-1);renderHome();if(tab==='album')renderAlbum()}
+// 자정을 넘기면 새 하루로 바꾼다
+function tick(){if(document.hidden)return;if(keyOf(new Date())!==dayShown){calAt=null;if(tab==='album')renderAlbum();renderHome()}else if(tab==='home'&&!draft&&remind&&!$('#hRemind').hidden)renderHome()}
+document.addEventListener('visibilitychange',tick);setInterval(tick,30000);
+
+(async()=>{
+  try{
+    const[a,d,r]=await Promise.all([store.all(),store.get('draft'),store.get('remind')]);
+    shots=a.sort((x,y)=>x.date<y.date?1:-1);remind=r||null;if(r)lastTime=r;
+    draft=d&&!shots.some(s=>s.date===d.date)?d:null;
+  }catch(e){console.error(e);toast('이 브라우저에서는 저장할 수 없어요. 시크릿 모드라면 일반 창에서 열어 주세요.')}
+  go('home');
+})();
+if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
