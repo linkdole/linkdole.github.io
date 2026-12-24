@@ -1,8 +1,9 @@
-// 파일을 고쳐 다시 올릴 때마다 아래 버전을 v2, v3 … 으로 올려 주세요.
+// 파일을 고쳐 다시 올릴 때마다 아래 버전을 v3, v4 … 으로 올려 주세요.
 const PREFIX = 'today-footprints-';
-const CACHE = PREFIX + 'v1';
+const CACHE = PREFIX + 'v2';
 const FILES = [
-  './', 'index.html', 'manifest.json', 'character.png',
+  './', 'index.html', 'manifest.json',
+  'assets/cats/black_idle.png', 'assets/cats/black_jump.png', 'assets/cats/black_yawn.png', 'assets/cats/black_sleep.png',
   'icons/icon-192.png', 'icons/icon-512.png',
   'fonts/jua-korean.woff2', 'fonts/jua-latin.woff2',
   'fonts/gowun-dodum-korean.woff2', 'fonts/gowun-dodum-latin.woff2'
@@ -25,12 +26,19 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const { request } = e;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  const save = (key, r) => { if (r.ok && r.status === 200) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(key, copy))); } return r; };
   if (request.mode === 'navigate') {
     // 화면은 새 버전을 먼저, 인터넷이 없으면 저장본으로
-    e.respondWith(fetch(request).then(r => {
-      if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put('./', copy))); }
-      return r;
-    }).catch(() => caches.open(CACHE).then(c => c.match('./'))));
+    e.respondWith(fetch(request).then(r => save('./', r)).catch(() => caches.open(CACHE).then(c => c.match('./'))));
+    return;
+  }
+  // 그림은 저장본을 먼저 보여 주고 뒤에서 새 그림을 받아 둡니다. 나중에 넣은 걷는 그림과 배경도 저절로 담깁니다.
+  if (request.url.includes('/assets/')) {
+    e.respondWith(caches.open(CACHE).then(c => c.match(request)).then(hit => {
+      const net = fetch(request).then(r => save(request, r));
+      if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+      return net;
+    }));
     return;
   }
   e.respondWith(caches.open(CACHE).then(c => c.match(request)).then(hit => hit || fetch(request)));
