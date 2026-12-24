@@ -152,7 +152,12 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .photo img{display:block;height:100%;width:auto;max-width:none}
 .dep{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;object-position:center bottom;transform-origin:center bottom;opacity:0;transform:scale(1.25);transition:opacity 3.5s ease,transform 7s ease-in}
 .sky.off .dep{opacity:1;transform:scale(1.08)}
-.clip{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;object-position:var(--pos,center bottom);transform:scale(1.08);transform-origin:var(--pos,center bottom);opacity:0;transition:opacity 1.8s linear;pointer-events:none}
+.clip{position:absolute;inset:-4%;transform:scale(1.3);transform-origin:var(--pos,center bottom);opacity:0;transition:opacity 1.8s linear;pointer-events:none}.clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,center bottom)}
+.cl{position:absolute;left:0;background:repeat-x 0 0/50% 100%;animation:drift linear infinite}
+.sky-gold .cl{background-image:url(assets/cloud-gold.webp)}.sky-dusk .cl{background-image:url(assets/cloud-dusk.webp)}.sky-night .cl{background-image:url(assets/cloud-night.webp)}.sky-dawn .cl{background-image:url(assets/cloud-dawn.webp)}
+.stars{position:absolute;left:0;top:0;width:100%;height:58%}.stars circle{animation:twk 3.4s ease-in-out infinite alternate}@keyframes twk{to{opacity:.25}}
+.meteor{position:absolute;left:88%;top:24%;width:24%;height:1.5px;border-radius:2px;background:linear-gradient(90deg,#fff,#fff0);rotate:-24deg;opacity:0;animation:met 19s linear 6s infinite}@keyframes met{0%{opacity:0;transform:none}1%{opacity:1}5%{opacity:0;transform:translateX(-260%)}100%{opacity:0}}
+.bank{position:absolute;inset:-6%;opacity:0;pointer-events:none;background:radial-gradient(60% 50% at 30% 40%,color-mix(in srgb,var(--c) 70%,#fff),#fff0),radial-gradient(60% 55% at 75% 65%,color-mix(in srgb,var(--c) 80%,#fff),#fff0),var(--c)}
 .fog{transition:opacity 3s}.vid .fog{opacity:0}
 .fog{position:absolute;left:0;top:0;height:100%;width:400%;display:flex;animation:drift linear infinite;opacity:var(--fog,.8)}
 .fog::before,.fog::after{content:"";flex:1;background:url(assets/cloud.webp) 0 50%/100% 100%}
@@ -173,9 +178,9 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .talk.bye{opacity:0;transition:opacity .35s}
 .cat-w:has(.talk){z-index:5!important}.cat-w.guest{height:36%;max-height:176px;bottom:7px;z-index:2}
 .cat-w::after{content:"";position:absolute;left:30%;right:22%;bottom:-1%;height:5%;border-radius:50%;background:#20150c66;z-index:-1}
-.cat-w::after{transition:left .5s,right .5s}.paused .cat-w:not(:has(.talk))::after{left:12%;right:12%}
+.cat-w::after{transition:left .5s,right .5s}.cat-w:has(.asleep)::after{left:12%;right:12%}
 .zz{display:none;position:absolute;left:74%;top:2%;font:400 22px/1 var(--fd);color:#fff;text-shadow:0 1px 3px #20150caa;pointer-events:none}.zz b{position:absolute;font-weight:400;opacity:0;animation:zz 3.6s ease-out infinite}.zz b{animation-delay:2.8s}.zz b:nth-child(2){animation-delay:4s}.zz b:nth-child(3){animation-delay:5.2s}
-.paused .cat-w:not(.guest):not(:has(.talk)):has(.gl) .zz{display:block}@keyframes zz{0%{opacity:0;transform:translate(0,14px) scale(.6)}25%{opacity:.95}100%{opacity:0;transform:translate(20px,-30px) scale(1.25)}}
+.cat-w:not(.guest):has(.asleep) .zz{display:block}.paused .cat-w .asleep img{animation-play-state:running}@keyframes zz{0%{opacity:0;transform:translate(0,14px) scale(.6)}25%{opacity:.95}100%{opacity:0;transform:translate(20px,-30px) scale(1.25)}}
 .cat-w div{height:100%;transition:transform .45s ease-in-out}
 .cat-w.left div{transform:scaleX(-1)}
 .cat-w img{height:100%;width:100%;display:block;transform-origin:52% 100%;animation:breathe 4.2s ease-in-out infinite}
@@ -205,7 +210,7 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .seg button.wait{animation:blinkw .7s ease-in-out infinite alternate}@keyframes blinkw{to{opacity:.4}}
 .seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 2px 6px #7c593626}
 .box #sndN{min-height:24px;margin:8px 0 0;font-size:15px}
-.paused .sway,.paused .fog,.paused .cat-w img{animation-play-state:paused}
+.paused .sway,.paused .fog,.paused .cl,.paused .meteor,.paused .cat-w img{animation-play-state:paused}
 .paused .clock{opacity:.6}
 @media(max-height:770px){#fly{gap:8px;padding-top:calc(var(--t) + 8px);padding-bottom:calc(var(--b) + 10px)}.win{aspect-ratio:.9;border-radius:38%/34%}.reveal{border-radius:37%/34%}.sky{border-radius:36%/33%}
   .info{padding:6px 10px 6px 18px}.time{padding:7px 24px 9px}.clock{font-size:50px;margin-bottom:9px}#pct{margin-top:10px}.pill{min-height:54px;padding:3px 4px 3px 22px}.ctrl button{min-height:50px}.cabin{margin-top:-20px}}
@@ -391,12 +396,15 @@ const CITY_BACKGROUNDS = {
 // 도시 고르는 화면의 작은 사진은 같은 이름에 -s (jeju.jpg → jeju-s.jpg)
 const small = k => CITY_BACKGROUNDS[k].file.replace(/\.(\w+)$/, '-s.$1');
 
-// 비행하는 동안 창밖에 반복되는 실제 비행 영상 (비행마다 번갈아 나옴, 비우면 [] 도시 사진만 나옴)
-// cat: 해와 날개가 가리지 않게 고양이가 서는 쪽, pos: 확대할 때 기준점(가로 세로), glow: 창틀에 비치는 빛
+// 비행하는 동안 창밖 장면 (모두 직접 찍은 비행 영상). 차례로 바뀌며, 비우면 [] 도시 사진만 나옴
+// cat: 해와 날개가 가리지 않게 고양이가 서는 쪽, pos: 확대할 때 기준점(가로 세로), glow: 창틀에 비치는 빛, sky: 구름 색, rise: 해가 떠오르는 장면
 const FLIGHT_VIDEOS = [
-  {file:'assets/videos/sunset_1.mp4', cat:'right', pos:'14% 100%', glow:'#ff9a4d'}, // 구름 위 황금빛 노을
-  {file:'assets/videos/sunset_2.mp4', cat:'left',  pos:'50% 100%', glow:'#f3a183'}, // 붉은 해 질 녘
+  {file:'assets/videos/sunset_1.mp4', cat:'right', pos:'14% 100%', glow:'#ff9a4d', sky:'gold'},          // 구름 위 황금빛 노을
+  {file:'assets/videos/sunset_2.mp4', cat:'left',  pos:'50% 100%', glow:'#f3a183', sky:'dusk'},          // 붉은 해 질 녘
+  {file:'assets/videos/night.mp4',    cat:'left',  pos:'50% 100%', glow:'#5b6fb8', sky:'night'},         // 별이 뜬 밤
+  {file:'assets/videos/dawn.mp4',     cat:'left',  pos:'86% 100%', glow:'#f7b7b0', sky:'dawn', rise:true}, // 분홍빛 새벽
 ];
+const SCENE_S = [40, 240]; // 한 장면의 길이(초): 비행을 넷으로 나누되 이 범위 안에서
 
 if (!window.claude) for (const k in CAT_IMAGES) CAT_IMAGES[k] += '?' + 24; // 그림을 바꿔 올릴 때 이 숫자를 올리면 예전에 저장된 그림 대신 새 그림이 바로 나옴
 
@@ -437,7 +445,7 @@ const TALK = {
   },
 };
 
-const VERSION = 'v26';
+const VERSION = 'v28';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -677,7 +685,7 @@ const DROPS = `<svg class="drops" viewBox="0 0 100 132" aria-hidden="true"><g fi
 // 창밖: 목적지 사진 + 떠나온 도시 사진 + 흘러가는 구름 + 유리 물방울 + 가리개
 function skyHTML(k, from){
   const dep = CITY_BACKGROUNDS[from], fog = {day:.85, dusk:.55, night:.3}[CITIES[k].light];
-  return `<div class="sway"><div class="photo" id="photo"><img src="${CITY_BACKGROUNDS[k].file}" alt=""></div></div>${dep ? `<img class="dep" src="${dep.file}" alt="">` : ''}<div class="sway" id="clipBox"></div>
+  return `<div class="sway"><div class="photo" id="photo"><img src="${CITY_BACKGROUNDS[k].file}" alt=""></div></div>${dep ? `<img class="dep" src="${dep.file}" alt="">` : ''}<div class="sway" id="clipBox"></div><div class="bank" id="bank"></div>
   <div class="fog b" style="animation-duration:170s;--fog:${fog}"></div><div class="fog" style="animation-duration:62s;--fog:${fog*.8}"></div>${DROPS}<div class="shade"></div>`;
 }
 let uid = 0;
@@ -858,7 +866,7 @@ void main(){
       count = ix.length; eb = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
       for (const n of ['look','yaw','step','amt','tail','bob','tx','lidTx','blink','armW','fringe','alpha','part','seam','foot','swing']) U[n] = gl.getUniformLocation(p,n);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-      cv.addEventListener('webglcontextlost', () => { on = false; list.forEach(c => c.box.classList.remove('gl')) });
+      { const me = cv; cv.addEventListener('webglcontextlost', () => { if (me === cv) fail() }) }
       return on = true;
     } catch (err) { console.warn('입체 고양이를 쓸 수 없어 그림으로 보여 줌', err); return false }
   }
@@ -870,24 +878,47 @@ void main(){
     for (const [n,z,o] of [['a',3,0],['n',2,12],['wt',2,20],['lg',4,28]]){ const l = gl.getAttribLocation(prog,n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,z,gl.FLOAT,false,44,o) }
     return va;
   }
-  const waiting = {};
+  const pics = {}; // 받아 둔 그림 (입체와 그림 방식이 함께 씀)
+  function pic(k, p){
+    const id = k+'-'+p; let o = pics[id]; if (o) return o.ok && o; if (o === 0) return false;
+    const im = new Image(); pics[id] = im; im.onload = async () => { try { await im.decode?.() } catch {} im.ok = true }; im.onerror = () => { pics[id] = 0; setTimeout(() => delete pics[id], 6000) }; im.src = p === 'stand' ? CAT_IMAGES[k] : POSES[k][p]; return false;
+  }
+  let waiting = {}, gen = 0, tries = 0, healT, dead = false;
+  // 입체 화면이 끊기거나 빈 그림이 나오면 바로 원래 그림을 보여 주고, 잠시 뒤 처음부터 다시 만듦 (아이폰이 뒤로 간 앱의 화면 자원을 거둬 가는 일이 있음)
+  function fail(){
+    on = false; list.forEach(c => c.box.classList.remove('gl')); clearTimeout(healT);
+    if (!dead && tries < 4 && !document.hidden) healT = setTimeout(heal, [500, 3000, 10000, 30000][tries++]);
+  }
+  function heal(){
+    clearTimeout(healT); if (on || dead) return; const old = gl; gen++; mesh = {}; tex = {}; lids = {}; waiting = {}; U = {};
+    const ok = init(); try { old?.getExtension('WEBGL_lose_context')?.loseContext() } catch {}
+    if (!ok) return fail();
+    for (const c of list){ const n = document.createElement('canvas'); n.className = 'c3'; c.cv.replaceWith(n); c.cv = n; c.x = n.getContext('2d'); c.seen = 0; Object.assign(c.s, {pose:'stand', prev:'stand', mix:1}) }
+  }
+  addEventListener('visibilitychange', () => { if (!document.hidden && gl){ list.forEach(c => c.seen = 0); if (!on || gl.isContextLost()){ on = false; tries = 0; fail() } } });
+  let eye; // 그린 결과를 아주 작게 줄여 고양이가 실제로 보이는지 확인
+  function empty(c){
+    eye ??= Object.assign(document.createElement('canvas'), {width:8, height:10}).getContext('2d', {willReadFrequently:true});
+    eye.clearRect(0,0,8,10); eye.drawImage(c.cv, 0, 0, 8, 10); const d = eye.getImageData(0,0,8,10).data; let a = 0; for (let i=3;i<d.length;i+=4) a += d[i]; return a < 80*255*.03;
+  }
   function ready(k, p){ // 동작 그림은 필요할 때 받아 옴. 아직이면 false
-    if (p === 'stand') return true; const id = k+'-'+p; if (tex[id]) return true; if (waiting[id]) return false; waiting[id] = 1;
-    const im = new Image(); im.onload = async () => { try { await im.decode?.() } catch {} try { gl.activeTexture(gl.TEXTURE0); tex[id] = upload(im); shape(k, kind(p)) } catch {} }; im.onerror = () => setTimeout(() => delete waiting[id], 20000); im.src = POSES[k][p]; return false;
+    if (p === 'stand') return true; const id = k+'-'+p; if (tex[id]) return true; const im = pic(k,p); if (!im) return false; if (!on) return true; if (waiting[id]) return false;
+    try { gl.activeTexture(gl.TEXTURE0); tex[id] = upload(im); shape(k, kind(p)); return true } catch { return false }
   }
   function upload(img){
-    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img); gl.generateMipmap(gl.TEXTURE_2D);
+    let src = img; if (img.naturalWidth > 800){ src = document.createElement('canvas'); src.width = 780; src.height = 988; const x = src.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, 780, 988) } // 화면에 보이는 크기면 충분: 메모리를 절반 넘게 아낌
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src); if (src !== img) src.width = src.height = 0; gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); return t;
   }
-  function texture(k, img){
-    if (tex[k]) return true; if (!img.complete || !img.naturalWidth) return false;
+  function texture(k){
+    if (tex[k]) return true; const img = pic(k,'stand'); if (!img) return false;
     try { tex[k] = upload(img);
-      const li = new Image(); li.onload = () => { try { const l = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,l); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,li); for (const [a,b] of [['MIN_FILTER','LINEAR'],['MAG_FILTER','LINEAR'],['WRAP_S','CLAMP_TO_EDGE'],['WRAP_T','CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+a],gl[b]); lids[k] = l } catch {} }; li.src = LIDS[k];
+      const g0 = gen, li = new Image(); li.onload = () => { if (g0 !== gen) return; try { const l = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,l); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,li); for (const [a,b] of [['MIN_FILTER','LINEAR'],['MAG_FILTER','LINEAR'],['WRAP_S','CLAMP_TO_EDGE'],['WRAP_T','CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+a],gl[b]); lids[k] = l } catch {} }; li.src = LIDS[k];
       return true
-    } catch { on = false; return false }
+    } catch { fail(); return false }
   }
-  function draw(c, dt){
-    const S = c.s, W = c.want(); S.t += dt; const t = S.t;
+  function decide(c, W, dt){
+    const S = c.s; S.t += dt; const t = S.t;
     // 어떤 자세를 보여 줄지. 그림을 아직 못 받았으면 서 있는 그림으로 대신함
     let to = 'stand'; const walkOK = W.walk && ready(c.k,'w1') & ready(c.k,'w2');
     if (walkOK) to = 'walk';
@@ -896,6 +927,16 @@ void main(){
     if (!W.sleep) S.sleepAt = null;
     if (to !== S.pose && S.mix >= 1){ S.prev = S.pose; S.pose = to; S.mix = 0; if (to === 'walk') S.ph = .5; if (to === 'stand') S.nextBlink = t+.5 }
     S.mix = Math.min(1, S.mix + dt/(S.pose === 'sleep' || S.prev === 'sleep' ? .55 : .24));
+  }
+  function flat(c, dt){ // 입체를 못 쓰는 동안: 그림을 바꿔 걷고, 하품하고, 잠
+    const S = c.s, W = c.want(); decide(c, W, dt); let p = S.pose;
+    if (p === 'walk'){ S.ph = (S.ph + dt*(W.px || 30)/(118*(c.box.clientHeight*1.12 || 200)/851))%1; p = S.ph > .28 && S.ph < .72 ? 'w2' : 'w1' }
+    const im = pic(c.k, p); if (im && c.flat !== p){ c.flat = p; c.img.src = im.src }
+    c.box.classList.toggle('asleep', p === 'sleep');
+  }
+  function draw(c, dt){
+    const S = c.s, W = c.want(); decide(c, W, dt); const t = S.t, walkOK = S.pose === 'walk';
+    c.box.classList.toggle('asleep', S.pose === 'sleep');
     const go = W.walk && !walkOK && S.pose === 'stand' ? 1 : 0, still = S.pose === 'sleep' || S.pose === 'yawn', wk = S.pose === 'walk', ease = (k,to,v) => S[k] += (to-S[k])*Math.min(1, dt*v);
     ease('amt', go, 6); S.step += dt*(W.speed || 5.5)*S.amt;
     if (t > S.nextLook){ S.gaze = [0, .34, -.34, .18, -.2][Math.random()*5|0]; S.nod = (Math.random()-.5)*.22; S.nextLook = t+1.8+Math.random()*3.2 } // 가끔 두리번
@@ -930,21 +971,33 @@ void main(){
     };
     if (S.mix < 1){ paint(S.prev, 1-ss(.45,1,S.mix)); paint(S.pose, ss(0,.6,S.mix)) } else paint(S.pose, 1);
     c.x.clearRect(0,0,w,h); c.x.drawImage(cv, 0, cv.height-h, w, h, 0, 0, w, h);
+    if (now2() - (c.seen || 0) > 600){ // 처음 그릴 때와 그 뒤 0.6초마다 확인
+      if (gl.isContextLost() || empty(c)){
+        const bad = [S.pose, S.prev].filter(p => p !== 'stand'); S.pose = S.prev = 'stand'; S.mix = 1; S.nextYawn = t+60; c.box.classList.remove('gl');
+        if (!bad.length || gl.isContextLost()) return fail();
+        for (const p of bad) for (const q of p === 'walk' ? ['w1','w2'] : [p]){ delete tex[c.k+'-'+q]; waiting[c.k+'-'+q] = 1; setTimeout(() => delete waiting[c.k+'-'+q], 8000) } return; // 동작 그림만 잘못된 경우: 서 있는 모습으로 돌아가고 나중에 다시 받음
+      }
+      if (c.seen && ++c.good > 60) tries = 0; c.good ??= 0; c.seen = now2();
+    }
     c.box.classList.add('gl');
   }
+  const now2 = () => performance.now();
   let last = 0;
   function loop(now){
-    requestAnimationFrame(loop); if (!on || now-last < 31) return; const dt = Math.min(.1, (now-last)/1000); last = now;
+    requestAnimationFrame(loop); if (now-last < 31) return; const dt = Math.min(.1, (now-last)/1000); last = now;
     for (let i=list.length-1;i>=0;i--){ const c = list[i];
       if (!c.cv.isConnected){ list.splice(i,1); continue }
-      if (!c.show() || !texture(c.k, c.img)){ c.lag = 0; continue }
+      if (!c.show()){ c.lag = 0; if (c.flat && c.flat !== 'stand'){ c.flat = 'stand'; c.img.src = CAT_IMAGES[c.k] } continue }
+      if (!on){ flat(c, dt); continue }
+      if (!texture(c.k)){ c.lag = 0; if (!on) return; continue }
       c.lag = (c.lag || 0)+dt; if (c.s.pose === 'sleep' && c.s.mix >= 1 && c.lag < .07) continue; // 잘 때는 천천히 그려 배터리를 아낌
-      draw(c, Math.min(.1, c.lag)); c.lag = 0 }
+      try { draw(c, Math.min(.1, c.lag)) } catch (err) { console.warn(err); return fail() } if (!on) return; c.lag = 0 }
   }
   return {
-    warm(k, ps){ if (on) for (const p of ps) ready(k,p) },
+    warm(k, ps){ for (const p of ps) pic(k,p) },
+    trim(){ if (on) for (const id in tex) if (id.includes('-')){ gl.deleteTexture(tex[id]); delete tex[id] } }, // 비행이 끝나면 동작 그림을 비워 메모리를 돌려줌
     add(box, k, want, show){ // box 안의 그림 위에 입체 고양이를 얹음
-      if (calm || (gl === undefined && !init()) || !on) return;
+      if (calm) return; if (gl === undefined && !init()) dead = true;
       const c = document.createElement('canvas'); c.className = 'c3'; box.append(c);
       const o = {box, k, want, show, cv:c, x:c.getContext('2d'), img:box.querySelector('img'), s:{t:Math.random()*9, pose:'stand', prev:'stand', mix:1, ph:.5, amt:0, step:0, yaw:0, hx:0, hy:0, gaze:0, nod:0, nextLook:0, nextBlink:2, b0:-9}};
       o.s.nextBlink += o.s.t; list.push(o); if (!last){ last = 1; requestAnimationFrame(loop) } return o;
@@ -980,6 +1033,8 @@ function drawHome(pop){
   $('goSub').textContent = tr(rest ? '{0} → {1}, {2}분 멍때리기 시작' : '{0} → {1}, {2}분 집중 시작',PLACES[pick.from].name,to.name,pick.min);
   document.querySelector('meta[name=theme-color]').content = c.soft;
 }
+// 고양이 그림을 못 받았으면 잠시 뒤 다시 받음
+addEventListener('error', e => { const im = e.target; if (im?.tagName !== 'IMG' || !im.closest('.fig,.cat-w') || (im.again = (im.again || 0)+1) > 4) return; const u = im.src.replace(/&r=.*/, ''); setTimeout(() => im.src = u+'&r='+Date.now(), im.again*1200) }, true);
 // 고른 고양이는 입체로, 손가락으로 좌우로 밀면 돌아봄
 let drag = null;
 document.querySelectorAll('.cat').forEach(b => { const k = b.dataset.v; Cat3.add(b.querySelector('.fig'), k, () => drag ? {yaw:drag[0], head:drag[0]*.25, pitch:drag[1]} : {yawn:true}, () => k === pick.cat && !$('home').hidden) });
@@ -1213,16 +1268,47 @@ async function keepClip(o){
 }
 let vTry = 0;
 let vOn = null, vWant = null, vEl = null, vNote = false;
+const sceneMs = () => Math.min(SCENE_S[1]*1000, Math.max(SCENE_S[0]*1000, (run.ms-depMs()-arrMs())/FLIGHT_VIDEOS.length));
+const sceneN = () => Math.max(0, Math.floor((goneMs()-depMs())/sceneMs()));
+let vNext = null, panA = null;
+const killClip = v => { if (!v) return; v.onplaying = v.onerror = null; v.pause(); v.removeAttribute('src'); v.load(); (v.box || v).remove() };
+// 구름 바다 [위치%, 높이%, 한 장의 너비(창의 배), 지나가는 시간(초), 진하기]: 아래로 갈수록 가깝고 빠름
+const SEA = [[57,9,1.1,34,.8],[62,15,1.6,24,.85],[70,34,2.4,17,.9],[-2,40,2.8,42,.6]];
+const STARS = `<svg class="stars" viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:46}, (_,i) => `<circle cx="${(i*37.7+i*i*3.1)%60+39}" cy="${(i*23.3+i*i*1.7)%34+22}" r="${.16+i%4*.07}" fill="#fff" opacity="${.55+i%3*.2}" style="animation-delay:-${i*.7%6.8}s"/>`).join('')}</svg><i class="meteor"></i>`;
+function clipBox(v, o){ // 영상 + 구름을 한 묶음으로. 장면 동안 천천히 움직여 해가 지거나 떠오름
+  const b = document.createElement('div'); b.className = 'clip sky-'+o.sky; b.style.setProperty('--pos', o.pos);
+  b.innerHTML = (o.sky === 'night' ? STARS : '') + SEA.map(([t,h,w,d,a]) => `<div class="cl" style="top:${t}%;height:${h}%;width:${w*200}%;opacity:${a};animation-duration:${d}s;animation-delay:-${d*.37}s"></div>`).join(''); b.prepend(v); v.box = b; return b;
+}
+function pan(){ // 지금 장면이 얼마나 지났는지에 맞춰 풍경의 높이를 잡음
+  panA?.cancel(); panA = null; if (!vEl || !vOn || !run || CALM.matches) return;
+  const T = sceneMs(), up = {transform:'translateY(1%) scale(1.3)'}, low = {transform:'translateY(17%) scale(1.3)'};
+  panA = vEl.box.animate(vOn.rise ? [low,up] : [up,low], {duration:T, fill:'both'}); panA.currentTime = Math.max(0, goneMs()-depMs())%T; if (run.left != null) panA.pause();
+}
+function nextScene(o){ // 구름 속을 지나 다음 장면으로
+  if (vNext) return; const v = vNext = newVideo(o), quit = () => { if (vNext === v) vNext = null; killClip(v) };
+  v.onerror = () => { bad.add(o.file); quit() }; const slow = setTimeout(() => { if (vNext === v){ bad.add(o.file); quit() } }, 20000);
+  v.onplaying = () => {
+    v.onplaying = null; clearTimeout(slow); if (vNext !== v) return; const k = $('bank'); k.style.setProperty('--c', o.glow);
+    k.animate([{opacity:0,transform:'translateX(30%)'},{opacity:.97,transform:'none',offset:.42},{opacity:.97,transform:'none',offset:.58},{opacity:0,transform:'translateX(-30%)'}], {duration:5200, easing:'ease-in-out'});
+    setTimeout(() => {
+      if (vNext !== v || !run) return quit(); const old = vEl; vEl = v; vNext = null; vOn = vWant = o; v.box.style.transition = 'none'; v.box.style.opacity = 1; killClip(old); void v.box.offsetWidth; v.box.style.transition = '';
+      if (run.left != null) v.pause(); look(); pan(); move(); setTimeout(keepClip, 8000, o);
+    }, 2600);
+  };
+  $('clipBox').append(clipBox(v,o)); v.play()?.catch(() => {});
+}
+function newVideo(o){
+  const v = document.createElement('video'); v.muted = v.defaultMuted = v.loop = v.playsInline = v.autoplay = true; v.disablePictureInPicture = true; v.preload = 'auto';
+  for (const a of ['muted','loop','playsinline','webkit-playsinline','autoplay']) v.setAttribute(a,''); v.tabIndex = -1; v.setAttribute('aria-hidden','true'); v.src = localClip[o.file] || o.file; return v;
+}
 function startClip(again){
   if (!again) vTry = 0;
-  if (vEl){ vEl.onplaying = vEl.onerror = null; vEl.pause(); vEl.removeAttribute('src'); vEl.load(); vEl.remove(); vEl = null } vOn = vWant = null;
-  const ok = FLIGHT_VIDEOS.filter(v => !bad.has(v.file)), n = (run?.start/60000|0) % (ok.length || 1);
+  panA?.cancel(); panA = null; killClip(vNext); vNext = null; killClip(vEl); vEl = null; vOn = vWant = null;
+  const ok = FLIGHT_VIDEOS.filter(v => !bad.has(v.file)), n = run ? sceneN() % (ok.length || 1) : 0;
   if (run && pick.bg === 'video' && ok.length && run.ms-goneMs() > arrMs()*.5){
-    const o = vWant = ok[n], v = vEl = document.createElement('video'), fail = () => { if (vEl === v){ if (vTry < 2){ vTry++; v.onerror = null; setTimeout(() => { if (vEl === v) startClip(true) }, 900*vTry); return } vTry = 0; bad.add(o.file); startClip(); move(); if (run && !vOn && vNote){ vNote = false; say(tr('영상을 틀 수 없어 도시 사진을 보여 드려요')) } } };
-    v.className = 'clip'; if (o.pos) v.style.setProperty('--pos', o.pos); v.muted = v.defaultMuted = v.loop = v.playsInline = v.autoplay = true; v.disablePictureInPicture = true; v.preload = 'auto';
-    for (const a of ['muted','loop','playsinline','webkit-playsinline','autoplay']) v.setAttribute(a,''); v.tabIndex = -1; v.setAttribute('aria-hidden','true');
-    v.onplaying = () => { if (vEl !== v || vOn) return; vOn = o; look(); move(); tick(); setTimeout(keepClip, 8000, o) };
-    v.onerror = fail; v.src = localClip[o.file] || o.file; $('clipBox').replaceChildren(v); playClip();
+    const o = vWant = ok[n], v = vEl = newVideo(o), fail = () => { if (vEl === v){ if (vTry < 2){ vTry++; v.onerror = null; setTimeout(() => { if (vEl === v) startClip(true) }, 900*vTry); return } vTry = 0; bad.add(o.file); startClip(); move(); if (run && !vOn && vNote){ vNote = false; say(tr('영상을 틀 수 없어 도시 사진을 보여 드려요')) } } };
+    v.onplaying = () => { if (vEl !== v || vOn) return; vOn = o; look(); pan(); move(); tick(); setTimeout(keepClip, 8000, o) };
+    v.onerror = fail; $('clipBox').replaceChildren(clipBox(v,o)); playClip();
   }
   look();
 }
@@ -1232,7 +1318,7 @@ function playClip(){ // 저전력 모드처럼 자동 재생이 막히면 사진
 }
 function look(){ // 영상일 때는 노을빛 기내, 사진일 때는 도시 시간대에 맞춘 기내
   if (!run) return; const C = CITIES[run.city], on = pick.bg === 'video' && FLIGHT_VIDEOS.some(v => !bad.has(v.file));
-  $('fly').style.setProperty('--glow', vOn ? vOn.glow : C.glow); for (const k of ['day','dusk','night']) $('fly').classList.toggle(k, k === (vOn ? 'dusk' : C.light));
+  $('fly').style.setProperty('--glow', vOn ? vOn.glow : C.glow); for (const k of ['day','dusk','night']) $('fly').classList.toggle(k, k === (vOn ? (vOn.sky === 'night' ? 'night' : 'dusk') : C.light));
   const t = tr(on ? '영상 배경' : '도시 사진'); $('bgT').textContent = t; $('bg').setAttribute('aria-label', tr('창밖 배경: {0}', t));
 }
 function drawSound(){ press($('sounds'), pick.sound);  press($('seg'), pick.sound); const n = tr(pick.sound === 'off' ? '조용히' : SOUNDS[pick.sound].name); $('sndT').textContent = n; $('sndT').className = n.length > 6 ? 'long' : ''; $('snd').setAttribute('aria-label', tr('소리: {0}', n)) }
@@ -1299,7 +1385,7 @@ function drawPause(){
   $('pause').setAttribute('aria-label', off ? tr('다시 비행하기') : tr('잠시 멈춤'));
   $('pause').innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="${off ? 'M7 4.500v15q0 1.500 1.300.700l12-7.300q1.200-.900 0-1.800l-12-7.300Q7 3 7 4.500Z' : 'M7 4h2a1.500 1.500 0 0 1 1.500 1.500v13A1.500 1.500 0 0 1 9 20H7a1.500 1.500 0 0 1-1.500-1.500v-13A1.500 1.500 0 0 1 7 4ZM15 4h2a1.500 1.500 0 0 1 1.500 1.500v13A1.500 1.500 0 0 1 17 20h-2a1.500 1.500 0 0 1-1.500-1.500v-13A1.500 1.500 0 0 1 15 4Z'}"/></svg>`;
   if (filmA){ filmA.currentTime = Math.max(0, run.ms - (run.left ?? run.end - Date.now())); off ? filmA.pause() : filmA.play() }
-  if (vEl) off ? vEl.pause() : playClip();
+  if (vEl) off ? vEl.pause() : playClip(); if (panA) off ? panA.pause() : pan();
 }
 function tick(){
   if (!run) return;
@@ -1314,9 +1400,10 @@ function tick(){
   $('sky').classList.toggle('off', goneMs() < depMs()); // 떠나온 도시가 먼저 보이다가 멀어짐
   // 멍때리기는 창밖이 주인공이라 늘 또렷하게. 집중하는 동안은 살짝 흐리게, 마지막 10%부터 서서히 또렷하게
   if (vEl){
-    const A = arrMs(), o = vOn && goneMs() >= depMs() ? Math.min(1, Math.max(0, (left/A-.5)/.5)) : 0; vEl.style.opacity = o; $('sky').classList.toggle('vid', left > A && o > 0);
+    const A = arrMs(), o = vOn && goneMs() >= depMs() ? Math.min(1, Math.max(0, (left/A-.5)/.5)) : 0; vEl.box.style.opacity = o; $('sky').classList.toggle('vid', left > A && o > 0);
     if (vOn && left <= A+8000 && lastSide !== run.start){ lastSide = run.start; move() } // 도시가 보이기 전에 고양이가 비켜 줌
     if (left < A*.35) startClip();
+    else if (vOn && !vNext && run.left == null && left > A+12000){ const ok = FLIGHT_VIDEOS.filter(v => !bad.has(v.file)), w = ok[sceneN() % ok.length]; if (w && w !== vOn) nextScene(w) }
   } else $('sky').classList.remove('vid');
   const blur = vOn ? Math.round(3*Math.min(1, Math.max(0, (left/arrMs()-.4)/.6))*5)/5 : run.mode === 'rest' ? 0 : Math.round(1.5*Math.min(1, Math.max(0, (goneMs()-depMs())/20000), (1-p)/.1)*5)/5;
   if (blur !== lastBlur){ lastBlur = blur; $('photo').firstElementChild.style.filter = blur ? `blur(${blur}px)` : 'none' }
@@ -1325,7 +1412,7 @@ function tick(){
   if (hi !== run.start && goneMs() > 9000 && goneMs() < 40000 && mainCat){ hi = run.start; talk(mainCat, run.cat) }
   if (s !== lastSec){ lastSec = s; $('eta').textContent = tr('도착 예정 {0}',hm(Date.now()+left)); $('clock').textContent = `${p2(s/60|0)}:${p2(s%60)}`; document.title = `${$('clock').textContent} ${tr('야옹 비행')}` }
 }
-function endRun(){ clearInterval(timer); setTimeout(() => { if (!run) startClip() }); halt(); hush(); wake(false); run = null; write(RUN, null); document.title = tr('야옹 비행'); for (const d of ['ask','sndD']) if ($(d).open) $(d).close() }
+function endRun(){ clearInterval(timer); setTimeout(() => { if (!run) startClip() }); halt(); hush(); wake(false); run = null; Cat3.trim(); write(RUN, null); document.title = tr('야옹 비행'); for (const d of ['ask','sndD']) if ($(d).open) $(d).close() }
 // 같은 노선(출발지·도착지)의 타다 만 항공권이 있으면 이어서 탈지 먼저 물어봄. 여러 장이면 같은 목적(집중·멍때리기), 그다음 최근 것
 let kept = null;
 $('go').onclick = () => {
