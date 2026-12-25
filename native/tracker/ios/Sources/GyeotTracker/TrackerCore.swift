@@ -38,6 +38,7 @@ public final class TrackerCore: NSObject, CLLocationManagerDelegate {
     private var foreground = false
     private var timer: Timer?
     private var lastLocation: CLLocation?
+    private var lastProcessed = Date.distantPast
     private var begun = false
     private var applied = "" // 같은 설정을 거듭 걸지 않기 위해
     private let restRegion = "gyeot.rest"
@@ -202,7 +203,8 @@ public final class TrackerCore: NSObject, CLLocationManagerDelegate {
         } else {
             // '사용하는 동안'만 허용한 폰은 끄면 뒤에서 다시 켤 수 없어, 약하게 계속 켜 둔다
             manager.desiredAccuracy = rest ? kCLLocationAccuracyHundredMeters : foreground ? kCLLocationAccuracyBest : kCLLocationAccuracyNearestTenMeters
-            manager.distanceFilter = rest ? 50 : foreground ? 5 : 10
+            // 거리로 거르면 iOS 16.4 부터 제자리일 때 앱이 재워져 '쉬는 중' 판단을 못 한다. 대신 아래에서 시간으로 거른다
+            manager.distanceFilter = kCLDistanceFilterNone
             manager.startUpdatingLocation()
         }
         mode = next
@@ -243,6 +245,7 @@ public final class TrackerCore: NSObject, CLLocationManagerDelegate {
 
     private func process(_ location: CLLocation?, wake: Bool = false) {
         guard let config, let brain else { return }
+        lastProcessed = Date()
         let device = UIDevice.current
         var input: [String: Any] = [
             "config": config, "state": state ?? NSNull(), "now": floor(Date().timeIntervalSince1970 * 1000), "foreground": foreground, "wake": wake,
@@ -289,6 +292,8 @@ public final class TrackerCore: NSObject, CLLocationManagerDelegate {
         guard -l.timestamp.timeIntervalSinceNow < 60 else { return }
         lastLocation = l
         if !oneShotWaiting.isEmpty { answer(l) }
+        // GPS 는 1초마다 오지만 판단은 몇 초에 한 번이면 된다
+        if mode != "rest", -lastProcessed.timeIntervalSinceNow < (foreground ? 3 : 6) { return }
         var wake = false
         if mode == "rest", let c = (state as? [String: Any])?["current"] as? [String: Any], let lat = c["lat"] as? Double, let lng = c["lng"] as? Double {
             wake = l.distance(from: CLLocation(latitude: lat, longitude: lng)) > max(120, l.horizontalAccuracy)

@@ -1,4 +1,4 @@
-# 곁 - 가족 위치 공유 (v4.8)
+# 곁 - 가족 위치 공유 (v5.0)
 
 React + Vite + Tailwind CSS + Firebase Firestore + Leaflet(OpenStreetMap).
 Firebase 키를 넣기 전에는 **체험 모드**(가상 가족, 새로고침하면 초기화)로 열립니다.
@@ -87,25 +87,24 @@ inviteCodes/{code}                 코드 → groupId (위치 정보 없음)
 users/{uid}/groups/{groupId}       그룹 전환 메뉴용 내 목록 (위치 정보 없음)
 ```
 
-## 6. 안드로이드 / iOS 앱으로 감싸기
+## 6. 아이폰·안드로이드 앱
 
-`capacitor.config.json` 과 `locationService.js` 의 Capacitor 코드는 이미 들어 있습니다.
+앱을 닫아도 위치를 올리는 일은 웹 화면이 아니라 `native/tracker` 가 혼자 합니다.
 
-```bash
-npm i -D @capacitor/cli
-npm i @capacitor/android @capacitor/ios @capacitor-community/background-geolocation
-npm run build
-npx cap add android
-npx cap add ios          # 맥에서만
-npx cap sync
-npx cap open android
-```
+| 파일 | 하는 일 |
+|---|---|
+| `src/native/brain.js` | 이동 상태, 도착·출발, 언제 올릴지, 언제 쉴지 판단. 두 폰이 같은 파일을 씀 |
+| `native/tracker/ios` | 아이폰 (Swift). 3분 넘게 제자리면 GPS 를 끄고 100m 벗어날 때 iOS 가 깨움 |
+| `native/tracker/android` | 안드로이드 (Java). 알림을 띄운 채 계속 돌고, 폰을 껐다 켜도 이어짐 |
+| `src/native/bridge.js` | 화면이 그룹·장소 목록을 네이티브에 알려 주는 곳 |
+| `src/components/AlwaysGuide.jsx` | '항상 허용' 안내 |
 
-네이티브로 열리면 `locationService` 가 자동으로 백그라운드 플러그인을 씁니다. 화면 코드는 고칠 필요가 없습니다.
+`src/native/brain.js` 를 고친 뒤에는 `npm run build:brain`, 아이콘을 바꾼 뒤에는 `python3 scripts/app_icons.py` 를 실행하세요.
+`gyeot-app` 가지에 올리면 GitHub 가 가상 아이폰·안드로이드에서 앱을 닫은 채 집을 나갔다 오는 시험(`tests/device`)을 합니다.
 
-- **안드로이드**: `android/variables.gradle` 의 `minSdkVersion` 을 **26** 으로 올리기 (플러그인 최소 조건). 안드로이드 13 이상은 알림 권한도 필요합니다.
-- **iOS** `Info.plist`: `NSLocationWhenInUseUsageDescription`, `NSLocationAlwaysAndWhenInUseUsageDescription`, `UIBackgroundModes` = `location`
-- **안드로이드 5분 제한**: 앱이 뒤로 간 지 5분이 지나면 안드로이드가 웹뷰의 인터넷 전송을 늦춥니다. 위치는 계속 잡히지만 업로드가 밀릴 수 있으므로, `writeLocation` / `appendTrack` / `addEvent` 를 CapacitorHttp + Firestore REST 로 보내도록 바꾸는 작업이 추가로 필요합니다.
+- 아이폰에서 위치를 '앱을 사용하는 동안'으로 두면 뒤에서 멈출 수 있습니다. '항상'이어야 합니다.
+- 멈춰 있는 동안에는 위치를 다시 올리지 않으므로 `locations` 문서의 `rest` 가 true 이면 12시간까지 끊긴 것으로 보지 않습니다.
+- 앱이 닫혀 있을 때 도착·출발 알림을 받는 푸시는 아직 없습니다. 기록은 앱을 열면 보입니다.
 - 앱스토어·플레이에 공개 출시하면 위치정보법상 신고 대상인지 먼저 확인하세요. [확인 필요]
 
 ## 7. 웹 버전의 한계

@@ -16,16 +16,16 @@ adb push "$RUNNER_TEMP/p.xml" /data/local/tmp/p.xml; adb shell chmod 644 /data/l
 adb shell run-as $B mkdir -p shared_prefs; adb shell run-as $B cp /data/local/tmp/p.xml shared_prefs/gyeot.tracker.xml; adb shell sync
 echo "── 폰을 껐다 켠다"; adb reboot; sleep 20; adb wait-for-device
 for _ in $(seq 60); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
-at() { adb emu geo fix 126.5312 "$1" >/dev/null; }
+at() { adb emu geo fix 126.5312 "$1" >/dev/null </dev/null; }
 stay() { for _ in $(seq "$2"); do at "$1"; sleep 2; done; }
 walk() { python3 -c "
 a,b,n=$1,$2,$3
-print('\n'.join('%.6f'%(a+(b-a)*i/n) for i in range(n+1)))" | while read -r x; do at "$x"; sleep 2; done; }
+print('\n'.join('%.6f'%(a+(b-a)*i/n) for i in range(n+1)))" | while read -r x; do at "$x"; k=$((1-k)); adb emu sensor set acceleration $((k*4)):$((9-k*3)):$((k*2)) >/dev/null </dev/null; sleep 1; done; adb emu sensor set acceleration 0:9.8:0 >/dev/null; }
 (stay 33.4996 120) & $T wait home 230 || { adb logcat -d -s gyeot AndroidRuntime | tail -40; exit 1; }; wait
 adb shell dumpsys activity services $B | grep -E "ServiceRecord|isForeground" | head
 (stay 33.4996 150) & $T wait rest 330 || fail=1; wait
-echo "── 북쪽으로 약 2km 이동"; (walk 33.4996 33.5176 110; stay 33.5176 20) & $T wait left 330 || fail=1; wait
-echo "── 집으로 돌아옴"; (walk 33.5176 33.4996 110; stay 33.4996 20) & $T wait back 330 || fail=1; wait
+echo "── 북쪽으로 약 2km 이동"; (walk 33.4996 33.5176 220; stay 33.5176 20) & $T wait left 330 || fail=1; wait
+echo "── 집으로 돌아옴"; (walk 33.5176 33.4996 220; stay 33.4996 20) & $T wait back 330 || fail=1; wait
 adb shell cmd statusbar expand-notifications; sleep 3; adb exec-out screencap -p > "$OUT/android-note.png"
-adb logcat -d -s gyeot AndroidRuntime | tail -40
+adb shell dumpsys location | grep -iE 'gyeot|stationary|last location' | head -20; adb logcat -d -s gyeot | tail -40
 exit $fail

@@ -270,6 +270,7 @@ public class TrackerService extends Service {
         if (!canLocate(this)) return;
         CurrentLocationRequest req = new CurrentLocationRequest.Builder().setPriority(Priority.PRIORITY_HIGH_ACCURACY).setMaxUpdateAgeMillis(5_000).setDurationMillis(15_000).build();
         fused.getCurrentLocation(req, null).addOnSuccessListener(l -> {
+            Log.i(TAG, l == null ? "잠깐 확인: 위치 없음" : "잠깐 확인: " + ageMs(l) / 1000 + "초 전 값, 오차 " + Math.round(l.getAccuracy()) + "m");
             if (l == null || live != this) return;
             work.post(() -> {
                 lastFresh = SystemClock.elapsedRealtime();
@@ -319,6 +320,7 @@ public class TrackerService extends Service {
         String key = next + foreground;
         if (key.equals(applied) || !canLocate(this)) return;
         applied = key;
+        Log.i(TAG, "상태 " + key);
         boolean rest = "rest".equals(next);
         long every = rest ? 120_000 : foreground ? 5_000 : 10_000;
         LocationRequest req = new LocationRequest.Builder(rest ? Priority.PRIORITY_BALANCED_POWER_ACCURACY : Priority.PRIORITY_HIGH_ACCURACY, every)

@@ -203,7 +203,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const now = useNow();
 
   const gid = group.id;
-  const always = useAlwaysOn(group.sharing && !store.isDemo);
+  const always = useAlwaysOn(group.sharing);
   const [guide, setGuide] = useState(true);
   const closeGuide = useCallback(() => setGuide(false), []);
   const leaving = useRef(false); // 내가 나가는 중에 끊기는 것은 정상
