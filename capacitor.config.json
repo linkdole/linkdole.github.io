@@ -1,0 +1,8 @@
+{
+  "appId": "kr.linkdole.kkiri",
+  "appName": "끼리",
+  "webDir": "dist",
+  "backgroundColor": "#F4F1EA",
+  "ios": { "contentInset": "never", "scheme": "App" },
+  "plugins": { "SystemBars": { "style": "LIGHT" } }
+}

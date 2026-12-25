@@ -1,0 +1,141 @@
+import { ChevronDown, Hexagon, Search, Settings, Users } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import LeafletMap from '../components/LeafletMap.jsx';
+import PersonPanel from '../components/PersonPanel.jsx';
+import PlaceForm from '../components/PlaceForm.jsx';
+import ScratchPanel from '../components/ScratchPanel.jsx';
+import { SosButton } from '../components/Sos.jsx';
+import { TripCard, activeTrips } from '../components/Trip.jsx';
+import { IconButton } from '../components/ui.jsx';
+import { useLive } from '../hooks/useLive.js';
+import { cellsAround, exploredPercent, together } from '../services/insights.js';
+import { dayKey } from '../services/time.js';
+
+const shadow = 'shadow-lg shadow-deep/20';
+
+export default function MapScreen({
+  store, group, uid, members, locations, places, now, draft, onDraft, onSaveDraft, onDeleteDraft, onSearch, onSwitch, banner, focus, setFocus,
+  selected, setSelected, view, setView, mode, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, toast,
+}) {
+  const today = dayKey(now);
+  const points = useLive((cb) => (selected ? store.subscribeDayTrack(group.id, selected, today, cb) : () => {}), [], [group.id, selected, today]);
+  const visited = useLive((cb) => (view.scratch ? store.subscribeVisited(group.id, cb) : () => {}), {}, [group.id, view.scratch]);
+  const member = members.find((m) => m.id === selected);
+  const [town, setTown] = useState('');
+  const [who, setWho] = useState(null);
+
+  // 한 사람을 고르면 그 사람 색, 아니면 가족 전체를 한 가지 색으로 합친다
+  const scratch = useMemo(() => {
+    const one = members.find((m) => m.id === who);
+    const cells = one ? visited[one.id] || [] : [...new Set(members.flatMap((m) => visited[m.id] || []))];
+    return { color: one?.color || '#D9691F', cells };
+  }, [who, members, visited]);
+
+  const groups = useMemo(() => together(members, locations, now), [members, locations, now]);
+  const trips = activeTrips(members, locations, now);
+  // 집 둘레 3km 를 얼마나 다녔는지
+  const home = places.find((p) => p.kind === 'home');
+  const around = useMemo(() => (view.scratch && home ? cellsAround(home) : null), [view.scratch, home]);
+  const percent = around ? exploredPercent(scratch.cells, around) : null;
+
+  const bottom = useRef(null);
+  const [offsetY, setOffsetY] = useState(230);
+  useEffect(() => {
+    const ro = new ResizeObserver(([e]) => setOffsetY(Math.round(e.target.getBoundingClientRect().height)));
+    ro.observe(bottom.current);
+    return () => ro.disconnect();
+  }, []);
+
+  const live = members.filter((m) => locations[m.id]);
+  const goAll = () => {
+    setSelected(null);
+    if (live.length) setFocus({ bounds: live.map((m) => [locations[m.id].lat, locations[m.id].lng]) });
+  };
+  // 그룹에 들어온 뒤 첫 위치가 오면 한 번만 전체 보기
+  const fitted = useRef(false);
+  useEffect(() => {
+    if (!fitted.current && live.length && !draft) {
+      fitted.current = true;
+      if (!focus) goAll();
+    }
+  });
+
+  const toggleScratch = () => {
+    setWho(null);
+    if (!view.scratch) goAll();
+    setView({ scratch: !view.scratch });
+  };
+  return (
+    <div className="hero-map relative h-full overflow-hidden" style={{ '--dock': `${offsetY}px` }}>
+      <LeafletMap
+        members={members} locations={locations} places={places} now={now} mode={mode} sat={sat}
+        onSatFail={() => { setSat(false); toast('위성 사진을 불러오지 못해 지도로 바꿨습니다'); }}
+        groups={view.scratch ? [] : groups} trips={view.scratch ? [] : trips}
+        track={view.path && member && points.length > 1 ? { points, color: member.color } : null}
+        scratch={view.scratch ? scratch : null} sosIds={sosIds} bubbles={bubbles}
+        draft={draft} focus={focus} selectedId={selected} offsetY={offsetY}
+        onSelectMember={onPerson}
+        onSelectPlace={(p) => !draft && onOpenPlace(p)}
+        onTap={() => setSelected(null)}
+        onLongPress={(p) => onDraft(draft ? { ...draft, ...p } : p)}
+        onDraftMove={(p) => onDraft({ ...draft, ...p })}
+        onPlaceName={setTown}
+      />
+
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] px-3 pt-[calc(12px+env(safe-area-inset-top))]">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex min-w-0 flex-col items-start gap-1.5">
+            {town && <h1 key={town} className={`town max-w-full truncate px-1.5 ${sat ? 'night' : mode}`}>{town}</h1>}
+            <button type="button" onClick={onSwitch} className={`pointer-events-auto flex h-11 max-w-full items-center gap-1.5 rounded-full bg-deep pr-2.5 pl-4 text-white ${shadow}`}>
+              <span className="truncate font-bold">{group.name}</span>
+              {store.isDemo && <span className="shrink-0 rounded-md bg-accent px-1.5 text-xs leading-5 font-bold text-ink">체험</span>}
+              <ChevronDown size={18} className="shrink-0" />
+            </button>
+            {banner}
+          </div>
+          <div className="pointer-events-auto relative flex shrink-0 flex-col items-center gap-2">
+            <IconButton className={shadow} label="설정" onClick={onSettings}><Settings size={21} /></IconButton>
+            <IconButton className={shadow} label="장소 검색" onClick={onSearch}><Search size={21} /></IconButton>
+            {/* 작은 폰에서 상세 창이 열려도 가려지지 않도록 위쪽에 둔다 */}
+            {!sosIds.includes(uid) && !draft && <SosButton onSend={onSos} onTooShort={() => toast('SOS는 2초간 길게 눌러야 보내집니다')} />}
+            <IconButton className={shadow} label={view.scratch ? '다녀온 동네 숨기기' : '다녀온 동네 보기'} active={view.scratch} aria-pressed={view.scratch} onClick={toggleScratch}><Hexagon size={21} /></IconButton>
+            <IconButton className={shadow} label="가족 모두 보기" onClick={goAll}><Users size={21} /></IconButton>
+          </div>
+        </div>
+      </div>
+
+      <div ref={bottom} className={`absolute inset-x-0 bottom-0 z-[1000] pb-[calc(104px+env(safe-area-inset-bottom))] ${draft ? '' : 'pointer-events-none'}`}>
+        {draft ? (
+          <div className={`sheet-in mx-2 overflow-hidden rounded-[28px] ${shadow}`}>
+            <PlaceForm key={draft.id || 'new'} draft={draft} onChange={(patch) => onDraft({ ...draft, ...patch })} onSave={onSaveDraft} onDelete={onDeleteDraft} onCancel={() => onDraft(null)} />
+          </div>
+        ) : (
+          <>
+            {!view.scratch && !member && (
+              <div className="flex flex-col items-center gap-2 pb-2">
+                {trips.length > 0 && (
+                  <div className="w-full space-y-2 px-2">
+                    {trips.slice(0, 2).map((t) => <TripCard key={t.member.id} item={t} isMe={t.member.id === uid} onEnd={onEndTrip} onShow={() => setFocus({ bounds: [[locations[t.member.id].lat, locations[t.member.id].lng], [t.goal.lat, t.goal.lng]] })} />)}
+                  </div>
+                )}
+                {!places.length && <p className="rounded-md bg-deep px-3 py-1.5 text-[13px] font-semibold text-white">길게 누르면 장소 등록</p>}
+                <button type="button" onClick={() => onPerson(uid)} aria-label="내 위치로" title="내 위치로" className="pointer-events-auto grid size-12 place-items-center transition-transform active:scale-90">
+                  {/* 바탕 없이 떠 있는 조준 표시. 흰 테두리로 사진 위에서도 보인다 */}
+                  <svg viewBox="0 0 48 48" className="size-11 text-deep" fill="none" strokeLinecap="round" aria-hidden="true">
+                    {[['#fff', 11], ['currentColor', 5.5]].map(([c, w]) => <g key={c} stroke={c} strokeWidth={w}><circle cx="24" cy="24" r="11" /><path d="M24 6v7M24 35v7M6 24h7M35 24h7" /></g>)}
+                  </svg>
+                </button>
+              </div>
+            )}
+            {view.scratch ? (
+              <ScratchPanel members={members} visited={visited} percent={percent} who={who} setWho={setWho} onClose={toggleScratch} />
+            ) : member ? (
+              <PersonPanel key={member.id} store={store} groupId={group.id} member={member} loc={locations[member.id]} places={places} points={points} now={now} isMe={member.id === uid} trip={trips.find((t) => t.member.id === member.id)} onTrip={onTrip} onEndTrip={onEndTrip}
+                onSend={(text) => onSend(member, text)} onClose={() => setSelected(null)} toast={toast} />
+            ) : null}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
