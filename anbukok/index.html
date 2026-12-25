@@ -6,10 +6,13 @@
 <meta name="claude:search" content="어르신과 가족이 커다란 초록 버튼 하나로 서로 안부를 주고받는 앱. 누르면 삐삐 소리가 나고 가족 화면에 누가 언제 눌렀는지 큰 글씨로 뜬다. 오늘 안부 확인 표시, 6자리 가족 방 코드, 도움 요청 버튼, 한국어와 일본어가 있다. 안부 확인 앱, 생존 확인 앱, げんき？.">
 <script>
 /* ============================================================
-   1. 여기만 채우면 됩니다 — 본인 Firebase 설정값
-   비워 두면 이 기기 안에서만 도는 체험(데모) 모드로 움직입니다.
-   넣는 방법은 이 파일 맨 아래 "3단계 안내"를 보세요.
+   1. 여기만 채우면 됩니다 — 둘 중 하나
+   · SERVER_URL      : 안부 콕 알림 서버(Cloudflare 무료) 주소. 앱이 닫혀 있어도 알림이 울립니다. (추천)
+   · FIREBASE_CONFIG : 본인 Firebase 설정값. 앱이 열려 있을 때만 울립니다.
+   둘 다 비워 두면 이 기기 안에서만 도는 체험(데모) 모드로 움직입니다.
+   넣는 방법은 이 파일 맨 아래 안내를 보세요.
    ============================================================ */
+const SERVER_URL = '';   // 예: 'https://anbukok-server.내이름.workers.dev'
 const FIREBASE_CONFIG = {
   apiKey: '',
   authDomain: '',
@@ -17,9 +20,8 @@ const FIREBASE_CONFIG = {
   appId: ''
 };
 
-const APP_VERSION  = 'v1';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
+const APP_VERSION  = 'v2';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
 const COOLDOWN_SEC = 10;        // 보낸 뒤 버튼이 쉬는 시간(초)
-const DEFAULT_DEADLINE = '20:00'; // 이 시간까지 부모님 소식이 없으면 강조 안내
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="버튼 하나로 주고받는 우리 가족 안부">
@@ -81,7 +83,7 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .badge p{text-wrap:balance}
 .badge p:not(.t){font-size:17px;color:var(--ink);margin-top:2px}
 .badge.ok{background:var(--ok-bg);color:var(--green-deep)}
-.badge.late{background:var(--late)}
+.push{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:14px;background:var(--late);font-size:17px;font-weight:700}
 .off{font-size:15px;color:var(--red);text-align:center;margin-top:6px}
 
 /* 받은 안부 카드: 배지 자리를 덮고, 초록 스위치는 그대로 누를 수 있다 */
@@ -137,7 +139,7 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .pick span:last-child{display:block;font-size:18px;color:var(--soft);margin-top:4px}
 .pick.p{background:var(--ok-bg);border-color:var(--green)}.pick.p span:last-child{color:var(--green-deep)}
 label.f{display:block;font-weight:700;margin:20px 0 8px}
-input[type=text],input[type=time]{width:100%;height:60px;border:2px solid var(--line);border-radius:16px;background:#fff;padding:0 16px;font-size:24px;font-weight:700;-webkit-appearance:none;appearance:none}
+input[type=text]{width:100%;height:60px;border:2px solid var(--line);border-radius:16px;background:#fff;padding:0 16px;font-size:24px;font-weight:700;-webkit-appearance:none;appearance:none}
 input.code{letter-spacing:.28em;text-align:center;font-size:32px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .chips button{min-height:46px;padding:0 15px;border-radius:12px;background:var(--wait-bg);font-size:18px}
@@ -194,6 +196,7 @@ dialog.alarm[open]{display:flex;flex-direction:column;align-items:center;justify
   <div class="stage">
     <div class="badge" id="badge" role="status"><p class="t" id="badgeT"></p><p id="badgeS"></p></div>
     <p class="off" id="offline" data-i="offline" hidden></p>
+    <button class="push" id="bPush" data-i="pushOff" hidden></button>
     <button class="got" id="got" hidden><span class="who t" id="gotWho"></span><span class="what t" id="gotWhat"></span><span class="when" id="gotWhen"></span><span class="ok" data-i="ok"></span></button>
   </div>
   <div class="well"><button class="sw" id="sw"><span class="dome"><b id="swT"></b><small id="swS"></small></span></button></div>
@@ -231,8 +234,8 @@ const T = {
     app:'안부 콕', idle:'안부 보내기', sent:'보냈어요!', sentSub:'오늘도 건강하세요', sending:'보내는 중…',
     queued:'아직 안 갔어요', queuedSub:'인터넷이 연결되면 자동으로 보내요', failed:'보내지 못했어요. 다시 눌러 주세요',
     got:n=>`${n}님이 안부를 보냈어요`, gotWho:n=>[n, '님이'], gotWhat:'안부를 보냈어요!', beep:'삐삐!', more:n=>` · 그 밖에 ${n}건`, ok:'확인',
-    today:'오늘 안부 확인됨', none:'오늘 아직 소식이 없어요', noneMe:'초록 버튼을 한 번 눌러 주세요',
-    waiting:n=>`${n} 소식을 기다리고 있어요`, late:h=>`${h}가 지났는데 아직 소식이 없어요`, lateSub:n=>`${n}께 전화 한번 드려 보세요`,
+    today:'오늘 안부 확인됨', none:'오늘 아직 소식이 없어요', noneMe:'생각날 때 언제든 눌러 주세요',
+    waiting:n=>`${n} 소식을 기다리고 있어요`,
     noParent:'부모님이 아직 방에 없어요', noParentSub:'방 코드를 부모님께 알려 주세요', loading:'소식을 확인하는 중…',
     offline:'인터넷이 끊겼어요. 마지막으로 받은 소식이에요.',
     log:n=>`${n} 안부 확인 완료`, logSos:n=>`${n} 도움 요청`, logNone:'아직 주고받은 안부가 없어요',
@@ -248,20 +251,21 @@ const T = {
     ios:'아이폰은 먼저 공유 버튼에서 ‘홈 화면에 추가’를 하고, 홈 화면에 생긴 아이콘으로 열어 시작해 주세요. 여기서 정한 내용은 그 아이콘으로 옮겨지지 않아요.',
     set:'설정', room:'가족 방 코드', members:'함께하는 가족', me:'나', parentTag:'부모님', out:'내보내기', outAsk:n=>`${n}님을 내보낼까요?`, outSub:'같은 분이 다시 들어오지 못하게 하려면 새 가족 받기를 꺼 두세요.', outY:'내보내기',
     openT:'새 가족 받기', openS:'다 모였으면 꺼 두세요. 코드를 알아도 못 들어와요.',
-    myName:'내 호칭', save:'저장', saved:'저장했어요', alarmT:'미확인 알림 시간', alarmS:'이 시간까지 부모님 소식이 없으면, 앱을 열었을 때 맨 위에 크게 알려 드려요.',
+    myName:'내 호칭', save:'저장', saved:'저장했어요',
     sound:'알림음 삐삐!', test:'소리 들어 보기', noti:'알림 띄우기', notiS:'앱이 뒤에 켜져 있을 때 알림을 띄워요. 완전히 닫으면 오지 않고, 다시 열 때 보여 드려요.', notiNo:'이 기기에서는 알림을 켤 수 없어요. 휴대폰 설정에서 알림을 허용해 주세요.',
+    pushOff:'알림이 꺼져 있어요. 눌러서 켜기', pushT:'알림을 켜 주세요', pushP:'켜 두면 앱을 닫아 두어도 가족의 안부가 알림으로 울려요. 다음 화면에서 ‘허용’을 눌러 주세요.', pushY:'알림 켜기', pushLater:'나중에 할게요', pushOn:'알림을 켰어요', pushNoTag:'알림 꺼짐', notiPush:'앱을 닫아 두어도 알림이 와요. 소리는 휴대폰의 알림 소리를 따라요.', sosPush:'알림을 켠 가족에게 바로 알려요. 위급하면 119에 먼저 전화하세요.', eMany:'너무 여러 번 시도했어요. 1분 뒤에 다시 눌러 주세요.',
     awake:'화면 계속 켜 두기', awakeS:'충전기에 꽂아 두고 안부 전용으로 쓸 때 켜 주세요.', awakeNo:'이 기기에서는 화면을 계속 켜 둘 수 없어요.',
     lang:'언어', join:'다른 가족 방에 참여하기', create:'새 가족 방 만들기', leave:'이 방에서 나가기', leaveAsk:'이 방에서 나갈까요?', leaveSub:'더 이상 안부를 주고받을 수 없어요.', leaveY:'나가기', kicked:'이 가족 방에서 나왔어요',
     demo:'체험 중', demoSet:'체험 모드예요. 이 기기 안에서만 움직여요.', demoReset:'체험 처음부터 다시',
     mom:'어머니', son:'첫째 아들', dau:'둘째 딸',
-    day0:'오늘', day1:'어제', date:d=>`${d.getMonth()+1}월 ${d.getDate()}일`, am:'오전', pm:'오후', hm:(h,m)=>m?`${h}시 ${m}분`:`${h}시`, sep:' ', paren:s=>`(${s})`
+    day0:'오늘', day1:'어제', date:d=>`${d.getMonth()+1}월 ${d.getDate()}일`, am:'오전', pm:'오후', sep:' ', paren:s=>`(${s})`
   },
   ja: {
     app:'げんき？', idle:'げんき！', sent:'送りました！', sentSub:'今日もお元気で', sending:'送信中…',
     queued:'まだ届いていません', queuedSub:'ネットにつながると自動で送ります', failed:'送れませんでした。もう一度押してください',
     got:n=>`${san(n)}から合図が届きました`, gotWho:n=>[san(n), 'から'], gotWhat:'合図が届きました！', beep:'ピピッ！', more:n=>` ・ ほか${n}件`, ok:'確認',
-    today:'今日の確認ずみ', none:'今日はまだ届いていません', noneMe:'緑のボタンを一度押してください',
-    waiting:n=>`${san(n)}からの合図を待っています`, late:h=>`${h}を過ぎましたが、まだ届いていません`, lateSub:n=>`${san(n)}に電話してみてください`,
+    today:'今日の確認ずみ', none:'今日はまだ届いていません', noneMe:'いつでも好きなときに押してください',
+    waiting:n=>`${san(n)}からの合図を待っています`,
     noParent:'親御さんがまだ参加していません', noParentSub:'ルーム番号を親御さんに伝えてください', loading:'確認しています…',
     offline:'ネットにつながっていません。最後に届いた内容です。',
     log:n=>`${san(n)} 確認ずみ`, logSos:n=>`${san(n)} たすけて`, logNone:'まだ合図はありません',
@@ -277,13 +281,14 @@ const T = {
     ios:'iPhoneでは、先に共有ボタンから「ホーム画面に追加」をして、ホーム画面のアイコンから開いて始めてください。ここで決めた内容はそのアイコンには引き継がれません。',
     set:'設定', room:'家族ルーム番号', members:'参加している家族', me:'自分', parentTag:'親', out:'外す', outAsk:n=>`${san(n)}を外しますか？`, outSub:'同じ人がまた入れないようにするには「新しい家族を受け付ける」をオフにしてください。', outY:'外す',
     openT:'新しい家族を受け付ける', openS:'全員そろったらオフに。番号を知っていても入れません。',
-    myName:'自分の呼び名', save:'保存', saved:'保存しました', alarmT:'未確認のお知らせ時刻', alarmS:'この時刻までに親御さんから届かないと、アプリを開いたとき一番上に大きく表示します。',
+    myName:'自分の呼び名', save:'保存', saved:'保存しました',
     sound:'お知らせ音 ピピッ！', test:'音を聞いてみる', noti:'通知を出す', notiS:'アプリが裏で動いている間に通知します。完全に閉じると届かず、次に開いたときに表示します。', notiNo:'この端末では通知をオンにできません。スマホの設定で通知を許可してください。',
+    pushOff:'通知がオフです。押してオンにする', pushT:'通知をオンにしてください', pushP:'オンにすると、アプリを閉じていても家族の合図が通知で届きます。次の画面で「許可」を押してください。', pushY:'通知をオンにする', pushLater:'あとで', pushOn:'通知をオンにしました', pushNoTag:'通知オフ', notiPush:'アプリを閉じていても通知が届きます。音はスマホの通知音になります。', sosPush:'通知をオンにした家族にすぐ知らせます。緊急のときは先に119番へ電話してください。', eMany:'何度も試しすぎました。1分後にもう一度押してください。',
     awake:'画面をつけたままにする', awakeS:'充電しながら専用機として使うときにオンにしてください。', awakeNo:'この端末では画面をつけたままにできません。',
     lang:'言語', join:'ほかの家族ルームに参加する', create:'新しい家族ルームを作る', leave:'このルームから出る', leaveAsk:'このルームから出ますか？', leaveSub:'合図のやりとりができなくなります。', leaveY:'出る', kicked:'家族ルームから出ました',
     demo:'お試し中', demoSet:'お試しモードです。この端末の中だけで動きます。', demoReset:'お試しを最初から',
     mom:'お母さん', son:'長男', dau:'次女',
-    day0:'今日', day1:'昨日', date:d=>`${d.getMonth()+1}月${d.getDate()}日`, am:'午前', pm:'午後', hm:(h,m)=>m?`${h}時${m}分`:`${h}時`, sep:'', paren:s=>`（${s}）`
+    day0:'今日', day1:'昨日', date:d=>`${d.getMonth()+1}月${d.getDate()}日`, am:'午前', pm:'午後', sep:'', paren:s=>`（${s}）`
   }
 };
 
@@ -303,7 +308,7 @@ const SS = { // 탭마다 따로 기억 (체험 모드에서 탭 두 개를 서�
   set(k, v){ try { sessionStorage.setItem('anbukok.' + k, v); } catch {} }
 };
 const params = new URLSearchParams(location.search);
-const opt = { sound:true, noti:false, awake:false, deadline:DEFAULT_DEADLINE, ...LS.get('opt', {}) };
+const opt = { sound:true, noti:false, awake:false, ...LS.get('opt', {}) };
 const saveOpt = () => LS.set('opt', opt);
 opt.lang = T[opt.lang] ? opt.lang : T[params.get('lang')] ? params.get('lang') : (navigator.language || '').startsWith('ja') ? 'ja' : 'ko';
 let t = T[opt.lang];
@@ -317,7 +322,6 @@ const clock24 = ts => { const d = new Date(ts); return String(d.getHours()).padS
 const clock12 = ts => { const d = new Date(ts), h = d.getHours(); return (h < 12 ? t.am : t.pm) + t.sep + (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const dayText = ts => ts >= midnight() ? t.day0 : ts >= midnight(1) ? t.day1 : t.date(new Date(ts));
 const whenText = ts => dayText(ts) + ' ' + clock24(ts);
-const hourText = hhmm => { const [h, m] = hhmm.split(':').map(Number); return (h < 12 ? t.am : t.pm) + t.sep + t.hm(h % 12 || 12, m); };
 let toastTimer;
 function toast(msg){ $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 2800); }
 function ask(title, text, yes){
@@ -506,11 +510,91 @@ class FireStore {
   }
 }
 
+/* 5-3. 알림 서버 저장소: Cloudflare (웹소켓 실시간 + 닫혀 있어도 울리는 푸시 알림) */
+class CloudStore {
+  demo = false; push = true;
+  async ready(){
+    let k = LS.get('key');
+    if (!k) { const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, '0')).join(''); k = { id:hex(12), token:hex(32) }; LS.set('key', k); }
+    this.key = k; this.me = k.id;
+    const p = LS.get('profile'); this.code = p?.code;
+    return !!p;
+  }
+  async call(path, body = {}){
+    let r;
+    try { r = await fetch(SERVER_URL.replace(/\/$/, '') + '/api/' + path, { method:'POST', headers:{ 'content-type':'application/json' }, body:JSON.stringify({ ...this.key, ...body }), signal:AbortSignal.timeout?.(12000) }); }
+    catch { throw { code:'network' }; }
+    if (r.ok) return r.json();
+    throw { code:r.status === 403 ? 'permission-denied' : r.status === 429 ? 'many' : r.status === 400 ? 'bad' : 'network' };
+  }
+  moved(code, name, role){
+    const old = this.code; this.code = code; LS.set('profile', { code, name, role }); LS.del('state'); LS.del('outbox');
+    if (old && old !== code) { this.stop(); this.call(old + '/leave').catch(() => {}); }
+  }
+  async create(name){ const { code } = await this.call('create', { name }); this.moved(code, name, 'parent'); return code; }
+  async join(code, name, role){ await this.call(code + '/join', { name, role }); this.moved(code, name, role); }
+  async leave(){ const c = this.code; this.stop(); this.code = null; ['profile', 'seen', 'state', 'outbox'].forEach(k => LS.del(k)); await this.call(c + '/leave').catch(() => {}); }
+  remove(who){ return this.call(this.code + '/remove', { who }); }
+  async rename(name){ await this.call(this.code + '/rename', { name }); LS.set('profile', { ...LS.get('profile'), name }); }
+  setOpen(open){ return this.call(this.code + '/open', { open }); }
+  /* 서버가 받았다고 답할 때까지 되풀이한다. 앱을 닫아도 남아 있다가 다시 열 때 이어서 보낸다 */
+  send(type){
+    const item = { code:this.code, type, at:Date.now(), nonce:'s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) };
+    LS.set('outbox', [...LS.get('outbox', []), item]);
+    return this.deliver(item);
+  }
+  async deliver(item){
+    const done = () => LS.set('outbox', LS.get('outbox', []).filter(x => x.nonce !== item.nonce));
+    for (;;) {
+      try { await this.call(item.code + '/send', item); return done(); }
+      catch (e) {
+        if (e.code !== 'network') { done(); throw e; }
+        if (!LS.get('outbox', []).some(x => x.nonce === item.nonce)) return;
+        await new Promise(r => { const f = () => { clearTimeout(w); removeEventListener('online', f); r(); }, w = setTimeout(f, 3000); addEventListener('online', f); });
+      }
+    }
+  }
+  listen(cb){
+    this.stop(); this.cb = cb; this.on = true;
+    const old = LS.get('state'); if (old) cb({ ...old, live:false });      // 인터넷이 없어도 마지막 소식은 보인다
+    LS.get('outbox', []).forEach(x => this.deliver(x).catch(() => {}));
+    this.open();
+    this.wake ??= (document.addEventListener('visibilitychange', () => !document.hidden && this.on && this.open()), addEventListener('online', () => this.on && this.open()), true);
+  }
+  open(){
+    clearTimeout(this.again); clearInterval(this.beat); if (this.ws) { this.ws.onclose = null; this.ws.close(); }
+    const ws = this.ws = new WebSocket(SERVER_URL.replace(/^http/, 'ws').replace(/\/$/, '') + `/api/${this.code}/ws`);
+    let heard = Date.now();
+    const lost = () => { if (ws !== this.ws) return; clearInterval(this.beat); ws.onclose = null; ws.close(); const s = LS.get('state'); if (s) this.cb({ ...s, live:false }); this.again = setTimeout(() => this.on && this.open(), 3000); };
+    ws.onopen = () => ws.send(JSON.stringify(this.key));
+    ws.onmessage = e => { heard = Date.now(); if (e.data === 'pong') return; const s = JSON.parse(e.data); LS.set('state', s); this.cb({ ...s, live:true }); };
+    ws.onclose = e => { if (e.code === 4003) { this.stop(); LS.del('state'); this.cb(null); } else lost(); };
+    this.beat = setInterval(() => { if (Date.now() - heard > 45000) return lost(); if (ws.readyState === 1) ws.send('ping'); }, 20000);
+  }
+  stop(){ this.on = false; clearTimeout(this.again); clearInterval(this.beat); if (this.ws) { this.ws.onclose = null; this.ws.close(); this.ws = null; } }
+
+  /* 닫혀 있어도 울리는 알림 등록 */
+  canPush(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  async pushOn(){
+    if (!this.canPush() || await Notification.requestPermission() !== 'granted') return false;
+    await this.subscribe(); return true;
+  }
+  async subscribe(){
+    const reg = await navigator.serviceWorker.ready, { key } = await (await fetch(SERVER_URL.replace(/\/$/, '') + '/api/key')).json();
+    const raw = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && String(new Uint8Array(sub.options.applicationServerKey || [])) !== String(raw)) { await sub.unsubscribe(); sub = null; }
+    sub ??= await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:raw });
+    await this.call(this.code + '/sub', { sub:sub.toJSON(), lang:opt.lang });
+  }
+  async pushStop(){ await this.call(this.code + '/unsub'); const reg = await navigator.serviceWorker.getRegistration(); await (await reg?.pushManager.getSubscription())?.unsubscribe(); }
+}
+
 /* ============================================================
    6. 메인 화면 그리기
    ============================================================ */
-const LIVE = !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
-const store = LIVE ? new FireStore() : new DemoStore();
+const LIVE = !!(SERVER_URL || (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId));
+const store = SERVER_URL ? new CloudStore() : LIVE ? new FireStore() : new DemoStore();
 let S = null, sw = { state:'idle', until:0 }, shown = new Set(), gotNow = [], sosNow = null, firstLook = true;
 
 function show(view){ for (const v of ['vMain', 'vSetup', 'vSet']) $(v).hidden = v !== view; scrollTo(0, 0); $('toast').hidden = true; }
@@ -521,6 +605,7 @@ function applyLang(){
   t = T[opt.lang]; document.documentElement.lang = opt.lang; document.title = t.app;
   $('appleTitle').content = t.app; $('manifest').href = opt.lang === 'ja' ? 'manifest.ja.json' : 'manifest.json';
   document.querySelectorAll('[data-i]').forEach(e => e.textContent = t[e.dataset.i]);
+  if (store.push) document.querySelector('[data-i=sosNote]').textContent = t.sosPush;
   document.querySelectorAll('[data-a]').forEach(e => e.ariaLabel = t.set);
   drawMain();
 }
@@ -538,16 +623,15 @@ function drawBadge(){
       cls = 'ok'; head = t.today;
       if (many) sub = all.map(([n, ts]) => `${n} ${clock12(ts)}`).join(' · '); else head += (opt.lang === 'ko' ? ' ' : '') + t.paren(clock12(all[0][1]));
     } else {
-      const me = self_(), now = new Date(), past = opt.deadline && now.getHours() * 60 + now.getMinutes() >= opt.deadline.split(':').reduce((h, m) => h * 60 + +m, 0);
-      const names = miss.join(', '), mine = me?.role === 'parent' && miss.includes(nameOf(me));
-      cls = past ? 'late' : ''; head = t.none; sub = mine ? t.noneMe : t.waiting(names);
-      if (past && !mine) { head = t.late(hourText(opt.deadline)); sub = t.lateSub(names); }
+      const me = self_(), mine = me?.role === 'parent' && miss.includes(nameOf(me));
+      head = t.none; sub = mine ? t.noneMe : t.waiting(miss.join(', '));
     }
   }
   b.className = 'badge ' + cls;
   if ($('badgeT').textContent !== head) $('badgeT').textContent = head;
   $('badgeS').textContent = sub; $('badgeS').hidden = !sub;
   $('offline').hidden = !S || (S.live && navigator.onLine !== false) || store.demo;
+  $('bPush').hidden = !(store.push && S?.live && store.canPush() && !self_()?.push);
 }
 
 function drawSwitch(){
@@ -614,7 +698,7 @@ $('alOk').onclick = () => $('dAlarm').close();
 $('dAlarm').onclose = () => { stopAlarm(); if (sosNow) markSeen([sosNow]); sosNow = null; if (S) drawDemo(); };
 
 async function notify(body){
-  if (!opt.noti || !document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return;
+  if (store.push || !opt.noti || !document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return;
   try { const r = await navigator.serviceWorker?.getRegistration(); const o = { body, icon:'icons/icon-192.png', tag:'anbu', renotify:true, vibrate:[200, 100, 200] }; r ? r.showNotification(t.app, o) : new Notification(t.app, o); } catch {}
 }
 
@@ -630,6 +714,11 @@ $('sw').onclick = async () => {
   catch (e) { console.warn(e); mine.state = 'idle'; toast(t.failed); }
   clearTimeout(slow); drawSwitch();
 };
+async function turnOn(){
+  try { if (await store.pushOn()) { toast(t.pushOn); return true; } toast(t.notiNo); } catch (e) { console.warn(e); toast(t.eNet); }
+  return false;
+}
+$('bPush').onclick = turnOn;
 $('bSos').onclick = () => $('dSos').showModal();
 $('sosNo').onclick = () => $('dSos').close();
 $('sosYes').onclick = async () => {
@@ -678,17 +767,24 @@ function setup(role = null, useCode = false, given = params.get('code') || ''){
       const made = await Promise.race([work(), new Promise((_, no) => setTimeout(() => no({ code:'timeout' }), 15000))]);
       sw = { state:'idle', until:0 }; shown.clear(); gotNow = []; firstLook = true;
       if (params.has('code')) history.replaceState(null, '', location.pathname);
-      if (made) roomMade(made, n); else begin();
+      if (made) roomMade(made, n); else askPush();
     } catch (e) {
       console.warn(e);
-      bad(e.code === 'permission-denied' ? t.eNoRoom : e.code === 'setup' || /^auth\/(?!network)/.test(e.code || '') ? t.eSetup : t.eNet);
+      bad(e.code === 'permission-denied' ? t.eNoRoom : e.code === 'setup' || /^auth\/(?!network)/.test(e.code || '') ? t.eSetup : e.code === 'many' ? t.eMany : t.eNet);
       go.disabled = false; go.textContent = useCode ? t.enter : t.make;
     }
   };
 }
 function roomMade(code, name){
   $('vSetup').replaceChildren(el('div', { className:'bar' }, el('h2', { textContent:t.app })), el('h1', { textContent:t.made }), el('p', { textContent:t.madeSub }),
-    el('div', { className:'sec', style:'margin-top:16px' }, el('p', { className:'big', textContent:codeText(code) }), btn('sub', t.invite, () => invite(code, name)), btn('sub', t.copy, () => copy(code))), btn('go t', t.start, begin));
+    el('div', { className:'sec', style:'margin-top:16px' }, el('p', { className:'big', textContent:codeText(code) }), btn('sub', t.invite, () => invite(code, name)), btn('sub', t.copy, () => copy(code))), btn('go t', t.start, askPush));
+}
+/* 방에 들어온 직후 알림 켜기 안내 (알림 서버를 쓸 때만) */
+function askPush(){
+  if (!store.push || !store.canPush() || Notification.permission === 'denied') return begin();
+  if (Notification.permission === 'granted') { store.subscribe().catch(console.warn); return begin(); }
+  $('vSetup').replaceChildren(el('div', { className:'bar' }, el('h2', { textContent:t.app })), el('h1', { textContent:t.pushT }), el('p', { textContent:t.pushP }),
+    btn('go t', t.pushY, async e => { e.target.disabled = true; await turnOn(); begin(); }), btn('sub', t.pushLater, begin));
 }
 async function copy(text){
   try { await navigator.clipboard.writeText(text); }
@@ -714,19 +810,18 @@ function settings(){
   const parent = S.members.find(m => m.role === 'parent') || me;
 
   const name = el('input', { type:'text', maxLength:12, value:nameOf(me), ariaLabel:t.myName, autocomplete:'off' });
-  const time = el('input', { type:'time', value:opt.deadline, ariaLabel:t.alarmT, onchange(){ opt.deadline = this.value; saveOpt(); drawBadge(); } });
   p.replaceChildren(
     el('div', { className:'bar' }, el('h2', { textContent:t.set }), btn('txt', t.back, () => { show('vMain'); drawMain(); })),
-    store.demo ? el('p', { className:'tip', textContent:t.demoSet }) : null,
+    store.demo ? el('p', { className:'tip', textContent:t.demoSet }) : '',
     sec(t.room, el('p', { className:'big', textContent:codeText(S.code) }), btn('sub', t.invite, () => invite(S.code, nameOf(parent))), btn('sub', t.copy, () => copy(S.code))),
-    sec(t.members, ...S.members.map(m => row(nameOf(m), [m.id === store.me && t.me, m.role === 'parent' && t.parentTag].filter(Boolean).join(' · '),
+    sec(t.members, ...S.members.map(m => row(nameOf(m), [m.id === store.me && t.me, m.role === 'parent' && t.parentTag, store.push && !m.push && t.pushNoTag].filter(Boolean).join(' · '),
         S.mine && m.id !== store.me ? btn('txt', t.out, async () => { if (await ask(t.outAsk(nameOf(m)), t.outSub, t.outY)) guard(() => store.remove(m.id))(); }) : null)),
       S.mine ? row(t.openT, t.openS, tog(t.openT, S.open, guard(v => store.setOpen(v)))) : null),
     sec(t.myName, el('div', { className:'inline' }, name, btn('sub', t.save, guard(async () => { const n = name.value.trim(); if (!n) return toast(t.eName); if (n !== nameOf(me)) await store.rename(n); toast(t.saved); })))),
-    sec(t.alarmT, time, el('p', { className:'note', textContent:t.alarmS })),
     sec(null, row(t.sound, '', tog(t.sound, opt.sound, v => { opt.sound = v; saveOpt(); if (v) beep('hi'); })), btn('sub', t.test, () => { beep('got', true); buzz(100); })),
     sec(null,
-      row(t.noti, t.notiS, tog(t.noti, opt.noti, async v => {
+      store.push ? row(t.noti, t.notiPush, tog(t.noti, !!me.push, async v => { if (v) return turnOn(); try { await store.pushStop(); } catch { toast(t.eNet); return false; } }))
+      : row(t.noti, t.notiS, tog(t.noti, opt.noti, async v => {
         if (v) { let ok = false; try { ok = 'Notification' in window && await Notification.requestPermission() === 'granted'; } catch {} if (!ok) { toast(t.notiNo); return false; } }
         opt.noti = v; saveOpt(); })),
       row(t.awake, t.awakeS, tog(t.awake, opt.awake, async v => { opt.awake = v; if (!await keepAwake() && v) { opt.awake = false; toast(t.awakeNo); return false; } saveOpt(); }))),
@@ -748,18 +843,19 @@ async function keepAwake(){
    ============================================================ */
 function begin(){
   show('vMain'); S = null; drawMain();
+  if (store.push && store.canPush() && Notification.permission === 'granted' && LS.get('state')?.members.some(m => m.id === store.me && m.push)) store.subscribe().catch(console.warn); // 알림 등록이 바뀌었으면 새로 알린다
   store.listen(state => {
-    if (!state) { S = null; gotNow = []; LS.del('profile'); store.code = null; setup(); return toast(t.kicked); }
-    const before = S && JSON.stringify([S.members.map(m => [m.id, m.name]), S.open, S.mine, S.code]);
+    if (!state) { S = null; gotNow = []; LS.del('profile'); LS.del('state'); store.code = null; setup(); return toast(t.kicked); }
+    const before = S && JSON.stringify([S.members.map(m => [m.id, m.name, m.push]), S.open, S.mine, S.code]);
     S = state; drawMain(); incoming();
     // 설정을 보는 중에 가족이 바뀌면 목록도 새로 (글 쓰는 중에는 건드리지 않는다)
-    if (!$('vSet').hidden && before !== JSON.stringify([S.members.map(m => [m.id, m.name]), S.open, S.mine, S.code]) && document.activeElement?.tagName !== 'INPUT') { const y = scrollY; settings(); scrollTo(0, y); }
+    if (!$('vSet').hidden && before !== JSON.stringify([S.members.map(m => [m.id, m.name, m.push]), S.open, S.mine, S.code]) && document.activeElement?.tagName !== 'INPUT') { const y = scrollY; settings(); scrollTo(0, y); }
   });
 }
 async function boot(){
   applyLang(); keepAwake();
   setInterval(() => { drawSwitch(); }, 200);
-  setInterval(() => { if (S) { drawBadge(); drawLog(); } }, 10000);     // 자정·기준 시간이 지나면 저절로 바뀐다
+  setInterval(() => { if (S) { drawBadge(); drawLog(); } }, 10000);     // 자정이 지나면 저절로 바뀐다
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { keepAwake(); drawMain(); } });
   addEventListener('online', drawBadge); addEventListener('offline', drawBadge);
   if (store.demo) return begin();
@@ -779,7 +875,13 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
 </script>
 
 <!-- ============================================================
-  실제로 쓰기 전에 Firebase에서 할 일 — 3단계 (무료 요금제로 됩니다)
+  [추천] 알림 서버로 쓰기 — 앱이 닫혀 있어도 알림이 울립니다 (무료 요금제로 됩니다)
+     저장소의 _src/anbukok-server(내려받은 파일은 server) 폴더 README 에 있는 "Cloudflare 에 올리기" 단추를 누르고,
+     나온 주소(https://….workers.dev)를 이 파일 맨 위 SERVER_URL 에 넣으면 끝입니다.
+     이때 아래 Firebase 3단계는 필요 없습니다.
+
+  ------------------------------------------------------------
+  [다른 방법] Firebase에서 할 일 — 3단계 (앱이 열려 있을 때만 울립니다)
 
   1단계. 프로젝트 만들고 설정값 붙여 넣기
      https://console.firebase.google.com → 프로젝트 만들기 (이름 예: anbu-kok)

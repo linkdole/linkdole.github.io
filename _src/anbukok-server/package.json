@@ -1,0 +1,12 @@
+{
+  "name": "anbukok-server",
+  "private": true,
+  "description": "안부 콕 알림 서버 (Cloudflare Workers 무료 요금제)",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,6 +1,6 @@
 // 앱을 고칠 때마다 이 숫자와 index.html 의 APP_VERSION 을 함께 올려 주세요.
 const PREFIX = 'anbukok-';
-const CACHE = PREFIX + 'v1';
+const CACHE = PREFIX + 'v2';
 const SHELL = ['./', './manifest.json', './manifest.ja.json', './firebase-sdk.js',
   './fonts/do-hyeon-ko.woff2', './fonts/zen-maru-ja.woff2',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
@@ -24,6 +24,16 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(caches.open(CACHE).then(c => c.match(request)).then(hit => hit || fetch(request)));
+});
+
+// 앱이 닫혀 있어도 오는 알림 (알림 서버가 보낸다)
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch {}
+  const sos = d.type === 'sos';
+  e.waitUntil(self.registration.showNotification(d.title || '안부 콕', {
+    body: d.body || '', icon: 'icons/icon-192.png', tag: d.tag || 'anbu', renotify: true, silent: false,
+    requireInteraction: sos, vibrate: sos ? [400, 150, 400, 150, 400, 150, 400] : [200, 100, 200]
+  }));
 });
 
 // 알림을 누르면 앱을 앞으로
