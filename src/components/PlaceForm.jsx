@@ -1,7 +1,7 @@
-import { Emoji } from './Emoji.jsx';
+import { PlaceIcon } from './Emoji.jsx';
 import { useState } from 'react';
 import { PLACE_KINDS, RADIUS } from '../config.js';
-import { Button, TextField, Toggle } from './ui.jsx';
+import { Button, TextField } from './ui.jsx';
 
 /** 지도 아래에 붙는 장소 등록·수정 칸. 반경과 핀 위치는 지도에 바로 보인다 */
 export default function PlaceForm({ draft, onChange, onSave, onCancel, onDelete }) {
@@ -31,8 +31,8 @@ export default function PlaceForm({ draft, onChange, onSave, onCancel, onDelete 
       <div className="no-scrollbar -mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4">
         {PLACE_KINDS.map((k) => (
           <button key={k.id} type="button" aria-pressed={draft.kind === k.id} onClick={() => pickKind(k)}
-            className={`h-10 shrink-0 rounded-full px-3.5 text-sm font-semibold ${draft.kind === k.id ? 'bg-brand text-white' : 'bg-paper'}`}>
-            <Emoji e={k.emoji} /> {k.label}
+            className={`flex w-[78px] shrink-0 flex-col items-center rounded-card pt-1 pb-2 text-[13px] font-semibold whitespace-nowrap ${draft.kind === k.id ? 'bg-brand text-white' : 'bg-paper'}`}>
+            <PlaceIcon kind={k.id} size={58} />{k.label}
           </button>
         ))}
       </div>
@@ -44,7 +44,7 @@ export default function PlaceForm({ draft, onChange, onSave, onCancel, onDelete 
         </span>
         <input type="range" className="w-full" min={RADIUS.min} max={RADIUS.max} step={RADIUS.step} value={draft.radius} onChange={(e) => onChange({ radius: Number(e.target.value) })} />
       </label>
-      <Toggle label="도착·출발 알림" checked={draft.notify} onChange={(notify) => onChange({ notify })} />
+      <p className="mt-1 mb-3 text-[13px] text-muted">누구의 도착·출발을 알림으로 받을지는 저장한 뒤 장소를 눌러 고릅니다</p>
       {error && <p role="alert" className="mb-2 text-sm font-semibold text-danger">{error}</p>}
       <div className="flex gap-2">
         {draft.id && (

@@ -10,7 +10,7 @@ export const tracker = isNative ? registerPlugin('KkiriTracker') : null;
  * 위치를 읽고 올리는 일은 앱이 닫혀 있어도 네이티브가 혼자 한다.
  */
 export function createNativeTracker({ store, uid, onSelf, onError }) {
-  const rooms = new Map(); // groupId -> { nickname, places, unsub }
+  const rooms = new Map(); // groupId -> { nickname, alerts, places, unsub }
   let last = '';
   let timer = null;
   let off = null;
@@ -21,7 +21,7 @@ export function createNativeTracker({ store, uid, onSelf, onError }) {
   function push() {
     clearTimeout(timer);
     timer = setTimeout(() => {
-      const list = [...rooms].map(([gid, r]) => ({ gid, nickname: r.nickname, places: r.places }));
+      const list = [...rooms].map(([gid, r]) => ({ gid, nickname: r.nickname, places: r.places, alerts: r.alerts }));
       if (list.some((r) => !r.places)) return; // 장소를 다 읽은 뒤 한 번에
       const json = JSON.stringify({ ...store.credentials(), uid, rooms: list });
       if (json === last) return;
@@ -36,8 +36,8 @@ export function createNativeTracker({ store, uid, onSelf, onError }) {
       for (const [gid, room] of rooms) if (!on.has(gid)) { room.unsub(); rooms.delete(gid); }
       for (const [gid, g] of on) {
         const existing = rooms.get(gid);
-        if (existing) { existing.nickname = g.nickname; continue; }
-        const room = { nickname: g.nickname, places: null, unsub: () => {} };
+        if (existing) { existing.nickname = g.nickname; existing.alerts = g.alerts || {}; continue; }
+        const room = { nickname: g.nickname, alerts: g.alerts || {}, places: null, unsub: () => {} };
         rooms.set(gid, room);
         room.unsub = store.subscribePlaces(gid, (places) => {
           room.places = places.map(({ id, name, lat, lng, radius, notify }) => ({ id, name, lat, lng, radius, notify: Boolean(notify) }));

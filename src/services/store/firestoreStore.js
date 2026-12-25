@@ -22,6 +22,7 @@ import { TRACK_KEEP_DAYS } from '../../config.js';
 import { getFirebase } from '../../firebase.js';
 import { dayKey, hourStart } from '../time.js';
 import { makeInviteCode } from '../inviteCode.js';
+import { packNear } from '../packNear.js';
 
 /*
   users/{uid}/groups/{groupId}        내가 들어간 그룹 목록 (전환 메뉴용)
@@ -42,6 +43,8 @@ export function createFirestoreStore() {
   const sub = (g, name, id) => (id ? doc(db, 'groups', g, name, id) : collection(db, 'groups', g, name));
   const mine = (uid, g) => doc(db, 'users', uid, 'groups', g);
   const rows = (snap) => snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  // 보안 규칙이 받는 종류가 정해져 있어 '곧 도착'은 한마디(msg)에 표시를 달아 저장하고, 읽을 때 되돌린다
+  const eventRows = (snap) => rows(snap).map((e) => (e.kind === 'near' ? { ...e, type: 'near' } : e));
   const me = () => auth.currentUser.uid;
 
   async function removeAll(q) {
@@ -175,6 +178,9 @@ export function createFirestoreStore() {
       if (!sharing) await deleteDoc(sub(gid, 'locations', uid));
     },
 
+    /** 이 장소에서 내가 받을 알림. 나만 읽고 쓰는 문서에 둔다 */
+    setAlert: (uid, gid, placeId, alert) => updateDoc(mine(uid, gid), { [`alerts.${placeId}`]: alert }),
+
     subscribeGroup: (gid, cb, onError) => onSnapshot(groupRef(gid), (s) => s.exists() && cb({ id: gid, ...s.data() }), onError),
     subscribeMembers: (gid, cb, onError) =>
       onSnapshot(sub(gid, 'members'), (s) => cb(rows(s).sort((a, b) => a.joinedAt - b.joinedAt)), onError),
@@ -185,7 +191,7 @@ export function createFirestoreStore() {
     subscribeEvents(gid, { from, to }, cb, onError) {
       const range = [where('at', '>=', from)];
       if (to) range.push(where('at', '<', to));
-      return onSnapshot(query(sub(gid, 'events'), ...range, orderBy('at', 'desc'), limit(300)), (s) => cb(rows(s)), onError);
+      return onSnapshot(query(sub(gid, 'events'), ...range, orderBy('at', 'desc'), limit(300)), (s) => cb(eventRows(s)), onError);
     },
 
     savePlace(gid, { id, ...data }) {
@@ -194,7 +200,7 @@ export function createFirestoreStore() {
     deletePlace: (gid, id) => deleteDoc(sub(gid, 'places', id)),
 
     writeLocation: (gid, uid, data) => setDoc(sub(gid, 'locations', uid), data),
-    addEvent: (gid, ev) => setDoc(sub(gid, 'events', `${ev.uid}_${ev.placeId || ev.type}_${ev.at}`), ev),
+    addEvent: (gid, ev) => setDoc(sub(gid, 'events', `${ev.uid}_${ev.placeId || ev.type}_${ev.at}`), packNear(ev)),
 
     addVisited: (gid, uid, cells) => setDoc(sub(gid, 'visited', uid), { cells: arrayUnion(...cells) }, { merge: true }),
     /** { uid: [칸...] } */

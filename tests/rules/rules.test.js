@@ -62,3 +62,11 @@ it('내보낸 사람은 코드를 바꾼 뒤 다시 들어오지 못한다', asy
   await assertFails(setDoc(doc(mom, 'groups/home/members/mom'), member('ABC234')));
   await assertFails(getDocs(collection(mom, 'groups/home/locations')));
 });
+
+it('도착 전 기록과 나만의 장소 알림 설정을 저장할 수 있다', async () => {
+  const dad = db('dad');
+  await assertSucceeds(setDoc(doc(dad, 'groups/home/events/n1'), { type: 'msg', kind: 'near', uid: 'dad', nickname: '아빠', placeId: 'p', placeName: '가'.repeat(20), text: `${'가'.repeat(20)} 곧 도착`, notify: true, at: 1 }));
+  await assertSucceeds(setDoc(doc(dad, 'users/dad/groups/home'), { name: 'home' }));
+  await assertSucceeds(updateDoc(doc(dad, 'users/dad/groups/home'), { 'alerts.p': { on: true, who: { mom: 'ni' } } }));
+  await assertFails(getDoc(doc(db('other'), 'users/dad/groups/home')));
+});

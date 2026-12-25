@@ -5,6 +5,7 @@ import { MemoryTile, PlaceCover } from '../components/Memories.jsx';
 import { Button, Card, Label, TopBar } from '../components/ui.jsx';
 import { useAddress } from '../hooks/useAddress.js';
 import { useLive } from '../hooks/useLive.js';
+import { alertOf } from '../services/alerts.js';
 import { timeline } from '../services/insights.js';
 import { dayKey } from '../services/time.js';
 
@@ -47,7 +48,7 @@ function Suggest({ store, groupId, uid, places, now, onSuggest }) {
   );
 }
 
-export default function PlacesScreen({ store, uid, groupId, places, members, locations, now, onSuggest, onSearch, onPickOnMap, onOpenPlace, onOpenMemory }) {
+export default function PlacesScreen({ alerts, store, uid, groupId, places, members, locations, now, onSuggest, onSearch, onPickOnMap, onOpenPlace, onOpenMemory }) {
   const [tab, setTab] = useState('list');
   const [visits, setVisits] = useState({});
   const ids = places.map((p) => p.id).join();
@@ -87,13 +88,13 @@ export default function PlacesScreen({ store, uid, groupId, places, members, loc
               {places.map((p) => {
                 const people = peopleAt(p, members, locations, places, now);
                 return (
-                  <button key={p.id} type="button" onClick={() => onOpenPlace(p)} className="flex w-full items-center gap-3 border-b border-line py-3 text-left last:border-0">
-                    <PlaceCover place={p} size={44} />
+                  <button key={p.id} type="button" onClick={() => onOpenPlace(p)} className="flex w-full items-center gap-3 border-b border-line py-2 text-left last:border-0">
+                    <PlaceCover place={p} size={56} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-bold">{p.name}</span>
                       <Label className="truncate">{people.length ? people.join(', ') : visits[p.id] ? `${visits[p.id]}번 방문` : `반경 ${p.radius}m`}</Label>
                     </span>
-                    {p.notify ? <Bell size={18} aria-label="알림 켜짐" /> : <BellOff size={18} className="text-muted" aria-label="알림 꺼짐" />}
+                    {alertOf(alerts, p).on ? <Bell size={18} aria-label="알림 켜짐" /> : <BellOff size={18} className="text-muted" aria-label="알림 꺼짐" />}
                     <ChevronRight size={18} className="text-muted" />
                   </button>
                 );

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { currentStay, evaluateGeofences } from '../../src/services/geofence.js';
 import { eventText, shouldToast } from '../../src/services/eventText.js';
+import { alertOf, toggleWho } from '../../src/services/alerts.js';
 import { cellOf, cellRing, cellsBetween, outline } from '../../src/services/hexGrid.js';
 import { stayLabel } from '../../src/services/time.js';
 import { distanceM, splitByGap } from '../../src/services/geo.js';
@@ -120,4 +121,39 @@ it('칸 테두리: 한 칸은 6변, 붙은 두 칸은 10변, 안쪽 선은 없�
     edges.flat().forEach(([a, b]) => { const k = `${a.toFixed(6)},${b.toFixed(6)}`; count[k] = (count[k] || 0) + 1; });
     expect(Object.values(count).every((c) => c === 2)).toBe(true);
   }
+});
+
+describe('도착 전 알림과 내가 고른 알림', () => {
+  const types = (fixes) => {
+    let state = {};
+    return fixes.flatMap((f) => { const r = evaluateGeofences(state, [home], f); state = r.state; return r.events.map((e) => e.type); });
+  };
+  it('멀리서 1km 안으로 들어올 때 한 번만 알린다', () => {
+    expect(types([north(3000), north(1050), north(1150), north(1050), north(600), north(20)])).toEqual(['near', 'arrive']);
+  });
+  it('집에서 막 나온 것이나 근처를 맴도는 것은 도착 전이 아니다', () => {
+    expect(types([north(10), north(300), north(400), north(900), north(500)])).toEqual(['leave']);
+  });
+  it('예전 버전이 저장해 둔 상태에서는 잘못 울리지 않는다', () => {
+    const { state } = evaluateGeofences({}, [home], north(500));
+    delete state[home.id].near;
+    expect(evaluateGeofences(state, [home], north(480)).events).toEqual([]);
+  });
+  const ev = (type, uid = 'a') => ({ type, uid, placeId: 'p', notify: true });
+  it('고르지 않으면 도착·출발만', () => {
+    expect(['near', 'arrive', 'leave'].map((t) => shouldToast(ev(t), 'me'))).toEqual([false, true, true]);
+  });
+  it('사람마다 고른 것만, 장소를 끄면 모두 조용히', () => {
+    const alerts = { p: { on: true, who: { a: 'n', b: '' } } };
+    expect(['near', 'arrive', 'leave'].map((t) => shouldToast(ev(t), 'me', alerts))).toEqual([true, false, false]);
+    expect(shouldToast(ev('arrive', 'b'), 'me', alerts)).toBe(false);
+    expect(shouldToast(ev('arrive', 'c'), 'me', alerts)).toBe(true);
+    expect(shouldToast(ev('arrive', 'c'), 'me', { p: { on: false, who: {} } })).toBe(false);
+  });
+  it('켜고 끄기', () => {
+    let a = alertOf(undefined, { id: 'p', notify: true });
+    a = toggleWho(a, 'x', 'n'); expect(a.who.x).toBe('nio');
+    a = toggleWho(a, 'x', 'i'); expect(a.who.x).toBe('no');
+    a = toggleWho(toggleWho(a, 'x', 'n'), 'x', 'o'); expect(a.who.x).toBe('');
+  });
 });

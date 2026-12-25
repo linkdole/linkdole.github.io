@@ -55,6 +55,7 @@ var kkiriBrainModule = (function (exports) {
         movingMaxMs: 6e4,
         stillMaxMs: 18e4
     };
+    var NEAR_M = 1e3;
     // src/services/geo.js
     var R = 6371e3;
     var rad = function (d) { return d * Math.PI / 180; };
@@ -78,8 +79,10 @@ var kkiriBrainModule = (function (exports) {
     * - 반경 경계에서 알림이 반복되지 않도록, 나갈 때는 여유 거리를 두고 2번 연속 확인한다.
     * - 장소를 막 등록했거나 위치·반경을 바꾼 직후 첫 판정은 상태만 기억하고 기록은 남기지 않는다.
     *
-    * @param prev  { [placeId]: { inside, out, sig, since } } (since = 그 장소에 머물기 시작한 시각)
-    * @returns { state, events: [{ type: 'arrive'|'leave', place }] }
+    * - '곧 도착'(near)은 멀리서 반경 밖 1km 안으로 들어올 때 한 번만. 다시 울리려면 300m 더 멀어졌다 와야 한다.
+    *
+    * @param prev  { [placeId]: { inside, out, sig, since, near } } (since = 그 장소에 머물기 시작한 시각)
+    * @returns { state, events: [{ type: 'near'|'arrive'|'leave', place }] }
     */
     function evaluateGeofences(prev, places, fix, now) {
         var e_1, _a;
@@ -99,12 +102,14 @@ var kkiriBrainModule = (function (exports) {
                     continue;
                 }
                 var d = distanceM(place, fix);
+                var near = d - place.radius <= ((before === null || before === void 0 ? void 0 : before.near) ? 1300 : NEAR_M);
                 if (!before) {
                     state[place.id] = {
                         inside: d <= place.radius,
                         out: 0,
                         sig: sig,
-                        since: now
+                        since: now,
+                        near: near
                     };
                     continue;
                 }
@@ -115,11 +120,17 @@ var kkiriBrainModule = (function (exports) {
                             type: "arrive",
                             place: place
                         });
+                    else if (near && before.near === false)
+                        events.push({
+                            type: "near",
+                            place: place
+                        });
                     state[place.id] = {
                         inside: inside,
                         out: 0,
                         sig: sig,
-                        since: now
+                        since: now,
+                        near: near
                     };
                     continue;
                 }
@@ -134,7 +145,8 @@ var kkiriBrainModule = (function (exports) {
                         inside: false,
                         out: 0,
                         sig: sig,
-                        since: now
+                        since: now,
+                        near: near
                     };
                 }
                 else
@@ -142,7 +154,8 @@ var kkiriBrainModule = (function (exports) {
                         inside: true,
                         out: out,
                         sig: sig,
-                        since: before.since || now
+                        since: before.since || now,
+                        near: near
                     };
             }
         }
@@ -263,6 +276,9 @@ var kkiriBrainModule = (function (exports) {
             }
         };
     }
+    // src/services/packNear.js
+    /** '곧 도착' 기록을 보안 규칙이 받는 모양(msg)으로. 웹과 네이티브가 함께 쓴다 */
+    var packNear = function (ev) { return ev.type === "near" ? __assign(__assign({}, ev), { type: "msg", kind: "near", text: "".concat(ev.placeName, " \uACE7 \uB3C4\uCC29") }) : ev; };
     // src/services/time.js
     var two = function (n) { return String(n).padStart(2, "0"); };
     function dayKey(ms) {
@@ -408,7 +424,7 @@ var kkiriBrainModule = (function (exports) {
                     commits.push({
                         gid: r.gid,
                         kind: "event",
-                        writes: [set(r.gid, "events/".concat(config.uid, "_").concat(place.id, "_").concat(now), {
+                        writes: [set(r.gid, "events/".concat(config.uid, "_").concat(place.id, "_").concat(now), packNear({
                                 type: type,
                                 uid: config.uid,
                                 nickname: r.nickname,
@@ -416,7 +432,7 @@ var kkiriBrainModule = (function (exports) {
                                 placeName: place.name,
                                 notify: Boolean(place.notify),
                                 at: now
-                            })]
+                            }))]
                     });
                 });
             });

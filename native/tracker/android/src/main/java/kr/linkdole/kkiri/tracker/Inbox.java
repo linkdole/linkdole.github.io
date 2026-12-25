@@ -50,7 +50,8 @@ final class Inbox {
         }
         boolean changed = false;
         for (int i = 0; i < rooms.length(); i++) {
-            String gid = rooms.optJSONObject(i).optString("gid");
+            JSONObject room = rooms.optJSONObject(i);
+            String gid = room.optString("gid");
             long now = System.currentTimeMillis();
             long from = seen.optLong(gid, 0);
             if (from == 0) {
@@ -66,7 +67,7 @@ final class Inbox {
                 if (f == null) continue;
                 long at = whole(f, "at");
                 changed |= mark(seen, gid, Math.min(at, now));
-                String line = line(f, config.optString("uid"));
+                String line = line(f, config.optString("uid"), room.optJSONObject("alerts"));
                 if (line != null && !TrackerService.foreground) show("sos".equals(text(f, "type")), line, doc.optString("name").hashCode());
             }
         }
@@ -83,16 +84,16 @@ final class Inbox {
     }
 
     /** 나에게 알릴 한 줄. 알릴 것이 아니면 null */
-    static String line(JSONObject f, String uid) {
+    static String line(JSONObject f, String uid, JSONObject alerts) {
         if (uid.equals(text(f, "uid"))) return null;
         String who = text(f, "nickname"), place = text(f, "placeName");
-        boolean notify = f.optJSONObject("notify") != null && f.optJSONObject("notify").optBoolean("booleanValue");
         switch (text(f, "type")) {
             case "arrive":
-                return notify ? who + " · " + place + " 도착" : null;
+                return wants(f, alerts, "i") ? who + " · " + place + " 도착" : null;
             case "leave":
-                return notify ? who + " · " + place + "에서 출발" : null;
+                return wants(f, alerts, "o") ? who + " · " + place + "에서 출발" : null;
             case "msg":
+                if ("near".equals(text(f, "kind"))) return wants(f, alerts, "n") ? who + " · " + place + " 곧 도착" : null;
                 String to = text(f, "to");
                 return to.isEmpty() || to.equals(uid) ? who + ": " + text(f, "text") : null;
             case "sos":
@@ -102,6 +103,16 @@ final class Inbox {
             default:
                 return null;
         }
+    }
+
+    /** 내가 이 장소에서 이 사람의 알림을 골랐는지. src/services/alerts.js 의 wantsAlert 와 같은 규칙 */
+    private static boolean wants(JSONObject f, JSONObject alerts, String kind) {
+        JSONObject mine = alerts == null ? null : alerts.optJSONObject(text(f, "placeId"));
+        JSONObject flag = f.optJSONObject("notify");
+        boolean on = flag != null && flag.optBoolean("booleanValue");
+        if (mine != null) on = mine.optBoolean("on", on);
+        JSONObject who = mine == null ? null : mine.optJSONObject("who");
+        return on && (who == null ? "io" : who.optString(text(f, "uid"), "io")).contains(kind);
     }
 
     private static String text(JSONObject f, String key) {
@@ -120,7 +131,7 @@ final class Inbox {
         PendingIntent tap = open == null ? null : PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE);
         context.getSystemService(NotificationManager.class).notify(id, new NotificationCompat.Builder(context, sos ? SOS : FAMILY)
             .setSmallIcon(R.drawable.ic_stat_kkiri)
-            .setColor(sos ? 0xFFC0392B : 0xFF4F1D75)
+            .setColor(sos ? 0xFFC0392B : 0xFF0E5A60)
             .setContentTitle(sos ? "SOS" : "끼리")
             .setContentText(line)
             .setStyle(new NotificationCompat.BigTextStyle().bigText(line))

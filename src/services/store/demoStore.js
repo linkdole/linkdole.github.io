@@ -279,6 +279,10 @@ export function createDemoStore() {
     async signIn() { return uid; },
     subscribeMyGroups: (_u, cb) => watch(() => myGroups, cb),
 
+    async setAlert(_u, gid, placeId, alert) {
+      myGroups = myGroups.map((g) => (g.id === gid ? { ...g, alerts: { ...g.alerts, [placeId]: alert } } : g));
+      bump();
+    },
     async createGroup(_u, name, profile) {
       await wait();
       return enter(makeGroup(`demo-${made + 1}`, name, makeInviteCode(), uid), profile);

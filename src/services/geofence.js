@@ -1,3 +1,4 @@
+import { NEAR_M } from '../config.js';
 import { distanceM } from './geo.js';
 
 const signature = (p) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)},${p.radius}`;
@@ -7,8 +8,10 @@ const signature = (p) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)},${p.radius}`;
  * - 반경 경계에서 알림이 반복되지 않도록, 나갈 때는 여유 거리를 두고 2번 연속 확인한다.
  * - 장소를 막 등록했거나 위치·반경을 바꾼 직후 첫 판정은 상태만 기억하고 기록은 남기지 않는다.
  *
- * @param prev  { [placeId]: { inside, out, sig, since } } (since = 그 장소에 머물기 시작한 시각)
- * @returns { state, events: [{ type: 'arrive'|'leave', place }] }
+ * - '곧 도착'(near)은 멀리서 반경 밖 1km 안으로 들어올 때 한 번만. 다시 울리려면 300m 더 멀어졌다 와야 한다.
+ *
+ * @param prev  { [placeId]: { inside, out, sig, since, near } } (since = 그 장소에 머물기 시작한 시각)
+ * @returns { state, events: [{ type: 'near'|'arrive'|'leave', place }] }
  */
 export function evaluateGeofences(prev, places, fix, now = Date.now()) {
   const state = {};
@@ -25,15 +28,18 @@ export function evaluateGeofences(prev, places, fix, now = Date.now()) {
     }
 
     const d = distanceM(place, fix);
+    const gap = d - place.radius;
+    const near = gap <= (before?.near ? NEAR_M + 300 : NEAR_M);
     if (!before) {
-      state[place.id] = { inside: d <= place.radius, out: 0, sig, since: now };
+      state[place.id] = { inside: d <= place.radius, out: 0, sig, since: now, near };
       continue;
     }
 
     if (!before.inside) {
       const inside = d <= place.radius;
       if (inside) events.push({ type: 'arrive', place });
-      state[place.id] = { inside, out: 0, sig, since: now };
+      else if (near && before.near === false) events.push({ type: 'near', place });
+      state[place.id] = { inside, out: 0, sig, since: now, near };
       continue;
     }
 
@@ -41,9 +47,9 @@ export function evaluateGeofences(prev, places, fix, now = Date.now()) {
     const out = d > place.radius + margin ? before.out + 1 : 0;
     if (out >= 2) {
       events.push({ type: 'leave', place });
-      state[place.id] = { inside: false, out: 0, sig, since: now };
+      state[place.id] = { inside: false, out: 0, sig, since: now, near };
     } else {
-      state[place.id] = { inside: true, out, sig, since: before.since || now };
+      state[place.id] = { inside: true, out, sig, since: before.since || now, near };
     }
   }
   return { state, events };
