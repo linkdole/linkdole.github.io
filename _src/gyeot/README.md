@@ -1,4 +1,4 @@
-# 곁 - 가족 위치 공유 (v4.7)
+# 곁 - 가족 위치 공유 (v4.8)
 
 React + Vite + Tailwind CSS + Firebase Firestore + Leaflet(OpenStreetMap).
 Firebase 키를 넣기 전에는 **체험 모드**(가상 가족, 새로고침하면 초기화)로 열립니다.
@@ -8,6 +8,7 @@ Firebase 키를 넣기 전에는 **체험 모드**(가상 가족, 새로고침�
 - 지도: 우리 색으로 칠한 벡터 지도(OpenFreeMap, 무료·키 없음), 낮·밤 전환. 색은 `src/mapStyle.js` 의 `PALETTE`
 - 큰 동네 이름, 얼굴 사진 마커, 부드러운 이동, 바라보는 방향, 겹친 가족 펼치기
 - 떠 있는 메뉴, 작은 가족 카드, 가족 상세 창(길찾기·오늘 이동·스티커), 다녀온 동네 순위
+- 앱 아이콘: `public/icon.png` 한 장(정사각형 512x512 PNG). 파비콘·홈 화면·알림·앱 안 로고가 모두 이 파일을 쓴다. 연결은 `index.html` 과 `public/manifest.json`
 - 이모티콘: Microsoft Fluent Emoji 3D(무료, MIT). 그림은 `public/emoji`, 목록은 `src/emoji.js`
 - 지도 종류: 설정 → 지도 모양의 `일반 지도 / 위성 지도`. 위성은 EOX Sentinel-2(무료·키 없음, 비상업용, 한 점이 10m)이고,
   `.env` 의 `VITE_VWORLD_KEY` 에 브이월드 무료 키를 넣으면 국내는 선명한 사진으로 바뀝니다. 유료 앱으로 팔 때는 EOX 사용 조건을 다시 확인하세요

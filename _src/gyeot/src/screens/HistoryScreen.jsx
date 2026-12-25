@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { EmojiText } from '../components/Emoji.jsx';
 import LeafletMap from '../components/LeafletMap.jsx';
-import { Avatar, Card, IconButton, Label } from '../components/ui.jsx';
+import { Avatar, Card, IconButton, Label, TopBar } from '../components/ui.jsx';
 import { useLive } from '../hooks/useLive.js';
 import { eventText } from '../services/eventText.js';
 import { pathLengthM, splitByGap } from '../services/geo.js';
@@ -37,13 +37,14 @@ export default function HistoryScreen({ store, group, uid, members, places }) {
 
   const shown = (events || []).filter((e) => who === 'all' || e.uid === who || e.to === who);
   return (
-    <div className="h-full overflow-y-auto px-3 pt-[calc(16px+env(safe-area-inset-top))] pb-[calc(120px+env(safe-area-inset-bottom))]">
-      <h1 className="mb-1 px-1 text-xl font-bold">이력</h1>
-      <div className="mb-2 flex items-center justify-between">
+    <div className="h-full overflow-y-auto pb-[calc(120px+env(safe-area-inset-bottom))]">
+      <TopBar className="!pr-2">
+        <h1 className="mr-auto text-xl font-bold">이력</h1>
         <IconButton label="이전 날" onClick={() => setDay(addDays(day, -1))}><ChevronLeft size={22} /></IconButton>
         <span className="font-bold">{dayLabel(day)}</span>
         <IconButton label="다음 날" disabled={isToday} onClick={() => setDay(addDays(day, 1))}><ChevronRight size={22} /></IconButton>
-      </div>
+      </TopBar>
+      <div className="px-3 pt-2">
       <div role="group" aria-label="가족 선택" className="no-scrollbar -mx-3 mb-2 flex gap-2 overflow-x-auto px-3 py-1">
         <button type="button" aria-pressed={who === 'all'} onClick={() => setWho('all')} className={`h-11 shrink-0 rounded-full px-5 text-sm font-bold ${who === 'all' ? 'bg-deep text-white' : 'bg-card'}`}>전체</button>
         {members.map((m) => (
@@ -83,6 +84,7 @@ export default function HistoryScreen({ store, group, uid, members, places }) {
           ))}
         </ul>
       </Card>
+      </div>
     </div>
   );
 }

@@ -20,7 +20,7 @@ export const notifyService = {
   },
   async show(title, body) {
     if (!supported() || Notification.permission !== 'granted') return;
-    const options = { body, icon: './icon-192.png', tag: `${title}${body}` };
+    const options = { body, icon: './icon.png', tag: `${title}${body}` };
     try {
       const reg = await navigator.serviceWorker?.getRegistration();
       if (reg) await reg.showNotification(title, options);

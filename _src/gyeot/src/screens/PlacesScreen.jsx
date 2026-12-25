@@ -2,7 +2,7 @@ import { Bell, BellOff, ChevronRight, MapPin, Search } from 'lucide-react';
 import { useState } from 'react';
 import { whereText } from '../components/MemberCard.jsx';
 import { MemoryTile, PlaceCover } from '../components/Memories.jsx';
-import { Button, Card, Label } from '../components/ui.jsx';
+import { Button, Card, Label, TopBar } from '../components/ui.jsx';
 import { useLive } from '../hooks/useLive.js';
 
 const PAGE = 24;
@@ -32,15 +32,16 @@ function Album({ store, groupId, onOpenMemory }) {
 export default function PlacesScreen({ store, groupId, places, members, locations, now, onSearch, onPickOnMap, onOpenPlace, onOpenMemory }) {
   const [tab, setTab] = useState('list');
   return (
-    <div className="h-full overflow-y-auto px-3 pt-[calc(16px+env(safe-area-inset-top))] pb-[calc(120px+env(safe-area-inset-bottom))]">
-      <div className="mb-3 flex items-center justify-between px-1">
+    <div className="h-full overflow-y-auto pb-[calc(120px+env(safe-area-inset-bottom))]">
+      <TopBar className="justify-between">
         <h1 className="text-xl font-bold">장소</h1>
         <div role="group" aria-label="보기 방식" className="flex rounded-full bg-card p-1">
           {[['list', '목록'], ['album', '앨범']].map(([id, label]) => (
             <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={`h-10 rounded-full px-5 text-sm font-bold ${tab === id ? 'bg-deep text-white' : ''}`}>{label}</button>
           ))}
         </div>
-      </div>
+      </TopBar>
+      <div className="px-3 pt-3">
       {tab === 'album' ? <Album store={store} groupId={groupId} onOpenMemory={onOpenMemory} /> : (
         <>
           <div className="grid grid-cols-2 gap-2">
@@ -74,6 +75,7 @@ export default function PlacesScreen({ store, groupId, places, members, location
           )}
         </>
       )}
+      </div>
     </div>
   );
 }

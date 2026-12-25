@@ -116,3 +116,12 @@ export function Avatar({ member, size = 40 }) {
     </span>
   );
 }
+
+/** 스크롤해도 위에 붙어 있는 불투명 헤더. 노치·상태바 자리까지 배경으로 덮는다 */
+export function TopBar({ className = '', children }) {
+  return (
+    <header className="sticky top-0 z-[1040] border-b border-line bg-paper pt-[env(safe-area-inset-top)]">
+      <div className={`mx-auto flex min-h-14 max-w-lg items-center gap-2.5 px-4 ${className}`}>{children}</div>
+    </header>
+  );
+}

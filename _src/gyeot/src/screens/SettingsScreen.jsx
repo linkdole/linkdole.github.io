@@ -1,7 +1,7 @@
 import { Check, Copy, KeyRound, Plus, RefreshCw, Share2 } from 'lucide-react';
 import { useState } from 'react';
 import { EditProfile } from '../components/ProfileFields.jsx';
-import { Avatar, Button, Card, Label, Sheet, TextField, Toggle } from '../components/ui.jsx';
+import { Avatar, Button, Card, Label, Sheet, TextField, Toggle, TopBar } from '../components/ui.jsx';
 import { APP_NAME, APP_VERSION, TRACK_KEEP_DAYS } from '../config.js';
 import { locationService } from '../services/locationService.js';
 import { notifyService } from '../services/notifyService.js';
@@ -80,9 +80,9 @@ export default function SettingsScreen({ map, store, uid, group, groups, info, m
     : confirmSheets[sheet];
 
   return (
-    <div className="h-full overflow-y-auto px-3 pt-[calc(16px+env(safe-area-inset-top))] pb-[calc(120px+env(safe-area-inset-bottom))]">
-      <h1 className="mb-3 px-1 text-xl font-bold">설정</h1>
-      <div className="space-y-2">
+    <div className="h-full overflow-y-auto pb-[calc(120px+env(safe-area-inset-bottom))]">
+      <TopBar><h1 className="text-xl font-bold">설정</h1></TopBar>
+      <div className="space-y-2 px-3 pt-3">
         <section className="rounded-sheet bg-brand p-4 text-white">
           <div className="text-xs font-semibold">{group.name} 초대 코드</div>
           <div className="font-number text-5xl leading-[56px] tracking-wider select-all" data-testid="invite-code">{code || '······'}</div>
