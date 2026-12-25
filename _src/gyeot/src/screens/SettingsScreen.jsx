@@ -1,18 +1,23 @@
 import { Check, Copy, KeyRound, Plus, RefreshCw, Share2 } from 'lucide-react';
 import { useState } from 'react';
-import ProfileFields from '../components/ProfileFields.jsx';
+import { EditProfile } from '../components/ProfileFields.jsx';
 import { Avatar, Button, Card, Label, Sheet, TextField, Toggle } from '../components/ui.jsx';
 import { APP_NAME, APP_VERSION, TRACK_KEEP_DAYS } from '../config.js';
 import { locationService } from '../services/locationService.js';
 import { notifyService } from '../services/notifyService.js';
 
-function EditProfile({ group, onSave, onClose }) {
-  const [p, setP] = useState({ nickname: group.nickname, emoji: group.emoji, color: group.color });
+/** 지도 종류 고르기: 작은 그림과 이름 */
+function MapChoice({ name, on, onClick, art: [land, road, park, water], photo }) {
   return (
-    <Sheet title="내 프로필" onClose={onClose}>
-      <ProfileFields value={p} onChange={setP} />
-      <Button className="mt-4 w-full" disabled={!p.nickname.trim()} onClick={() => onSave({ ...p, nickname: p.nickname.trim() })}>저장</Button>
-    </Sheet>
+    <button type="button" aria-pressed={on} onClick={onClick} className={`overflow-hidden rounded-card text-left ${on ? 'ring-3 ring-accent' : 'ring-1 ring-line'}`}>
+      <svg viewBox="0 0 160 76" className="block w-full" aria-hidden="true">
+        <rect width="160" height="76" fill={land} />
+        <path d="M0 0h52L34 32 0 40Z" fill={park} /><path d="M160 76H96l22-26 42-8Z" fill={water} />
+        {photo && [[60, 8], [78, 10], [98, 6], [118, 12], [138, 8], [62, 46], [44, 52], [22, 54], [80, 50], [128, 30], [146, 26]].map(([x, y], i) => <rect key={x} x={x} y={y} width="12" height="9" fill={['#B4654A', '#4F7F96', '#E4DFD2', '#8C8F88'][i % 4]} />)}
+        <path d="M-4 62 60 34 164 22M66 -4 92 80" stroke={road} strokeWidth="6" fill="none" />
+      </svg>
+      <span className="flex h-11 items-center justify-between bg-card px-3 font-bold">{name}{on && <Check size={19} className="text-brand" />}</span>
+    </button>
   );
 }
 function Rename({ name, onSave, onClose }) {
@@ -25,7 +30,7 @@ function Rename({ name, onSave, onClose }) {
   );
 }
 
-export default function SettingsScreen({ store, uid, group, groups, info, members, wake, setWake, onPick, onForm, onForgetVisited, onLeaving, toast }) {
+export default function SettingsScreen({ map, store, uid, group, groups, info, members, wake, setWake, onPick, onForm, onForgetVisited, onLeaving, toast }) {
   const [sheet, setSheet] = useState(null);
   const [perm, setPerm] = useState(() => notifyService.permission());
   const isOwner = info?.ownerUid === uid;
@@ -75,7 +80,7 @@ export default function SettingsScreen({ store, uid, group, groups, info, member
     : confirmSheets[sheet];
 
   return (
-    <div className="h-full overflow-y-auto px-3 pt-[calc(16px+env(safe-area-inset-top))] pb-4">
+    <div className="h-full overflow-y-auto px-3 pt-[calc(16px+env(safe-area-inset-top))] pb-[calc(120px+env(safe-area-inset-bottom))]">
       <h1 className="mb-3 px-1 text-xl font-bold">설정</h1>
       <div className="space-y-2">
         <section className="rounded-sheet bg-brand p-4 text-white">
@@ -86,6 +91,16 @@ export default function SettingsScreen({ store, uid, group, groups, info, member
             <Button tone="plain" className="flex-1" onClick={share}><Share2 size={17} /> 보내기</Button>
           </div>
         </section>
+
+        <Card className="!pb-1">
+          <h2 className="mb-2 text-sm font-bold">지도 모양</h2>
+          <div role="group" aria-label="지도 종류" className="grid grid-cols-2 gap-2">
+            <MapChoice name="일반 지도" on={!map.sat} onClick={() => map.setSat(false)} art={map.mode === 'night' ? ['#0F2D31', '#3C6F70', '#15403A', '#071B1F'] : ['#F3EEE3', '#FBDDBB', '#D9E5C6', '#B9DAD9']} />
+            <MapChoice name="위성 지도" on={map.sat} onClick={() => map.setSat(true)} photo art={['#5C6B4A', '#D8D3C4', '#34502F', '#2F5A6B']} />
+          </div>
+          {!map.sat && <Toggle label="밤 지도" hint="저녁 7시부터 아침 6시까지는 저절로 켜집니다" checked={map.mode === 'night'} onChange={(v) => map.setMode(v ? 'night' : 'day')} />}
+          <div className={map.sat ? '' : 'border-t border-line'}><Toggle label="오늘 발자취" hint="가족을 누르면 오늘 다닌 길을 그립니다" checked={map.path} onChange={map.setPath} /></div>
+        </Card>
 
         <Card className="!pb-3">
           <h2 className="text-sm font-bold">그룹 전환</h2>
@@ -159,7 +174,7 @@ export default function SettingsScreen({ store, uid, group, groups, info, member
       </div>
       <p className="mt-3 text-center text-[10px] text-muted">{APP_VERSION}</p>
 
-      {sheet === 'profile' && <EditProfile group={group} onClose={close} onSave={(p) => { act(() => store.updateProfile(uid, group.id, p)); close(); }} />}
+      {sheet === 'profile' && <EditProfile profile={group} onClose={close} onSave={(p) => { act(() => store.updateProfile(uid, group.id, p)); close(); }} />}
       {sheet === 'rename' && <Rename name={group.name} onClose={close} onSave={(n) => { act(() => store.renameGroup(group.id, n)); close(); }} />}
       {ask && (
         <Sheet title={ask.title} onClose={close}>

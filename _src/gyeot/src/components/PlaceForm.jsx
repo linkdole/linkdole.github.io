@@ -1,3 +1,4 @@
+import { Emoji } from './Emoji.jsx';
 import { useState } from 'react';
 import { PLACE_KINDS, RADIUS } from '../config.js';
 import { Button, TextField, Toggle } from './ui.jsx';
@@ -22,7 +23,7 @@ export default function PlaceForm({ draft, onChange, onSave, onCancel, onDelete 
     onChange({ kind: k.id, ...(auto && k.id !== 'etc' ? { name: k.label } : {}) });
   };
   return (
-    <div className="rounded-t-sheet bg-card px-4 pt-4 pb-3">
+    <div className="bg-card px-4 pt-4 pb-4">
       <div className="mb-2 flex items-baseline justify-between">
         <h2 className="text-xl font-bold">{draft.id ? '장소 수정' : '장소 추가'}</h2>
         <span className="text-[13px] text-muted">핀을 끌어 위치 조정</span>
@@ -31,7 +32,7 @@ export default function PlaceForm({ draft, onChange, onSave, onCancel, onDelete 
         {PLACE_KINDS.map((k) => (
           <button key={k.id} type="button" aria-pressed={draft.kind === k.id} onClick={() => pickKind(k)}
             className={`h-10 shrink-0 rounded-full px-3.5 text-sm font-semibold ${draft.kind === k.id ? 'bg-brand text-white' : 'bg-paper'}`}>
-            {k.emoji} {k.label}
+            <Emoji e={k.emoji} /> {k.label}
           </button>
         ))}
       </div>

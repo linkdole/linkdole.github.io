@@ -32,7 +32,7 @@ function Album({ store, groupId, onOpenMemory }) {
 export default function PlacesScreen({ store, groupId, places, members, locations, now, onSearch, onPickOnMap, onOpenPlace, onOpenMemory }) {
   const [tab, setTab] = useState('list');
   return (
-    <div className="h-full overflow-y-auto px-3 pt-[calc(16px+env(safe-area-inset-top))] pb-4">
+    <div className="h-full overflow-y-auto px-3 pt-[calc(16px+env(safe-area-inset-top))] pb-[calc(120px+env(safe-area-inset-bottom))]">
       <div className="mb-3 flex items-center justify-between px-1">
         <h1 className="text-xl font-bold">장소</h1>
         <div role="group" aria-label="보기 방식" className="flex rounded-full bg-card p-1">

@@ -7,6 +7,7 @@ service cloud.firestore {
     function memberPath(g, u) { return /databases/$(db)/documents/groups/$(g)/members/$(u); }
     function isMember(g) { return signedIn() && exists(memberPath(g, request.auth.uid)); }
     function isOwner(g) { return isMember(g) && get(groupPath(g)).data.ownerUid == request.auth.uid; }
+    function smallPhoto(p) { return p == null || (p is string && p.size() < 60000); }
     function isMe(u) { return signedIn() && request.auth.uid == u; }
 
     // 내가 들어간 그룹 목록 (위치는 저장하지 않음)
@@ -47,10 +48,12 @@ service cloud.firestore {
         allow create: if isMe(u)
           && request.resource.data.inviteCode == getAfter(groupPath(g)).data.inviteCode
           && request.resource.data.nickname.size() > 0
-          && request.resource.data.nickname.size() <= 12;
+          && request.resource.data.nickname.size() <= 12
+          && smallPhoto(request.resource.data.get('photo', null));
         allow update: if isMe(u)
           && request.resource.data.nickname.size() > 0
-          && request.resource.data.nickname.size() <= 12;
+          && request.resource.data.nickname.size() <= 12
+          && smallPhoto(request.resource.data.get('photo', null));
         allow delete: if isMe(u) || isOwner(g);
       }
 

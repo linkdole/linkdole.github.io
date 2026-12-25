@@ -1,0 +1,93 @@
+import L from 'leaflet';
+import { useEffect, useRef } from 'react';
+import { useMap } from 'react-leaflet';
+import { mapStyle } from '../mapStyle.js';
+
+const ATTR = '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://openmaptiles.org">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+
+/** 큰 제목으로 쓸 동네 이름: 화면 가운데에서 가장 가까운 지명 */
+function nearestPlace(gl, map, offsetY) {
+  if (!gl.getSource('omt') || !gl.isSourceLoaded('omt')) return undefined;
+  const size = map.getSize();
+  const c = map.containerPointToLatLng([size.x / 2, (size.y - offsetY) / 2]);
+  const z = map.getZoom();
+  const want = z >= 13.5 ? ['suburb', 'quarter', 'neighbourhood', 'village', 'hamlet'] : z >= 10.5 ? ['city', 'town'] : ['state', 'province', 'island'];
+  let best = null;
+  for (const f of gl.querySourceFeatures('omt', { sourceLayer: 'place' })) {
+    const name = f.properties['name:ko'] || f.properties.name;
+    if (!name || f.geometry.type !== 'Point' || !want.includes(f.properties.class)) continue;
+    const [lng, lat] = f.geometry.coordinates;
+    const d = map.distance(c, [lat, lng]);
+    if (!best || d < best.d) best = { name, d };
+  }
+  return best?.name;
+}
+
+/** 우리 색 벡터 지도. WebGL 을 못 쓰거나 서버가 응답하지 않으면 기본 그림 지도로 바꾼다 */
+export default function BaseMap({ mode, sat = false, offsetY, onPlaceName }) {
+  const map = useMap();
+  const gl = useRef(null);
+  const live = useRef({});
+  live.current = { offsetY, onPlaceName, mode, sat };
+  const raster = useRef(null);
+
+  useEffect(() => {
+    let gone = false;
+    let layer = null;
+    // 벡터 지도가 만들어지다 만 상태면 지우는 중에도 오류가 날 수 있다
+    const drop = () => {
+      try {
+        if (layer) map.removeLayer(layer);
+      } catch {
+        layer._container?.remove();
+      }
+    };
+    const fallback = () => {
+      if (gone || layer?.isRaster) return;
+      drop();
+      gl.current = null;
+      layer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSM });
+      layer.isRaster = true;
+      layer.addTo(map);
+      raster.current = layer;
+      layer.setOpacity(live.current.sat ? 0 : 1);
+    };
+    const tellName = () => {
+      const m = gl.current;
+      if (!m || !live.current.onPlaceName) return;
+      const name = nearestPlace(m, map, live.current.offsetY || 0);
+      if (name) live.current.onPlaceName(name);
+    };
+    (async () => {
+      if (!document.createElement('canvas').getContext('webgl2')) throw new Error('webgl2');
+      const { createGlLayer } = await import('./glLayer.js');
+      if (gone) return;
+      layer = createGlLayer({ style: mapStyle(live.current.mode, live.current.sat), attribution: ATTR });
+      layer.addTo(map);
+      const m = layer.getMaplibreMap();
+      gl.current = m;
+      let ok = false;
+      m.on('data', (e) => { if (e.sourceId === 'omt' && e.isSourceLoaded) ok = true; });
+      m.on('idle', tellName);
+      setTimeout(() => !ok && fallback(), 12_000);
+    })().catch(fallback);
+    map.on('moveend', tellName);
+    return () => {
+      gone = true;
+      map.off('moveend', tellName);
+      drop();
+      gl.current = null;
+    };
+  }, [map]);
+
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) first.current = false;
+    else {
+      gl.current?.setStyle(mapStyle(mode, sat));
+      raster.current?.setOpacity(sat ? 0 : 1);
+    }
+  }, [mode, sat]);
+  return null;
+}

@@ -1,29 +1,23 @@
-import { BatteryFull, BatteryLow, BatteryMedium, Bus, Footprints, MessageCircle, Pause } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { STALE_MS } from '../config.js';
 import { distanceM } from '../services/geo.js';
 import { STATUS } from '../services/motion.js';
 import { ago, distanceLabel, stayLabel } from '../services/time.js';
+import { Emoji } from './Emoji.jsx';
 import { Avatar } from './ui.jsx';
 
-const ICONS = { still: Pause, walk: Footprints, vehicle: Bus };
-
 export function StatusBadge({ status }) {
-  const Icon = ICONS[status] || Pause;
   const tone = status === 'vehicle' ? 'bg-accent text-ink' : status === 'walk' ? 'bg-tint text-ink' : 'bg-paper text-ink';
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-bold whitespace-nowrap ${tone}`}>
-      <Icon size={13} strokeWidth={2.5} /> {STATUS[status]?.label || '정지'}
-    </span>
-  );
+  return <span className={`inline-block rounded-md px-1.5 text-xs leading-5 font-bold whitespace-nowrap ${tone}`}>{STATUS[status]?.label || '정지'}</span>;
 }
 
-function Battery({ loc }) {
+/** 얼굴 아래에 붙는 배터리 */
+export function BatteryPill({ loc, className = '' }) {
   if (loc?.battery == null) return null;
   const low = loc.battery <= 20 && !loc.charging;
-  const Icon = low ? BatteryLow : loc.battery > 70 ? BatteryFull : BatteryMedium;
   return (
-    <span className={`inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold ${low ? 'text-danger' : 'text-muted'}`}>
-      {loc.charging ? <span role="img" aria-label="충전 중">⚡</span> : <Icon size={16} />} {loc.battery}%
+    <span className={`rounded-full px-1.5 text-[11px] leading-[17px] font-bold whitespace-nowrap ${low ? 'bg-danger text-white' : 'bg-ink text-white'} ${className}`}>
+      {loc.charging && <Emoji e="⚡" className="-ml-0.5" />}{loc.battery}%
     </span>
   );
 }
@@ -40,39 +34,33 @@ export function whereText(loc, places, now) {
   return near.d <= near.p.radius ? near.p.name : `${near.p.name}에서 ${distanceLabel(near.d)}`;
 }
 
-export default function MemberCard({ member, loc, places, now, isMe, selected, onSelect, onQuick }) {
+/** 지도 아래 작은 카드. 누르면 상세 창이 열린다 */
+export default function MemberCard({ member, loc, places, now, isMe, wide, onSelect, onQuick }) {
   const stale = loc && now - loc.updatedAt > STALE_MS;
+  const line = !member.sharing ? '위치 공유 꺼짐' : !loc ? '첫 위치를 기다리는 중' : whereText(loc, places, now);
   return (
-    <div className={`w-[208px] shrink-0 snap-start rounded-card bg-card p-3 ${selected ? 'ring-3 ring-accent' : ''}`}>
-      <button type="button" onClick={onSelect} aria-pressed={selected} className="block w-full text-left">
-        <span className="flex items-center gap-2">
-          <Avatar member={member} size={36} />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate font-bold">{member.nickname}{isMe && <span className="ml-1 text-xs font-semibold text-muted">나</span>}</span>
-            <span className="block truncate text-xs leading-4 text-muted">{loc ? ago(loc.updatedAt, now) : '위치 없음'}</span>
-          </span>
-          <Battery loc={loc} />
+    <div className={`flex items-center gap-1 rounded-sheet py-2 pr-2 pl-2.5 ${wide ? 'bg-paper' : 'w-[252px] shrink-0 bg-card'}`}>
+      <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+        <span className="relative shrink-0 pb-1.5">
+          <Avatar member={member} size={50} />
+          <BatteryPill loc={loc} className="absolute bottom-0 left-1/2 -translate-x-1/2" />
         </span>
-        {!member.sharing ? (
-          <span className="mt-2 block h-[52px] text-sm text-muted">위치 공유를 꺼 두었습니다</span>
-        ) : !loc ? (
-          <span className="mt-2 block h-[52px] text-sm text-muted">첫 위치를 기다리는 중</span>
-        ) : (
-          <>
-            <span className="mt-2 flex h-6 items-center justify-between gap-1">
-              {stale ? <span className="rounded-md bg-line px-1.5 py-0.5 text-xs font-bold">연결 끊김</span> : <StatusBadge status={loc.status} />}
-              {!stale && loc.status !== 'still' && (
-                <span className="shrink-0 font-number text-xl leading-6">{Math.round(loc.speedKmh)}<span className="ml-0.5 font-sans text-[11px] font-semibold text-muted">km/h</span></span>
-              )}
+        <span className="min-w-0 flex-1">
+          <span className="flex items-baseline gap-1.5">
+            <span className="truncate font-bold">{member.nickname}</span>
+            <span className="shrink-0 text-[11px] font-semibold text-muted">{isMe ? '나' : loc ? ago(loc.updatedAt, now) : ''}</span>
+          </span>
+          <span className="block truncate text-[13px] leading-[19px] font-semibold">{line}</span>
+          {loc && member.sharing && (
+            <span className="flex items-center gap-1.5">
+              {stale ? <span className="rounded-md bg-line px-1.5 text-xs leading-5 font-bold">연결 끊김</span> : <StatusBadge status={loc.status} />}
+              {!stale && loc.status !== 'still' && <span className="shrink-0 font-number text-[15px] leading-5">{Math.round(loc.speedKmh)}<span className="ml-0.5 font-sans text-[10px] font-semibold text-muted">km/h</span></span>}
             </span>
-            <span className="mt-1 block h-6 truncate text-sm font-semibold">{whereText(loc, places, now)}</span>
-          </>
-        )}
+          )}
+        </span>
       </button>
-      <button type="button" onClick={onQuick} aria-label={isMe ? '모두에게 빠른 한마디' : `${member.nickname}에게 빠른 한마디`}
-        className="mt-1.5 flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-tint text-sm font-bold">
-        <MessageCircle size={16} /> 빠른 한마디
-      </button>
+      <button type="button" onClick={onQuick} aria-label={isMe ? '모두에게 빠른 한마디' : `${member.nickname}에게 빠른 한마디`} title="빠른 한마디"
+        className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-white"><MessageCircle size={20} fill="currentColor" /></button>
     </div>
   );
 }

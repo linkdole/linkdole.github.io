@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { Emoji } from './Emoji.jsx';
 import { useEffect } from 'react';
 
 export function Button({ tone = 'brand', className = '', ...props }) {
@@ -83,8 +84,9 @@ export function Sheet({ title, onClose, children }) {
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-t-sheet bg-card text-ink px-4 pt-4 pb-[calc(16px+env(safe-area-inset-bottom))]"
+        className="sheet-in max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-t-sheet bg-card text-ink px-4 pt-2 pb-[calc(16px+env(safe-area-inset-bottom))]"
       >
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-line" />
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-xl leading-7 font-bold">{title}</h2>
           <IconButton label="닫기" onClick={onClose} className="-mr-2"><X size={22} /></IconButton>
@@ -95,13 +97,19 @@ export function Sheet({ title, onClose, children }) {
   );
 }
 
+export const isPhoto = (p) => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p || '');
+
 export function Avatar({ member, size = 40 }) {
+  const ring = Math.max(2, Math.round(size / 15));
   return (
     <span
-      className="grid shrink-0 place-items-center rounded-full bg-white"
-      style={{ width: size, height: size, border: `3px solid ${member.color}`, fontSize: size * 0.52, lineHeight: 1 }}
+      className="grid shrink-0 place-items-center overflow-hidden rounded-full"
+      style={{
+        width: size, height: size, fontSize: size * 0.56, lineHeight: 1, border: `${ring}px solid ${member.color}`,
+        background: `color-mix(in srgb, ${member.color} 22%, #fff)`,
+      }}
     >
-      {member.emoji}
+      {isPhoto(member.photo) ? <img src={member.photo} alt="" className="size-full object-cover" /> : <Emoji e={member.emoji} />}
     </span>
   );
 }

@@ -1,12 +1,14 @@
-import { History, Map as MapIcon, MapPin, Settings } from 'lucide-react';
+import { EmojiText } from './components/Emoji.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import BottomNav from './components/BottomNav.jsx';
+import FamilySheet from './components/FamilySheet.jsx';
 import GroupSwitcher from './components/GroupSwitcher.jsx';
 import SearchSheet from './components/SearchSheet.jsx';
 import { MemoryViewer, PlaceSheet } from './components/Memories.jsx';
-import QuickSheet from './components/QuickSheet.jsx';
+import QuickSheet, { Burst } from './components/QuickSheet.jsx';
 import { MySosPanel, SosAlert } from './components/Sos.jsx';
 import { Button } from './components/ui.jsx';
-import { BUBBLE_MS, RADIUS } from './config.js';
+import { BUBBLE_MS, RADIUS, REACTIONS } from './config.js';
 import { useLive, useNow } from './hooks/useLive.js';
 import { useWakeLock } from './hooks/useWakeLock.js';
 import HistoryScreen from './screens/HistoryScreen.jsx';
@@ -20,12 +22,6 @@ import { notifyService } from './services/notifyService.js';
 import { openStore } from './services/store/index.js';
 import { createTracker } from './services/tracker.js';
 
-const TABS = [
-  { id: 'map', label: '지도', icon: MapIcon },
-  { id: 'places', label: '장소', icon: MapPin },
-  { id: 'history', label: '이력', icon: History },
-  { id: 'settings', label: '설정', icon: Settings },
-];
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* 저장 못 해도 동작에는 지장 없음 */ } };
 
@@ -105,6 +101,14 @@ function Main({ store, uid }) {
     setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 4000);
   }, []);
 
+  // 스티커를 주고받으면 화면에 잠깐 떠오른다
+  const [burst, setBurst] = useState(null);
+  const showBurst = useCallback((emoji) => {
+    const id = Date.now();
+    setBurst({ id, emoji });
+    setTimeout(() => setBurst((b) => (b?.id === id ? null : b)), 3600);
+  }, []);
+
   // 도착·출발, 한마디, SOS 는 지금 보는 그룹이 아니어도 모두 받는다
   const ids = (groups || []).map((g) => g.id).join();
   const [sosMap, setSosMap] = useState({});
@@ -118,6 +122,7 @@ function Main({ store, uid }) {
           seen.add(e.id);
           const text = eventText(e);
           if (shouldToast(e, uid)) toast(text);
+          if (e.type === 'msg' && REACTIONS.includes(e.text) && (e.uid === uid || shouldToast(e, uid))) showBurst(e.text);
           if (e.uid !== uid && (e.type === 'sos' || shouldToast(e, uid))) notifyService.show(g.name, text);
         }
       }, () => {}),
@@ -170,13 +175,14 @@ function Main({ store, uid }) {
         <GroupSwitcher store={store} uid={uid} groups={groups} activeId={group.id} onPick={pick} onClose={() => setSwitcher(null)}
           initialForm={switcher === 'list' ? null : switcher} initialCode={location.search ? inviteCode : ''} />
       )}
+      {burst && <Burst key={burst.id} emoji={burst.emoji} />}
       <div className="pointer-events-none fixed inset-x-3 top-[calc(12px+env(safe-area-inset-top))] z-[3000] mx-auto flex max-w-[calc(32rem-24px)] flex-col gap-2">
         {alerts.map((a) => (
           <SosAlert key={`${a.g.id}${a.sos.id}`} sos={a.sos} groupName={a.g.name} onAck={() => ack(a)}
             onShow={() => { pick(a.g.id); setJump({ gid: a.g.id, uid: a.sos.id, lat: a.sos.lat, lng: a.sos.lng, key: Date.now() }); }} />
         ))}
-        <div role="status" className={`flex flex-col items-center gap-1.5 ${alerts.length ? '' : mySosOn ? 'mt-[280px]' : 'mt-14'}`}>
-          {toasts.map((t) => <p key={t.id} className="rounded-full bg-ink px-5 py-2.5 text-center font-semibold text-white">{t.text}</p>)}
+        <div role="status" className={`flex flex-col items-center gap-1.5 ${alerts.length ? '' : mySosOn ? 'mt-[330px]' : 'mt-[104px]'}`}>
+          {toasts.map((t) => <p key={t.id} className="rounded-full bg-ink px-5 py-2.5 text-center font-semibold text-white"><EmojiText>{t.text}</EmojiText></p>)}
         </div>
       </div>
     </>
@@ -209,8 +215,17 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const focusKey = useRef(0);
   const setFocus = (f) => setFocusState({ ...f, key: ++focusKey.current });
   const [selected, setSelected] = useState(null);
+  const [family, setFamily] = useState(false);
   const [view, setViewState] = useState({ path: true, scratch: false });
   const setView = (patch) => setViewState((v) => ({ ...v, ...patch }));
+  // 저녁 7시부터 아침 6시까지는 밤 지도로 시작한다
+  const [mode, setModeState] = useState(() => { const h = new Date().getHours(); return h >= 19 || h < 6 ? 'night' : 'day'; });
+  // 지도 종류는 이 기기에만 기억한다
+  const [sat, setSatState] = useState(() => { try { return localStorage.getItem('gyeot:sat') === '1'; } catch { return false; } });
+  const setSat = (v) => {
+    setSatState(v);
+    try { localStorage.setItem('gyeot:sat', v ? '1' : '0'); } catch { /* 저장이 막혀도 전환은 된다 */ }
+  };
   const [openPlaceId, setOpenPlaceId] = useState(null);
   const [memory, setMemory] = useState(null);
   const [quick, setQuick] = useState(null);
@@ -243,8 +258,8 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   /** 인터넷이 끊기면 Firestore 가 보관했다가 보내므로, 오래 걸리면 'queued' 로 알려 준다 */
   const settle = (promise, ms) => Promise.race([promise.then(() => 'sent'), new Promise((r) => setTimeout(() => r('queued'), ms))]);
 
-  const sendQuick = async (text) => {
-    const to = quick.id === uid ? null : quick;
+  const sendQuick = async (target, text) => {
+    const to = target.id === uid ? null : target;
     setQuick(null);
     try {
       const r = await settle(store.addEvent(gid, { type: 'msg', uid, nickname: group.nickname, text, at: Date.now(), ...(to && { to: to.id, toName: to.nickname }) }), 6000);
@@ -303,6 +318,13 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     setDraftState(next);
   };
   const editPlace = (p) => { setTab('map'); setDraft(p); };
+  const showPerson = (id) => {
+    setView({ scratch: false });
+    setSelected(id);
+    const loc = locations[id];
+    // 상세 창이 열린 높이에 맞춰 이동하도록 한 박자 뒤에
+    if (loc) setTimeout(() => setFocus({ lat: loc.lat, lng: loc.lng, zoom: 16 }), 60);
+  };
   const saveDraft = async () => {
     const { id, name, kind, lat, lng, radius, notify } = draft;
     await store.savePlace(gid, { id, name: name.trim(), kind, lat, lng, radius, notify });
@@ -338,15 +360,15 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const banner = mySos ? <MySosPanel sos={mySos} status={sosStatus} isDemo={store.isDemo} onClear={clearSos} /> : status;
 
   return (
-    <div className="mx-auto flex h-dvh max-w-lg flex-col bg-paper">
-      <main className="isolate min-h-0 flex-1">
+    <div className="relative mx-auto h-dvh max-w-lg bg-paper">
+      <main className="isolate h-full">
         {tab === 'map' && (
           <MapScreen
             store={store} group={group} uid={uid} members={members} locations={locations} places={places} now={now}
             draft={draft} onDraft={setDraft} onSaveDraft={saveDraft} onDeleteDraft={deleteDraft}
             onSearch={() => setSearching(true)} onSwitch={onSwitch} banner={banner} focus={focus} setFocus={setFocus}
             selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}
-            onOpenPlace={(p) => setOpenPlaceId(p.id)} onQuick={setQuick} onSos={sendSos} toast={toast}
+            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} sat={sat} setSat={setSat} onSos={sendSos} toast={toast}
           />
         )}
         {tab === 'places' && (
@@ -356,19 +378,17 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
         )}
         {tab === 'history' && <HistoryScreen store={store} group={group} uid={uid} members={members} places={places} />}
         {tab === 'settings' && (
-          <SettingsScreen store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
+          <SettingsScreen map={{ sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
             wake={wake} setWake={(v) => { setWakeState(v); write('gyeot.wake', v ? '1' : '0'); }} />
         )}
       </main>
-      <nav aria-label="메뉴" className="grid shrink-0 grid-cols-4 bg-card pb-[env(safe-area-inset-bottom)]">
-        {TABS.map(({ id, label, icon: Icon }) => (
-          <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}
-            className={`flex h-16 flex-col items-center justify-center gap-1 text-xs font-bold ${tab === id ? 'text-brand' : 'text-muted'}`}>
-            <span className={`grid h-7 w-14 place-items-center rounded-full ${tab === id ? 'bg-tint' : ''}`}><Icon size={21} /></span>
-            {label}
-          </button>
-        ))}
-      </nav>
+      <BottomNav tab={tab} onTab={setTab} onFamily={() => setFamily(true)} />
+      {family && (
+        <FamilySheet members={members} locations={locations} places={places} now={now} uid={uid} onClose={() => setFamily(false)}
+          onPick={(id) => { setFamily(false); showPerson(id); }} onQuick={(m) => { setFamily(false); setQuick(m); }}
+          onSendAll={(text) => { setFamily(false); sendQuick(members.find((m) => m.id === uid), text); }}
+          onInvite={() => { setFamily(false); setTab('settings'); }} />
+      )}
       {openPlace && (
         <PlaceSheet store={store} groupId={gid} place={openPlace} people={peopleAt(openPlace, members, locations, places, now)}
           onAdd={addMemory} onOpenMemory={setMemory} onClose={() => setOpenPlaceId(null)}
@@ -376,7 +396,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
           onShowMap={() => { setOpenPlaceId(null); setTab('map'); setSelected(null); setFocus({ lat: openPlace.lat, lng: openPlace.lng, zoom: 16 }); }} />
       )}
       {memory && <MemoryViewer memory={memory} canDelete={memory.uid === uid || info?.ownerUid === uid} onDelete={deleteMemory} onClose={() => setMemory(null)} />}
-      {quick && <QuickSheet to={quick.id === uid ? null : quick} onSend={sendQuick} onClose={() => setQuick(null)} />}
+      {quick && <QuickSheet to={quick.id === uid ? null : quick} onSend={(text) => sendQuick(quick, text)} onClose={() => setQuick(null)} />}
       {searching && (
         <SearchSheet near={here} onClose={() => setSearching(false)}
           onPick={(r) => { setSearching(false); setTab('map'); setDraft({ name: r.name.slice(0, 20), lat: r.lat, lng: r.lng }); }} />

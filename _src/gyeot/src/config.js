@@ -1,5 +1,8 @@
 export const APP_NAME = '곁';
-export const APP_VERSION = 'v3';
+export const APP_VERSION = 'v4.5';
+
+// 브이월드(국토교통부) 무료 인증키. 넣으면 위성지도가 건물이 보일 만큼 선명해진다. 브라우저에 드러나도 되는 지도용 키다.
+export const VWORLD_KEY = import.meta.env?.VITE_VWORLD_KEY || '30C5A050-3672-40B6-866B-578F2A6C7811';
 
 // 이동 상태 기준 (km/h)
 export const STILL_BELOW_KMH = 1.5;
@@ -18,12 +21,13 @@ export const TRACK_KEEP_DAYS = 30; // 내 이동 경로 보관 기간
 export const BUBBLE_MS = 10 * 60_000; // 한마디를 지도 말풍선으로 보여 줄 시간
 export const SOS_HOLD_MS = 2000;
 export const QUICK_MESSAGES = ['버스 탔어', '곧 도착', '전화 줘', '도착했어'];
+export const REACTIONS = ['❤️', '👍', '😂', '🥹', '🍊', '🔥', '🍚', '🐶'];
 export const MEMORY_EMOJIS = ['🌅', '🌊', '🌸', '🍊', '🎂', '🍜', '☕', '🎒', '⚽', '🎵', '💛', '🎉'];
 
 export const RADIUS = { min: 50, max: 500, step: 10, initial: 100 };
 
 export const MEMBER_COLORS = ['#0E5A60', '#D9691F', '#5B4B9A', '#B23A5E', '#2F6DB5', '#4E7D2A', '#8A5A2B', '#3C4A4D'];
-export const MEMBER_EMOJIS = ['🧑', '👨', '👩', '👦', '👧', '👴', '👵', '👶', '🐶', '🐱', '🐰', '🐻', '🦊', '🐯', '🐧', '🐢'];
+export const MEMBER_EMOJIS = ['🧑', '👨', '👩', '👦', '👧', '👴', '👵', '👶', '🐶', '🐱', '🐰', '🐻', '🦊', '🐯', '🐧', '🐢', '🧔', '🐼', '🐹', '🐨', '🦁', '🐷', '🦄', '🐥'];
 export const PLACE_KINDS = [
   { id: 'home', label: '집', emoji: '🏠' },
   { id: 'school', label: '학교', emoji: '🏫' },

@@ -1,7 +1,7 @@
 import { Check, KeyRound, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { CreateGroupForm, JoinGroupForm } from './GroupForms.jsx';
-import { Button, Sheet } from './ui.jsx';
+import { Avatar, Button, Sheet } from './ui.jsx';
 
 /** 그룹 전환 + 다른 그룹 추가 */
 export default function GroupSwitcher({ store, uid, groups, activeId, onPick, onClose, initialForm = null, initialCode = '' }) {
@@ -13,7 +13,7 @@ export default function GroupSwitcher({ store, uid, groups, activeId, onPick, on
       <div className="mb-3">
         {groups.map((g) => (
           <button key={g.id} type="button" onClick={() => onPick(g.id)} aria-current={g.id === activeId} className="flex w-full items-center gap-3 border-b border-line py-3 text-left last:border-0">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full text-xl" style={{ border: `3px solid ${g.color}` }}>{g.emoji}</span>
+            <Avatar member={g} size={44} />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-bold">{g.name}</span>
               <span className="block text-[13px] text-muted">{g.nickname}, {g.sharing ? '위치 공유 중' : '위치 공유 꺼짐'}</span>

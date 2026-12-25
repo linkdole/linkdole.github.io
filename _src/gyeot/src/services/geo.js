@@ -9,6 +9,13 @@ export function distanceM(a, b) {
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
+/** a 에서 b 를 바라보는 방향(도, 북쪽 0) */
+export function bearing(a, b) {
+  const y = Math.sin(rad(b.lng - a.lng)) * Math.cos(rad(b.lat));
+  const x = Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) - Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lng - a.lng));
+  return Math.round(((Math.atan2(y, x) * 180) / Math.PI + 360) % 360);
+}
+
 export function pathLengthM(points) {
   let sum = 0;
   for (let i = 1; i < points.length; i++) sum += distanceM(points[i - 1], points[i]);

@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { EmojiText } from '../components/Emoji.jsx';
 import LeafletMap from '../components/LeafletMap.jsx';
 import { Avatar, Card, IconButton, Label } from '../components/ui.jsx';
 import { useLive } from '../hooks/useLive.js';
@@ -36,7 +37,7 @@ export default function HistoryScreen({ store, group, uid, members, places }) {
 
   const shown = (events || []).filter((e) => who === 'all' || e.uid === who || e.to === who);
   return (
-    <div className="h-full overflow-y-auto px-3 pt-[calc(16px+env(safe-area-inset-top))] pb-4">
+    <div className="h-full overflow-y-auto px-3 pt-[calc(16px+env(safe-area-inset-top))] pb-[calc(120px+env(safe-area-inset-bottom))]">
       <h1 className="mb-1 px-1 text-xl font-bold">이력</h1>
       <div className="mb-2 flex items-center justify-between">
         <IconButton label="이전 날" onClick={() => setDay(addDays(day, -1))}><ChevronLeft size={22} /></IconButton>
@@ -76,7 +77,7 @@ export default function HistoryScreen({ store, group, uid, members, places }) {
           {shown.map((e) => (
             <li key={e.id} className="flex items-center gap-2.5 border-b border-line py-2.5 last:border-0">
               <span className={`size-2 shrink-0 rounded-full ${DOT[e.type]}`} />
-              <span className={`min-w-0 flex-1 ${e.type === 'sos' ? 'font-bold text-danger' : ''}`}>{eventText(e)}</span>
+              <span className={`min-w-0 flex-1 ${e.type === 'sos' ? 'font-bold text-danger' : ''}`}><EmojiText>{eventText(e)}</EmojiText></span>
               <time className="shrink-0 text-[13px] font-semibold text-muted">{clock(e.at)}</time>
             </li>
           ))}

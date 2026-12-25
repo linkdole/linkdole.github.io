@@ -1,6 +1,6 @@
 import { UPLOAD } from '../config.js';
 import { getBattery } from './batteryService.js';
-import { distanceM } from './geo.js';
+import { bearing, distanceM } from './geo.js';
 import { currentStay, evaluateGeofences } from './geofence.js';
 import { cellsBetween } from './hexGrid.js';
 import { locationService } from './locationService.js';
@@ -46,6 +46,7 @@ export function createTracker({ store, uid, onSelf, onError }) {
       accuracy: Math.round(snap.accuracy || 0),
       speedKmh: snap.speedKmh,
       status: snap.status,
+      heading: snap.heading ?? null,
       ...battery,
       updatedAt: now,
     };
@@ -118,7 +119,13 @@ export function createTracker({ store, uid, onSelf, onError }) {
     const m = motion.update(fix);
     if (!m) return;
     lastFixAt = Date.now();
-    current = { lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy, ...m };
+    // 바라보는 방향: 기기가 주면 그대로, 아니면 움직인 방향으로 계산
+    let heading = m.status === 'still' ? null : current?.heading ?? null;
+    if (m.status !== 'still') {
+      if (Number.isFinite(fix.heading)) heading = Math.round(fix.heading);
+      else if (current && distanceM(current, fix) > 4) heading = bearing(current, fix);
+    }
+    current = { lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy, heading, ...m };
     onSelf(current);
     maybeUpload(checkPlaces());
   }

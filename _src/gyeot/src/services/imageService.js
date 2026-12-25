@@ -35,6 +35,11 @@ export function squareThumb(img, size = 112) {
   return draw(img, size, size, (img.width - side) / 2, (img.height - side) / 2, side, side).toDataURL('image/jpeg', 0.72);
 }
 
+/** 프로필 사진 (작은 정사각형 한 장) */
+export async function prepareAvatar(file) {
+  return squareThumb(await decode(file), 168);
+}
+
 export async function preparePhoto(file) {
   const img = await decode(file);
   for (const [max, q] of [[1080, 0.78], [900, 0.7], [720, 0.62], [560, 0.55]]) {

@@ -5,8 +5,9 @@
 import { locationService } from '../locationService.js';
 import { currentStay, evaluateGeofences } from '../geofence.js';
 import { cellsBetween } from '../hexGrid.js';
+import { emojiSrc } from '../../emoji.js';
 import { makeInviteCode } from '../inviteCode.js';
-import { distanceM } from '../geo.js';
+import { bearing, distanceM } from '../geo.js';
 import { statusFromSpeed } from '../motion.js';
 import { dayKey } from '../time.js';
 
@@ -41,7 +42,7 @@ function along(route, seconds) {
   for (const l of legs) {
     if (t <= l.secs) {
       const k = t / l.secs;
-      return { lat: l.a.lat + (l.b.lat - l.a.lat) * k, lng: l.a.lng + (l.b.lng - l.a.lng) * k, kmh: l.kmh };
+      return { lat: l.a.lat + (l.b.lat - l.a.lat) * k, lng: l.a.lng + (l.b.lng - l.a.lng) * k, kmh: l.kmh, heading: l.kmh ? bearing(l.a, l.b) : null };
     }
     t -= l.secs;
   }
@@ -85,7 +86,7 @@ const SCENES = [
 ];
 
 /** 체험용 그림 사진 */
-function sampleArt([top, bottom, emoji], size) {
+function sampleArt([top, bottom, emoji], size, img) {
   const c = document.createElement('canvas');
   c.width = size;
   c.height = size;
@@ -103,7 +104,8 @@ function sampleArt([top, bottom, emoji], size) {
   g.font = `${size * 0.42}px serif`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText(emoji, size / 2, size * 0.52);
+  if (img) g.drawImage(img, size * 0.24, size * 0.22, size * 0.52, size * 0.52);
+  else g.fillText(emoji, size / 2, size * 0.52);
   return c.toDataURL('image/jpeg', 0.85);
 }
 
@@ -159,7 +161,7 @@ export function createDemoStore() {
       pushEvent(g, { type, uid: m.id, nickname: m.nickname, placeId: place.id, placeName: place.name, notify: place.notify, at: now });
     }
     g.locations[m.id] = {
-      lat: p.lat, lng: p.lng, accuracy: 10, speedKmh: p.kmh, status: statusFromSpeed(p.kmh),
+      lat: p.lat, lng: p.lng, accuracy: 10, speedKmh: p.kmh, status: statusFromSpeed(p.kmh), heading: p.heading ?? null,
       battery: m.battery, charging: Boolean(m.charging), place: currentStay(state, g.places),
       updatedAt: m.stale ? began - 14 * MIN : now,
     };
@@ -225,6 +227,19 @@ export function createDemoStore() {
       past(g.cast[0], 'arrive', 'stop', 26);
       past(g.cast[0], 'msg', null, 2, { text: '버스 탔어' });
     }
+    // 3D 그림을 받으면 체험용 사진을 다시 그린다
+    scene.memories.forEach((x, i) => {
+      if (!x.art) return;
+      const img = new Image();
+      img.onload = () => {
+        const thumb = sampleArt(x.art, 112, img);
+        const old = g.memories.find((m) => m.id === `mem${i}`)?.thumb;
+        g.memories = g.memories.map((m) => (m.id === `mem${i}` ? { ...m, thumb, photo: sampleArt(x.art, 640, img) } : m));
+        g.places = g.places.map((p) => (old && p.cover === old ? { ...p, cover: thumb } : p));
+        bump();
+      };
+      img.src = emojiSrc(x.art[2]);
+    });
     groups.set(id, g);
     return g;
   }
@@ -238,7 +253,7 @@ export function createDemoStore() {
       bump();
     }, ms);
   }
-  const REPLIES = { '전화 줘': '바로 할게', '버스 탔어': '조심히 와', '곧 도착': '기다릴게', '도착했어': '확인했어' };
+  const REPLIES = { '❤️': '❤️', '👍': '👍', '😂': '😂', '🍊': '귤 사 갈까', '전화 줘': '바로 할게', '버스 탔어': '조심히 와', '곧 도착': '기다릴게', '도착했어': '확인했어' };
 
   function enter(g, profile) {
     g.members = new Map([[uid, { id: uid, ...profile, sharing: true, joinedAt: Date.now() }], ...g.members]);

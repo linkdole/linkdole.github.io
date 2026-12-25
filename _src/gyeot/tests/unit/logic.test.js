@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { currentStay, evaluateGeofences } from '../../src/services/geofence.js';
 import { eventText, shouldToast } from '../../src/services/eventText.js';
-import { cellOf, cellRing, cellsBetween } from '../../src/services/hexGrid.js';
+import { cellOf, cellRing, cellsBetween, outline } from '../../src/services/hexGrid.js';
 import { stayLabel } from '../../src/services/time.js';
 import { distanceM, splitByGap } from '../../src/services/geo.js';
 import { cleanCode, makeInviteCode } from '../../src/services/inviteCode.js';
@@ -102,10 +102,22 @@ it('육각형 칸: 자기 칸 안에 있고, 이동 구간이 빈틈없이 이�
     const p = { lat: 33.2 + Math.random() * 4.5, lng: 126.2 + Math.random() * 3 };
     const ring = cellRing(cellOf(p));
     const c = { lat: ring.reduce((n, r) => n + r[0], 0) / 6, lng: ring.reduce((n, r) => n + r[1], 0) / 6 };
-    expect(distanceM(p, c)).toBeLessThan(270);
+    expect(distanceM(p, c)).toBeLessThan(140);
     expect(cellOf(c)).toBe(cellOf(p));
   }
   const path = cellsBetween(north(0), north(2000));
   expect(path.length).toBeGreaterThanOrEqual(5);
   expect(cellsBetween(north(0), north(50_000))).toHaveLength(1);
+});
+
+it('칸 테두리: 한 칸은 6변, 붙은 두 칸은 10변, 안쪽 선은 없다', () => {
+  expect(outline(['0,0'])).toHaveLength(6);
+  for (const n of ['101,200', '100,201', '99,201', '99,200', '100,199', '101,199']) {
+    const edges = outline(['100,200', n]);
+    expect(edges).toHaveLength(10);
+    // 이어진 고리면 모든 꼭짓점이 정확히 두 번씩 나온다
+    const count = {};
+    edges.flat().forEach(([a, b]) => { const k = `${a.toFixed(6)},${b.toFixed(6)}`; count[k] = (count[k] || 0) + 1; });
+    expect(Object.values(count).every((c) => c === 2)).toBe(true);
+  }
 });
