@@ -1,8 +1,0 @@
-{
-  "appId": "kr.linkdole.gyeot",
-  "appName": "곁",
-  "webDir": "dist",
-  "backgroundColor": "#F4F1EA",
-  "ios": { "contentInset": "never", "scheme": "App" },
-  "plugins": { "SystemBars": { "style": "LIGHT" } }
-}

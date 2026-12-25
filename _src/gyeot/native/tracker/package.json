@@ -1,8 +1,0 @@
-{
-  "name": "gyeot-tracker",
-  "version": "1.0.0",
-  "private": true,
-  "description": "앱을 닫아도 가족에게 위치를 알리는 곁 전용 플러그인 (아이폰·안드로이드)",
-  "peerDependencies": { "@capacitor/core": ">=9.0.0" },
-  "capacitor": { "ios": { "src": "ios" }, "android": { "src": "android" } }
-}

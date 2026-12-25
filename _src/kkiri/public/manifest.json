@@ -1,0 +1,16 @@
+{
+  "id": "/kkiri/",
+  "name": "끼리",
+  "short_name": "Kkiri",
+  "description": "우리끼리 실시간 위치·추억 지도",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F1EA",
+  "theme_color": "#F4F1EA",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

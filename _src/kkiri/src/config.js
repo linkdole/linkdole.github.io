@@ -1,0 +1,55 @@
+export const APP_NAME = '끼리';
+export const APP_NAME_EN = 'Kkiri';
+export const APP_TAGLINE = '우리끼리 실시간 위치·추억 지도';
+export const APP_VERSION = 'v6.0';
+export const WEB_URL = 'https://linkdole.github.io/kkiri/'; // 앱에서 초대를 보낼 때 쓰는 주소
+
+// 브이월드(국토교통부) 무료 인증키. 넣으면 위성지도가 건물이 보일 만큼 선명해진다. 브라우저에 드러나도 되는 지도용 키다.
+export const VWORLD_KEY = import.meta.env?.VITE_VWORLD_KEY || '30C5A050-3672-40B6-866B-578F2A6C7811';
+
+// 이동 상태 기준 (km/h)
+export const STILL_BELOW_KMH = 1.5;
+export const VEHICLE_FROM_KMH = 15;
+
+// 위치 업로드 간격. 짧게 하면 더 실시간이지만 Firestore 무료 한도를 빨리 쓴다.
+export const UPLOAD = {
+  minIntervalMs: 10_000, // 움직일 때 최소 간격
+  minMoveM: 15, // 이만큼 움직이면 업로드
+  movingMaxMs: 60_000, // 움직이는 중이면 늦어도 이 간격마다
+  stillMaxMs: 180_000, // 멈춰 있어도 이 간격마다 생존 신호
+};
+
+export const STALE_MS = 10 * 60_000; // 이보다 오래되면 '연결 끊김'으로 표시
+export const REST_STALE_MS = 12 * 3600_000; // 앱(아이폰·안드로이드)은 멈춰 있으면 GPS 를 끄고 쉰다. 그동안은 끊긴 것이 아니다
+/** 위치가 끊긴 것으로 볼지 */
+export const isStale = (loc, now) => now - loc.updatedAt > (loc.rest ? REST_STALE_MS : STALE_MS);
+export const TRACK_KEEP_DAYS = 365; // 내 이동 경로 보관 기간
+export const BUBBLE_MS = 10 * 60_000; // 한마디를 지도 말풍선으로 보여 줄 시간
+export const SOS_HOLD_MS = 2000;
+export const QUICK_MESSAGES = ['버스 탔어', '곧 도착', '전화 줘', '도착했어'];
+export const REACTIONS = ['❤️', '👍', '😂', '🥹', '🍊', '🔥', '🍚', '🐶'];
+export const MEMORY_EMOJIS = ['🌅', '🌊', '🌸', '🍊', '🎂', '🍜', '☕', '🎒', '⚽', '🎵', '💛', '🎉'];
+
+export const RADIUS = { min: 50, max: 500, step: 10, initial: 100 };
+
+export const MEMBER_COLORS = ['#0E5A60', '#D9691F', '#5B4B9A', '#B23A5E', '#2F6DB5', '#4E7D2A', '#8A5A2B', '#3C4A4D'];
+export const MEMBER_EMOJIS = ['🧑', '👨', '👩', '👦', '👧', '👴', '👵', '👶', '🐶', '🐱', '🐰', '🐻', '🦊', '🐯', '🐧', '🐢', '🧔', '🐼', '🐹', '🐨', '🦁', '🐷', '🦄', '🐥'];
+export const PLACE_KINDS = [
+  { id: 'home', label: '집', emoji: '🏠' },
+  { id: 'school', label: '학교', emoji: '🏫' },
+  { id: 'academy', label: '학원', emoji: '📚' },
+  { id: 'work', label: '회사', emoji: '🏢' },
+  { id: 'stop', label: '버스정류장', emoji: '🚏' },
+  { id: 'food', label: '맛집', emoji: '🍜' },
+  { id: 'cafe', label: '카페', emoji: '☕' },
+  { id: 'sport', label: '운동', emoji: '⚽' },
+  { id: 'etc', label: '기타', emoji: '📍' },
+];
+export const placeEmoji = (kind) => (PLACE_KINDS.find((k) => k.id === kind) || PLACE_KINDS.at(-1)).emoji;
+
+export const DEFAULT_CENTER = [33.4996, 126.5312]; // 첫 위치를 받기 전 지도 중심
+
+export const LOW_BATTERY = 15; // 이 밑으로 떨어지고 충전 중이 아니면 가족에게 알린다
+export const TOGETHER_M = 50; // 이 안에 모이면 '같이 있음'
+export const EXPLORE_KM = 3; // 다녀온 동네 비율을 재는 집 둘레
+export const TRIP_MAX_MS = 4 * 3600_000; // '가는 중'은 이만큼 지나면 저절로 끝난다
