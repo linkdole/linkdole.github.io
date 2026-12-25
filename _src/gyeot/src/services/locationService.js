@@ -119,6 +119,20 @@ export const locationService = {
     stopWatch?.();
     stopWatch = null;
   },
+  /** 지금 위치를 한 번만. 공유가 꺼져 있어도 SOS 때 쓴다. 못 구하면 null */
+  async getCurrent(timeoutMs = 10_000) {
+    if (lastFix && Date.now() - lastFix.time < 15_000) return lastFix;
+    let stop = null;
+    let done = false;
+    const fix = await new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(null), timeoutMs);
+      const end = (v) => { clearTimeout(timer); resolve(v); };
+      provider.watch(end, () => end(null)).then((off) => { if (done) off(); else stop = off; }, () => end(null));
+    });
+    done = true;
+    stop?.();
+    return fix;
+  },
   getLast() {
     return lastFix;
   },

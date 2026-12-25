@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Copy, RefreshCw, Share2 } from 'lucide-react';
+import { Check, Copy, KeyRound, Plus, RefreshCw, Share2 } from 'lucide-react';
 import { useState } from 'react';
 import ProfileFields from '../components/ProfileFields.jsx';
 import { Avatar, Button, Card, Label, Sheet, TextField, Toggle } from '../components/ui.jsx';
@@ -25,7 +25,7 @@ function Rename({ name, onSave, onClose }) {
   );
 }
 
-export default function SettingsScreen({ store, uid, group, info, members, wake, setWake, onSwitch, onLeaving, toast }) {
+export default function SettingsScreen({ store, uid, group, groups, info, members, wake, setWake, onPick, onForm, onForgetVisited, onLeaving, toast }) {
   const [sheet, setSheet] = useState(null);
   const [perm, setPerm] = useState(() => notifyService.permission());
   const isOwner = info?.ownerUid === uid;
@@ -53,10 +53,10 @@ export default function SettingsScreen({ store, uid, group, info, members, wake,
 
   const confirmSheets = {
     renew: { title: '초대 코드 바꾸기', text: '지금 코드로는 더 이상 들어올 수 없게 됩니다. 이미 들어온 가족은 그대로입니다.', button: '새 코드 만들기', run: () => store.renewCode(group.id), done: '새 초대 코드를 만들었습니다' },
-    clear: { title: '내 이동이력 삭제', text: '이 그룹에 저장된 내 이동 경로와 도착·출발 기록을 모두 지웁니다. 되돌릴 수 없습니다.', button: '모두 삭제', run: () => store.clearMyHistory(uid, group.id), done: '이동이력을 삭제했습니다' },
+    clear: { title: '내 이동이력 삭제', text: '이 그룹에 저장된 내 이동 경로, 다녀온 동네, 알림 기록을 모두 지웁니다. 장소에 남긴 추억은 그대로입니다. 되돌릴 수 없습니다.', button: '모두 삭제', run: async () => { await store.clearMyHistory(uid, group.id); onForgetVisited(group.id); }, done: '이동이력을 삭제했습니다' },
     leave: {
       title: '그룹 나가기',
-      text: members.length > 1 ? '내 위치와 이동이력이 이 그룹에서 지워집니다. 다시 들어오려면 초대 코드가 필요합니다.' : '마지막 사람이라 그룹의 장소와 기록이 모두 삭제됩니다. 되돌릴 수 없습니다.',
+      text: members.length > 1 ? '내 위치와 이동이력이 이 그룹에서 지워집니다. 장소에 남긴 사진과 메모는 가족 앨범에 남으니, 지우려면 나가기 전에 삭제하세요. 다시 들어오려면 초대 코드가 필요합니다.' : '마지막 사람이라 그룹의 장소, 추억, 기록이 모두 삭제됩니다. 되돌릴 수 없습니다.',
       button: '나가기',
       run: async () => {
         onLeaving(true);
@@ -87,9 +87,32 @@ export default function SettingsScreen({ store, uid, group, info, members, wake,
           </div>
         </section>
 
-        <button type="button" onClick={onSwitch} className="flex min-h-14 w-full items-center gap-3 rounded-card bg-card px-4 font-bold">
-          <ArrowLeftRight size={20} /> 그룹 전환 <span className="ml-auto max-w-40 truncate text-sm font-semibold text-muted">{group.name}</span>
-        </button>
+        <Card className="!pb-3">
+          <h2 className="text-sm font-bold">그룹 전환</h2>
+          {groups.map((g) => (
+            <button key={g.id} type="button" onClick={() => onPick(g.id)} aria-current={g.id === group.id} className="flex w-full items-center gap-3 border-b border-line py-2.5 text-left last:border-0">
+              <Avatar member={g} size={36} />
+              <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{g.name}</span><Label>{g.nickname}, {g.sharing ? '위치 공유 중' : '위치 공유 꺼짐'}</Label></span>
+              {g.id === group.id && <Check size={22} className="text-brand" aria-label="지금 보는 그룹" />}
+            </button>
+          ))}
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <Button tone="soft" className="!px-2" onClick={() => onForm('create')}><Plus size={17} /> 새 그룹 추가</Button>
+            <Button tone="soft" className="!px-2" onClick={() => onForm('join')}><KeyRound size={16} /> 코드로 입장</Button>
+          </div>
+        </Card>
+
+        {store.demo && (
+          <Card>
+            <h2 className="text-sm font-bold">체험해 보기</h2>
+            <p className="mt-0.5 mb-2 text-[13px] text-muted">가족이 보낸 것처럼 알림을 받아 봅니다</p>
+            <div className="grid grid-cols-3 gap-2">
+              <Button tone="soft" className="!px-1 text-sm" onClick={() => store.demo.arrive(group.id)}>도착·출발</Button>
+              <Button tone="soft" className="!px-1 text-sm" onClick={() => store.demo.message(group.id)}>한마디</Button>
+              <Button tone="soft" className="!px-1 text-sm" onClick={() => store.demo.sos(group.id)}>SOS 받기</Button>
+            </div>
+          </Card>
+        )}
 
         <Card className="!py-1">
           <button type="button" onClick={() => setSheet('profile')} className="flex w-full items-center gap-3 border-b border-line py-3 text-left">
@@ -103,7 +126,7 @@ export default function SettingsScreen({ store, uid, group, info, members, wake,
           )}
           <div className="border-t border-line">
             <Toggle
-              label="도착·출발 폰 알림"
+              label="폰 알림"
               hint={perm === 'denied' ? '폰 설정에서 이 앱의 알림을 허용해 주세요' : perm === 'unsupported' ? '아이폰은 홈 화면에 추가한 뒤 켤 수 있습니다' : perm === 'granted' ? '앱이 열려 있는 동안 알려 줍니다' : '켜면 알림 허용 창이 뜹니다'}
               checked={perm === 'granted'}
               disabled={perm !== 'default'}

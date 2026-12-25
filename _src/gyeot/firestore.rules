@@ -71,8 +71,31 @@ service cloud.firestore {
 
       match /events/{e} {
         allow read: if isMember(g);
-        allow create: if isMember(g) && isMe(request.resource.data.uid);
+        allow create: if isMember(g) && isMe(request.resource.data.uid)
+          && request.resource.data.type in ['arrive', 'leave', 'msg', 'sos', 'sosEnd']
+          && request.resource.data.get('text', '').size() <= 40;
         allow delete: if (isMember(g) && isMe(resource.data.uid)) || isOwner(g);
+      }
+
+      // 장소 추억: 읽기는 그룹원, 지우기는 올린 사람과 방장
+      match /memories/{m} {
+        allow read: if isMember(g);
+        allow create: if isMember(g) && isMe(request.resource.data.uid)
+          && request.resource.data.memo.size() <= 100
+          && (request.resource.data.photo == null || request.resource.data.photo.size() < 500000);
+        allow delete: if (isMember(g) && isMe(resource.data.uid)) || isOwner(g);
+      }
+
+      // 다녀온 동네, 진행 중인 SOS: 본인 것만 쓸 수 있다
+      match /visited/{u} {
+        allow read: if isMember(g);
+        allow create, update: if isMe(u) && isMember(g);
+        allow delete: if (isMe(u) && isMember(g)) || isOwner(g);
+      }
+      match /sos/{u} {
+        allow read: if isMember(g);
+        allow create, update: if isMe(u) && isMember(g);
+        allow delete: if (isMe(u) && isMember(g)) || isOwner(g);
       }
 
       match /tracks/{t} {

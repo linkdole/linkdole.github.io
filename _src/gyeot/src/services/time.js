@@ -37,6 +37,15 @@ export function ago(ms, now) {
   if (s < 86400) return `${Math.floor(s / 3600)}시간 전`;
   return `${Math.floor(s / 86400)}일 전`;
 }
+/** 체류 시간: 방금 / 45분째 / 2시간 15분째 / 1일 3시간째 */
+export function stayLabel(ms) {
+  const min = Math.floor(ms / 60_000);
+  if (min < 1) return '방금';
+  if (min < 60) return `${min}분째`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return min % 60 ? `${h}시간 ${min % 60}분째` : `${h}시간째`;
+  return h % 24 ? `${Math.floor(h / 24)}일 ${h % 24}시간째` : `${Math.floor(h / 24)}일째`;
+}
 export function distanceLabel(m) {
   return m < 1000 ? `${Math.round(m / 10) * 10}m` : `${(m / 1000).toFixed(1)}km`;
 }

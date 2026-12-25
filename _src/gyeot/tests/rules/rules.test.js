@@ -38,14 +38,14 @@ it('맞는 코드로만 입장하고, 입장한 뒤에만 읽을 수 있다', as
 });
 it('다른 그룹 자료는 읽지도 쓰지도 못한다', async () => {
   const d = db('other');
-  for (const c of ['members', 'locations', 'places', 'events', 'tracks']) await assertFails(getDocs(collection(d, 'groups/home', c)));
+  for (const c of ['members', 'locations', 'places', 'events', 'tracks', 'memories', 'visited', 'sos']) await assertFails(getDocs(collection(d, 'groups/home', c)));
   await assertFails(setDoc(doc(d, 'groups/home/locations/other'), { lat: 1, lng: 1 }));
 });
 it('남의 위치나 기록은 대신 쓸 수 없다', async () => {
   const mom = db('mom');
   await setDoc(doc(mom, 'groups/home/members/mom'), member('ABC234'));
   await assertFails(setDoc(doc(mom, 'groups/home/locations/dad'), { lat: 1, lng: 1 }));
-  await assertFails(setDoc(doc(mom, 'groups/home/events/e'), { uid: 'dad' }));
+  await assertFails(setDoc(doc(mom, 'groups/home/events/e'), { uid: 'dad', type: 'arrive' }));
   await assertSucceeds(setDoc(doc(mom, 'groups/home/tracks/t'), { uid: 'mom', points: [] }, { merge: true }));
   await assertFails(updateDoc(doc(mom, 'groups/home'), { name: 'x' }));
 });

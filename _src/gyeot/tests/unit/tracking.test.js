@@ -6,11 +6,12 @@ const home = { id: 'h', lat: 33.4996, lng: 126.5312, radius: 100, name: '집', n
 const at = (m, speed = 1) => ({ lat: home.lat + m / 111195, lng: home.lng, accuracy: 8, speed, time: Date.now() });
 
 function fakeStore() {
-  const log = { loc: [], track: [], events: [] };
+  const log = { loc: [], track: [], events: [], cells: [] };
   return {
     log,
     writeLocation: async (g, u, d) => log.loc.push([g, d]),
     appendTrack: async (g) => log.track.push(g),
+    addVisited: async (g, u, c) => log.cells.push([g, ...c]),
     addEvent: async (g, e) => log.events.push([g, e.type, e.placeName]),
     subscribePlaces: (g, cb) => { cb(g === 'A' ? [home] : []); return () => {}; },
   };
@@ -91,4 +92,47 @@ it('웹 provider 는 watchPosition 값을 공통 모양으로 바꾼다', async 
   expect(err.mock.calls[0][0].code).toBe('denied');
   expect(clearWatch).toHaveBeenCalledWith(7);
   expect(capacitorProvider.background).toBe(true);
+});
+
+it('머문 장소와 시작 시각을 함께 저장하고, 나가면 비운다', async () => {
+  const store = fakeStore();
+  const t = createTracker({ store, uid: 'me', onSelf() {}, onError() {} });
+  t.setGroups([{ id: 'A', sharing: true, nickname: '나' }]);
+  await flush();
+  emit(at(400));
+  await vi.advanceTimersByTimeAsync(11_000);
+  const arrived = Date.now();
+  emit(at(20));
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(store.log.loc.at(-1)[1].place).toEqual({ id: 'h', since: arrived });
+  emit(at(300)); emit(at(320));
+  await flush();
+  expect(store.log.loc.at(-1)[1].place).toBeNull();
+  t.destroy();
+});
+
+it('다녀온 칸은 처음 한 번만 저장하고, 이력을 지우면 다시 칠한다', async () => {
+  const store = fakeStore();
+  const t = createTracker({ store, uid: 'me', onSelf() {}, onError() {} });
+  t.setGroups([{ id: 'A', sharing: true }]);
+  await flush();
+  const walk = async () => { for (const m of [0, 600, 1200, 600, 0]) { emit(at(m, 10)); await vi.advanceTimersByTimeAsync(11_000); } };
+  await walk();
+  const cells = store.log.cells.flatMap(([, ...c]) => c);
+  expect(cells.length).toBeGreaterThan(2);
+  expect(new Set(cells).size).toBe(cells.length);
+  t.forgetVisited('A');
+  await walk();
+  expect(store.log.cells.flatMap(([, ...c]) => c).length).toBeGreaterThan(cells.length);
+  t.destroy();
+});
+
+it('SOS 용 현재 위치: 공유가 꺼져 있어도 한 번 구하고 감시를 끈다', async () => {
+  let off = 0;
+  locationService.setProvider({ watch: async (on) => { setTimeout(() => on({ lat: 1, lng: 2, time: Date.now() }), 500); return () => { off++; }; } });
+  vi.setSystemTime(Date.now() + 3600_000);
+  const p = locationService.getCurrent();
+  await vi.advanceTimersByTimeAsync(600);
+  expect((await p).lng).toBe(2);
+  expect(off).toBe(1);
 });

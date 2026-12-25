@@ -24,9 +24,6 @@ it('경로는 1시간 문서 1개에 쌓이고 그룹끼리 섞이지 않는다'
 
   const mine = await until((cb, e) => store.subscribeDayTrack('A', 'me', '20260105', cb, e), (v) => v.length === 3);
   expect(mine.map((x) => x.t)).toEqual([p(0).t, p(1).t, p(3).t]);
-  const all = await until((cb, e) => store.subscribeRecentTracks('A', p(1).t, cb, e), (v) => v.me && v.mom);
-  expect(all.me).toHaveLength(2);
-  expect(all.mom).toHaveLength(1);
   const docs = await getDocsFromCache(collection(db, 'groups', 'A', 'tracks'));
   expect(docs.docs.map((d) => d.id).sort()).toEqual(['me_20260105_09', 'me_20260105_10', 'mom_20260105_10']);
   const other = await until((cb, e) => store.subscribeDayTrack('B', 'me', '20260105', cb, e), (v) => v.length);
@@ -53,4 +50,31 @@ it('위치는 한 사람당 문서 1개로 덮어쓴다', async () => {
   store.writeLocation('A', 'me', { lat: 2, lng: 2, updatedAt: 2 });
   const loc = await until((cb, e) => store.subscribeLocations('A', cb, e), (v) => v.me?.lat === 2);
   expect(Object.keys(loc)).toEqual(['me']);
+});
+
+it('다녀온 칸은 합쳐지고, 추억은 최신순·장소별로 읽으며 대표 사진이 바뀐다', async () => {
+  store.addVisited('A', 'me', ['1,1', '1,2']);
+  store.addVisited('A', 'me', ['1,2', '1,3']);
+  const v = await until((cb, e) => store.subscribeVisited('A', cb, e), (x) => x.me?.length === 3);
+  expect(v.me).toEqual(['1,1', '1,2', '1,3']);
+  store.savePlace('C', { name: '집', kind: 'home', lat: 33.5, lng: 126.5, radius: 100, notify: true });
+  const [home] = await until((cb, e) => store.subscribePlaces('C', cb, e), (x) => x.length === 1);
+  const mem = (at, placeId, thumb) => ({ placeId, placeName: '집', uid: 'me', nickname: '나', photo: null, thumb, emoji: null, memo: `${at}`, at });
+  store.addMemory('C', mem(1, home.id, 't1'));
+  store.addMemory('C', mem(3, home.id, null));
+  store.addMemory('C', mem(2, home.id, null));
+  const album = await until((cb, e) => store.subscribeAlbum('C', 2, cb, e), (x) => x.length === 2 && x[0].at === 3);
+  expect(album.map((m) => m.at)).toEqual([3, 2]);
+  const own = await until((cb, e) => store.subscribePlaceMemories('C', home.id, cb, e), (x) => x.length === 3);
+  expect(own.map((m) => m.at)).toEqual([3, 2, 1]);
+  await until((cb, e) => store.subscribePlaces('C', cb, e), (x) => x[0].cover === 't1');
+});
+
+it('SOS 는 보내고, 위치를 덧붙이고, 해제할 수 있다', async () => {
+  store.sendSos('C', 'me', { at: 1, nickname: '나', lat: null, lng: null });
+  store.updateSos('C', 'me', { lat: 5, lng: 6 });
+  const [sos] = await until((cb, e) => store.subscribeSos('C', cb, e), (x) => x[0]?.lat === 5);
+  expect(sos).toMatchObject({ id: 'me', at: 1, lng: 6 });
+  store.clearSos('C', 'me');
+  await until((cb, e) => store.subscribeSos('C', cb, e), (x) => x.length === 0);
 });

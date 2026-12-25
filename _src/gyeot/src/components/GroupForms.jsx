@@ -75,6 +75,7 @@ export function JoinGroupForm({ store, uid, initialCode = '', onDone }) {
             className="h-16 w-full rounded-card bg-paper text-center font-number text-3xl tracking-[0.3em]"
           />
         </label>
+        {store.isDemo && !code && <button type="button" onClick={() => setCode('JEJU22')} className="mt-1.5 min-h-11 text-sm font-bold text-brand underline">체험용 코드 넣기 (JEJU22, 외갓집)</button>}
         <p aria-live="polite" className="mt-1.5 min-h-5 text-sm font-semibold">
           {found?.name && <span>‘{found.name}’ 그룹입니다</span>}
           {found?.missing && <span className="text-danger">이 코드로 된 그룹이 없습니다</span>}

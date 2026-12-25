@@ -1,7 +1,8 @@
 import { UPLOAD } from '../config.js';
 import { getBattery } from './batteryService.js';
 import { distanceM } from './geo.js';
-import { evaluateGeofences } from './geofence.js';
+import { currentStay, evaluateGeofences } from './geofence.js';
+import { cellsBetween } from './hexGrid.js';
 import { locationService } from './locationService.js';
 import { createMotion } from './motion.js';
 
@@ -27,10 +28,11 @@ const save = (k, v) => {
  */
 export function createTracker({ store, uid, onSelf, onError }) {
   const motion = createMotion();
-  const rooms = new Map(); // groupId -> { group, places, fences, unsub }
+  const rooms = new Map(); // groupId -> { group, places, fences, stay, cells, unsub }
   let running = false;
   let current = null; // 최근 계산 결과
   let sent = null; // 마지막 업로드
+  let lastPoint = null; // 마지막으로 경로에 남긴 점
   let lastFixAt = 0;
   let timer = null;
 
@@ -47,7 +49,7 @@ export function createTracker({ store, uid, onSelf, onError }) {
       ...battery,
       updatedAt: now,
     };
-    for (const gid of rooms.keys()) store.writeLocation(gid, uid, doc).catch(() => {});
+    for (const [gid, room] of rooms) store.writeLocation(gid, uid, { ...doc, place: room.stay }).catch(() => {});
   }
 
   function maybeUpload(force = false) {
@@ -70,15 +72,29 @@ export function createTracker({ store, uid, onSelf, onError }) {
 
   function addTrackPoint(now) {
     const point = { t: now, lat: current.lat, lng: current.lng, v: current.speedKmh, s: current.status };
-    for (const gid of rooms.keys()) store.appendTrack(gid, uid, point).catch(() => {});
+    const passed = cellsBetween(lastPoint && now - lastPoint.t < 5 * 60_000 ? lastPoint : null, point);
+    lastPoint = point;
+    for (const [gid, room] of rooms) {
+      store.appendTrack(gid, uid, point).catch(() => {});
+      const fresh = passed.filter((c) => !room.cells.has(c));
+      if (fresh.length) {
+        fresh.forEach((c) => room.cells.add(c));
+        store.addVisited(gid, uid, fresh).catch(() => {});
+      }
+    }
   }
 
+  /** 머무는 장소가 바뀐 그룹이 있으면 true */
   function checkPlaces() {
+    let changed = false;
     for (const [gid, room] of rooms) {
       if (!room.places || !current) continue;
       const { state, events } = evaluateGeofences(room.fences, room.places, current);
       room.fences = state;
       save(fenceKey(uid, gid), state);
+      const stay = currentStay(state, room.places);
+      if (stay?.id !== room.stay?.id) changed = true;
+      room.stay = stay;
       for (const { type, place } of events) {
         store
           .addEvent(gid, {
@@ -93,6 +109,7 @@ export function createTracker({ store, uid, onSelf, onError }) {
           .catch(() => {});
       }
     }
+    return changed;
   }
 
   function onFix(fix) {
@@ -103,8 +120,7 @@ export function createTracker({ store, uid, onSelf, onError }) {
     lastFixAt = Date.now();
     current = { lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy, ...m };
     onSelf(current);
-    checkPlaces();
-    maybeUpload();
+    maybeUpload(checkPlaces());
   }
 
   function tick() {
@@ -145,16 +161,21 @@ export function createTracker({ store, uid, onSelf, onError }) {
           existing.group = group;
           continue;
         }
-        const room = { group, places: null, fences: load(fenceKey(uid, gid)), unsub: () => {} };
+        const room = { group, places: null, fences: load(fenceKey(uid, gid)), stay: null, cells: new Set(), unsub: () => {} };
         rooms.set(gid, room);
         room.unsub = store.subscribePlaces(gid, (places) => {
           room.places = places;
-          checkPlaces();
+          if (checkPlaces()) maybeUpload(true);
         }, () => {});
         added = true;
       }
       sync();
       if (added) maybeUpload(true);
+    },
+    /** 이력을 지운 뒤 다녀온 칸을 다시 칠할 수 있게 */
+    forgetVisited(gid) {
+      rooms.get(gid)?.cells.clear();
+      lastPoint = null;
     },
     retry() {
       if (running) locationService.start(onFix, onError);

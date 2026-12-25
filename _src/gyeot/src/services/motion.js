@@ -4,7 +4,7 @@ import { distanceM } from './geo.js';
 export const STATUS = {
   still: { label: '정지' },
   walk: { label: '걷기' },
-  vehicle: { label: '차량·버스' },
+  vehicle: { label: '버스·차량 이동 중' },
 };
 
 export function statusFromSpeed(kmh) {

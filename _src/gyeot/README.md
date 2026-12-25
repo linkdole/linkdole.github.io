@@ -1,7 +1,15 @@
-# 곁 - 가족 위치 공유 (v2)
+# 곁 - 가족 위치 공유 (v3)
 
 React + Vite + Tailwind CSS + Firebase Firestore + Leaflet(OpenStreetMap).
 Firebase 키를 넣기 전에는 **체험 모드**(가상 가족, 새로고침하면 초기화)로 열립니다.
+
+## v3에서 추가된 것
+
+- 멤버를 누르면 오늘 발자취가 선으로 표시, 다녀온 동네(육각형 칸) 색칠
+- 장소별 체류 시간, 장소마다 사진·이모지·메모를 남기는 추억 앨범
+- 도착·출발 토스트와 알림 기록, 2초 길게 누르는 SOS
+- 빠른 한마디 4종 (문구는 `src/config.js` 의 `QUICK_MESSAGES`)
+- 체험 모드: 설정의 `체험해 보기` 로 알림을 받아 볼 수 있고, 초대 코드 `JEJU22` 로 두 번째 가족에 들어갈 수 있음
 
 ## 1. 바로 실행
 
@@ -39,7 +47,10 @@ src/
     locationService.js        위치 추적 (웹 / Capacitor 교체 지점)
     tracker.js                위치 → 상태 → 도착·출발 → 그룹별 저장
     motion.js                 속도(km/h)와 정지·걷기·차량 판정
-    geofence.js               장소 도착·출발 판정
+    geofence.js               장소 도착·출발, 체류 판정
+    hexGrid.js                다녀온 동네 칸 계산
+    imageService.js           사진 줄이기
+    eventText.js              알림 문구
     batteryService.js         배터리
     notifyService.js          폰 알림
     placeSearch.js            장소 검색 (Nominatim)
@@ -56,7 +67,10 @@ groups/{groupId}                   이름, 방장, 초대 코드
   /members/{uid}                   닉네임, 색, 이모지, 공유 여부
   /locations/{uid}                 현재 위치, 속도, 상태, 배터리
   /places/{placeId}                장소 (개수 제한 없음)
-  /events/{eventId}                도착·출발 기록
+  /events/{eventId}                도착·출발·한마디·SOS 기록
+  /memories/{id}                   장소 추억 (줄인 사진 또는 이모지 + 메모)
+  /visited/{uid}                   다녀온 동네 칸
+  /sos/{uid}                       진행 중인 SOS (해제하면 삭제)
   /tracks/{uid_날짜_시}             이동 경로 (1시간에 문서 1개)
 inviteCodes/{code}                 코드 → groupId (위치 정보 없음)
 users/{uid}/groups/{groupId}       그룹 전환 메뉴용 내 목록 (위치 정보 없음)
@@ -87,6 +101,8 @@ npx cap open android
 
 - 화면이 꺼지거나 다른 앱으로 넘어가면 위치가 멈춥니다. 설정의 `화면 켜 두기` 로 임시 대응합니다.
 - 도착·출발도 그 사람의 앱이 켜져 있을 때만 판정됩니다.
+- **SOS 도 같은 한계가 있습니다.** 앱을 열어 둔 가족에게만 바로 뜨고, 112·119 에 신고되지 않습니다. 화면에도 이 안내와 전화 버튼이 나옵니다.
+- 사진은 Firebase Storage(유료 요금제 등록 필요) 대신 약 200KB 로 줄여 Firestore 에 넣습니다. 무료 저장 용량 1GB 안에서 대략 수천 장입니다.
 - 다른 가족의 폰 알림은 앱이 열려 있을 때만 뜹니다. 닫아도 받으려면 FCM 푸시와 서버 함수(Firebase 유료 요금제 등록 필요)를 붙여야 합니다.
 - 아이폰 사파리는 배터리 잔량을 주지 않습니다. 네이티브에서는 `@capacitor/device` 로 표시할 수 있습니다.
 - 익명 로그인이라 브라우저 자료를 지우거나 폰을 바꾸면 새 사람으로 들어옵니다. 방장이 예전 이름을 내보내면 됩니다.

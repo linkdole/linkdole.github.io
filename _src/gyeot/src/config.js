@@ -1,5 +1,5 @@
 export const APP_NAME = '곁';
-export const APP_VERSION = 'v2';
+export const APP_VERSION = 'v3';
 
 // 이동 상태 기준 (km/h)
 export const STILL_BELOW_KMH = 1.5;
@@ -15,7 +15,10 @@ export const UPLOAD = {
 
 export const STALE_MS = 10 * 60_000; // 이보다 오래되면 '연결 끊김'으로 표시
 export const TRACK_KEEP_DAYS = 30; // 내 이동 경로 보관 기간
-export const RECENT_PATH_HOURS = 3; // 지도의 최근 경로 버튼이 보여 줄 시간
+export const BUBBLE_MS = 10 * 60_000; // 한마디를 지도 말풍선으로 보여 줄 시간
+export const SOS_HOLD_MS = 2000;
+export const QUICK_MESSAGES = ['버스 탔어', '곧 도착', '전화 줘', '도착했어'];
+export const MEMORY_EMOJIS = ['🌅', '🌊', '🌸', '🍊', '🎂', '🍜', '☕', '🎒', '⚽', '🎵', '💛', '🎉'];
 
 export const RADIUS = { min: 50, max: 500, step: 10, initial: 100 };
 
@@ -26,7 +29,7 @@ export const PLACE_KINDS = [
   { id: 'school', label: '학교', emoji: '🏫' },
   { id: 'academy', label: '학원', emoji: '📚' },
   { id: 'work', label: '회사', emoji: '🏢' },
-  { id: 'stop', label: '정류장', emoji: '🚏' },
+  { id: 'stop', label: '버스정류장', emoji: '🚏' },
   { id: 'etc', label: '기타', emoji: '📍' },
 ];
 export const placeEmoji = (kind) => (PLACE_KINDS.find((k) => k.id === kind) || PLACE_KINDS[5]).emoji;

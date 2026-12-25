@@ -28,7 +28,10 @@ import { makeInviteCode } from '../inviteCode.js';
   groups/{groupId}/members/{uid}      닉네임, 색, 이모지, 공유 여부
   groups/{groupId}/locations/{uid}    현재 위치
   groups/{groupId}/places/{id}        등록 장소 (개수 제한 없음)
-  groups/{groupId}/events/{id}        도착·출발 기록
+  groups/{groupId}/events/{id}        도착·출발·한마디·SOS 기록
+  groups/{groupId}/memories/{id}      장소 추억 (사진 또는 이모지 + 메모)
+  groups/{groupId}/visited/{uid}      다녀온 동네 칸
+  groups/{groupId}/sos/{uid}          진행 중인 SOS (해제하면 삭제)
   groups/{groupId}/tracks/{uid_날짜_시}  이동 경로 (1시간에 문서 1개 → 읽기 횟수 절약)
 */
 export function createFirestoreStore() {
@@ -104,11 +107,11 @@ export function createFirestoreStore() {
     async leaveGroup(uid, gid) {
       const [group, members] = await Promise.all([getDoc(groupRef(gid)), getDocs(sub(gid, 'members'))]);
       const others = members.docs.filter((d) => d.id !== uid).sort((a, b) => a.data().joinedAt - b.data().joinedAt);
-      await deleteDoc(sub(gid, 'locations', uid));
+      for (const name of ['locations', 'visited', 'sos']) await deleteDoc(sub(gid, name, uid));
       await removeAll(tracksOf(gid, uid));
       if (!others.length) {
         // 마지막 사람이면 방 자료를 모두 지운다
-        for (const name of ['locations', 'places', 'events', 'tracks']) await removeAll(query(sub(gid, name)));
+        for (const name of ['locations', 'places', 'events', 'tracks', 'memories', 'visited', 'sos']) await removeAll(query(sub(gid, name)));
         const batch = writeBatch(db);
         batch.delete(doc(db, 'inviteCodes', group.data().inviteCode));
         batch.delete(groupRef(gid));
@@ -127,7 +130,7 @@ export function createFirestoreStore() {
     async removeMember(gid, uid) {
       await deleteDoc(sub(gid, 'members', uid)); // 먼저 권한부터 끊는다
       await this.renewCode(gid); // 예전 코드로 다시 들어오지 못하게
-      await deleteDoc(sub(gid, 'locations', uid));
+      for (const name of ['locations', 'visited', 'sos']) await deleteDoc(sub(gid, name, uid));
       await removeAll(tracksOf(gid, uid));
     },
 
@@ -183,7 +186,39 @@ export function createFirestoreStore() {
     deletePlace: (gid, id) => deleteDoc(sub(gid, 'places', id)),
 
     writeLocation: (gid, uid, data) => setDoc(sub(gid, 'locations', uid), data),
-    addEvent: (gid, ev) => setDoc(sub(gid, 'events', `${ev.uid}_${ev.placeId}_${ev.at}`), ev),
+    addEvent: (gid, ev) => setDoc(sub(gid, 'events', `${ev.uid}_${ev.placeId || ev.type}_${ev.at}`), ev),
+
+    addVisited: (gid, uid, cells) => setDoc(sub(gid, 'visited', uid), { cells: arrayUnion(...cells) }, { merge: true }),
+    /** { uid: [칸...] } */
+    subscribeVisited: (gid, cb, onError) =>
+      onSnapshot(sub(gid, 'visited'), (s) => cb(Object.fromEntries(s.docs.map((d) => [d.id, d.data().cells]))), onError),
+
+    sendSos: (gid, uid, data) => setDoc(sub(gid, 'sos', uid), data),
+    updateSos: (gid, uid, patch) => updateDoc(sub(gid, 'sos', uid), patch),
+    clearSos: (gid, uid) => deleteDoc(sub(gid, 'sos', uid)),
+    subscribeSos: (gid, cb, onError) => onSnapshot(sub(gid, 'sos'), (s) => cb(rows(s)), onError),
+
+    /** 최근 추억 앨범. count 를 늘려 가며 끝까지 볼 수 있다 */
+    subscribeAlbum: (gid, count, cb, onError) =>
+      onSnapshot(query(sub(gid, 'memories'), orderBy('at', 'desc'), limit(count)), (s) => cb(rows(s)), onError),
+    subscribePlaceMemories: (gid, placeId, cb, onError) =>
+      onSnapshot(query(sub(gid, 'memories'), where('placeId', '==', placeId)), (s) => cb(rows(s).sort((a, b) => b.at - a.at)), onError),
+    async addMemory(gid, memory) {
+      const batch = writeBatch(db);
+      batch.set(doc(sub(gid, 'memories')), memory);
+      if (memory.thumb) batch.update(sub(gid, 'places', memory.placeId), { cover: memory.thumb });
+      await batch.commit();
+    },
+    async deleteMemory(gid, memory) {
+      await deleteDoc(sub(gid, 'memories', memory.id));
+      if (!memory.thumb) return;
+      // 지운 사진이 대표 사진이었으면 남은 사진 중 최신으로 바꾼다
+      const place = await getDoc(sub(gid, 'places', memory.placeId));
+      if (!place.exists() || place.data().cover !== memory.thumb) return;
+      const left = rows(await getDocs(query(sub(gid, 'memories'), where('placeId', '==', memory.placeId))));
+      const [next] = left.filter((m) => m.thumb).sort((a, b) => b.at - a.at);
+      await updateDoc(place.ref, { cover: next?.thumb || null });
+    },
 
     appendTrack(gid, uid, point) {
       const day = dayKey(point.t);
@@ -195,21 +230,13 @@ export function createFirestoreStore() {
         { merge: true },
       );
     },
-    /** 모든 멤버의 최근 경로 → { uid: [점...] } */
-    subscribeRecentTracks(gid, from, cb, onError) {
-      return onSnapshot(query(sub(gid, 'tracks'), where('hour', '>=', hourStart(from))), (s) => {
-        const byUid = {};
-        s.docs.forEach((d) => (byUid[d.data().uid] ||= []).push(...d.data().points));
-        for (const k of Object.keys(byUid)) byUid[k] = byUid[k].filter((p) => p.t >= from).sort((a, b) => a.t - b.t);
-        cb(byUid);
-      }, onError);
-    },
     subscribeDayTrack(gid, uid, day, cb, onError) {
       return onSnapshot(query(sub(gid, 'tracks'), where('uid', '==', uid), where('day', '==', day)), (s) => {
         cb(s.docs.flatMap((d) => d.data().points).sort((a, b) => a.t - b.t));
       }, onError);
     },
     async clearMyHistory(uid, gid) {
+      await deleteDoc(sub(gid, 'visited', uid));
       await removeAll(tracksOf(gid, uid));
       await removeAll(query(sub(gid, 'events'), where('uid', '==', uid)));
     },
