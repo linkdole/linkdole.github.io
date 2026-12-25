@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>안부 콕</title>
+<meta name="claude:search" content="어르신과 가족이 커다란 초록 버튼 하나로 서로 안부를 주고받는 앱. 누르면 삐삐 소리가 나고 가족 화면에 누가 언제 눌렀는지 큰 글씨로 뜬다. 오늘 안부 확인 표시, 6자리 가족 방 코드, 도움 요청 버튼, 한국어와 일본어가 있다. 안부 확인 앱, 생존 확인 앱, げんき？.">
+<script>
+/* ============================================================
+   1. 여기만 채우면 됩니다 — 본인 Firebase 설정값
+   비워 두면 이 기기 안에서만 도는 체험(데모) 모드로 움직입니다.
+   넣는 방법은 이 파일 맨 아래 "3단계 안내"를 보세요.
+   ============================================================ */
+const FIREBASE_CONFIG = {
+  apiKey: '',
+  authDomain: '',
+  projectId: '',
+  appId: ''
+};
+
+const APP_VERSION  = 'v1';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
+const COOLDOWN_SEC = 10;        // 보낸 뒤 버튼이 쉬는 시간(초)
+const DEFAULT_DEADLINE = '20:00'; // 이 시간까지 부모님 소식이 없으면 강조 안내
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="버튼 하나로 주고받는 우리 가족 안부">
+<meta name="theme-color" content="#F6F2EB">
+<meta property="og:title" content="안부 콕">
+<meta property="og:description" content="버튼 하나로 주고받는 우리 가족 안부">
+<meta property="og:url" content="https://linkdole.github.io/anbukok/">
+<meta property="og:image" content="https://linkdole.github.io/anbukok/icons/icon-512.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" id="appleTitle" content="안부 콕">
+<link rel="manifest" id="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+<style>
+/* ---------- 글꼴·색 ---------- */
+@font-face{font-family:Switch;src:url(fonts/do-hyeon-ko.woff2) format('woff2');font-display:swap}
+@font-face{font-family:SwitchJa;src:url(fonts/zen-maru-ja.woff2) format('woff2');font-weight:900;font-display:swap}
+:root{
+  color-scheme:light;
+  --bg:#F6F2EB; --card:#FFFDF9; --line:#DDD3C3; --ink:#33291F; --soft:#6B5D4E;
+  --green:#8CC63F; --green-deep:#1E4212; --ok-bg:#DDEFC2;
+  --wait-bg:#EADFCF; --late:#FFB65C; --red:#C8321F;
+  --title:Switch,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  --body:'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+}
+:root:lang(ja){--title:SwitchJa,'Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif;--body:'Hiragino Sans','Noto Sans JP',Meiryo,sans-serif}
+:root:lang(ja) :is(h1,h2,.t){font-weight:900}
+
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 var(--body);word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+:root:lang(ja) body{word-break:auto-phrase;line-break:strict}
+h1,h2,p{margin:0}
+h1,h2,.t{font-family:var(--title);font-weight:400;line-height:1.25}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:4px solid #2F6FB3;outline-offset:3px}
+
+/* ---------- 메인 화면 ---------- */
+.main{max-width:520px;height:100vh;height:100dvh;min-height:540px;margin:0 auto;display:flex;flex-direction:column;
+  padding:calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+.top{display:flex;align-items:center;justify-content:space-between;height:48px;flex:none}
+.top h1{font-size:24px}
+.gear{width:48px;height:48px;margin-right:-10px;display:grid;place-items:center;color:var(--soft);border-radius:50%}
+
+.demo{flex:none;display:flex;gap:6px;align-items:center;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}
+.demo span{flex:none;font-size:14px;color:var(--soft);margin-right:2px}
+.demo button{flex:none;position:relative;min-height:44px;padding:0 13px;border-radius:12px;font-size:16px;background:var(--wait-bg)}
+.demo button[aria-pressed=true]{background:var(--ink);color:#fff}
+.demo i{position:absolute;right:4px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+
+.stage{position:relative;flex:none}
+.badge{border-radius:20px;padding:12px 18px;background:var(--wait-bg);text-align:center}
+.badge .t{font-size:clamp(22px,6.6vw,28px)}
+.badge p{text-wrap:balance}
+.badge p:not(.t){font-size:17px;color:var(--ink);margin-top:2px}
+.badge.ok{background:var(--ok-bg);color:var(--green-deep)}
+.badge.late{background:var(--late)}
+.off{font-size:15px;color:var(--red);text-align:center;margin-top:6px}
+
+/* 받은 안부 카드: 배지 자리를 덮고, 초록 스위치는 그대로 누를 수 있다 */
+.got{position:absolute;left:-6px;right:-6px;top:-4px;z-index:5;width:calc(100% + 12px);display:block;text-align:center;background:var(--card);border:4px solid var(--green);border-radius:26px;padding:16px 16px 14px;box-shadow:0 14px 34px rgba(80,58,30,.28);animation:pop .3s cubic-bezier(.2,1.5,.5,1)}
+.demo:not([hidden])+.stage .got{top:-54px} /* 체험 중에는 가족 전환 줄까지 덮는다 */
+.got .who{display:block;font-size:clamp(34px,11vw,48px);line-height:1.1}
+.got .who small{font-size:.55em;margin-left:.12em}
+.got .what{display:block;font-size:clamp(21px,6.2vw,26px);margin-top:4px}
+.got .when{display:block;font-size:17px;color:var(--soft);margin-top:4px}
+.got .ok{display:inline-block;margin-top:10px;padding:8px 26px;border-radius:12px;background:var(--ink);color:#fff;font-size:19px}
+@keyframes pop{from{transform:scale(.86);opacity:0}}
+
+/* ---------- 큰 입체 스위치 ---------- */
+.well{flex:1;display:grid;place-items:center;container-type:size;margin:10px 0}
+.sw{--s:min(94cqw,98cqh,380px);--p:0%;position:relative;width:var(--s);height:var(--s);border-radius:50%;
+  /* 바깥 테: 플라스틱 받침 */
+  background:linear-gradient(160deg,#FFFFFF,#E5DCCD 60%,#CFC3B0);
+  box-shadow:0 calc(var(--s)*.045) calc(var(--s)*.09) rgba(96,72,40,.28),inset 0 2px 2px #fff,inset 0 -3px 5px rgba(120,95,60,.25)}
+.sw::before{content:'';position:absolute;inset:6%;border-radius:50%;
+  /* 안쪽 홈: 보낸 뒤에는 쉬는 시간이 초록 띠로 줄어든다 */
+  background:conic-gradient(var(--green) var(--p),#A79A86 0);box-shadow:inset 0 calc(var(--s)*.02) calc(var(--s)*.04) rgba(50,35,15,.55)}
+.dome{position:absolute;inset:9.5%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 7%;text-align:center;color:var(--green-deep);
+  background:radial-gradient(ellipse 62% 40% at 50% 14%,rgba(255,255,255,.75),rgba(255,255,255,0) 72%),radial-gradient(circle at 50% 36%,#C3E77E,#9AD04A 52%,#74AE2C 92%);
+  box-shadow:0 calc(var(--s)*.05) 0 #56861D,0 calc(var(--s)*.075) calc(var(--s)*.05) rgba(40,40,5,.42),inset 0 -4px 10px rgba(50,90,10,.3),inset 0 3px 3px rgba(255,255,255,.65);
+  transform:translateY(calc(var(--s)*-.026));transition:transform .09s ease-out,box-shadow .09s ease-out,filter .25s}
+.sw:active .dome,.sw.in .dome{transform:translateY(calc(var(--s)*.014)) scale(.972);
+  box-shadow:0 calc(var(--s)*.006) 0 #56861D,0 2px 5px rgba(40,40,5,.4),inset 0 calc(var(--s)*.03) calc(var(--s)*.06) rgba(40,75,5,.5)}
+.sw.in{cursor:default}
+.sw.in .dome{filter:saturate(.72) brightness(1.05)}
+.sw.bad .dome{filter:saturate(.25) brightness(1.1)}
+.dome b{font-family:var(--title);font-weight:inherit;line-height:1.12;font-size:calc(var(--s)*.158)}
+.dome small{font-size:calc(var(--s)*.062);line-height:1.3;margin-top:.45em;font-weight:600}
+.sw.in .dome b{font-size:calc(var(--s)*.142)}
+:root:lang(ja) .dome b{font-weight:900;font-size:calc(var(--s)*.15)}
+:root:lang(ja) .sw.in .dome b{font-size:calc(var(--s)*.1)}
+:root:lang(ja) .badge .t{font-size:clamp(19px,5.5vw,24px)}
+
+/* ---------- 최근 기록·도움 요청 ---------- */
+.log{flex:none;text-align:center;min-height:62px}
+.log p:first-child{font-size:clamp(20px,5.7vw,24px);font-weight:700;line-height:1.35}
+.log p+p{font-size:16px;color:var(--soft);margin-top:2px}
+.foot{flex:none;display:flex;justify-content:flex-end;margin-top:10px}
+.sos{min-height:48px;padding:0 18px;border-radius:14px;background:var(--red);color:#fff;font-size:17px;font-weight:700}
+
+/* ---------- 처음 설정·설정 화면 ---------- */
+.page{max-width:520px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 18px calc(32px + env(safe-area-inset-bottom))}
+.bar{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-bottom:14px}
+.bar h2{font-size:26px}
+.txt{min-height:48px;padding:0 6px;font-size:18px;font-weight:700;color:var(--soft);text-decoration:underline;text-underline-offset:5px}
+.page h1{font-size:32px;margin-bottom:18px}
+.pick{display:block;width:100%;text-align:left;border-radius:24px;padding:22px 22px 20px;margin-bottom:14px;background:var(--card);border:2px solid var(--line)}
+.pick .t{display:block;font-size:29px}
+.pick span:last-child{display:block;font-size:18px;color:var(--soft);margin-top:4px}
+.pick.p{background:var(--ok-bg);border-color:var(--green)}.pick.p span:last-child{color:var(--green-deep)}
+label.f{display:block;font-weight:700;margin:20px 0 8px}
+input[type=text],input[type=time]{width:100%;height:60px;border:2px solid var(--line);border-radius:16px;background:#fff;padding:0 16px;font-size:24px;font-weight:700;-webkit-appearance:none;appearance:none}
+input.code{letter-spacing:.28em;text-align:center;font-size:32px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chips button{min-height:46px;padding:0 15px;border-radius:12px;background:var(--wait-bg);font-size:18px}
+.go{display:block;width:100%;min-height:64px;border-radius:18px;background:var(--green);color:var(--green-deep);font-size:25px;margin-top:22px;box-shadow:0 5px 0 #56861D}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #56861D}
+.go:disabled{opacity:.55}
+.sub{display:block;width:100%;min-height:54px;border-radius:14px;background:var(--wait-bg);font-size:18px;font-weight:700;margin-top:10px;padding:8px 14px}
+.err{color:var(--red);font-weight:700;margin-top:14px}
+.note{font-size:16px;color:var(--soft);margin-top:8px}
+.tip{background:var(--late);border-radius:18px;padding:14px 16px;margin-bottom:18px;font-size:17px}
+.big{font:400 clamp(52px,17vw,76px)/1.1 var(--title);letter-spacing:.04em;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
+.sec{background:var(--card);border-radius:22px;padding:16px 18px 18px;margin-bottom:12px}
+.sec h2{font-size:21px;margin-bottom:8px}
+.sec .big{font-size:clamp(42px,14vw,58px)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:7px 0}
+.row+.row{border-top:1px solid var(--line)}
+.row small{display:block;font-size:15px;color:var(--soft);line-height:1.4}
+.row .txt{flex:none;font-size:16px}
+.tog{flex:none;width:64px;height:38px;border-radius:19px;background:#B9AD9B;position:relative;transition:background .15s}
+.tog::after{content:'';position:absolute;left:4px;top:4px;width:30px;height:30px;border-radius:50%;background:#fff;transition:transform .15s}
+.tog[aria-checked=true]{background:#5B9120}.tog[aria-checked=true]::after{transform:translateX(26px)}
+.seg{display:flex;gap:8px}.seg button{flex:1;min-height:52px;border-radius:14px;background:var(--wait-bg);font-size:19px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.inline{display:flex;gap:8px}.inline .sub{width:auto;flex:none;margin:0;min-height:60px;padding:0 20px}
+.ver{text-align:center;font-size:10px;color:var(--soft);opacity:.7;margin-top:14px}
+
+/* ---------- 팝업 ---------- */
+dialog{border:0;padding:0;color:var(--ink);background:none;max-width:none;max-height:none}
+dialog.box{width:min(92vw,430px);max-height:92dvh;overflow:auto;background:var(--card);border-radius:28px;padding:26px 22px 22px;text-align:center}
+dialog::backdrop{background:rgba(40,28,14,.6)}
+.box h2{font-size:29px;margin-bottom:10px}
+.box .red{display:grid;place-items:center;width:100%;min-height:66px;border-radius:18px;background:var(--red);color:#fff;font-size:23px;font-weight:700;margin-top:18px;text-decoration:none}
+.box .call{background:none;border:3px solid var(--red);color:var(--red);margin-top:10px}
+dialog.alarm{width:100vw;height:100dvh;background:var(--red);color:#fff;text-align:center}
+dialog.alarm[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}
+.alarm .who{font-size:clamp(48px,16vw,76px)}.alarm .what{font-size:clamp(28px,8.4vw,38px)}
+.alarm button{width:100%;max-width:420px;min-height:76px;border-radius:20px;background:#fff;color:var(--red);font-size:28px;margin-top:22px}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:13px 20px;font-size:17px;z-index:20;width:max-content;max-width:88vw;text-align:center}
+@media (max-height:640px){.badge{padding:8px 14px}.badge p:not(.t){font-size:15px}.log{min-height:52px}.foot{margin-top:4px}.well{margin:6px 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 메인: 스위치 하나 -->
+<main class="main" id="vMain" hidden>
+  <header class="top">
+    <h1 data-i="app"></h1>
+    <button class="gear" id="bGear" data-a="settings">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.200-2.900l-.1-.1a2 2 0 1 1 2.900-2.900l.1.1A1.700 1.700 0 0 0 10 3.100V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 2.900 1.200l.1-.1a2 2 0 1 1 2.900 2.900l-.1.1A1.700 1.700 0 0 0 21 10h0a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/></svg>
+    </button>
+  </header>
+  <div class="demo" id="demoBar" hidden></div>
+  <div class="stage">
+    <div class="badge" id="badge" role="status"><p class="t" id="badgeT"></p><p id="badgeS"></p></div>
+    <p class="off" id="offline" data-i="offline" hidden></p>
+    <button class="got" id="got" hidden><span class="who t" id="gotWho"></span><span class="what t" id="gotWhat"></span><span class="when" id="gotWhen"></span><span class="ok" data-i="ok"></span></button>
+  </div>
+  <div class="well"><button class="sw" id="sw"><span class="dome"><b id="swT"></b><small id="swS"></small></span></button></div>
+  <div class="log" id="log" aria-live="polite"></div>
+  <div class="foot"><button class="sos" id="bSos" data-i="sos"></button></div>
+</main>
+
+<!-- 처음 설정 -->
+<section class="page" id="vSetup" hidden></section>
+
+<!-- 설정(톱니바퀴) -->
+<section class="page" id="vSet" hidden></section>
+
+<!-- 도움 요청 확인 -->
+<dialog class="box" id="dSos">
+  <h2 data-i="sosAsk"></h2><p data-i="sosNote"></p>
+  <button class="red" id="sosYes" data-i="sosYes"></button>
+  <a class="red call" href="tel:119" data-i="call119"></a>
+  <button class="sub" id="sosNo" data-i="no"></button>
+</dialog>
+<!-- 도움 요청 받음 -->
+<dialog class="alarm" id="dAlarm"><p class="who t" id="alWho"></p><p class="what t" data-i="sosGot"></p><p id="alWhen"></p><button class="t" id="alOk" data-i="alarmOk"></button></dialog>
+<!-- 예/아니요 -->
+<dialog class="box" id="dAsk"><h2 id="askT"></h2><p id="askP"></p><button class="go t" id="askY"></button><button class="sub" id="askN" data-i="no"></button></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script type="module">
+/* ============================================================
+   2. 문구 사전 (한국어 / 日本語)
+   ============================================================ */
+// 일본어 호칭: お母さん 처럼 이미 さん 으로 끝나면 덧붙이지 않는다
+const san = n => /(さん|ちゃん|くん|君|様|さま)$/.test(n) ? n : n + 'さん';
+const T = {
+  ko: {
+    app:'안부 콕', idle:'안부 보내기', sent:'보냈어요!', sentSub:'오늘도 건강하세요', sending:'보내는 중…',
+    queued:'아직 안 갔어요', queuedSub:'인터넷이 연결되면 자동으로 보내요', failed:'보내지 못했어요. 다시 눌러 주세요',
+    got:n=>`${n}님이 안부를 보냈어요`, gotWho:n=>[n, '님이'], gotWhat:'안부를 보냈어요!', beep:'삐삐!', more:n=>` · 그 밖에 ${n}건`, ok:'확인',
+    today:'오늘 안부 확인됨', none:'오늘 아직 소식이 없어요', noneMe:'초록 버튼을 한 번 눌러 주세요',
+    waiting:n=>`${n} 소식을 기다리고 있어요`, late:h=>`${h}가 지났는데 아직 소식이 없어요`, lateSub:n=>`${n}께 전화 한번 드려 보세요`,
+    noParent:'부모님이 아직 방에 없어요', noParentSub:'방 코드를 부모님께 알려 주세요', loading:'소식을 확인하는 중…',
+    offline:'인터넷이 끊겼어요. 마지막으로 받은 소식이에요.',
+    log:n=>`${n} 안부 확인 완료`, logSos:n=>`${n} 도움 요청`, logNone:'아직 주고받은 안부가 없어요',
+    sos:'도움이 필요해요', sosAsk:'가족에게 도움을 요청할까요?', sosNote:'앱을 켜 둔 가족에게만 바로 울려요. 위급하면 119에 먼저 전화하세요.',
+    sosYes:'네, 알려 주세요', call119:'119에 전화하기', no:'아니요', sosSent:'가족에게 도움 요청을 보냈어요', sosGot:'도움이 필요해요!', alarmOk:'확인했어요',
+    who:'누가 쓰는 전화기인가요?', parent:'부모님', parentSub:'어머니, 아버지, 할머니, 할아버지', family:'가족', familySub:'자녀, 손주, 형제자매',
+    name:'뭐라고 부를까요?', namePh:'예: 어머니', namePhF:'예: 첫째 아들', namesP:['어머니','아버지','할머니','할아버지'], namesF:['첫째 아들','둘째 딸','막내','며느리','사위'],
+    make:'방 만들기', enter:'들어가기', code:'부모님 방 코드 6자리', haveCode:'이미 받은 방 코드가 있어요', newRoom:'새 방을 만들게요', back:'뒤로', busy:'잠시만요…',
+    made:'가족 방이 생겼어요', madeSub:'이 번호를 가족에게 알려 주세요', start:'시작하기', invite:'가족에게 보내기', copy:'코드 복사', copied:'복사했어요',
+    inviteMsg:(n,c,u)=>`${n}의 안부 콕 방에 초대합니다.\n방 코드: ${c}\n${u}`,
+    eName:'부를 이름을 적어 주세요', eCode:'숫자 6자리를 적어 주세요', eNoRoom:'그런 방이 없거나 새 가족을 받지 않는 방이에요. 코드를 다시 확인해 주세요.',
+    eNet:'연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.', eSetup:'Firebase 설정이 아직 끝나지 않았어요. 익명 로그인과 규칙을 확인해 주세요.',
+    ios:'아이폰은 먼저 공유 버튼에서 ‘홈 화면에 추가’를 하고, 홈 화면에 생긴 아이콘으로 열어 시작해 주세요. 여기서 정한 내용은 그 아이콘으로 옮겨지지 않아요.',
+    set:'설정', room:'가족 방 코드', members:'함께하는 가족', me:'나', parentTag:'부모님', out:'내보내기', outAsk:n=>`${n}님을 내보낼까요?`, outSub:'같은 분이 다시 들어오지 못하게 하려면 새 가족 받기를 꺼 두세요.', outY:'내보내기',
+    openT:'새 가족 받기', openS:'다 모였으면 꺼 두세요. 코드를 알아도 못 들어와요.',
+    myName:'내 호칭', save:'저장', saved:'저장했어요', alarmT:'미확인 알림 시간', alarmS:'이 시간까지 부모님 소식이 없으면, 앱을 열었을 때 맨 위에 크게 알려 드려요.',
+    sound:'알림음 삐삐!', test:'소리 들어 보기', noti:'알림 띄우기', notiS:'앱이 뒤에 켜져 있을 때 알림을 띄워요. 완전히 닫으면 오지 않고, 다시 열 때 보여 드려요.', notiNo:'이 기기에서는 알림을 켤 수 없어요. 휴대폰 설정에서 알림을 허용해 주세요.',
+    awake:'화면 계속 켜 두기', awakeS:'충전기에 꽂아 두고 안부 전용으로 쓸 때 켜 주세요.', awakeNo:'이 기기에서는 화면을 계속 켜 둘 수 없어요.',
+    lang:'언어', join:'다른 가족 방에 참여하기', create:'새 가족 방 만들기', leave:'이 방에서 나가기', leaveAsk:'이 방에서 나갈까요?', leaveSub:'더 이상 안부를 주고받을 수 없어요.', leaveY:'나가기', kicked:'이 가족 방에서 나왔어요',
+    demo:'체험 중', demoSet:'체험 모드예요. 이 기기 안에서만 움직여요.', demoReset:'체험 처음부터 다시',
+    mom:'어머니', son:'첫째 아들', dau:'둘째 딸',
+    day0:'오늘', day1:'어제', date:d=>`${d.getMonth()+1}월 ${d.getDate()}일`, am:'오전', pm:'오후', hm:(h,m)=>m?`${h}시 ${m}분`:`${h}시`, sep:' ', paren:s=>`(${s})`
+  },
+  ja: {
+    app:'げんき？', idle:'げんき！', sent:'送りました！', sentSub:'今日もお元気で', sending:'送信中…',
+    queued:'まだ届いていません', queuedSub:'ネットにつながると自動で送ります', failed:'送れませんでした。もう一度押してください',
+    got:n=>`${san(n)}から合図が届きました`, gotWho:n=>[san(n), 'から'], gotWhat:'合図が届きました！', beep:'ピピッ！', more:n=>` ・ ほか${n}件`, ok:'確認',
+    today:'今日の確認ずみ', none:'今日はまだ届いていません', noneMe:'緑のボタンを一度押してください',
+    waiting:n=>`${san(n)}からの合図を待っています`, late:h=>`${h}を過ぎましたが、まだ届いていません`, lateSub:n=>`${san(n)}に電話してみてください`,
+    noParent:'親御さんがまだ参加していません', noParentSub:'ルーム番号を親御さんに伝えてください', loading:'確認しています…',
+    offline:'ネットにつながっていません。最後に届いた内容です。',
+    log:n=>`${san(n)} 確認ずみ`, logSos:n=>`${san(n)} たすけて`, logNone:'まだ合図はありません',
+    sos:'たすけて', sosAsk:'家族に助けを求めますか？', sosNote:'アプリを開いている家族にだけ、すぐ鳴ります。緊急のときは先に119番へ電話してください。',
+    sosYes:'はい、知らせます', call119:'119番に電話する', no:'いいえ', sosSent:'家族に知らせました', sosGot:'たすけて！', alarmOk:'確認しました',
+    who:'どなたが使うスマホですか？', parent:'親', parentSub:'お母さん、お父さん、おばあちゃん、おじいちゃん', family:'家族', familySub:'子ども、孫、きょうだい',
+    name:'呼び名を決めてください', namePh:'例：お母さん', namePhF:'例：長男', namesP:['お母さん','お父さん','おばあちゃん','おじいちゃん'], namesF:['長男','長女','次男','次女','末っ子'],
+    make:'ルームを作る', enter:'参加する', code:'親のルーム番号（6けた）', haveCode:'もらったルーム番号があります', newRoom:'新しいルームを作ります', back:'もどる', busy:'お待ちください…',
+    made:'家族ルームができました', madeSub:'この番号を家族に伝えてください', start:'はじめる', invite:'家族に送る', copy:'番号をコピー', copied:'コピーしました',
+    inviteMsg:(n,c,u)=>`${san(n)}の「げんき？」ルームへの招待です。\nルーム番号：${c}\n${u}`,
+    eName:'呼び名を入力してください', eCode:'6けたの数字を入力してください', eNoRoom:'ルームが見つからないか、新しい家族を受け付けていません。番号をもう一度確認してください。',
+    eNet:'つながりませんでした。ネットを確認してもう一度押してください。', eSetup:'Firebaseの設定がまだ終わっていません。匿名ログインとルールを確認してください。',
+    ios:'iPhoneでは、先に共有ボタンから「ホーム画面に追加」をして、ホーム画面のアイコンから開いて始めてください。ここで決めた内容はそのアイコンには引き継がれません。',
+    set:'設定', room:'家族ルーム番号', members:'参加している家族', me:'自分', parentTag:'親', out:'外す', outAsk:n=>`${san(n)}を外しますか？`, outSub:'同じ人がまた入れないようにするには「新しい家族を受け付ける」をオフにしてください。', outY:'外す',
+    openT:'新しい家族を受け付ける', openS:'全員そろったらオフに。番号を知っていても入れません。',
+    myName:'自分の呼び名', save:'保存', saved:'保存しました', alarmT:'未確認のお知らせ時刻', alarmS:'この時刻までに親御さんから届かないと、アプリを開いたとき一番上に大きく表示します。',
+    sound:'お知らせ音 ピピッ！', test:'音を聞いてみる', noti:'通知を出す', notiS:'アプリが裏で動いている間に通知します。完全に閉じると届かず、次に開いたときに表示します。', notiNo:'この端末では通知をオンにできません。スマホの設定で通知を許可してください。',
+    awake:'画面をつけたままにする', awakeS:'充電しながら専用機として使うときにオンにしてください。', awakeNo:'この端末では画面をつけたままにできません。',
+    lang:'言語', join:'ほかの家族ルームに参加する', create:'新しい家族ルームを作る', leave:'このルームから出る', leaveAsk:'このルームから出ますか？', leaveSub:'合図のやりとりができなくなります。', leaveY:'出る', kicked:'家族ルームから出ました',
+    demo:'お試し中', demoSet:'お試しモードです。この端末の中だけで動きます。', demoReset:'お試しを最初から',
+    mom:'お母さん', son:'長男', dau:'次女',
+    day0:'今日', day1:'昨日', date:d=>`${d.getMonth()+1}月${d.getDate()}日`, am:'午前', pm:'午後', hm:(h,m)=>m?`${h}時${m}分`:`${h}時`, sep:'', paren:s=>`（${s}）`
+  }
+};
+
+/* ============================================================
+   3. 작은 도구들
+   ============================================================ */
+const $ = id => document.getElementById(id);
+// 저장이 막힌 브라우저에서도 멈추지 않도록 감싼다
+const mem = {};
+const LS = {
+  get(k, d = null){ try { const v = localStorage.getItem('anbukok.' + k); return v === null ? (k in mem ? mem[k] : d) : JSON.parse(v); } catch { return k in mem ? mem[k] : d; } },
+  set(k, v){ mem[k] = v; try { localStorage.setItem('anbukok.' + k, JSON.stringify(v)); } catch {} },
+  del(k){ delete mem[k]; try { localStorage.removeItem('anbukok.' + k); } catch {} }
+};
+const SS = { // 탭마다 따로 기억 (체험 모드에서 탭 두 개를 서로 다른 가족으로 쓸 수 있다)
+  get(k){ try { return sessionStorage.getItem('anbukok.' + k); } catch { return null; } },
+  set(k, v){ try { sessionStorage.setItem('anbukok.' + k, v); } catch {} }
+};
+const params = new URLSearchParams(location.search);
+const opt = { sound:true, noti:false, awake:false, deadline:DEFAULT_DEADLINE, ...LS.get('opt', {}) };
+const saveOpt = () => LS.set('opt', opt);
+opt.lang = T[opt.lang] ? opt.lang : T[params.get('lang')] ? params.get('lang') : (navigator.language || '').startsWith('ja') ? 'ja' : 'ko';
+let t = T[opt.lang];
+
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
+const codeText = c => c.slice(0, 3) + ' ' + c.slice(3);
+const newCode = () => String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
+const nameOf = m => m?.preset ? t[m.preset] : m?.name || '?';
+const midnight = (back = 0) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - back); return +d; };
+const clock24 = ts => { const d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const clock12 = ts => { const d = new Date(ts), h = d.getHours(); return (h < 12 ? t.am : t.pm) + t.sep + (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const dayText = ts => ts >= midnight() ? t.day0 : ts >= midnight(1) ? t.day1 : t.date(new Date(ts));
+const whenText = ts => dayText(ts) + ' ' + clock24(ts);
+const hourText = hhmm => { const [h, m] = hhmm.split(':').map(Number); return (h < 12 ? t.am : t.pm) + t.sep + t.hm(h % 12 || 12, m); };
+let toastTimer;
+function toast(msg){ $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 2800); }
+function ask(title, text, yes){
+  $('askT').textContent = title; $('askP').textContent = text; $('askY').textContent = yes;
+  const d = $('dAsk'); d.returnValue = ''; d.showModal();
+  return new Promise(r => d.onclose = () => r(d.returnValue === 'y'));
+}
+$('askY').onclick = () => $('dAsk').close('y');
+$('askN').onclick = () => $('dAsk').close('');
+
+/* ============================================================
+   4. "삐삐!" 소리 — 음원 파일 없이 Web Audio API 로 만든다
+   ============================================================ */
+let ac, waitingBeep = null, alarmTimer = null;
+function audio(){
+  if (!ac) {
+    const A = window.AudioContext || window.webkitAudioContext;
+    if (!A) return null;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} // 아이폰 무음 스위치가 켜져 있어도 소리가 나게
+    ac = new A();
+  }
+  return ac;
+}
+function tone(at, freq, len){
+  const o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain();
+  o.type = 'triangle'; o.frequency.value = freq; o2.type = 'sine'; o2.frequency.value = freq * 2;
+  g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.5, at + 0.012);
+  g.gain.setValueAtTime(0.5, at + len - 0.04); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+  o.connect(g); o2.connect(g); g.connect(ac.destination);
+  o.start(at); o2.start(at); o.stop(at + len); o2.stop(at + len);
+}
+// 어르신 귀에 잘 들리는 1,000Hz 근처 음을 쓴다
+const SOUND = {
+  hi:   [[0, 1047, .13], [.18, 1319, .17]],
+  got:  [[0, 1047, .15], [.2, 1319, .2], [.75, 1047, .15], [.95, 1319, .2]],
+  alarm:[[0, 1175, .22], [.26, 880, .22], [.52, 1175, .22], [.78, 880, .22]]
+};
+function beep(kind = 'hi', force = false){
+  if (!opt.sound && !force) return;
+  if (!audio()) return;
+  const play = () => { waitingBeep = null; const n = ac.currentTime + .02; SOUND[kind].forEach(([d, f, l]) => tone(n + d, f, l)); };
+  if (ac.state === 'running') return play();
+  waitingBeep = kind;                                  // 아직 화면을 만지기 전이면 첫 터치 때 울린다
+  ac.resume().then(() => { if (waitingBeep === kind && ac.state === 'running') play(); }).catch(() => {});
+}
+addEventListener('pointerup', () => { if (audio() && ac.state !== 'running') ac.resume().then(() => waitingBeep && beep(waitingBeep, true)).catch(() => {}); }, true);
+document.addEventListener('touchstart', () => {}, { passive:true }); // 아이폰에서 눌림 효과가 보이게
+const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
+function startAlarm(){ stopAlarm(); let n = 0; const go = () => { beep('alarm', true); buzz([300, 120, 300]); if (++n >= 50) stopAlarm(); }; go(); alarmTimer = setInterval(go, 1300); }
+function stopAlarm(){ clearInterval(alarmTimer); alarmTimer = null; }
+
+/* ============================================================
+   5. 저장소 두 가지 — 화면 쪽에서는 똑같이 쓴다
+   listen(콜백)이 돌려주는 모양:
+   { code, open, mine(방장인지), live(연결됨), members:[{id,name,role,last}], signals:[{id,by,name,type,ts}] }
+   ============================================================ */
+
+/* 5-1. 체험(데모) 저장소: localStorage. 같은 브라우저의 다른 탭과도 이어진다 */
+class DemoStore {
+  demo = true;
+  constructor(){ if (!LS.get('demo')) this.reset(); this.me = SS.get('who'); if (!this.db().members[this.me]) this.me = Object.keys(this.db().members)[0]; }
+  db(){ return LS.get('demo'); }
+  save(d){ LS.set('demo', d); this.emit(); }
+  reset(){
+    LS.set('demo', { code:'123456', open:true, owner:'mom', signals:[], members:{ mom:{ preset:'mom', role:'parent' }, son:{ preset:'son', role:'family' }, dau:{ preset:'dau', role:'family' } } });
+    LS.set('seen', {}); this.me = 'mom'; SS.set('who', 'mom'); this.emit();
+  }
+  async ready(){ return true; }
+  switchTo(id){ this.me = id; SS.set('who', id); this.emit(); }
+  async create(name){
+    const code = newCode(); LS.set('seen', {});
+    this.me = 'p1'; SS.set('who', 'p1');
+    this.save({ code, open:true, owner:'p1', signals:[], members:{ p1:{ name, role:'parent' } } });
+    return code;
+  }
+  async join(code, name, role){
+    const d = this.db();
+    if (code !== d.code || !d.open) throw { code:'permission-denied' };
+    const id = 'm' + Date.now(); d.members[id] = { name, role };
+    this.me = id; SS.set('who', id);
+    LS.set('seen', { ...LS.get('seen', {}), [id]:Date.now() });
+    this.save(d);
+  }
+  async leave(){ await this.remove(this.me); this.switchTo(Object.keys(this.db().members)[0]); }
+  async remove(id){ const d = this.db(); if (Object.keys(d.members).length > 1) delete d.members[id]; this.save(d); }
+  async rename(name){ const d = this.db(); d.members[this.me] = { name, role:d.members[this.me].role, last:d.members[this.me].last }; this.save(d); }
+  async setOpen(v){ const d = this.db(); d.open = v; this.save(d); }
+  async send(type){
+    const d = this.db(), ts = Date.now();
+    d.signals.unshift({ id:this.me + ts, by:this.me, type, ts, name:d.members[this.me].name || '' }); d.signals.length = Math.min(d.signals.length, 30);
+    if (type === 'hi') d.members[this.me].last = ts;
+    this.save(d);
+  }
+  listen(cb){
+    this.cb = cb;
+    addEventListener('storage', e => { if (e.key === 'anbukok.demo') { if (!this.db().members[this.me]) this.me = Object.keys(this.db().members)[0]; this.emit(); } });
+    this.emit();
+  }
+  emit(){
+    if (!this.cb) return;
+    const d = this.db();
+    this.cb({ code:d.code, open:d.open, mine:d.owner === this.me, live:true, members:Object.entries(d.members).map(([id, m]) => ({ id, ...m })), signals:d.signals });
+  }
+}
+
+/* 5-2. 실제 저장소: Firebase Firestore (onSnapshot 실시간)
+   rooms/{코드}                 owner, open, createdAt
+   rooms/{코드}/members/{uid}   name, role, lastAt(서버 시각), lastTap(누른 시각)
+   rooms/{코드}/signals/{번호}  by, name, type('hi'|'sos'), ts(서버 시각), at(누른 시각) */
+class FireStore {
+  demo = false; stops = [];
+  ready(){ return this.going ??= this.connect().finally(() => this.going = null); } // 동시에 두 번 불려도 한 번만 연결
+  async connect(){
+    this.fb ??= await import('./firebase-sdk.js');
+    const f = this.fb;
+    if (!this.db) {
+      const app = f.initializeApp(FIREBASE_CONFIG);
+      this.auth = f.getAuth(app);
+      // 인터넷이 잠깐 끊겨도 누른 안부를 기억했다가 이어서 보낸다
+      this.db = f.initializeFirestore(app, { localCache:f.persistentLocalCache({ tabManager:f.persistentMultipleTabManager() }) });
+    }
+    await this.auth.authStateReady();
+    this.me = (this.auth.currentUser || (await f.signInAnonymously(this.auth)).user).uid;
+    const p = LS.get('profile');
+    if (!p) return false;
+    if (p.uid !== this.me) await this.enter(p.code, p.name, p.role); // 익명 계정이 새로 생겼으면 조용히 다시 입장
+    this.code = p.code;
+    return true;
+  }
+  room(c = this.code){ return this.fb.doc(this.db, 'rooms', c); }
+  member(id = this.me, c = this.code){ return this.fb.doc(this.db, 'rooms', c, 'members', id); }
+  async enter(code, name, role){
+    if (code === this.code) await this.fb.updateDoc(this.member(), { name, role }); // 같은 방이면 오늘 기록을 지우지 않는다
+    else await this.fb.setDoc(this.member(this.me, code), { name, role, lastAt:null, lastTap:0 });
+    const old = this.code; this.code = code;
+    LS.set('profile', { code, name, role, uid:this.me });
+    if (old && old !== code) { this.stop(); this.fb.deleteDoc(this.member(this.me, old)).catch(() => {}); }
+  }
+  async create(name){
+    const f = this.fb;
+    for (let i = 0; ; i++) {
+      const code = newCode(), b = f.writeBatch(this.db);
+      b.set(this.room(code), { owner:this.me, open:true, createdAt:f.serverTimestamp() });
+      b.set(this.member(this.me, code), { name, role:'parent', lastAt:null, lastTap:0 });
+      try { await b.commit(); } catch (e) { if (e.code === 'permission-denied' && i < 3) continue; throw e.code === 'permission-denied' ? { code:'setup' } : e; } // 이미 있는 번호면 규칙이 거절 → 다른 번호로
+      const old = this.code; this.code = code;
+      LS.set('profile', { code, name, role:'parent', uid:this.me });
+      if (old) { this.stop(); f.deleteDoc(this.member(this.me, old)).catch(() => {}); }
+      return code;
+    }
+  }
+  join(code, name, role){ return this.enter(code, name, role); }
+  async leave(){ this.stop(); const m = this.member(); this.code = null; LS.del('profile'); LS.del('seen'); await this.fb.deleteDoc(m).catch(() => {}); }
+  remove(id){ return this.fb.deleteDoc(this.member(id)); }
+  async rename(name){ await this.fb.updateDoc(this.member(), { name }); LS.set('profile', { ...LS.get('profile'), name }); }
+  setOpen(v){ return this.fb.updateDoc(this.room(), { open:v }); }
+  // 서버가 받았다고 답해야 끝난다 — "보냈어요!"는 그때만 보여 준다
+  send(type){
+    const f = this.fb, b = f.writeBatch(this.db), at = Date.now(), name = LS.get('profile').name;
+    b.set(f.doc(f.collection(this.db, 'rooms', this.code, 'signals')), { by:this.me, name, type, at, ts:f.serverTimestamp() });
+    if (type === 'hi') b.update(this.member(), { lastAt:f.serverTimestamp(), lastTap:at });
+    return b.commit();
+  }
+  stop(){ this.stops.forEach(s => s()); this.stops = []; }
+  listen(cb){
+    this.stop();
+    const f = this.fb, s = { code:this.code, open:true, mine:false, live:false, members:null, signals:null }, o = { includeMetadataChanges:true };
+    // 끊긴 사이에 누른 안부는 실제로 누른 시각으로 (둘 중 이른 쪽)
+    const real = (ts, tap) => ts ? Math.min(ts.toMillis(), tap || Infinity) : 0;
+    const emit = () => s.members && s.signals && cb({ ...s });
+    const fail = e => { if (e.code === 'permission-denied') { this.stop(); cb(null); } else console.warn(e); };
+    this.stops = [
+      f.onSnapshot(this.room(), d => { if (d.exists()) { s.open = d.data().open; s.mine = d.data().owner === this.me; emit(); } }, fail),
+      f.onSnapshot(f.collection(this.db, 'rooms', this.code, 'members'), o, q => {
+        s.live = !q.metadata.fromCache;
+        const before = Object.fromEntries((s.members || []).map(m => [m.id, m.last]));
+        s.members = q.docs.map(d => { const v = d.data(); return { id:d.id, name:v.name, role:v.role, last:d.metadata.hasPendingWrites ? before[d.id] : real(v.lastAt, v.lastTap) }; });
+        if (s.live && !s.members.some(m => m.id === this.me)) { this.stop(); return cb(null); } // 내보내짐
+        emit();
+      }, fail),
+      f.onSnapshot(f.query(f.collection(this.db, 'rooms', this.code, 'signals'), f.orderBy('ts', 'desc'), f.limit(30)), o, q => {
+        s.signals = q.docs.filter(d => !d.metadata.hasPendingWrites).map(d => { const v = d.data(); return { id:d.id, by:v.by, name:v.name, type:v.type, ts:real(v.ts, v.at), order:v.ts?.toMillis() || 0 }; });
+        emit();
+      }, fail)
+    ];
+  }
+}
+
+/* ============================================================
+   6. 메인 화면 그리기
+   ============================================================ */
+const LIVE = !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+const store = LIVE ? new FireStore() : new DemoStore();
+let S = null, sw = { state:'idle', until:0 }, shown = new Set(), gotNow = [], sosNow = null, firstLook = true;
+
+function show(view){ for (const v of ['vMain', 'vSetup', 'vSet']) $(v).hidden = v !== view; scrollTo(0, 0); $('toast').hidden = true; }
+const self_ = () => S?.members.find(m => m.id === store.me);
+const signalName = s => nameOf(S.members.find(m => m.id === s.by) || s);
+
+function applyLang(){
+  t = T[opt.lang]; document.documentElement.lang = opt.lang; document.title = t.app;
+  $('appleTitle').content = t.app; $('manifest').href = opt.lang === 'ja' ? 'manifest.ja.json' : 'manifest.json';
+  document.querySelectorAll('[data-i]').forEach(e => e.textContent = t[e.dataset.i]);
+  document.querySelectorAll('[data-a]').forEach(e => e.ariaLabel = t.set);
+  drawMain();
+}
+
+/* 오늘의 상태 배지 — 부모님이 여러 분이면 모두 눌러야 초록 */
+function drawBadge(){
+  const b = $('badge'); let cls = '', head, sub = '';
+  if (!S) head = t.loading;
+  else {
+    const by = new Map(); // 전화기를 바꿔 같은 호칭으로 다시 들어온 경우 한 분으로 본다
+    S.members.filter(m => m.role === 'parent').forEach(m => by.set(nameOf(m), Math.max(m.last || 0, by.get(nameOf(m)) || 0)));
+    const all = [...by], miss = all.filter(([, ts]) => ts < midnight()).map(([n]) => n), many = all.length > 1;
+    if (!all.length) { head = t.noParent; sub = t.noParentSub; }
+    else if (!miss.length) {
+      cls = 'ok'; head = t.today;
+      if (many) sub = all.map(([n, ts]) => `${n} ${clock12(ts)}`).join(' · '); else head += (opt.lang === 'ko' ? ' ' : '') + t.paren(clock12(all[0][1]));
+    } else {
+      const me = self_(), now = new Date(), past = opt.deadline && now.getHours() * 60 + now.getMinutes() >= opt.deadline.split(':').reduce((h, m) => h * 60 + +m, 0);
+      const names = miss.join(', '), mine = me?.role === 'parent' && miss.includes(nameOf(me));
+      cls = past ? 'late' : ''; head = t.none; sub = mine ? t.noneMe : t.waiting(names);
+      if (past && !mine) { head = t.late(hourText(opt.deadline)); sub = t.lateSub(names); }
+    }
+  }
+  b.className = 'badge ' + cls;
+  if ($('badgeT').textContent !== head) $('badgeT').textContent = head;
+  $('badgeS').textContent = sub; $('badgeS').hidden = !sub;
+  $('offline').hidden = !S || (S.live && navigator.onLine !== false) || store.demo;
+}
+
+function drawSwitch(){
+  const left = sw.until - Date.now(), e = $('sw');
+  if (sw.state === 'sent' && left <= 0) sw.state = 'idle';
+  const st = sw.state, [a, b] = { idle:[t.idle, ''], sending:[t.sending, ''], sent:[t.sent, t.sentSub], queued:[t.queued, t.queuedSub] }[st];
+  e.classList.toggle('in', st !== 'idle'); e.classList.toggle('bad', st === 'queued');
+  e.setAttribute('aria-disabled', st !== 'idle');
+  e.style.setProperty('--p', st === 'sent' ? left / COOLDOWN_SEC / 10 + '%' : '0%');
+  if ($('swT').textContent !== a) $('swT').textContent = a;
+  $('swS').textContent = b; $('swS').hidden = !b;
+}
+
+function drawLog(){
+  if (!S) return $('log').replaceChildren();
+  const rows = [...S.signals].sort((a, b) => b.ts - a.ts).slice(0, 2).map(s => el('p', { textContent:`${whenText(s.ts)} · ${(s.type === 'sos' ? t.logSos : t.log)(signalName(s))}` }));
+  const box = $('log'), next = rows.length ? rows : [el('p', { textContent:t.logNone })];
+  if (box.innerText !== next.map(r => r.textContent).join('\n')) box.replaceChildren(...next);
+}
+
+function drawDemo(){
+  const bar = $('demoBar'); bar.hidden = !store.demo; if (!store.demo || !S) return;
+  bar.replaceChildren(el('span', { textContent:t.demo }), ...S.members.map(m => {
+    const b = el('button', { textContent:nameOf(m), onclick(){ if (m.id === store.me) return; sw = { state:'idle', until:0 }; closeGot(false); shown.clear(); store.switchTo(m.id); } });
+    b.setAttribute('aria-pressed', m.id === store.me);
+    if (m.id !== store.me && unseen(m.id).length) b.append(el('i'));
+    return b;
+  }));
+}
+function drawMain(){ drawBadge(); drawSwitch(); drawLog(); drawDemo(); drawGot(); }
+
+/* ============================================================
+   7. 받은 신호 — 카드·소리·알림
+   ============================================================ */
+const seenOf = id => LS.get('seen', {})[id] || 0;
+const orderOf = s => s.order || s.ts;
+function unseen(id){ const from = seenOf(id), day = Date.now() - 864e5; return S.signals.filter(s => s.by !== id && orderOf(s) > from && s.ts > day); }
+function markSeen(list){ if (!list.length) return; const m = LS.get('seen', {}); m[store.me] = Math.max(m[store.me] || 0, ...list.map(orderOf)); LS.set('seen', m); }
+
+function incoming(){
+  if (!store.demo && firstLook) { // 방에 처음 들어왔을 때 예전 기록으로 울리지 않게
+    firstLook = false;
+    if (!(store.me in LS.get('seen', {}))) { const m = LS.get('seen', {}); m[store.me] = Math.max(1, ...S.signals.map(orderOf)); LS.set('seen', m); }
+  }
+  const fresh = unseen(store.me).filter(s => !shown.has(s.id));
+  if (!fresh.length) return;
+  fresh.forEach(s => shown.add(s.id));
+  const sos = fresh.filter(s => s.type === 'sos'), hi = fresh.filter(s => s.type === 'hi');
+  if (hi.length) { gotNow = [...hi, ...gotNow].sort((a, b) => b.ts - a.ts); drawGot(); if (!sos.length) { beep('got'); buzz([100, 80, 100]); } notify(t.got(signalName(hi[0])) + ' ' + t.beep); }
+  if (sos.length) { sosNow = sos[0]; drawGot(); if (!$('dAlarm').open) $('dAlarm').showModal(); startAlarm(); notify(`${signalName(sosNow)} · ${t.sosGot}`); }
+}
+function drawGot(){
+  $('got').hidden = !gotNow.length || !S;
+  if (S && gotNow.length) {
+    const s = gotNow[0];
+    const [who, tail] = t.gotWho(signalName(s)); $('gotWho').replaceChildren(who, el('small', { textContent:tail })); $('gotWhat').textContent = t.gotWhat;
+    $('gotWhen').textContent = `${t.beep} ${whenText(s.ts)}${gotNow.length > 1 ? t.more(gotNow.length - 1) : ''}`;
+  }
+  if (S && sosNow) { $('alWho').textContent = signalName(sosNow); $('alWhen').textContent = whenText(sosNow.ts); }
+}
+function closeGot(seen = true){ if (seen) markSeen(gotNow); gotNow = []; $('got').hidden = true; if (seen && S) drawDemo(); }
+$('got').onclick = () => closeGot();
+$('alOk').onclick = () => $('dAlarm').close();
+$('dAlarm').onclose = () => { stopAlarm(); if (sosNow) markSeen([sosNow]); sosNow = null; if (S) drawDemo(); };
+
+async function notify(body){
+  if (!opt.noti || !document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return;
+  try { const r = await navigator.serviceWorker?.getRegistration(); const o = { body, icon:'icons/icon-192.png', tag:'anbu', renotify:true, vibrate:[200, 100, 200] }; r ? r.showNotification(t.app, o) : new Notification(t.app, o); } catch {}
+}
+
+/* ============================================================
+   8. 보내기
+   ============================================================ */
+$('sw').onclick = async () => {
+  if (sw.state !== 'idle' || !S) return;
+  buzz(100); beep('hi'); closeGot();
+  const mine = sw = { state:'sending', until:0 }; drawSwitch();
+  const slow = setTimeout(() => { if (sw === mine) { mine.state = 'queued'; drawSwitch(); } }, 7000);
+  try { await store.send('hi'); mine.state = 'sent'; mine.until = Date.now() + COOLDOWN_SEC * 1000; }
+  catch (e) { console.warn(e); mine.state = 'idle'; toast(t.failed); }
+  clearTimeout(slow); drawSwitch();
+};
+$('bSos').onclick = () => $('dSos').showModal();
+$('sosNo').onclick = () => $('dSos').close();
+$('sosYes').onclick = async () => {
+  if (!S) return;
+  $('sosYes').disabled = true; $('sosYes').textContent = t.sending; buzz(200);
+  const slow = setTimeout(() => { $('sosYes').textContent = `${t.queued}. ${t.queuedSub}`; }, 7000);
+  try { await store.send('sos'); $('dSos').close(); toast(t.sosSent); } catch (e) { console.warn(e); toast(t.failed); }
+  clearTimeout(slow); $('sosYes').disabled = false; $('sosYes').textContent = t.sosYes;
+};
+
+/* ============================================================
+   9. 처음 설정 (역할 → 호칭 → 방 코드)
+   ============================================================ */
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const btn = (cls, text, onclick) => el('button', { className:cls, textContent:text, onclick });
+function langSeg(after){
+  return el('div', { className:'seg' }, ...[['ko', '한국어'], ['ja', '日本語']].map(([k, n]) => { const b = btn('', n, () => { opt.lang = k; saveOpt(); applyLang(); after(); }); b.setAttribute('aria-pressed', opt.lang === k); b.lang = k; return b; }));
+}
+function setup(role = null, useCode = false, given = params.get('code') || ''){
+  const p = $('vSetup'), inRoom = !!S; show('vSetup');
+  const again = () => setup(role, useCode, given);
+  const goBack = role ? () => setup() : inRoom ? () => show('vMain') : null;
+  p.replaceChildren(el('div', { className:'bar' }, el('h2', { textContent:t.app }), goBack && btn('txt', t.back, goBack)));
+  if (LIVE && isIOS && !installed) p.append(el('p', { className:'tip', textContent:t.ios }));
+  if (!role) {
+    const pick = (cls, a, b, r) => el('button', { className:'pick ' + cls, onclick:() => setup(r, r === 'family', given) }, el('span', { className:'t', textContent:a }), el('span', { textContent:b }));
+    p.append(el('h1', { textContent:t.who }), pick('p', t.parent, t.parentSub, 'parent'), pick('', t.family, t.familySub, 'family'), langSeg(again));
+    return;
+  }
+  const P = role === 'parent', name = el('input', { type:'text', id:'fName', maxLength:12, placeholder:P ? t.namePh : t.namePhF, autocomplete:'off' });
+  const code = el('input', { type:'text', id:'fCode', className:'code', inputMode:'numeric', maxLength:7, placeholder:'000000', autocomplete:'off', value:given });
+  const err = el('p', { className:'err', role:'alert', hidden:true }), go = btn('go t', useCode ? t.enter : t.make);
+  p.append(el('label', { className:'f', htmlFor:'fName', textContent:t.name }),
+    el('div', { className:'chips' }, ...(P ? t.namesP : t.namesF).map(n => btn('', n, () => name.value = n))), name);
+  if (useCode) p.append(el('label', { className:'f', htmlFor:'fCode', textContent:t.code }), code);
+  p.append(err, go);
+  if (P) p.append(btn('sub', useCode ? t.newRoom : t.haveCode, () => setup(role, !useCode, given)));
+  go.onclick = async () => {
+    const n = name.value.trim(), c = code.value.replace(/\D/g, ''), bad = m => { err.textContent = m; err.hidden = false; };
+    if (!n) return bad(t.eName);
+    if (useCode && c.length !== 6) return bad(t.eCode);
+    err.hidden = true; go.disabled = true; go.textContent = t.busy;
+    try {
+      const work = async () => { if (!store.me) await store.ready(); return useCode ? store.join(c, n, role) : store.create(n); };
+      const made = await Promise.race([work(), new Promise((_, no) => setTimeout(() => no({ code:'timeout' }), 15000))]);
+      sw = { state:'idle', until:0 }; shown.clear(); gotNow = []; firstLook = true;
+      if (params.has('code')) history.replaceState(null, '', location.pathname);
+      if (made) roomMade(made, n); else begin();
+    } catch (e) {
+      console.warn(e);
+      bad(e.code === 'permission-denied' ? t.eNoRoom : e.code === 'setup' || /^auth\/(?!network)/.test(e.code || '') ? t.eSetup : t.eNet);
+      go.disabled = false; go.textContent = useCode ? t.enter : t.make;
+    }
+  };
+}
+function roomMade(code, name){
+  $('vSetup').replaceChildren(el('div', { className:'bar' }, el('h2', { textContent:t.app })), el('h1', { textContent:t.made }), el('p', { textContent:t.madeSub }),
+    el('div', { className:'sec', style:'margin-top:16px' }, el('p', { className:'big', textContent:codeText(code) }), btn('sub', t.invite, () => invite(code, name)), btn('sub', t.copy, () => copy(code))), btn('go t', t.start, begin));
+}
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); }
+  catch { const x = el('textarea', { value:text, style:'position:fixed;opacity:0' }); document.body.append(x); x.select(); document.execCommand('copy'); x.remove(); }
+  toast(t.copied);
+}
+async function invite(code, name){
+  const msg = t.inviteMsg(name, code, `${location.origin}${location.pathname}?code=${code}&lang=${opt.lang}`);
+  if (navigator.share) try { return await navigator.share({ text:msg }); } catch (e) { if (e.name === 'AbortError') return; }
+  copy(msg);
+}
+
+/* ============================================================
+   10. 설정 화면 (톱니바퀴)
+   ============================================================ */
+$('bGear').onclick = () => { if (S) { settings(); show('vSet'); } };
+function settings(){
+  const p = $('vSet'), me = self_(); if (!me) return show('vMain');
+  const sec = (title, ...k) => el('div', { className:'sec' }, title && el('h2', { textContent:title }), ...k);
+  const row = (a, b, right) => el('div', { className:'row' }, el('div', {}, a, b && el('small', { textContent:b })), right);
+  const tog = (label, on, fn) => { const b = el('button', { className:'tog', role:'switch', ariaLabel:label }); const set = v => b.setAttribute('aria-checked', v); set(on); b.onclick = async () => { const v = b.getAttribute('aria-checked') !== 'true'; set(v); if (await fn(v) === false) set(!v); }; return b; };
+  const guard = f => async (...a) => { try { await f(...a); } catch (e) { console.warn(e); toast(t.eNet); return false; } };
+  const parent = S.members.find(m => m.role === 'parent') || me;
+
+  const name = el('input', { type:'text', maxLength:12, value:nameOf(me), ariaLabel:t.myName, autocomplete:'off' });
+  const time = el('input', { type:'time', value:opt.deadline, ariaLabel:t.alarmT, onchange(){ opt.deadline = this.value; saveOpt(); drawBadge(); } });
+  p.replaceChildren(
+    el('div', { className:'bar' }, el('h2', { textContent:t.set }), btn('txt', t.back, () => { show('vMain'); drawMain(); })),
+    store.demo ? el('p', { className:'tip', textContent:t.demoSet }) : null,
+    sec(t.room, el('p', { className:'big', textContent:codeText(S.code) }), btn('sub', t.invite, () => invite(S.code, nameOf(parent))), btn('sub', t.copy, () => copy(S.code))),
+    sec(t.members, ...S.members.map(m => row(nameOf(m), [m.id === store.me && t.me, m.role === 'parent' && t.parentTag].filter(Boolean).join(' · '),
+        S.mine && m.id !== store.me ? btn('txt', t.out, async () => { if (await ask(t.outAsk(nameOf(m)), t.outSub, t.outY)) guard(() => store.remove(m.id))(); }) : null)),
+      S.mine ? row(t.openT, t.openS, tog(t.openT, S.open, guard(v => store.setOpen(v)))) : null),
+    sec(t.myName, el('div', { className:'inline' }, name, btn('sub', t.save, guard(async () => { const n = name.value.trim(); if (!n) return toast(t.eName); if (n !== nameOf(me)) await store.rename(n); toast(t.saved); })))),
+    sec(t.alarmT, time, el('p', { className:'note', textContent:t.alarmS })),
+    sec(null, row(t.sound, '', tog(t.sound, opt.sound, v => { opt.sound = v; saveOpt(); if (v) beep('hi'); })), btn('sub', t.test, () => { beep('got', true); buzz(100); })),
+    sec(null,
+      row(t.noti, t.notiS, tog(t.noti, opt.noti, async v => {
+        if (v) { let ok = false; try { ok = 'Notification' in window && await Notification.requestPermission() === 'granted'; } catch {} if (!ok) { toast(t.notiNo); return false; } }
+        opt.noti = v; saveOpt(); })),
+      row(t.awake, t.awakeS, tog(t.awake, opt.awake, async v => { opt.awake = v; if (!await keepAwake() && v) { opt.awake = false; toast(t.awakeNo); return false; } saveOpt(); }))),
+    sec(t.lang, langSeg(settings)),
+    sec(null, btn('sub', t.join, () => setup('family', true)), btn('sub', t.create, () => setup('parent')),
+      store.demo ? btn('sub', t.demoReset, () => { shown.clear(); gotNow = []; sw = { state:'idle', until:0 }; store.reset(); show('vMain'); })
+                 : btn('sub', t.leave, async () => { if (await ask(t.leaveAsk, t.leaveSub, t.leaveY)) { await store.leave(); S = null; gotNow = []; setup(); } })),
+    el('p', { className:'ver', textContent:APP_VERSION }));
+  p.querySelectorAll(':scope > :empty').forEach(e => e.remove());
+}
+/* 화면 계속 켜 두기 */
+let lock = null;
+async function keepAwake(){
+  try { if (!opt.awake) { await lock?.release(); lock = null; return true; } lock = await navigator.wakeLock.request('screen'); return true; } catch { return false; }
+}
+
+/* ============================================================
+   11. 시작
+   ============================================================ */
+function begin(){
+  show('vMain'); S = null; drawMain();
+  store.listen(state => {
+    if (!state) { S = null; gotNow = []; LS.del('profile'); store.code = null; setup(); return toast(t.kicked); }
+    const before = S && JSON.stringify([S.members.map(m => [m.id, m.name]), S.open, S.mine, S.code]);
+    S = state; drawMain(); incoming();
+    // 설정을 보는 중에 가족이 바뀌면 목록도 새로 (글 쓰는 중에는 건드리지 않는다)
+    if (!$('vSet').hidden && before !== JSON.stringify([S.members.map(m => [m.id, m.name]), S.open, S.mine, S.code]) && document.activeElement?.tagName !== 'INPUT') { const y = scrollY; settings(); scrollTo(0, y); }
+  });
+}
+async function boot(){
+  applyLang(); keepAwake();
+  setInterval(() => { drawSwitch(); }, 200);
+  setInterval(() => { if (S) { drawBadge(); drawLog(); } }, 10000);     // 자정·기준 시간이 지나면 저절로 바뀐다
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { keepAwake(); drawMain(); } });
+  addEventListener('online', drawBadge); addEventListener('offline', drawBadge);
+  if (store.demo) return begin();
+  if (!LS.get('profile')) { setup(); store.ready().catch(console.warn); return; } // 첫 화면은 바로 보여 주고 연결은 뒤에서
+  show('vMain');
+  for (;;) {
+    try { await store.ready(); return begin(); }
+    catch (e) {
+      console.warn(e);
+      if (e.code === 'permission-denied') { LS.del('profile'); setup(); return toast(t.kicked); }
+      $('badgeT').textContent = t.eNet; await new Promise(r => setTimeout(r, 5000)); $('badgeT').textContent = t.loading;
+    }
+  }
+}
+boot();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+
+<!-- ============================================================
+  실제로 쓰기 전에 Firebase에서 할 일 — 3단계 (무료 요금제로 됩니다)
+
+  1단계. 프로젝트 만들고 설정값 붙여 넣기
+     https://console.firebase.google.com → 프로젝트 만들기 (이름 예: anbu-kok)
+     → 프로젝트 개요의 웹 앱 추가(</> 모양) → 화면에 나오는 firebaseConfig 값을
+     이 파일 맨 위 FIREBASE_CONFIG 에 붙여 넣기
+
+  2단계. 두 가지 켜기
+     Authentication → 시작하기 → 로그인 방법 → "익명" 사용 설정
+     Firestore Database → 데이터베이스 만들기 → 위치 asia-northeast3(서울)
+     → 프로덕션 모드로 시작
+
+  3단계. 보안 규칙 붙여 넣기
+     Firestore Database → 규칙 탭 → 함께 드린 firestore.rules 내용을
+     모두 붙여 넣고 "게시"
+     (이 규칙이 있어야 방 코드를 아는 가족만 볼 수 있습니다)
+
+  끝나면 파일을 다시 올리고, 부모님 휴대폰에서 방을 만든 뒤
+  나온 6자리 코드를 가족에게 보내면 됩니다.
+============================================================ -->
+</body>
+</html>

@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function roomPath(c) { return /databases/$(db)/documents/rooms/$(c); }
+    function memberPath(c, u) { return /databases/$(db)/documents/rooms/$(c)/members/$(u); }
+    function isMe(u) { return request.auth != null && request.auth.uid == u; }
+    function isMember(c) { return request.auth != null && exists(memberPath(c, request.auth.uid)); }
+    function isOwner(c) { return request.auth != null && get(roomPath(c)).data.owner == request.auth.uid; }
+    function goodName(n) { return n is string && n.size() > 0 && n.size() <= 12; }
+
+    // 방: 구성원만 볼 수 있고, 방 목록은 아무도 볼 수 없다
+    match /rooms/{c} {
+      allow get: if isMember(c);
+      allow create: if c.matches('^[0-9]{6}$')
+        && isMe(request.resource.data.owner)
+        && request.resource.data.keys().hasOnly(['owner', 'open', 'createdAt'])
+        && existsAfter(memberPath(c, request.auth.uid));
+      // 방장은 '새 가족 받기'만 켜고 끌 수 있다
+      allow update: if isOwner(c)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open'])
+        && request.resource.data.open is bool;
+
+      match /members/{u} {
+        function goodMember() {
+          return request.resource.data.keys().hasOnly(['name', 'role', 'lastAt', 'lastTap'])
+            && goodName(request.resource.data.name)
+            && request.resource.data.role in ['parent', 'family']
+            && request.resource.data.lastTap is number;
+        }
+        allow read: if isMember(c);
+        // 코드를 정확히 알고, 방장이 새 가족을 받는 중일 때만 입장
+        allow create: if isMe(u) && goodMember()
+          && (getAfter(roomPath(c)).data.open == true || getAfter(roomPath(c)).data.owner == u);
+        allow update: if isMe(u) && goodMember()
+          && (request.resource.data.lastAt == resource.data.lastAt
+              || request.resource.data.lastAt == request.time
+              || request.resource.data.lastAt == null);
+        allow delete: if isMe(u) || isOwner(c);
+      }
+
+      // 안부 기록: 자기 이름으로만 남길 수 있고 고치거나 지울 수 없다
+      match /signals/{s} {
+        allow read: if isMember(c);
+        allow create: if isMember(c) && isMe(request.resource.data.by)
+          && request.resource.data.keys().hasOnly(['by', 'name', 'type', 'at', 'ts'])
+          && goodName(request.resource.data.name)
+          && request.resource.data.type in ['hi', 'sos']
+          && request.resource.data.at is number
+          && request.resource.data.ts == request.time;
+      }
+    }
+  }
+}
