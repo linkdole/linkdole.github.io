@@ -10,7 +10,7 @@
 <meta property="og:title" content="그대로 한 장">
 <meta property="og:description" content="필터 없이 하루 사진 한 장">
 <meta property="og:url" content="https://linkdole.github.io/onecut/">
-<meta property="og:image" content="https://linkdole.github.io/onecut/og.jpg?v=5">
+<meta property="og:image" content="https://linkdole.github.io/onecut/og.jpg?v=6">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#EFE7DA">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,8 +18,8 @@
 <meta name="apple-mobile-web-app-title" content="그대로 한 장">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" id="mf" href="./manifest.json">
-<link rel="icon" href="./icons/icon-192.png">
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/icon-192.png?v=6">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=6">
 <style>
 @font-face{font-family:"Gowun Dodum";src:url("./fonts/gowun-dodum.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"Gowun Dodum";src:url("./fonts/gowun-dodum-latin.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2013-2026}
@@ -362,7 +362,7 @@ function applyLang(){
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   $('.links a').href='./privacy.html'+(lang==='ja'?'#ja':'');
 }
-const VERSION='v5';
+const VERSION='v6';
 const MAX_W=1080, MAX_H=3240, QUALITY=.78, THUMB_W=420, MEMO_MAX=50;
 const pad=n=>String(n).padStart(2,'0');
 
