@@ -1,14 +1,15 @@
-import { Car, ChevronLeft, ChevronRight, Footprints, MapPin, Plus } from 'lucide-react';
+import { Car, ChevronLeft, ChevronRight, Footprints, MapPin, Plane, Plus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { EmojiText, PlaceIcon } from '../components/Emoji.jsx';
-import LeafletMap from '../components/LeafletMap.jsx';
+import Replay from '../components/Replay.jsx';
+import TogetherCard from '../components/TogetherCard.jsx';
 import { Avatar, Card, IconButton, Label, TopBar } from '../components/ui.jsx';
 import { TRACK_KEEP_DAYS } from '../config.js';
 import { useAddress } from '../hooks/useAddress.js';
 import { useLive } from '../hooks/useLive.js';
 import { eventText } from '../services/eventText.js';
 import { pathLengthM, splitByGap } from '../services/geo.js';
-import { driveSummary, timeline } from '../services/insights.js';
+import { driveSummary, flights, timeline } from '../services/insights.js';
 import { addDays, clock, dayKey, dayLabel, dayStart } from '../services/time.js';
 
 const DOT = { near: 'bg-leaf', arrive: 'bg-leaf', leave: 'bg-accent', msg: 'bg-brand', sos: 'bg-danger', sosEnd: 'bg-muted' };
@@ -24,11 +25,11 @@ function TimeItem({ item, demo, onShow, onAddPlace }) {
   return (
     <li className="flex items-center gap-3 border-b border-line py-3 last:border-0">
       <button type="button" onClick={onShow} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-        <span className={`grid size-11 shrink-0 place-items-center rounded-full ${stay ? 'bg-paper text-2xl' : item.car ? 'bg-deep text-white' : 'bg-tint text-brand'}`}>
-          {stay ? (item.place ? <PlaceIcon kind={item.place.kind} size={42} /> : <MapPin size={20} className="text-accent" />) : item.car ? <Car size={21} /> : <Footprints size={20} />}
+        <span className={`grid size-11 shrink-0 place-items-center rounded-full ${stay ? 'bg-paper text-2xl' : item.car || item.type === 'flight' ? 'bg-deep text-white' : 'bg-tint text-brand'}`}>
+          {stay ? (item.place ? <PlaceIcon kind={item.place.kind} size={42} /> : <MapPin size={20} className="text-accent" />) : item.type === 'flight' ? <Plane size={21} /> : item.car ? <Car size={21} /> : <Footprints size={20} />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-bold">{stay ? item.place?.name || address || '등록하지 않은 곳' : `${item.km.toFixed(1)}km ${item.car ? '차·버스 이동' : '걷기'}`}</span>
+          <span className="block truncate font-bold">{stay ? item.place?.name || address || '등록하지 않은 곳' : item.type === 'flight' ? `비행기 이동 약 ${Math.round(item.km)}km` : `${item.km.toFixed(1)}km ${item.car ? '차·버스 이동' : '걷기'}`}</span>
           <span className="block truncate text-[13px] text-muted">{time}{!stay && item.car ? ` · 최고 ${item.top}km/h` : ''}</span>
         </span>
       </button>
@@ -82,7 +83,7 @@ export default function HistoryScreen({ store, group, uid, members, places, onAd
   }, [track]);
 
   const minute = isToday ? Math.floor(Date.now() / 60_000) : 0;
-  const items = useMemo(() => timeline(track || [], places, minute ? minute * 60_000 : null).reverse(), [track, places, minute]);
+  const items = useMemo(() => [...timeline(track || [], places, minute ? minute * 60_000 : null), ...flights(track || [])].sort((a, b) => a.from - b.from), [track, places, minute]);
   const oldest = addDays(dayStart(Date.now()), -TRACK_KEEP_DAYS);
 
   const loaded = track !== null;
@@ -114,6 +115,7 @@ export default function HistoryScreen({ store, group, uid, members, places, onAd
           </button>
         ))}
       </div>
+      {!member && <TogetherCard store={store} gid={group.id} uid={uid} members={members} />}
       {member && (<>
       <div className="grid grid-cols-2 gap-2">
         <section className="col-span-2 rounded-sheet bg-brand p-4 text-white">
@@ -123,17 +125,15 @@ export default function HistoryScreen({ store, group, uid, members, places, onAd
         <Card><Label>움직인 시간</Label><div className="mt-1 font-number text-[28px] leading-8">{stats.min}<span className="ml-1 font-sans text-[13px] font-semibold">분</span></div></Card>
         <Card><Label>최고 속도</Label><div className="mt-1 font-number text-[28px] leading-8">{stats.top}<span className="ml-1 font-sans text-[13px] font-semibold">km/h</span></div></Card>
       </div>
-      <div className="isolate mt-2 h-56 overflow-hidden rounded-card bg-card">
-        {track?.length ? (
-          <LeafletMap members={member ? [member] : []} places={places} track={{ points: track, color: member.color }} focus={focus} compact />
-        ) : (
-          <p className="grid h-full place-items-center px-6 text-center text-muted">{loaded ? '이 날은 저장된 이동 경로가 없습니다' : '불러오는 중'}</p>
-        )}
-      </div>
+      {track?.length ? (
+        <Replay key={`${who}${day}`} member={member} places={places} points={track} items={items} focus={focus} />
+      ) : (
+        <p className="mt-2 grid h-56 place-items-center rounded-card bg-card px-6 text-center text-muted">{loaded ? '이 날은 저장된 이동 경로가 없습니다' : '불러오는 중'}</p>
+      )}
       {items.length > 0 && (
         <Card className="mt-2 !pb-1">
           <h2 className="text-sm font-bold">하루 기록</h2>
-          <ul>{items.map((x) => (
+          <ul>{[...items].reverse().map((x) => (
             <TimeItem key={x.type + x.from} item={x} demo={store.isDemo} onAddPlace={onAddPlace}
               onShow={() => setFocus({ key: `${x.type}${x.from}${Date.now()}`, ...(x.points ? { bounds: x.points.map((p) => [p.lat, p.lng]) } : { lat: x.lat, lng: x.lng, zoom: 16 }) })} />
           ))}</ul>

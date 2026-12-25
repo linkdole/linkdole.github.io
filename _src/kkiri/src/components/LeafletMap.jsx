@@ -1,15 +1,17 @@
 import L from 'leaflet';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Circle, CircleMarker, MapContainer, Marker, Polygon, Polyline, useMap, useMapEvents } from 'react-leaflet';
-import { DEFAULT_CENTER, REACTIONS, isStale, placeSrc } from '../config.js';
+import { DEFAULT_CENTER, isStale, placeSrc } from '../config.js';
 import { emojiSrc } from '../emoji.js';
 import { landColor } from '../mapStyle.js';
 import { splitByGap } from '../services/geo.js';
 import { cellRing, outline } from '../services/hexGrid.js';
 import { fastParts } from '../services/insights.js';
 import { STATUS } from '../services/motion.js';
+import { readSticker } from '../services/sticker.js';
 import { stayShort } from '../services/time.js';
 import BaseMap from './BaseMap.jsx';
+import { activeMood } from './Mood.jsx';
 import SatLayer from './SatLayer.jsx';
 import { isPhoto } from './ui.jsx';
 
@@ -23,7 +25,7 @@ const em = (e) => (emojiSrc(e) ? `<img class="em" src="${emojiSrc(e)}" alt="">` 
 
 const FACE = 58;
 
-function MemberMarker({ member, loc, stale, selected, sos, bubble, shift, stay, onSelect }) {
+function MemberMarker({ member, loc, stale, selected, sos, bubble, mood, shift, stay, snap, onSelect }) {
   const moving = !stale && loc.status !== 'still';
   const side = moving ? `<b>${Math.round(loc.speedKmh)}</b>km/h` : stay ? `<b>${esc(stay)}</b>` : '';
   const low = loc.battery != null && loc.battery <= 20 && !loc.charging;
@@ -31,8 +33,10 @@ function MemberMarker({ member, loc, stale, selected, sos, bubble, shift, stay, 
   const label = `${member.nickname}, ${sos ? 'SOS, ' : ''}${stale ? '연결 끊김' : STATUS[loc.status]?.label}`;
   const face = isPhoto(member.photo) ? `<img src="${member.photo}" alt="">` : em(member.emoji);
   const beam = moving && Number.isFinite(loc.heading) ? `<div class="pin-beam" style="transform:rotate(${Number(loc.heading)}deg)"></div>` : '';
-  const big = REACTIONS.includes(bubble);
-  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''}" style="--c:${safeColor(member.color)}">${beam}${bubble ? `<div class="pin-bubble ${big ? 'big' : ''}">${big ? em(bubble) : esc(bubble)}</div>` : ''}<div class="pin-body"><div class="pin-face">${face}</div></div>${battery}<div class="pin-tag"><span>${esc(member.nickname)}</span>${side ? `<i>${side}</i>` : ''}</div></div>`;
+  const sticker = readSticker(bubble);
+  const big = Boolean(sticker);
+  const said = sticker ? `${em(sticker.emoji)}${sticker.count > 1 ? `<b>×${sticker.count}</b>` : ''}` : bubble ? esc(bubble) : mood ? `${em(mood.emoji)} ${esc(mood.label)}` : '';
+  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''}" style="--c:${safeColor(member.color)}">${beam}${said ? `<div class="pin-bubble ${big ? 'big' : bubble ? '' : 'mood'}">${said}</div>` : ''}<div class="pin-body"><div class="pin-face">${face}</div></div>${battery}<div class="pin-tag"><span>${esc(member.nickname)}</span>${side ? `<i>${side}</i>` : ''}</div></div>`;
   const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [FACE, FACE], iconAnchor: [FACE / 2 - shift, FACE + 8] }), [html, shift]);
 
   // 위치가 바뀌면 순간 이동하지 않고 미끄러지듯 따라간다
@@ -43,9 +47,9 @@ function MemberMarker({ member, loc, stale, selected, sos, bubble, shift, stay, 
     const el = ref.current?.getElement();
     if (!ref.current || (last.current[0] === loc.lat && last.current[1] === loc.lng)) return;
     last.current = [loc.lat, loc.lng];
-    el?.classList.add('glide');
+    if (!snap) el?.classList.add('glide');
     ref.current.setLatLng([loc.lat, loc.lng]);
-  }, [loc.lat, loc.lng]);
+  }, [loc.lat, loc.lng, snap]);
   return <Marker ref={ref} position={initial} icon={icon} title={label} alt={label} zIndexOffset={sos ? 1500 : selected ? 1000 : 500} eventHandlers={{ click: onSelect }} />;
 }
 
@@ -77,7 +81,7 @@ function Members({ members, locations, places, now, selectedId, sosIds, bubbles,
     const stay = loc.place && places.some((p) => p.id === loc.place.id) ? stayShort((stale ? loc.updatedAt : now) - loc.place.since) : '';
     return (
       <MemberMarker key={m.id} member={m} loc={loc} stale={stale} stay={stay} shift={shift[m.id] || 0} selected={selectedId === m.id}
-        sos={sosIds.includes(m.id)} bubble={bubbles[m.id]} onSelect={() => onSelect?.(m.id)} />
+        sos={sosIds.includes(m.id)} bubble={bubbles[m.id]} mood={activeMood(m, now)} onSelect={() => onSelect?.(m.id)} />
     );
   });
 }
@@ -113,11 +117,25 @@ function DraftMarker({ draft, onMove }) {
   );
 }
 
+/** 비행기 길: 살짝 휜 점선 */
+const arc = (a, b) => Array.from({ length: 25 }, (_, i) => {
+  const k = i / 24;
+  const lift = Math.sin(k * Math.PI) * 0.12;
+  return [a.lat + (b.lat - a.lat) * k + Math.abs(b.lng - a.lng) * lift, a.lng + (b.lng - a.lng) * k];
+});
+
+/** 경로 재생에서 움직이는 얼굴(비행기 구간은 비행기) */
+function Runner({ member, lat, lng, v, plane }) {
+  const loc = { lat, lng, speedKmh: v, status: plane || v < 2 ? 'still' : v < 15 ? 'walk' : 'vehicle', battery: null, heading: null };
+  return <MemberMarker key={plane ? 'air' : 'ground'} member={plane ? { ...member, photo: null, emoji: '✈️' } : member} loc={loc} snap shift={0} selected stay="" />;
+}
+
 /** 오늘의 발자취: 흰 테두리를 두른 한 줄 + 출발점 */
-function Track({ points, color }) {
+function Track({ points, color, items = [] }) {
   const c = safeColor(color);
   const segs = splitByGap(points, 3 * 3600_000).filter((s) => s.length > 1);
-  if (!segs.length) return null;
+  const air = items.filter((x) => x.type === 'flight').map((x) => arc(x.points[0], x.points[1]));
+  if (!segs.length && !air.length) return null;
   const lines = segs.map((s) => s.map((p) => [p.lat, p.lng]));
   const fast = fastParts(points);
   const round = { lineCap: 'round', lineJoin: 'round' };
@@ -126,7 +144,8 @@ function Track({ points, color }) {
       <Polyline positions={lines} interactive={false} pathOptions={{ color: '#fff', weight: 10, opacity: 0.95, ...round }} />
       <Polyline positions={lines} interactive={false} pathOptions={{ color: c, weight: 6, ...round }} />
       {fast.map((f) => <Polyline key={f.end} positions={f.line.map((p) => [p.lat, p.lng])} interactive={false} pathOptions={{ color: f.color, weight: 6, ...round }} />)}
-      <CircleMarker center={lines[0][0]} radius={6} interactive={false} pathOptions={{ color: c, weight: 4, fillColor: '#fff', fillOpacity: 1 }} />
+      {air.map((line) => <Polyline key={line[0].join()} positions={line} interactive={false} pathOptions={{ color: '#2F6DB5', weight: 5, dashArray: '2 11', ...round }} />)}
+      <CircleMarker center={(lines[0] || air[0])[0]} radius={6} interactive={false} pathOptions={{ color: c, weight: 4, fillColor: '#fff', fillOpacity: 1 }} />
     </>
   );
 }
@@ -203,7 +222,7 @@ function Camera({ focus, offsetY, compact }) {
 }
 
 export default function LeafletMap({
-  members = [], locations = {}, places = [], groups = [], trips = [], track, scratch, sosIds = [], bubbles = {}, draft, focus, selectedId, now = Date.now(), mode: light = 'day', sat = false, onSatFail,
+  members = [], locations = {}, places = [], groups = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), mode: light = 'day', sat = false, onSatFail,
   offsetY = 0, compact = false, onSelectMember, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, className = 'h-full w-full',
 }) {
   // 사진 위에서는 밤 지도처럼 밝은 글씨를 쓴다
@@ -218,10 +237,11 @@ export default function LeafletMap({
       <Camera focus={focus} offsetY={offsetY} compact={compact} />
       {scratch && <Scratch cells={scratch.cells} color={scratch.color} night={mode === 'night'} />}
       {places.filter((p) => p.id !== draft?.id).map((p) => <PlaceMarker key={p.id} place={p} faint={Boolean(scratch)} onSelect={() => onSelectPlace?.(p)} />)}
-      {track && <Track points={track.points} color={track.color} />}
+      {track && <Track points={track.points} color={track.color} items={track.items} />}
       {trips.map((t) => <TripLine key={t.member.id} from={locations[t.member.id]} to={t.goal} color={t.member.color} night={mode === 'night'} />)}
       {groups.map((g) => <Gather key={g.ids.join()} group={g} places={places} />)}
       <Members members={members} locations={locations} places={places} now={now} selectedId={selectedId} sosIds={sosIds} bubbles={bubbles} onSelect={onSelectMember} />
+      {runner && <Runner {...runner} />}
       {draft && <DraftMarker draft={draft} onMove={onDraftMove} />}
     </MapContainer>
     </div>

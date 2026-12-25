@@ -32,7 +32,7 @@ function Rename({ name, onSave, onClose }) {
   );
 }
 
-export default function SettingsScreen({ map, store, uid, group, groups, info, members, wake, setWake, onPick, onForm, onForgetVisited, onLeaving, toast, always }) {
+export default function SettingsScreen({ onMeet, map, store, uid, group, groups, info, members, wake, setWake, onPick, onForm, onForgetVisited, onLeaving, toast, always }) {
   const [sheet, setSheet] = useState(null);
   const [perm, setPerm] = useState(() => notifyService.permission());
   const isOwner = info?.ownerUid === uid;
@@ -124,8 +124,9 @@ export default function SettingsScreen({ map, store, uid, group, groups, info, m
           <Card>
             <h2 className="text-sm font-bold">체험해 보기</h2>
             <p className="mt-0.5 mb-2 text-[13px] text-muted">가족이 보낸 것처럼 알림을 받아 봅니다</p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <Button tone="soft" className="!px-1 text-sm" onClick={() => store.demo.arrive(group.id)}>도착·출발</Button>
+              <Button tone="soft" className="!px-1 text-sm" onClick={() => onMeet(members.slice(0, 3))}>가족 만남</Button>
               <Button tone="soft" className="!px-1 text-sm" onClick={() => store.demo.message(group.id)}>한마디</Button>
               <Button tone="soft" className="!px-1 text-sm" onClick={() => store.demo.sos(group.id)}>SOS 받기</Button>
             </div>

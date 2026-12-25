@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cellOf } from '../../src/services/hexGrid.js';
-import { cellsAround, driveSummary, exploredPercent, fastParts, timeline, together, tripProgress } from '../../src/services/insights.js';
+import { cellsAround, driveSummary, exploredPercent, fastParts, flights, frameAt, replayFrames, timeline, together, togetherMinutes, travelMinutes, tripProgress } from '../../src/services/insights.js';
+import { packSticker, readSticker } from '../../src/services/sticker.js';
 
 const T = 1_800_000_000_000;
 const MIN = 60_000;
@@ -75,4 +76,40 @@ it('동네 탐험률은 집 둘레 칸 중 다녀온 비율', () => {
   expect(around.size).toBeGreaterThan(580);
   expect(around.size).toBeLessThan(710);
   expect(exploredPercent([cellOf(HOME), cellOf(HOME), '0,0'], around)).toBeCloseTo(100 / around.size, 5);
+});
+
+describe('경로 재생·비행기·함께한 시간', () => {
+  const T = 1_800_000_000_000;
+  const MIN = 60_000;
+  const at = (t, lat, lng = 126.5, v = 0) => ({ t: T + t * MIN, lat, lng, v });
+  it('제주에서 부산까지 한 시간 만에 나타나면 비행기, 차로 달린 것은 아니다', () => {
+    expect(flights([at(0, 33.507, 126.493), at(70, 35.179, 128.938)])).toHaveLength(1);
+    expect(flights([at(0, 33.507, 126.493), at(70, 33.25, 126.56)])).toHaveLength(0);
+    expect(flights([at(0, 33.507, 126.493), at(600, 35.179, 128.938)])).toHaveLength(0);
+  });
+  it('재생은 처음 자리에서 시작해 마지막 자리에서 끝나고 시간이 거꾸로 가지 않는다', () => {
+    const pts = [at(0, 33.5), at(30, 33.5), ...Array.from({ length: 11 }, (_, i) => at(31 + i, 33.5 + i * 0.002, 126.5, 13)), at(80, 33.52)];
+    const film = replayFrames([...timeline(pts, []), ...flights(pts)].sort((a, b) => a.from - b.from));
+    expect(film.length).toBeGreaterThan(2);
+    expect(frameAt(film, 0).lat).toBeCloseTo(33.5, 4);
+    expect(frameAt(film, 999).lat).toBeCloseTo(33.52, 3);
+    let last = 0;
+    for (let u = 0; u <= film.length; u += 0.1) { const f = frameAt(film, u); expect(f.t).toBeGreaterThanOrEqual(last); last = f.t; }
+  });
+  it('같이 있던 시간만 센다', () => {
+    const a = [at(0, 33.5), at(120, 33.6)];
+    const b = [at(0, 33.5003), at(60, 33.55)];
+    const n = togetherMinutes(a, b, T + 180 * MIN);
+    expect(n).toBeLessThanOrEqual(65);
+    expect(togetherMinutes([at(0, 33.5)], [at(0, 33.5005)], T + 60 * MIN)).toBe(65);
+    expect(togetherMinutes([], b, T)).toBe(0);
+    expect(togetherMinutes([at(0, 33.5)], [at(0, 33.5)], T + 48 * 60 * MIN)).toBe(845);
+  });
+  it('스티커 묶음', () => {
+    expect(readSticker(packSticker('❤️', 12))).toEqual({ emoji: '❤️', count: 12 });
+    expect(readSticker('🔥')).toEqual({ emoji: '🔥', count: 1 });
+    expect(readSticker('안녕')).toBe(null);
+    expect(packSticker('🔥', 500)).toBe('🔥×99');
+  });
+  it('거리로 어림한 시간', () => { expect(travelMinutes(2200)).toEqual({ walk: 38, bike: 12, car: 8 }); });
 });

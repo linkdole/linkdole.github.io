@@ -123,3 +123,80 @@ export function exploredPercent(cells, around) {
   for (const c of new Set(cells)) if (around.has(c)) n++;
   return around.size ? (n / around.size) * 100 : 0;
 }
+
+/** 비행기로 건너뛴 구간: 점이 끊겼다가 아주 멀리서, 차로는 낼 수 없는 빠르기로 다시 나타난 것 */
+export function flights(points) {
+  const out = [];
+  for (let i = 1; i < points.length; i++) {
+    const [a, b] = [points[i - 1], points[i]];
+    const km = distanceM(a, b) / 1000;
+    const hours = (b.t - a.t) / 3600_000;
+    if (km >= 80 && hours > 0.25 && km / hours >= 130) out.push({ type: 'flight', from: a.t, to: b.t, km, points: [a, b] });
+  }
+  return out;
+}
+
+/**
+ * 하루를 몇 초짜리 재생으로 줄인다. 머문 시간은 짧게, 움직인 시간은 거리에 맞춰 길게.
+ * @param items timeline() + flights() 를 시간순으로 합친 것
+ * @returns { length(초), frames: [{ u, t, lat, lng, v, item }] }
+ */
+export function replayFrames(items) {
+  const frames = [];
+  let u = 0;
+  for (const item of items) {
+    if (item.type === 'stay') {
+      frames.push({ u, t: item.from, lat: item.lat, lng: item.lng, v: 0, item }, { u: u + 1.1, t: item.to, lat: item.lat, lng: item.lng, v: 0, item });
+      u += 1.1;
+      continue;
+    }
+    const secs = item.type === 'flight' ? 2.5 : Math.min(9, 2 + item.km * 0.45);
+    const span = Math.max(1, item.to - item.from);
+    for (const p of item.points) frames.push({ u: u + ((p.t - item.from) / span) * secs, t: p.t, lat: p.lat, lng: p.lng, v: p.v || 0, item });
+    u += secs;
+  }
+  return { length: u, frames };
+}
+export function frameAt({ frames, length }, u) {
+  if (!frames.length) return null;
+  const x = Math.min(length, Math.max(0, u));
+  let i = 1;
+  while (i < frames.length - 1 && frames[i].u < x) i++;
+  const [a, b] = [frames[i - 1], frames[i] || frames[i - 1]];
+  const k = b.u > a.u ? Math.min(1, Math.max(0, (x - a.u) / (b.u - a.u))) : 1;
+  const mix = (n) => a[n] + (b[n] - a[n]) * k;
+  return { t: mix('t'), lat: mix('lat'), lng: mix('lng'), v: Math.round(b.v), item: k < 1 ? a.item === b.item ? a.item : b.item : b.item };
+}
+
+/**
+ * 두 사람이 같이 있었던 시간(분). 5분마다 두 사람의 자리를 견준다.
+ * 멈춰 있으면 점이 안 쌓이므로 다음 점까지 그 자리에 있던 것으로 보되, 멀리서 다시 나타났거나 14시간이 넘으면 모르는 것으로 친다.
+ */
+export function togetherMinutes(a, b, until) {
+  if (!a.length || !b.length) return 0;
+  const STEP = 5 * 60_000;
+  const walker = (points) => {
+    let i = 0;
+    return (t) => {
+      while (i < points.length - 1 && points[i + 1].t <= t) i++;
+      const p = points[i];
+      const next = points[i + 1];
+      if (t < p.t || t - p.t > 14 * 3600_000) return null;
+      return next && t - p.t > STEP && distanceM(p, next) > 3000 ? null : p;
+    };
+  };
+  const [atA, atB] = [walker(a), walker(b)];
+  let n = 0;
+  for (let t = Math.max(a[0].t, b[0].t); t <= until; t += STEP) {
+    const [p, q] = [atA(t), atB(t)];
+    if (p && q && distanceM(p, q) <= STAY_M) n += 5;
+  }
+  return n;
+}
+
+/** 직선거리로 어림한 이동 시간(분). 길찾기 서버에 위치를 보내지 않는다 */
+export function travelMinutes(meters) {
+  const km = (meters * 1.3) / 1000;
+  const at = (kmh) => Math.max(1, Math.round((km / kmh) * 60));
+  return { walk: at(4.5), bike: at(14), car: at(km < 5 ? 22 : km < 20 ? 35 : 55) };
+}

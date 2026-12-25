@@ -6,6 +6,7 @@ import PlaceForm from '../components/PlaceForm.jsx';
 import ScratchPanel from '../components/ScratchPanel.jsx';
 import { SosButton } from '../components/Sos.jsx';
 import { TripCard, activeTrips } from '../components/Trip.jsx';
+import WeatherChip from '../components/WeatherChip.jsx';
 import { IconButton } from '../components/ui.jsx';
 import { useLive } from '../hooks/useLive.js';
 import { cellsAround, exploredPercent, together } from '../services/insights.js';
@@ -15,7 +16,7 @@ const shadow = 'shadow-lg shadow-deep/20';
 
 export default function MapScreen({
   store, group, uid, members, locations, places, now, draft, onDraft, onSaveDraft, onDeleteDraft, onSearch, onSwitch, banner, focus, setFocus,
-  selected, setSelected, view, setView, mode, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, toast,
+  selected, setSelected, view, setView, mode, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, toast,
 }) {
   const today = dayKey(now);
   const points = useLive((cb) => (selected ? store.subscribeDayTrack(group.id, selected, today, cb) : () => {}), [], [group.id, selected, today]);
@@ -86,11 +87,14 @@ export default function MapScreen({
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-col items-start gap-1.5">
             {town && <h1 key={town} className={`town max-w-full truncate px-1.5 ${sat ? 'night' : mode}`}>{town}</h1>}
-            <button type="button" onClick={onSwitch} className={`pointer-events-auto flex h-11 max-w-full items-center gap-1.5 rounded-full bg-deep pr-2.5 pl-4 text-white ${shadow}`}>
+            <div className="flex max-w-full items-center gap-1.5">
+            <button type="button" onClick={onSwitch} className={`pointer-events-auto flex h-11 min-w-0 items-center gap-1.5 rounded-full bg-deep pr-2.5 pl-4 text-white ${shadow}`}>
               <span className="truncate font-bold">{group.name}</span>
               {store.isDemo && <span className="shrink-0 rounded-md bg-accent px-1.5 text-xs leading-5 font-bold text-ink">체험</span>}
               <ChevronDown size={18} className="shrink-0" />
             </button>
+            <WeatherChip at={locations[uid] || live.map((m) => locations[m.id])[0]} now={now} className={shadow} />
+            </div>
             {banner}
           </div>
           <div className="pointer-events-auto relative flex shrink-0 flex-col items-center gap-2">
@@ -130,7 +134,7 @@ export default function MapScreen({
             {view.scratch ? (
               <ScratchPanel members={members} visited={visited} percent={percent} who={who} setWho={setWho} onClose={toggleScratch} />
             ) : member ? (
-              <PersonPanel key={member.id} store={store} groupId={group.id} member={member} loc={locations[member.id]} places={places} points={points} now={now} isMe={member.id === uid} trip={trips.find((t) => t.member.id === member.id)} onTrip={onTrip} onEndTrip={onEndTrip}
+              <PersonPanel key={member.id} store={store} groupId={group.id} member={member} loc={locations[member.id]} places={places} points={points} now={now} isMe={member.id === uid} trip={trips.find((t) => t.member.id === member.id)} onTrip={onTrip} onEndTrip={onEndTrip} me={locations[uid]} onMood={onMood}
                 onSend={(text) => onSend(member, text)} onClose={() => setSelected(null)} toast={toast} />
             ) : null}
           </>
