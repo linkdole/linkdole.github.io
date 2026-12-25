@@ -21,15 +21,17 @@ import {
 const env = import.meta.env;
 
 const firebaseConfig = {
-  apiKey: env.VITE_FIREBASE_API_KEY || '',
-  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || '',
-  projectId: env.VITE_FIREBASE_PROJECT_ID || '',
-  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || '',
-  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
-  appId: env.VITE_FIREBASE_APP_ID || '',
+  apiKey: env.VITE_FIREBASE_API_KEY || 'AIzaSyDcsZxQZ-1A1GDTO63yS0VLyNBasnLEyKI',
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || 'gyeot-ecb4e.firebaseapp.com',
+  projectId: env.VITE_FIREBASE_PROJECT_ID || 'gyeot-ecb4e',
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || 'gyeot-ecb4e.firebasestorage.app',
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '303613009273',
+  appId: env.VITE_FIREBASE_APP_ID || '1:303613009273:web:2b14f03d224227eb3aa3a8',
 };
 
-export const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
+// 주소 뒤에 ?demo=1 을 붙이면 실제 저장소 대신 가상 가족으로 열린다
+const wantsDemo = typeof location !== 'undefined' && new URLSearchParams(location.search).has('demo');
+export const isFirebaseConfigured = !wantsDemo && Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 
 let cached = null;
 export function getFirebase() {

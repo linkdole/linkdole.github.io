@@ -110,6 +110,7 @@ export default function Welcome({ store, uid, onEnter, initialCode }) {
           <Feature icon={Hexagon} name="다녀온 동네" text="함께 걸은 동네가 지도에 칠해집니다" tone="bg-[#FBE6D3] text-[#9A4510]" />
           <Feature icon={ShieldCheck} name="언제든 끄기" text="위치 공유는 설정에서 바로 끕니다" tone="bg-tint text-brand" />
         </section>
+        {!store.isDemo && <a href="./?demo=1" className="flex min-h-12 items-center justify-center font-semibold text-brand underline">가상 가족으로 먼저 둘러보기</a>}
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-40 bg-deep px-3 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))]">

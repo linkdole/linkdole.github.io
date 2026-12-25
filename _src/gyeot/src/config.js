@@ -1,5 +1,5 @@
 export const APP_NAME = '곁';
-export const APP_VERSION = 'v4.5';
+export const APP_VERSION = 'v4.6';
 
 // 브이월드(국토교통부) 무료 인증키. 넣으면 위성지도가 건물이 보일 만큼 선명해진다. 브라우저에 드러나도 되는 지도용 키다.
 export const VWORLD_KEY = import.meta.env?.VITE_VWORLD_KEY || '30C5A050-3672-40B6-866B-578F2A6C7811';
