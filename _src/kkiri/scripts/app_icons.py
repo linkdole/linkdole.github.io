@@ -36,9 +36,8 @@ for name, k in {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}.i
     out.paste(icon, (0, 0), mask)
     for f in ('ic_launcher', 'ic_launcher_round'):
         out.save(f'{R}mipmap-{name}/{f}.png')
-    full, inner = int(108 * k), int(108 * k * 0.86)
-    fg = Image.new('RGB', (full, full), edge)
-    fg.paste(src.resize((inner, inner), Image.LANCZOS), ((full - inner) // 2,) * 2)
+    full = int(108 * k)
+    fg = Image.open('scripts/icon-android-1024.png').convert('RGB').resize((full, full), Image.LANCZOS)  # 동그라미로 잘려도 지도가 남게 여백을 준 그림
     fg.save(f'{R}mipmap-{name}/ic_launcher_foreground.png')
 with open(f'{R}values/ic_launcher_background.xml', 'w') as f:
     f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#%02X%02X%02X</color>\n</resources>\n' % edge)
