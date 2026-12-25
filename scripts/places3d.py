@@ -362,6 +362,7 @@ def shoot(name):
     s.render.filepath = f'{OUT}/{name}.png'; bpy.ops.render.render(write_still=True)
 
 
-for name, make in ALL.items():
-    if ONLY and name not in ONLY: continue
-    scene(); make(); shoot(name)
+if __name__ == '__main__':
+    for name, make in ALL.items():
+        if ONLY and name not in ONLY: continue
+        scene(); make(); shoot(name)

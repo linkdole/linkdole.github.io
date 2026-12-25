@@ -18,11 +18,11 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
-import { TRACK_KEEP_DAYS } from '../../config.js';
+import { SERVER_URL, TRACK_KEEP_DAYS } from '../../config.js';
 import { getFirebase } from '../../firebase.js';
 import { dayKey, hourStart } from '../time.js';
 import { makeInviteCode } from '../inviteCode.js';
-import { packNear } from '../packNear.js';
+import { packNear, unpack } from '../packNear.js';
 
 /*
   users/{uid}/groups/{groupId}        내가 들어간 그룹 목록 (전환 메뉴용)
@@ -43,8 +43,8 @@ export function createFirestoreStore() {
   const sub = (g, name, id) => (id ? doc(db, 'groups', g, name, id) : collection(db, 'groups', g, name));
   const mine = (uid, g) => doc(db, 'users', uid, 'groups', g);
   const rows = (snap) => snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-  // 보안 규칙이 받는 종류가 정해져 있어 '곧 도착'은 한마디(msg)에 표시를 달아 저장하고, 읽을 때 되돌린다
-  const eventRows = (snap) => rows(snap).map((e) => (e.kind === 'near' ? { ...e, type: 'near' } : e));
+  // 보안 규칙이 받는 종류가 정해져 있어 '곧 도착'·'도시 도착'은 한마디(msg)에 표시를 달아 저장하고, 읽을 때 되돌린다
+  const eventRows = (snap) => rows(snap).map(unpack);
   const me = () => auth.currentUser.uid;
 
   async function removeAll(q) {
@@ -78,7 +78,14 @@ export function createFirestoreStore() {
     /** 앱이 닫혀 있을 때 네이티브가 내 이름으로 저장하는 데 쓴다 */
     credentials() {
       const { apiKey, projectId } = auth.app.options;
-      return { apiKey, projectId, refreshToken: auth.currentUser.refreshToken };
+      return { apiKey, projectId, server: SERVER_URL, refreshToken: auth.currentUser.refreshToken };
+    },
+
+    /** 알림 서버 부르기. 내 로그인으로 확인받는다 */
+    async callServer(path, body) {
+      const res = await fetch(`${SERVER_URL}${path}`, { method: 'POST', keepalive: true, headers: { authorization: `Bearer ${await auth.currentUser.getIdToken()}` }, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error(`server ${res.status}`);
+      return res.json();
     },
 
     subscribeMyGroups(uid, cb, onError) {
@@ -200,7 +207,12 @@ export function createFirestoreStore() {
     deletePlace: (gid, id) => deleteDoc(sub(gid, 'places', id)),
 
     writeLocation: (gid, uid, data) => setDoc(sub(gid, 'locations', uid), data),
-    addEvent: (gid, ev) => setDoc(sub(gid, 'events', `${ev.uid}_${ev.placeId || ev.type}_${ev.at}`), packNear(ev)),
+    async addEvent(gid, ev) {
+      const id = `${ev.uid}_${ev.placeId || ev.type}_${ev.at}`;
+      await setDoc(sub(gid, 'events', id), packNear(ev));
+      // 앱을 닫아 둔 아이폰에 알린다. 실패해도 기록은 남아 있다
+      this.callServer('/notify', { gid, id }).catch(() => {});
+    },
 
     addVisited: (gid, uid, cells) => setDoc(sub(gid, 'visited', uid), { cells: arrayUnion(...cells) }, { merge: true }),
     /** { uid: [칸...] } */

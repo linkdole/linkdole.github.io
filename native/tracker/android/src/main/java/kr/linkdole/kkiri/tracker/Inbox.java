@@ -94,8 +94,10 @@ final class Inbox {
                 return wants(f, alerts, "o") ? who + " · " + place + "에서 출발" : null;
             case "msg":
                 if ("near".equals(text(f, "kind"))) return wants(f, alerts, "n") ? who + " · " + place + " 곧 도착" : null;
+                if ("city".equals(text(f, "kind"))) return who + " · " + text(f, "text");
                 String to = text(f, "to");
-                return to.isEmpty() || to.equals(uid) ? who + ": " + text(f, "text") : null;
+                // 귤이 이모티콘은 [안녕!|hi] 로 적혀 오므로 말만 보여 준다
+                return to.isEmpty() || to.equals(uid) ? who + ": " + text(f, "text").replaceFirst("^\\[([^\\]|]+)\\|[a-z]+\\]", "$1") : null;
             case "sos":
                 return who + " 긴급 호출! 눌러서 위치를 확인하세요";
             case "sosEnd":

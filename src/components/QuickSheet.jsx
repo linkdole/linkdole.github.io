@@ -1,15 +1,41 @@
-import { Send } from 'lucide-react';
+import { LayoutGrid, Send } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { QUICK_MESSAGES, REACTIONS } from '../config.js';
-import { MAX_STICKERS, packSticker } from '../services/sticker.js';
+import { QUICK_MESSAGES } from '../config.js';
+import { STICKER_ROW, STICKER_SETS, emojiName, gyulOf } from '../emoji.js';
+import { MAX_STICKERS, packSticker, recentStickers, rememberSticker } from '../services/sticker.js';
 import { Emoji } from './Emoji.jsx';
 import { Sheet } from './ui.jsx';
+
+/** 이모티콘 고르는 판: 위에서 묶음을 고르고, 누른 만큼 보낸다 */
+function StickerSheet({ onTap, combo, onClose }) {
+  const [tab, setTab] = useState('gyul');
+  const set = STICKER_SETS.find((s) => s.id === tab);
+  return (
+    <Sheet title="이모티콘" onClose={onClose}>
+      <div role="tablist" aria-label="이모티콘 묶음" className="no-scrollbar -mx-4 mb-2 flex gap-1.5 overflow-x-auto px-4">
+        {STICKER_SETS.map((s) => (
+          <button key={s.id} type="button" role="tab" aria-selected={s.id === tab} onClick={() => setTab(s.id)} className={`flex h-11 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-bold ${s.id === tab ? 'bg-deep text-white' : 'bg-paper'}`}>{s.name}</button>
+        ))}
+      </div>
+      <div className="relative">
+        <Combo combo={combo} className="top-1/3" />
+        <div role="tabpanel" aria-label={set.name} className={`grid h-[min(46dvh,420px)] content-start overflow-y-auto ${tab === 'gyul' ? 'grid-cols-3 gap-1' : 'grid-cols-5'}`}>
+          {set.list.map((e) => <button key={e} type="button" onClick={() => onTap(e)} aria-label={`${emojiName(e)} 보내기`} className={`grid place-items-center transition-transform active:scale-90 ${tab === 'gyul' ? 'aspect-square text-[84px]' : 'h-[68px] text-[40px]'}`}><Emoji e={e} /></button>)}
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
+const Combo = ({ combo, className }) => combo?.count > 1 && <span key={combo.count} aria-hidden="true" className={`combo pointer-events-none absolute left-1/2 z-10 flex items-center rounded-full bg-ink px-4 py-1 font-number text-[30px] leading-10 text-white ${className}`}><Emoji e={combo.emoji} className="mr-1.5" />{combo.count}</span>;
 
 /** 원터치 문구 + 스티커. 상세 창과 한마디 창에서 함께 쓴다 */
 export function QuickButtons({ onSend, compact }) {
   const [text, setText] = useState('');
   // 스티커는 연달아 누른 만큼 모았다가, 손을 멈추면 한 번에 보낸다
   const [combo, setCombo] = useState(null);
+  const [all, setAll] = useState(false);
+  const [row, setRow] = useState(() => [...new Set([...recentStickers(), ...STICKER_ROW])]);
   const held = useRef(null);
   const timer = useRef(0);
   const sendNow = useRef(onSend);
@@ -18,7 +44,9 @@ export function QuickButtons({ onSend, compact }) {
     clearTimeout(timer.current);
     const c = held.current;
     held.current = null;
-    if (c) sendNow.current(packSticker(c.emoji, c.count));
+    if (!c) return;
+    rememberSticker(c.emoji);
+    sendNow.current(packSticker(c.emoji, c.count));
   };
   const tap = (emoji) => {
     if (held.current && held.current.emoji !== emoji) flush();
@@ -33,12 +61,15 @@ export function QuickButtons({ onSend, compact }) {
   return (
     <>
       <div className="relative">
-      {combo?.count > 1 && <span key={combo.count} aria-hidden="true" className="combo pointer-events-none absolute -top-14 left-1/2 z-10 flex items-center rounded-full bg-ink px-4 py-1 font-number text-[30px] leading-10 text-white"><Emoji e={combo.emoji} className="mr-1.5" />{combo.count}</span>}
-      <div className="no-scrollbar -mx-4 flex overflow-x-auto px-3">
-        {REACTIONS.map((e) => (
-          <button key={e} type="button" onClick={() => tap(e)} aria-label={`${e} 보내기`} className="grid h-12 w-11 shrink-0 place-items-center text-[30px] leading-none transition-transform active:scale-125"><Emoji e={e} /></button>
-        ))}
-      </div>
+        {!all && <Combo combo={combo} className="-top-14" />}
+        <div className="-mr-4 flex items-center">
+          <button type="button" onClick={() => setAll(true)} aria-label="이모티콘 모두 보기" className="mr-1 flex h-16 w-12 shrink-0 flex-col items-center justify-center gap-1 rounded-card bg-tint text-[11px] leading-3 font-bold"><LayoutGrid size={20} />모두</button>
+          <div className="no-scrollbar flex min-w-0 flex-1 items-center overflow-x-auto pr-3">
+            {row.map((e) => (
+              <button key={e} type="button" onClick={() => tap(e)} aria-label={`${emojiName(e)} 보내기`} className={`grid h-[72px] shrink-0 place-items-center transition-transform active:scale-90 ${gyulOf(e) ? 'w-[72px] text-[50px] leading-none' : 'w-[52px] text-[34px]'}`}><Emoji e={e} /></button>
+            ))}
+          </div>
+        </div>
       </div>
       <div className="mt-1 grid grid-cols-4 gap-1.5">
         {QUICK_MESSAGES.map((t) => (
@@ -49,6 +80,7 @@ export function QuickButtons({ onSend, compact }) {
         <input value={text} onChange={(e) => setText(e.target.value)} maxLength={40} aria-label="직접 쓰기" placeholder="직접 쓰기 (40자)" autoComplete="off" enterKeyHint="send" className="h-12 min-w-0 flex-1 rounded-card bg-paper px-4 text-base" />
         <button type="submit" disabled={!text.trim()} aria-label="보내기" title="보내기" className="grid size-12 shrink-0 place-items-center rounded-card bg-brand text-white"><Send size={20} /></button>
       </form>
+      {all && <StickerSheet onTap={tap} combo={combo} onClose={() => { setAll(false); setRow([...new Set([...recentStickers(), ...STICKER_ROW])]); }} />}
     </>
   );
 }
@@ -64,13 +96,15 @@ export default function QuickSheet({ to, onSend, onClose }) {
 
 /** 스티커를 주고받을 때 화면에 잠깐 떠오르는 효과 */
 export function Burst({ emoji, count = 1 }) {
-  const n = Math.min(44, 12 + count * 2);
+  const gyul = Boolean(gyulOf(emoji));
+  const n = gyul ? Math.min(20, 3 + count) : Math.min(44, 12 + count * 2);
   return (
     <div aria-hidden="true" className="burst pointer-events-none fixed inset-0 z-[2900] overflow-hidden motion-reduce:hidden">
       {Array.from({ length: n }, (_, i) => (
-        <span key={i} style={{ left: `${(i * 37 + 9) % 92}%`, fontSize: 30 + ((i * 13) % 34), '--r': `${((i * 23) % 50) - 25}deg`, '--t': `${1.7 + ((i * 7) % 9) / 10}s`, '--d': `${(i % 7) * 0.07 + Math.floor(i / 14) * 0.25}s` }}><Emoji e={emoji} /></span>
+        <span key={i} style={{ left: `${(i * 37 + 9) % 92}%`, fontSize: (gyul ? 58 : 30) + ((i * 13) % 34), '--r': `${((i * 23) % 50) - 25}deg`, '--t': `${1.7 + ((i * 7) % 9) / 10}s`, '--d': `${(i % 7) * 0.07 + Math.floor(i / 14) * 0.25}s` }}><Emoji e={emoji} /></span>
       ))}
-      {count > 1 && <b className="burst-count font-number">×{count}</b>}
+      {gyul && <div className="burst-hero"><Emoji e={emoji} /></div>}
+      {count > 1 && <b className={`burst-count font-number ${gyul ? 'under' : ''}`}>×{count}</b>}
     </div>
   );
 }

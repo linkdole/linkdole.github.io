@@ -143,6 +143,7 @@ public final class TrackerCore: NSObject, CLLocationManagerDelegate {
         config = c
         uploader.apiKey = c["apiKey"] as? String ?? ""
         uploader.projectId = c["projectId"] as? String ?? ""
+        uploader.server = c["server"] as? String ?? ""
     }
 
     private func dropRoom(_ gid: String) {

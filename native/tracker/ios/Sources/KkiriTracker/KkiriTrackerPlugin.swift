@@ -1,6 +1,7 @@
 import Capacitor
 import Foundation
 import UIKit
+import UserNotifications
 
 /// 앱 화면(자바스크립트)과 TrackerCore 를 잇는다
 @objc(KkiriTrackerPlugin)
@@ -11,6 +12,7 @@ public class KkiriTrackerPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "configure", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ask", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "push", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getCurrent", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "forget", returnType: CAPPluginReturnPromise)
@@ -41,6 +43,44 @@ public class KkiriTrackerPlugin: CAPPlugin, CAPBridgedPlugin {
             TrackerCore.shared.ask()
             call.resolve(TrackerCore.shared.status())
         }
+    }
+
+    /// 알림을 허용받고 이 폰의 알림 주소를 돌려준다. 주소는 AppDelegate 가 애플에게 받아 넘겨준다
+    @objc func push(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+            guard granted else { return call.resolve(["granted": false]) }
+            Self.installSound()
+            DispatchQueue.main.async {
+                let center = NotificationCenter.default
+                var watchers: [NSObjectProtocol] = []
+                var answered = false
+                let answer: (() -> Void) -> Void = { reply in
+                    guard !answered else { return }
+                    answered = true
+                    watchers.forEach(center.removeObserver)
+                    reply()
+                }
+                watchers.append(center.addObserver(forName: .capacitorDidRegisterForRemoteNotifications, object: nil, queue: .main) { note in
+                    guard let data = note.object as? Data else { return }
+                    answer { call.resolve(["granted": true, "token": data.map { String(format: "%02x", $0) }.joined()]) }
+                })
+                watchers.append(center.addObserver(forName: .capacitorDidFailToRegisterForRemoteNotifications, object: nil, queue: .main) { note in
+                    answer { call.reject((note.object as? Error)?.localizedDescription ?? "push failed") }
+                })
+                UIApplication.shared.registerForRemoteNotifications()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 20) { answer { call.reject("push timeout") } }
+            }
+        }
+    }
+
+    /// SOS 는 사이렌 소리로. iOS 는 앱의 Library/Sounds 에 있는 소리를 쓴다
+    private static func installSound() {
+        guard let from = Bundle.module.url(forResource: "kkiri-sos", withExtension: "wav"),
+              let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first else { return }
+        let folder = library.appendingPathComponent("Sounds", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let to = folder.appendingPathComponent("kkiri-sos.wav")
+        if !FileManager.default.fileExists(atPath: to.path) { try? FileManager.default.copyItem(at: from, to: to) }
     }
 
     @objc func openSettings(_ call: CAPPluginCall) {

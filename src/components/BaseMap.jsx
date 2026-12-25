@@ -81,6 +81,25 @@ export default function BaseMap({ mode, sat = false, offsetY, onPlaceName }) {
     };
   }, [map]);
 
+  // 출처 글씨는 ⓘ 로 접어 둔다. 처음 쓰는 폰에서만 잠깐 펼쳐 보여 준다
+  useEffect(() => {
+    const box = map.attributionControl?.getContainer();
+    if (!box) return undefined;
+    let seen = true;
+    try { seen = localStorage.getItem('kkiri.credit') === '1'; localStorage.setItem('kkiri.credit', '1'); } catch { /* 접힌 채로 시작한다 */ }
+    box.classList.toggle('folded', seen);
+    box.setAttribute('role', 'button');
+    box.setAttribute('aria-label', '지도 출처');
+    let t = seen ? 0 : setTimeout(() => box.classList.add('folded'), 5000);
+    const flip = (e) => {
+      if (e.target.closest('a')) return;
+      clearTimeout(t);
+      if (!box.classList.toggle('folded')) t = setTimeout(() => box.classList.add('folded'), 8000);
+    };
+    box.addEventListener('click', flip);
+    return () => { clearTimeout(t); box.removeEventListener('click', flip); };
+  }, [map]);
+
   const first = useRef(true);
   useEffect(() => {
     if (first.current) first.current = false;

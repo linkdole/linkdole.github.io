@@ -1,8 +1,10 @@
 export const APP_NAME = '끼리';
 export const APP_NAME_EN = 'Kkiri';
 export const APP_TAGLINE = '우리끼리 실시간 위치·추억 지도';
-export const APP_VERSION = 'v6.3';
+export const APP_VERSION = 'v6.4';
 export const WEB_URL = 'https://linkdole.github.io/kkiri/'; // 앱에서 초대를 보낼 때 쓰는 주소
+
+export const SERVER_URL = 'https://kkiri-server.han0829.workers.dev'; // 아이폰에서 앱을 닫아도 알림을 보내 주는 서버 (server/README.md)
 
 // 브이월드(국토교통부) 무료 인증키. 넣으면 위성지도가 건물이 보일 만큼 선명해진다. 브라우저에 드러나도 되는 지도용 키다.
 export const VWORLD_KEY = import.meta.env?.VITE_VWORLD_KEY || '30C5A050-3672-40B6-866B-578F2A6C7811';
@@ -27,7 +29,6 @@ export const TRACK_KEEP_DAYS = 365; // 내 이동 경로 보관 기간
 export const BUBBLE_MS = 10 * 60_000; // 한마디를 지도 말풍선으로 보여 줄 시간
 export const SOS_HOLD_MS = 2000;
 export const QUICK_MESSAGES = ['버스 탔어', '곧 도착', '전화 줘', '도착했어'];
-export const REACTIONS = ['❤️', '👍', '😂', '🥹', '🍊', '🔥', '🍚', '🐶', '🎉', '🍻', '😘', '👏', '💪', '🙏', '😭', '💩'];
 /** 지금 뭐 해: 지도에서 얼굴 위에 보이는 내 상태 */
 export const MOODS = [
   { id: 'eat', emoji: '🍽️', label: '식사 중' }, { id: 'work', emoji: '💻', label: '일하는 중' }, { id: 'drive', emoji: '🚗', label: '운전 중' }, { id: 'study', emoji: '📚', label: '공부 중' },

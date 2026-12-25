@@ -1,0 +1,10 @@
+{
+  "name": "kkiri-server",
+  "main": "src/index.js",
+  "compatibility_date": "2026-09-01",
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }, { "name": "KEYS", "class_name": "Keys" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Keys"] }],
+  "vars": { "FIREBASE_PROJECT": "gyeot-ecb4e", "APPLE_TEAM": "Q9PV582B79", "APP_ID": "kr.linkdole.kkiri" },
+  // 한 곳에서 마구 부르는 것을 막는다
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "7311", "simple": { "limit": 60, "period": 60 } }]
+}
