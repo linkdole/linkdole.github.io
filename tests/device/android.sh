@@ -13,7 +13,7 @@ print('<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><strin
 adb root; sleep 3; adb wait-for-device
 adb shell 'kill $(pidof kr.linkdole.gyeot)'; sleep 1
 adb push "$RUNNER_TEMP/p.xml" /data/local/tmp/p.xml; adb shell chmod 644 /data/local/tmp/p.xml
-adb shell run-as $B mkdir -p shared_prefs; adb shell run-as $B cp /data/local/tmp/p.xml shared_prefs/gyeot.tracker.xml; adb shell sync
+adb shell "D=/data/data/$B; mkdir -p \$D/shared_prefs; cp /data/local/tmp/p.xml \$D/shared_prefs/gyeot.tracker.xml; chown -R \$(stat -c %u:%g \$D) \$D/shared_prefs; chmod 771 \$D/shared_prefs; chmod 660 \$D/shared_prefs/gyeot.tracker.xml; restorecon -R \$D/shared_prefs; ls -l \$D/shared_prefs; sync"
 echo "── 폰을 껐다 켠다"; adb reboot; sleep 20; adb wait-for-device
 for _ in $(seq 60); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
 at() { adb emu geo fix 126.5312 "$1" >/dev/null </dev/null; }
@@ -24,8 +24,8 @@ print('\n'.join('%.6f'%(a+(b-a)*i/n) for i in range(n+1)))" | while read -r x; d
 (stay 33.4996 120) & $T wait home 230 || { adb logcat -d -s gyeot AndroidRuntime | tail -40; exit 1; }; wait
 adb shell dumpsys activity services $B | grep -E "ServiceRecord|isForeground" | head
 (stay 33.4996 150) & $T wait rest 330 || fail=1; wait
-echo "── 북쪽으로 약 2km 이동"; (walk 33.4996 33.5176 220; stay 33.5176 20) & $T wait left 330 || fail=1; wait
-echo "── 집으로 돌아옴"; (walk 33.5176 33.4996 220; stay 33.4996 20) & $T wait back 330 || fail=1; wait
+echo "── 북쪽으로 약 2km 이동"; (walk 33.4996 33.5176 220; stay 33.5176 20) & $T wait left 540 || fail=1; wait
+echo "── 집으로 돌아옴"; (walk 33.5176 33.4996 220; stay 33.4996 20) & $T wait back 540 || fail=1; wait
 adb shell cmd statusbar expand-notifications; sleep 3; adb exec-out screencap -p > "$OUT/android-note.png"
 adb shell dumpsys location | grep -iE 'gyeot|stationary|last location' | head -20; adb logcat -d -s gyeot | tail -40
 exit $fail

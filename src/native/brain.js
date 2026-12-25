@@ -19,6 +19,7 @@ import { dayKey, hourStart } from '../services/time.js';
 
 const REST_AFTER_MS = 3 * 60_000; // 이만큼 제자리면 쉰다
 const HOLD_M = 40; // 이 안에서 움직인 것은 제자리로 본다
+const REST_BEAT_MS = 10 * 60_000; // 쉬는 동안의 생존 신호 (안드로이드만. 아이폰은 쉴 때 앱도 잔다)
 const BACK_MIN_MS = 20_000; // 화면이 꺼져 있을 때 업로드 최소 간격
 const CELLS_KEEP = 400;
 
@@ -120,7 +121,7 @@ export function brain(input) {
     const elapsed = sent ? now - sent.at : Infinity;
     const changed = !sent || sent.status !== current.status || sent.rest !== rest;
     const gap = input.foreground ? UPLOAD.minIntervalMs : BACK_MIN_MS;
-    const maxWait = current.status === 'still' ? UPLOAD.stillMaxMs : UPLOAD.movingMaxMs;
+    const maxWait = rest ? REST_BEAT_MS : current.status === 'still' ? UPLOAD.stillMaxMs : UPLOAD.movingMaxMs;
     if (fresh || input.force || placeChanged || changed || (moved >= UPLOAD.minMoveM && elapsed >= gap) || elapsed >= maxWait) {
       const walked = !sent || sent.status !== current.status || moved >= UPLOAD.minMoveM;
       let point = null;

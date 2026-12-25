@@ -40,6 +40,10 @@ final class Uploader {
         save()
     }
 
+    /// 인터넷이 끊겨 못 보낸 것이 있고, 다시 해 볼 때가 됐는지
+    var shouldRetry: Bool { !queue.isEmpty && !busy && lastTry.timeIntervalSinceNow < -20 }
+    private var lastTry = Date.distantPast
+
     func keepOnly(_ gids: Set<String>) {
         queue.removeAll { !gids.contains($0["gid"] as? String ?? "") }
         save()
@@ -54,6 +58,7 @@ final class Uploader {
         waiting.append(done)
         guard !busy else { return }
         busy = true
+        lastTry = Date()
         step(retried: false)
     }
 

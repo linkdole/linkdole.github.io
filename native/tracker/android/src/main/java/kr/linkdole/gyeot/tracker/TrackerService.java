@@ -62,7 +62,7 @@ public class TrackerService extends Service {
     private FusedLocationProviderClient fused;
     private String applied = "";
     private long lastWake = 0;
-    private long lastFresh = 0; // 마지막으로 새 위치를 받은 때
+    private long lastPeek = 0;
 
     static boolean canLocate(Context c) {
         return ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -248,8 +248,8 @@ public class TrackerService extends Service {
         @Override
         public void run() {
             process(null, false);
-            if ("rest".equals(mode) && SystemClock.elapsedRealtime() - lastFresh > 290_000) peek();
-            work.postDelayed(this, foreground ? 15_000 : "rest".equals(mode) ? 180_000 : 30_000);
+            if ("rest".equals(mode) && SystemClock.elapsedRealtime() - lastPeek > (motionSensor() == null ? 290_000 : 890_000)) peek();
+            work.postDelayed(this, foreground ? 15_000 : "rest".equals(mode) ? 120_000 : 30_000);
         }
     };
 
@@ -258,24 +258,21 @@ public class TrackerService extends Service {
         public void onLocationResult(LocationResult r) {
             Location l = r.getLastLocation();
             if (l != null && ageMs(l) < 60_000) {
-                lastFresh = SystemClock.elapsedRealtime();
                 process(l, false);
             }
         }
     };
 
-    /** 와이파이·기지국 위치가 안 잡히는 곳에서는 5분에 한 번 GPS 를 잠깐 켜서 그대로 있는지 본다 */
+    /** 와이파이·기지국 위치는 옛 자리를 되풀이할 때가 있어, 가끔 GPS 를 잠깐 켜서 그대로 있는지 본다 */
     @SuppressWarnings("MissingPermission")
     private void peek() {
         if (!canLocate(this)) return;
+        lastPeek = SystemClock.elapsedRealtime();
         CurrentLocationRequest req = new CurrentLocationRequest.Builder().setPriority(Priority.PRIORITY_HIGH_ACCURACY).setMaxUpdateAgeMillis(5_000).setDurationMillis(15_000).build();
-        fused.getCurrentLocation(req, null).addOnSuccessListener(l -> {
+        fused.getCurrentLocation(req, null).addOnFailureListener(e -> Log.w(TAG, "잠깐 확인 실패", e)).addOnSuccessListener(l -> {
             Log.i(TAG, l == null ? "잠깐 확인: 위치 없음" : "잠깐 확인: " + ageMs(l) / 1000 + "초 전 값, 오차 " + Math.round(l.getAccuracy()) + "m");
             if (l == null || live != this) return;
-            work.post(() -> {
-                lastFresh = SystemClock.elapsedRealtime();
-                process(l, false);
-            });
+            work.post(() -> process(l, false));
         });
     }
 
@@ -332,11 +329,15 @@ public class TrackerService extends Service {
         if (rest) watchMotion();
     }
 
-    /** 쉬는 동안 걷기 시작하면 바로 알아챈다 (센서가 없는 폰은 2분마다 살피는 것으로 충분) */
+    /** 쉬는 동안 걷기 시작하면 바로 알아챈다 (센서가 없는 폰은 peek 를 더 자주 한다) */
     private void watchMotion() {
+        Sensor sensor = motionSensor();
+        if (sensor != null) getSystemService(SensorManager.class).requestTriggerSensor(motion, sensor);
+    }
+
+    private Sensor motionSensor() {
         SensorManager sm = getSystemService(SensorManager.class);
-        Sensor sensor = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_SIGNIFICANT_MOTION);
-        if (sensor != null) sm.requestTriggerSensor(motion, sensor);
+        return sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_SIGNIFICANT_MOTION);
     }
 
     private final TriggerEventListener motion = new TriggerEventListener() {

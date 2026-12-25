@@ -26,8 +26,11 @@ jobs:
           set -o pipefail
           (npm ci && npm test && npm run build && npx cap sync android) 2>&1 | tee "$LOGS/web.log" | tail -30
           cd android && chmod +x gradlew
-          ./gradlew --no-daemon :gyeot-tracker:testDebugUnitTest assembleDebug assembleRelease > "$LOGS/gradle.log" 2>&1 || { grep -E "error:|FAILED|What went wrong|e: " -A6 "$LOGS/gradle.log" | head -80; exit 1; }
-          tail -3 "$LOGS/gradle.log"
+          ./gradlew --no-daemon :gyeot-tracker:testDebugUnitTest assembleDebug > "$LOGS/gradle.log" 2>&1 || { grep -E "error:|FAILED|What went wrong|e: " -A6 "$LOGS/gradle.log" | head -80; exit 1; }
+          # 가족이 받는 것과 같은 배포용(코드 줄임 포함)으로 시험한다. 서명만 시험용 키
+          K=$HOME/.android/debug.keystore
+          ./gradlew --no-daemon assembleRelease -Pandroid.injected.signing.store.file=$K -Pandroid.injected.signing.store.password=android -Pandroid.injected.signing.key.alias=androiddebugkey -Pandroid.injected.signing.key.password=android >> "$LOGS/gradle.log" 2>&1 || { tail -60 "$LOGS/gradle.log"; exit 1; }
+          tail -3 "$LOGS/gradle.log"; ls -la app/build/outputs/apk/release
       - name: 앱을 닫은 채 이동 시험
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -36,7 +39,7 @@ jobs:
           arch: x86_64
           profile: pixel_7
           disable-animations: true
-          script: bash -o pipefail -c 'tests/device/android.sh android/app/build/outputs/apk/debug/app-debug.apk "$LOGS" 2>&1 | tee "$LOGS/device.log"'
+          script: bash -o pipefail -c 'tests/device/android.sh android/app/build/outputs/apk/release/app-release.apk "$LOGS" 2>&1 | tee "$LOGS/device.log"'
       - name: 결과 남기기
         if: always()
         run: |

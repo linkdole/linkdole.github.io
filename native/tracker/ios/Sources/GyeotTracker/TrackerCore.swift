@@ -261,7 +261,7 @@ public final class TrackerCore: NSObject, CLLocationManagerDelegate {
         Vault.write("state.json", state)
         let commits = out["commits"] as? [[String: Any]] ?? []
         // GPS 를 끄기 전에, 뒤에서 마저 보낼 시간을 받아 둔다
-        if !commits.isEmpty {
+        if !commits.isEmpty || uploader.shouldRetry {
             uploader.add(commits)
             var task = UIBackgroundTaskIdentifier.invalid
             let end = {

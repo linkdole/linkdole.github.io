@@ -289,6 +289,7 @@ var gyeotBrainModule = (function (exports) {
     */
     var REST_AFTER_MS = 18e4;
     var HOLD_M = 40;
+    var REST_BEAT_MS = 6e5;
     var BACK_MIN_MS = 2e4;
     function value(v) {
         if (v === null || v === void 0)
@@ -425,7 +426,7 @@ var gyeotBrainModule = (function (exports) {
             var elapsed = sent ? now - sent.at : 1e400;
             var changed = !sent || sent.status !== current.status || sent.rest !== rest;
             var gap = input.foreground ? UPLOAD.minIntervalMs : BACK_MIN_MS;
-            var maxWait = current.status === "still" ? UPLOAD.stillMaxMs : UPLOAD.movingMaxMs;
+            var maxWait = rest ? REST_BEAT_MS : current.status === "still" ? UPLOAD.stillMaxMs : UPLOAD.movingMaxMs;
             if (fresh || input.force || placeChanged || changed || moved >= UPLOAD.minMoveM && elapsed >= gap || elapsed >= maxWait) {
                 var walked = !sent || sent.status !== current.status || moved >= UPLOAD.minMoveM;
                 var point_1 = null;
