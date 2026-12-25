@@ -1,0 +1,29 @@
+kr.linkdole.gyeot: 14505
+Detected file type 'PNG' from extension
+Wrote screenshot to: /Users/runner/work/linkdole.github.io/linkdole.github.io/_logs/ios-first.png
+kr.linkdole.gyeot: 15589
+통과 home (58초)
+{"위치": {"status": "still", "battery": null, "accuracy": 5, "updatedAt": 1798200127939, "place": {"since": 1798200127939, "id": "home"}, "charging": null, "lat": 33.4996, "lng": 126.5312, "heading": null, "rest": false, "speedKmh": 0}, "알림": [], "경로 점": 1, "칸": 1}
+── 다른 앱을 연다 (곁은 뒤로)
+com.apple.Preferences: 17199
+통과 rest (167초)
+{"위치": {"speedKmh": 0, "battery": null, "heading": null, "accuracy": 5, "charging": null, "rest": true, "status": "still", "lat": 33.4996, "lng": 126.5312, "place": {"since": 1798200127939, "id": "home"}, "updatedAt": 1798200309548}, "알림": [], "경로 점": 1, "칸": 1}
+── 북쪽으로 약 2km 이동
+Parsed 3 waypoints
+통과 left (93초)
+{"위치": {"lat": 33.50870367599403, "place": null, "lng": 126.5312, "rest": false, "status": "vehicle", "speedKmh": 43.2, "accuracy": 5, "charging": null, "heading": 0, "battery": null, "updatedAt": 1798200415149}, "알림": ["leave"], "경로 점": 4, "칸": 6}
+── 집으로 돌아옴
+Parsed 3 waypoints
+통과 back (163초)
+{"위치": {"accuracy": 5, "battery": null, "lat": 33.50033224020287, "speedKmh": 43.2, "charging": null, "rest": false, "place": {"since": 1798200585171, "id": "home"}, "lng": 126.5312, "status": "vehicle", "updatedAt": 1798200585171, "heading": 180}, "알림": ["leave", "arrive"], "경로 점": 12, "칸": 10}
+── 앱을 완전히 닫고 이동 (iOS 가 다시 켜 주는지, 참고용)
+{"위치": {"lat": 33.4996, "updatedAt": 1798200733384, "heading": 180, "rest": false, "speedKmh": 43.2, "charging": null, "accuracy": 5, "place": {"since": 1798200585171, "id": "home"}, "status": "vehicle", "battery": null, "lng": 126.5312}, "알림": ["leave", "arrive"], "경로 점": 13, "칸": 10}
+Parsed 2 waypoints
+{"위치": {"battery": null, "updatedAt": 1798200967012, "lng": 126.5312, "place": null, "accuracy": 5, "speedKmh": 72, "rest": false, "charging": null, "status": "vehicle", "lat": 33.526, "heading": 0}, "알림": ["leave", "arrive", "leave"], "경로 점": 21, "칸": 16}
+45995	0	UIKitApplication:kr.linkdole.gyeot[73f5][rb-legacy]
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-12-25 12:05:09.187 Df App[15589:c25c] (Foundation) [gyeot] active → rest
+2026-12-25 12:05:54.699 Df App[15589:c25c] (Foundation) [gyeot] rest → active
+2026-12-25 12:16:49.147 Df log[55136:0] [com.apple.log:] log run noninteractively, parent: 10129 (launchd_sim), args: 'log' 'show' '--last' '40m' '--predicate' 'eventMessage CONTAINS "[gyeot]"' '--style' 'compact'
+시험 그룹과 시험 계정을 지웠음
