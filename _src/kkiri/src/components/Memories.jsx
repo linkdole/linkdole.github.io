@@ -1,7 +1,8 @@
 import { Camera, MapPin, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { MEMORY_EMOJIS, placeEmoji } from '../config.js';
-import { Emoji } from './Emoji.jsx';
+import { MEMORY_EMOJIS } from '../config.js';
+import AlertPicker from './AlertPicker.jsx';
+import { Emoji, PlaceIcon } from './Emoji.jsx';
 import { preparePhoto } from '../services/imageService.js';
 import { useLive } from '../hooks/useLive.js';
 import { Button, Sheet } from './ui.jsx';
@@ -12,10 +13,10 @@ export const dateText = (ms) => {
 };
 
 export function PlaceCover({ place, size = 40 }) {
-  const style = { width: size, height: size, fontSize: size * 0.5 };
+  const style = { width: size, height: size };
   return place.cover
     ? <img src={place.cover} alt="" className="shrink-0 rounded-lg object-cover" style={style} />
-    : <span className="grid shrink-0 place-items-center rounded-lg bg-paper" style={style}><Emoji e={placeEmoji(place.kind)} /></span>;
+    : <PlaceIcon kind={place.kind} size={size} />;
 }
 
 export function MemoryTile({ memory, showPlace, onOpen }) {
@@ -102,7 +103,7 @@ function MemoryForm({ place, onSave, onCancel }) {
 }
 
 /** 장소 하나의 추억 모음 */
-export function PlaceSheet({ store, groupId, place, people, onAdd, onOpenMemory, onEdit, onShowMap, onClose }) {
+export function PlaceSheet({ store, groupId, place, people, uid, members, alerts, onAlert, onAdd, onOpenMemory, onEdit, onShowMap, onClose }) {
   const [adding, setAdding] = useState(false);
   const memories = useLive((cb, err) => store.subscribePlaceMemories(groupId, place.id, cb, err), null, [groupId, place.id]);
   if (adding) {
@@ -114,16 +115,23 @@ export function PlaceSheet({ store, groupId, place, people, onAdd, onOpenMemory,
   }
   return (
     <Sheet title={place.name} onClose={onClose}>
-      <p className="-mt-2 mb-3 text-sm text-muted">반경 {place.radius}m, 알림 {place.notify ? '켜짐' : '꺼짐'}</p>
-      {people.length > 0 && <p className="mb-3 rounded-card bg-paper px-4 py-2.5 text-sm font-semibold">{people.join(', ')}</p>}
+      <div className="-mt-3 mb-3 flex items-center gap-3">
+        <PlaceIcon kind={place.kind} size={96} />
+        <div className="min-w-0 flex-1 text-sm">
+          <p className="font-semibold">{people.length ? people.join(', ') : '지금은 아무도 없습니다'}</p>
+          <p className="text-muted">반경 {place.radius}m</p>
+        </div>
+      </div>
       <Button className="w-full" onClick={() => setAdding(true)}><Camera size={18} /> 추억 남기기</Button>
       <div className="mt-2 grid grid-cols-2 gap-2">
         <Button tone="soft" onClick={onShowMap}><MapPin size={17} /> 지도에서 보기</Button>
         <Button tone="soft" onClick={onEdit}><Pencil size={16} /> 장소 수정</Button>
       </div>
-      {memories?.length === 0 && <p className="py-6 text-center text-muted">아직 남긴 추억이 없습니다</p>}
+      <AlertPicker place={place} members={members.filter((m) => m.id !== uid)} alerts={alerts} onChange={onAlert} />
+      <h3 className="mt-5 text-lg font-bold">추억</h3>
+      {memories?.length === 0 && <p className="py-3 text-muted">아직 남긴 추억이 없습니다</p>}
       {memories?.length > 0 && (
-        <div className="mt-4 grid grid-cols-2 gap-x-2 gap-y-3">
+        <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-3">
           {memories.map((m) => <MemoryTile key={m.id} memory={m} onOpen={() => onOpenMemory(m)} />)}
         </div>
       )}

@@ -1,7 +1,7 @@
 export const APP_NAME = '끼리';
 export const APP_NAME_EN = 'Kkiri';
 export const APP_TAGLINE = '우리끼리 실시간 위치·추억 지도';
-export const APP_VERSION = 'v6.1';
+export const APP_VERSION = 'v6.2';
 export const WEB_URL = 'https://linkdole.github.io/kkiri/'; // 앱에서 초대를 보낼 때 쓰는 주소
 
 // 브이월드(국토교통부) 무료 인증키. 넣으면 위성지도가 건물이 보일 만큼 선명해진다. 브라우저에 드러나도 되는 지도용 키다.
@@ -34,18 +34,24 @@ export const RADIUS = { min: 50, max: 500, step: 10, initial: 100 };
 
 export const MEMBER_COLORS = ['#0E5A60', '#D9691F', '#5B4B9A', '#B23A5E', '#2F6DB5', '#4E7D2A', '#8A5A2B', '#3C4A4D'];
 export const MEMBER_EMOJIS = ['🧑', '👨', '👩', '👦', '👧', '👴', '👵', '👶', '🐶', '🐱', '🐰', '🐻', '🦊', '🐯', '🐧', '🐢', '🧔', '🐼', '🐹', '🐨', '🦁', '🐷', '🦄', '🐥'];
+/** 그림은 public/places/{id}.webp (scripts/places3d.py 로 만든 입체 건물) */
 export const PLACE_KINDS = [
-  { id: 'home', label: '집', emoji: '🏠' },
-  { id: 'school', label: '학교', emoji: '🏫' },
-  { id: 'academy', label: '학원', emoji: '📚' },
-  { id: 'work', label: '회사', emoji: '🏢' },
-  { id: 'stop', label: '버스정류장', emoji: '🚏' },
-  { id: 'food', label: '맛집', emoji: '🍜' },
-  { id: 'cafe', label: '카페', emoji: '☕' },
-  { id: 'sport', label: '운동', emoji: '⚽' },
-  { id: 'etc', label: '기타', emoji: '📍' },
+  { id: 'home', label: '집' },
+  { id: 'family', label: '친척 집' },
+  { id: 'school', label: '학교' },
+  { id: 'academy', label: '학원' },
+  { id: 'work', label: '회사' },
+  { id: 'stop', label: '버스정류장' },
+  { id: 'mart', label: '마트' },
+  { id: 'food', label: '맛집' },
+  { id: 'cafe', label: '카페' },
+  { id: 'hospital', label: '병원' },
+  { id: 'sport', label: '운동' },
+  { id: 'church', label: '교회' },
+  { id: 'etc', label: '기타' },
 ];
-export const placeEmoji = (kind) => (PLACE_KINDS.find((k) => k.id === kind) || PLACE_KINDS.at(-1)).emoji;
+export const placeSrc = (kind) => `./places/${PLACE_KINDS.some((k) => k.id === kind) ? kind : 'etc'}.webp`;
+export const NEAR_M = 1000; // 장소 반경 밖 이만큼 안으로 들어오면 '곧 도착'
 
 export const DEFAULT_CENTER = [33.4996, 126.5312]; // 첫 위치를 받기 전 지도 중심
 

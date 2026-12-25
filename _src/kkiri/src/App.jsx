@@ -117,6 +117,8 @@ function Main({ store, uid }) {
   // 도착·출발, 한마디, SOS 는 지금 보는 그룹이 아니어도 모두 받는다
   const ids = (groups || []).map((g) => g.id).join();
   const [sosMap, setSosMap] = useState({});
+  const alertsNow = useRef({});
+  alertsNow.current = Object.fromEntries((groups || []).map((g) => [g.id, g.alerts]));
   useEffect(() => {
     const from = Date.now();
     const seen = new Set();
@@ -126,9 +128,10 @@ function Main({ store, uid }) {
           if (seen.has(e.id)) continue;
           seen.add(e.id);
           const text = eventText(e);
-          if (shouldToast(e, uid)) toast(text);
-          if (e.type === 'msg' && REACTIONS.includes(e.text) && (e.uid === uid || shouldToast(e, uid))) showBurst(e.text);
-          if (e.uid !== uid && (e.type === 'sos' || shouldToast(e, uid))) notifyService.show(g.name, text);
+          const wanted = shouldToast(e, uid, alertsNow.current[g.id]);
+          if (wanted) toast(text);
+          if (e.type === 'msg' && REACTIONS.includes(e.text) && (e.uid === uid || wanted)) showBurst(e.text);
+          if (e.uid !== uid && (e.type === 'sos' || wanted)) notifyService.show(g.name, text);
         }
       }, () => {}),
       store.subscribeSos(g.id, (list) => setSosMap((m) => ({ ...m, [g.id]: list })), () => {}),
@@ -435,7 +438,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
           />
         )}
         {tab === 'places' && (
-          <PlacesScreen uid={uid} onSuggest={(p) => { setTab('map'); setDraft(p); }} store={store} groupId={gid} places={places} members={members} locations={locations} now={now} onSearch={() => setSearching(true)}
+          <PlacesScreen alerts={group.alerts} uid={uid} onSuggest={(p) => { setTab('map'); setDraft(p); }} store={store} groupId={gid} places={places} members={members} locations={locations} now={now} onSearch={() => setSearching(true)}
             onOpenPlace={(p) => setOpenPlaceId(p.id)} onOpenMemory={setMemory}
             onPickOnMap={() => { setTab('map'); toast('등록할 곳을 길게 누르세요'); }} />
         )}
@@ -454,7 +457,8 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
           onInvite={() => { setFamily(false); setTab('settings'); }} />
       )}
       {openPlace && (
-        <PlaceSheet store={store} groupId={gid} place={openPlace} people={peopleAt(openPlace, members, locations, places, now)}
+        <PlaceSheet store={store} groupId={gid} place={openPlace} uid={uid} members={members} alerts={group.alerts}
+          onAlert={(a) => store.setAlert(uid, gid, openPlace.id, a).catch(() => toast('알림 설정을 저장하지 못했습니다. 다시 눌러 주세요.'))} people={peopleAt(openPlace, members, locations, places, now)}
           onAdd={addMemory} onOpenMemory={setMemory} onClose={() => setOpenPlaceId(null)}
           onEdit={() => { setOpenPlaceId(null); editPlace(openPlace); }}
           onShowMap={() => { setOpenPlaceId(null); setTab('map'); setSelected(null); setFocus({ lat: openPlace.lat, lng: openPlace.lng, zoom: 16 }); }} />

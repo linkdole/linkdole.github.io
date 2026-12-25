@@ -1,9 +1,9 @@
 import { Car, ChevronLeft, ChevronRight, Footprints, MapPin, Plus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { Emoji, EmojiText } from '../components/Emoji.jsx';
+import { EmojiText, PlaceIcon } from '../components/Emoji.jsx';
 import LeafletMap from '../components/LeafletMap.jsx';
 import { Avatar, Card, IconButton, Label, TopBar } from '../components/ui.jsx';
-import { TRACK_KEEP_DAYS, placeEmoji } from '../config.js';
+import { TRACK_KEEP_DAYS } from '../config.js';
 import { useAddress } from '../hooks/useAddress.js';
 import { useLive } from '../hooks/useLive.js';
 import { eventText } from '../services/eventText.js';
@@ -11,7 +11,7 @@ import { pathLengthM, splitByGap } from '../services/geo.js';
 import { driveSummary, timeline } from '../services/insights.js';
 import { addDays, clock, dayKey, dayLabel, dayStart } from '../services/time.js';
 
-const DOT = { arrive: 'bg-leaf', leave: 'bg-accent', msg: 'bg-brand', sos: 'bg-danger', sosEnd: 'bg-muted' };
+const DOT = { near: 'bg-leaf', arrive: 'bg-leaf', leave: 'bg-accent', msg: 'bg-brand', sos: 'bg-danger', sosEnd: 'bg-muted' };
 
 const inputDay = (ms) => dayKey(ms).replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3');
 const mins = (ms) => { const m = Math.max(1, Math.round(ms / 60_000)); return m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`; };
@@ -25,7 +25,7 @@ function TimeItem({ item, demo, onShow, onAddPlace }) {
     <li className="flex items-center gap-3 border-b border-line py-3 last:border-0">
       <button type="button" onClick={onShow} className="flex min-w-0 flex-1 items-center gap-3 text-left">
         <span className={`grid size-11 shrink-0 place-items-center rounded-full ${stay ? 'bg-paper text-2xl' : item.car ? 'bg-deep text-white' : 'bg-tint text-brand'}`}>
-          {stay ? (item.place ? <Emoji e={placeEmoji(item.place.kind)} /> : <MapPin size={20} className="text-accent" />) : item.car ? <Car size={21} /> : <Footprints size={20} />}
+          {stay ? (item.place ? <PlaceIcon kind={item.place.kind} size={42} /> : <MapPin size={20} className="text-accent" />) : item.car ? <Car size={21} /> : <Footprints size={20} />}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-bold">{stay ? item.place?.name || address || '등록하지 않은 곳' : `${item.km.toFixed(1)}km ${item.car ? '차·버스 이동' : '걷기'}`}</span>

@@ -15,6 +15,7 @@ import { bearing, distanceM } from '../services/geo.js';
 import { currentStay, evaluateGeofences } from '../services/geofence.js';
 import { cellsBetween } from '../services/hexGrid.js';
 import { createMotion } from '../services/motion.js';
+import { packNear } from '../services/packNear.js';
 import { dayKey, hourStart } from '../services/time.js';
 
 const REST_AFTER_MS = 3 * 60_000; // 이만큼 제자리면 쉰다
@@ -106,9 +107,9 @@ export function brain(input) {
         commits.push({
           gid: r.gid,
           kind: 'event',
-          writes: [set(r.gid, `events/${config.uid}_${place.id}_${now}`, {
+          writes: [set(r.gid, `events/${config.uid}_${place.id}_${now}`, packNear({
             type, uid: config.uid, nickname: r.nickname, placeId: place.id, placeName: place.name, notify: Boolean(place.notify), at: now,
-          })],
+          }))],
         });
       });
     });

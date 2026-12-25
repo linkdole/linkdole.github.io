@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Circle, CircleMarker, MapContainer, Marker, Polygon, Polyline, useMap, useMapEvents } from 'react-leaflet';
-import { DEFAULT_CENTER, REACTIONS, isStale, placeEmoji } from '../config.js';
+import { DEFAULT_CENTER, REACTIONS, isStale, placeSrc } from '../config.js';
 import { emojiSrc } from '../emoji.js';
 import { landColor } from '../mapStyle.js';
 import { splitByGap } from '../services/geo.js';
@@ -18,6 +18,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#56676A');
 
 /** 지도 HTML 용 이모티콘 */
+const building = (kind) => `<img class="building" src="${placeSrc(kind)}" alt="">`;
 const em = (e) => (emojiSrc(e) ? `<img class="em" src="${emojiSrc(e)}" alt="">` : esc(e));
 
 const FACE = 58;
@@ -83,8 +84,8 @@ function Members({ members, locations, places, now, selectedId, sosIds, bubbles,
 
 function PlaceMarker({ place, faint, onSelect }) {
   const cover = isPhoto(place.cover) ? place.cover : null;
-  const html = `<div class="spot ${cover ? 'photo' : ''} ${faint ? 'faint' : ''}">${cover ? `<img src="${cover}" alt="">` : `<span>${em(placeEmoji(place.kind))}</span>`}<div class="spot-name">${esc(place.name)}</div></div>`;
-  const size = cover ? 46 : 36;
+  const html = `<div class="spot ${cover ? 'photo' : ''} ${faint ? 'faint' : ''}">${cover ? `<img src="${cover}" alt="">` : `<span>${building(place.kind)}</span>`}<div class="spot-name">${esc(place.name)}</div></div>`;
+  const size = cover ? 46 : 60;
   const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [size, size], iconAnchor: [size / 2, size / 2] }), [html, size]);
   return (
     <>
@@ -95,8 +96,8 @@ function PlaceMarker({ place, faint, onSelect }) {
 }
 
 function DraftMarker({ draft, onMove }) {
-  const html = `<div class="spot draft"><span>${em(placeEmoji(draft.kind))}</span></div>`;
-  const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [44, 44], iconAnchor: [22, 22] }), [html]);
+  const html = `<div class="spot draft"><span>${building(draft.kind)}</span></div>`;
+  const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [76, 76], iconAnchor: [38, 38] }), [html]);
   return (
     <>
       <Circle center={[draft.lat, draft.lng]} radius={draft.radius} interactive={false} pathOptions={{ color: '#D9691F', weight: 3, dashArray: '2 8', fillColor: '#D9691F', fillOpacity: 0.15 }} />
@@ -133,7 +134,7 @@ function Track({ points, color }) {
 /** 같이 있는 가족 위에 붙는 이름표: 🏠 함께 3 */
 function Gather({ group, places }) {
   const place = places.find((p) => p.id === group.placeId);
-  const html = `<div class="gather">${place ? em(placeEmoji(place.kind)) : ''}끼리 <b>${group.ids.length}</b></div>`;
+  const html = `<div class="gather">${place ? building(place.kind) : ''}끼리 <b>${group.ids.length}</b></div>`;
   const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [0, 0], iconAnchor: [0, 98] }), [html]);
   return <Marker position={[group.lat, group.lng]} icon={icon} interactive={false} keyboard={false} zIndexOffset={1200} />;
 }

@@ -1,9 +1,8 @@
 import { MapPin, X } from 'lucide-react';
 import { useState } from 'react';
-import { placeEmoji } from '../config.js';
 import { distanceM } from '../services/geo.js';
 import { tripProgress } from '../services/insights.js';
-import { Emoji } from './Emoji.jsx';
+import { PlaceIcon } from './Emoji.jsx';
 import { Avatar, Button, Sheet } from './ui.jsx';
 
 /** 지금 '가는 중'인 가족들: [{ member, trip, goal, ...진행 }]. 사람에게 가는 중이면 그 사람의 지금 위치가 목적지다 */
@@ -54,7 +53,7 @@ export function TripSheet({ uid, me, places, members, locations, onStart, onClos
         <div className="space-y-1.5">
           {places.map((p) => (
             <button key={p.id} type="button" disabled={busy} onClick={go({ name: p.name, lat: p.lat, lng: p.lng, radius: p.radius })} className={row}>
-              <span className="text-2xl"><Emoji e={placeEmoji(p.kind)} /></span><span className="flex-1 truncate">{p.name}</span><span className="text-[13px] text-muted">{near(distanceM(me, p) / 1000)}</span>
+              <PlaceIcon kind={p.kind} size={46} /><span className="flex-1 truncate">{p.name}</span><span className="text-[13px] text-muted">{near(distanceM(me, p) / 1000)}</span>
             </button>
           ))}
           {people.map((m) => (
