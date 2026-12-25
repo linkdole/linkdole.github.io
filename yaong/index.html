@@ -11,7 +11,7 @@
 <meta property="og:title" content="야옹 비행 – 고양이와 창밖 멍때리기">
 <meta property="og:description" content="고양이와 창가에 앉아 집중하거나 멍때리는 비행 타이머">
 <meta property="og:url" content="https://linkdole.github.io/yaong/">
-<meta property="og:image" content="https://linkdole.github.io/yaong/og.jpg?21">
+<meta property="og:image" content="https://linkdole.github.io/yaong/og.jpg?30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="야옹 비행">
@@ -26,7 +26,7 @@
   --fd:Jua,Gowun,sans-serif;--fb:Gowun,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --bg:#fbf4e8;--paper:#fffdf8;--ink:#43352b;--sub:#7a6758;--line:#eadcc7;--shadow:0 10px 26px #8a65401f;
   --c:#2c3357;--on:#f8dc9c;--soft:#f3deb2;--stamp:#2c3357; /* 고양이 테마색: 자바스크립트가 바꿔 줌 */
-  --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+  --t:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--b:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
 @font-face{font-family:MJd;src:url(fonts/MPlusRounded-JaBold.woff2) format("woff2");font-display:swap}
 @font-face{font-family:MJb;src:url(fonts/MPlusRounded-Ja.woff2) format("woff2");font-display:swap}
 html[lang=ja]{--fd:MJd,"Hiragino Maru Gothic ProN",sans-serif;--fb:MJb,"Hiragino Maru Gothic ProN",sans-serif}
@@ -406,7 +406,7 @@ const FLIGHT_VIDEOS = [
 ];
 const SCENE_S = [40, 240]; // 한 장면의 길이(초): 비행을 넷으로 나누되 이 범위 안에서
 
-if (!window.claude) for (const k in CAT_IMAGES) CAT_IMAGES[k] += '?' + 24; // 그림을 바꿔 올릴 때 이 숫자를 올리면 예전에 저장된 그림 대신 새 그림이 바로 나옴
+if (!window.claude) for (const k in CAT_IMAGES) CAT_IMAGES[k] += '?' + 30; // 그림을 바꿔 올릴 때 이 숫자를 올리면 예전에 저장된 그림 대신 새 그림이 바로 나옴
 
 // 배경 소리: 파일을 바꾸려면 SOUND_DIR 폴더의 같은 이름 파일을 바꾸면 됨
 // VOLUME은 전체 크기(0~1), loud는 소리마다 맞춘 크기(클수록 큼). 파일마다 녹음 크기가 달라도 비슷하게 들리게 함
@@ -445,7 +445,7 @@ const TALK = {
   },
 };
 
-const VERSION = 'v28';
+const VERSION = 'v30';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -584,6 +584,7 @@ const JA = {
   "집중": "集中",
   "집중해 줘서 고마워요. 또 같이 떠나요.": "おつかれさま。またいっしょに飛ぼうね。",
   "{0}에 도착했어요": "{0}に到着しました",
+  "탑승권이 나왔어요. 여권에 도장을 찍어 주세요.": "搭乗券ができました。パスポートにスタンプを押しましょう。",
   "10초 시험 비행이라 기록에는 남지 않아요.": "10秒のテスト飛行なので記録には残りません。",
   "{0}와 {1}분 동안 집중했어요.": "{0}と{1}分間集中しました。",
   "{0}번 도착": "{0}回到着",
@@ -757,7 +758,7 @@ function show(id){
    네 그림의 자세와 위치가 같아야 함(1200×1520 그림을 600×760 좌표로 다룸, 꼬리와 소품은 달라도 됨). WebGL이 안 되면 그냥 그림으로 보임. */
 // 감은 눈 그림: 고양이 그림을 바꾸면 이것도 새로 만들어야 함(파일이 없으면 눈만 깜빡이지 않음)
 const TAIL = {black:[2.1,.13], tabby:[1.7,.09], cheese:[3.4,.12], white:[1.2,.10]}; // 꼬리 흔드는 [빠르기, 크기]: 뚱이는 짧은 꼬리를 파닥파닥, 하양이는 느긋하게
-const LIDS = {black:'assets/lid-black.webp?24', tabby:'assets/lid-tabby.webp?21', cheese:'assets/lid-cheese.webp?21', white:'assets/lid-white.webp?21'};
+const LIDS = {black:'assets/lid-black.webp?30', tabby:'assets/lid-tabby.webp?21', cheese:'assets/lid-cheese.webp?21', white:'assets/lid-white.webp?21'};
 // 고양이마다 다른 입체. bumps: 앞으로 튀어나온 소품 [높이, 가운데 x, y, 반지름 x, y], tail: 꼬리가 움직이기 시작하는 x와 완전히 움직이는 x, arm: 걸을 때 팔 흔드는 폭
 const GOGGLES = [[34,222,84,110,74], [14,190,146,60,54], [14,309,114,60,54]];
 const SHAPE3 = {
@@ -767,7 +768,7 @@ const SHAPE3 = {
   white:  {tail:[214,140], arm:6,  bumps:[[34,226,96,112,78], [16,290,450,74,60], [30,238,597,68,64]], tailUp:true}, // 승무원 모자, 스카프, 가방. 꼬리가 턱 밑까지 올라옴
 };
 // 동작 그림. w1: 발을 벌린 걸음, w2: 발이 엇갈리는 걸음, yawn: 하품, sleep: 잠자기. 얼굴 위치가 서 있는 그림과 같아야 함(잠자기는 달라도 됨)
-const POSES = {}; for (const k in SHAPE3) for (const p of ['w1','w2','yawn','sleep']) (POSES[k] ??= {})[p] = `assets/${k}-${p}.webp${window.claude ? '' : '?24'}`;
+const POSES = {}; for (const k in SHAPE3) for (const p of ['w1','w2','yawn','sleep']) (POSES[k] ??= {})[p] = `assets/${k}-${p}.webp${window.claude ? '' : '?30'}`;
 // 걷는 그림에서 [두 발 사이 x, 가방 왼쪽 아래 y]
 const SEAM = {black:[318,658], tabby:[306,638], cheese:[312,654], white:[318,658]};
 const Cat3 = (() => {
@@ -1210,7 +1211,10 @@ async function chime(){
 const CALM = matchMedia('(prefers-reduced-motion:reduce)');
 // run = {cat,city,min,start,ms,end,left?}  end: 끝나는 시각, left: 일시정지 때 남은 시간(ms)
 let run = null, timer, lock, lastSec;
+const APP = window.YaongApp; // 스토어 앱에서만 있음: 도착 알림, 티켓 저장, 뒤로 가기
+const tellApp = () => APP?.flight(run && !run.done && run.left == null ? run.end : 0, run ? tr('{0}에 도착했어요',CITIES[run.city].name) : '', run ? tr('탑승권이 나왔어요. 여권에 도장을 찍어 주세요.') : '');
 async function wake(on){
+  if (APP) return APP.awake(on);
   try { if (on && !lock && document.visibilityState==='visible'){ lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release',()=>lock=null) } else if (!on && lock){ await lock.release(); lock = null } } catch {}
 }
 function takeoff(test){
@@ -1260,7 +1264,7 @@ const DEP_S = 6, ARR_S = 15;
 const depMs = () => Math.min(DEP_S*1000, run.ms*.25), arrMs = () => Math.min(ARR_S*1000, run.ms*.35);
 const goneMs = () => run.ms-(run.left ?? run.end-Date.now());
 // 한 번 본 영상은 휴대폰에 통째로 저장해 두고, 다음부터는 저장본으로 재생 (앱 버전이 바뀌어도 다시 받지 않음)
-const VIDEO_CACHE = 'yaong-video-1', localClip = {}, canKeep = !window.claude && 'caches' in window;
+const VIDEO_CACHE = 'yaong-video-1', localClip = {}, canKeep = !window.claude && !APP && 'caches' in window;
 if (canKeep) caches.open(VIDEO_CACHE).then(c => Promise.all(FLIGHT_VIDEOS.map(async o => { const hit = await c.match(o.file); if (hit) localClip[o.file] = URL.createObjectURL(await hit.blob()) }))).catch(()=>{});
 async function keepClip(o){
   if (!canKeep || localClip[o.file]) return;
@@ -1388,7 +1392,7 @@ function drawPause(){
   if (vEl) off ? vEl.pause() : playClip(); if (panA) off ? panA.pause() : pan();
 }
 function tick(){
-  if (!run) return;
+  tellApp(); if (!run) return;
   const left = run.left ?? run.end - Date.now();
   if (left <= 0){ // 100% 도착을 잠깐 보여 준 뒤 탑승권으로 (화면을 떠나 있다가 돌아오면 바로)
     if (run.done) return; run.done = true; if (left < -4000) return land_();
@@ -1412,7 +1416,7 @@ function tick(){
   if (hi !== run.start && goneMs() > 9000 && goneMs() < 40000 && mainCat){ hi = run.start; talk(mainCat, run.cat) }
   if (s !== lastSec){ lastSec = s; $('eta').textContent = tr('도착 예정 {0}',hm(Date.now()+left)); $('clock').textContent = `${p2(s/60|0)}:${p2(s%60)}`; document.title = `${$('clock').textContent} ${tr('야옹 비행')}` }
 }
-function endRun(){ clearInterval(timer); setTimeout(() => { if (!run) startClip() }); halt(); hush(); wake(false); run = null; Cat3.trim(); write(RUN, null); document.title = tr('야옹 비행'); for (const d of ['ask','sndD']) if ($(d).open) $(d).close() }
+function endRun(){ clearInterval(timer); setTimeout(() => { if (!run) startClip() }); halt(); hush(); wake(false); run = null; tellApp(); Cat3.trim(); write(RUN, null); document.title = tr('야옹 비행'); for (const d of ['ask','sndD']) if ($(d).open) $(d).close() }
 // 같은 노선(출발지·도착지)의 타다 만 항공권이 있으면 이어서 탈지 먼저 물어봄. 여러 장이면 같은 목적(집중·멍때리기), 그다음 최근 것
 let kept = null;
 $('go').onclick = () => {
@@ -1540,6 +1544,7 @@ async function saveTicket(r, msg){ // 휴대폰: 공유창(사진에 저장·카
     const M = 70, [c,x] = canvasOf(TW+M*2, TH+M*2, 1.4); x.fillStyle = CATS[r.cat].soft; x.fillRect(0,0,TW+M*2,TH+M*2); x.translate(M,M);
     x.save(); x.shadowColor = '#7c593666'; x.shadowBlur = 40; x.shadowOffsetY = 18; trace(x, outline(TW,TH,44,440,42,12)); x.fillStyle = PAPER; x.fill(); x.restore(); drawTicket(x,r,cat,true);
     const blob = await new Promise(ok => c.toBlob(ok,'image/png')), name = `yaong-flight-${r.from}-${r.city}-${ymd(r.end).replace(/\./g,'')}.png`; if (!blob) throw 0;
+    if (APP){ try { await APP.save(blob, name) } catch (e){ if (!/cancel/i.test(e?.message)) throw e } return }
     if (window.claude?.use){ // Claude 미리보기 안에서는 여기서 제공하는 저장창을 씀
       const dl = await window.claude.use('downloads'); if (!dl) throw 0;
       try { await dl.save({filename:name, data:blob}); msg.textContent = tr('티켓 이미지를 저장했어요') } catch (e){ if (e?.code !== 'declined') throw e } return;
@@ -1725,7 +1730,12 @@ else goHome();
 document.fonts?.ready.then(() => { if (!$('home').hidden) drawHome() });
 addEventListener('resize', () => { if (!$('home').hidden) drawHome(); else if (run) film() });
 
-if ('serviceWorker' in navigator && !window.claude && /^http/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
+APP?.back(() => { // 안드로이드 뒤로 가기: 열린 창 닫기 → 비행 중이면 내릴지 묻기 → 홈
+  const d = [...document.querySelectorAll('dialog[open]')].pop(); if (d){ d.close(); return true }
+  if (run) { if (!run.done) $('stop').click(); return true }
+  if (!$('home').hidden) return false; goHome(); return true;
+});
+if ('serviceWorker' in navigator && !APP && !window.claude && /^http/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
