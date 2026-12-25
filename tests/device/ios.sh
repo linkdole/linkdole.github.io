@@ -10,7 +10,8 @@ $T make || exit 1
 trap "$T clean" EXIT
 xcrun simctl location $ID set 33.4996,126.5312
 SIMCTL_CHILD_GYEOT_TEST="$($T config)" xcrun simctl launch $ID $B
-$T wait home 90 || fail=1
+logs() { xcrun simctl spawn $ID log show --last 40m --predicate 'eventMessage CONTAINS "[gyeot]"' --style compact | tail -40; }
+$T wait home 90 || { logs; exit 1; }
 echo "── 다른 앱을 연다 (곁은 뒤로)"; xcrun simctl launch $ID com.apple.Preferences
 $T wait rest 330 || fail=1
 echo "── 북쪽으로 약 2km 이동"; xcrun simctl location $ID start --speed=12 --interval=2 33.4996,126.5312 33.5090,126.5312 33.5176,126.5312
@@ -21,5 +22,5 @@ echo "── 앱을 완전히 닫고 이동 (iOS 가 다시 켜 주는지, 참�
 xcrun simctl terminate $ID $B; sleep 5
 xcrun simctl location $ID start --speed=20 --interval=2 33.4996,126.5312 33.5260,126.5312; sleep 200; $T show
 xcrun simctl spawn $ID launchctl list | grep -i gyeot || echo "다시 켜지지 않음"
-xcrun simctl spawn $ID log show --last 25m --predicate 'eventMessage CONTAINS "[gyeot]"' --style compact | tail -20
+logs
 exit $fail

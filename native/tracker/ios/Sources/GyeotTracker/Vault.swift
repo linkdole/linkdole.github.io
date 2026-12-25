@@ -48,7 +48,8 @@ enum Vault {
             var add = item
             add[kSecValueData as String] = Data(newValue.utf8)
             add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-            SecItemAdd(add as CFDictionary, nil)
+            let code = SecItemAdd(add as CFDictionary, nil)
+            if code != errSecSuccess { NSLog("[gyeot] keychain %d", code) }
         }
     }
 }

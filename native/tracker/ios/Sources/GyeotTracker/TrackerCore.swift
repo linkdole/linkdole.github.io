@@ -253,6 +253,7 @@ public final class TrackerCore: NSObject, CLLocationManagerDelegate {
         guard let data = try? JSONSerialization.data(withJSONObject: input), let text = String(data: data, encoding: .utf8),
               let result = brain.call(withArguments: [text]), result.isString, let outData = result.toString().data(using: .utf8),
               let out = try? JSONSerialization.jsonObject(with: outData) as? [String: Any] else { return }
+        if (out["mode"] as? String) != mode { NSLog("[gyeot] %@ → %@", mode, out["mode"] as? String ?? "") }
         state = out["state"]
         Vault.write("state.json", state)
         let commits = out["commits"] as? [[String: Any]] ?? []

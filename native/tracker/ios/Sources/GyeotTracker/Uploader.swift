@@ -9,7 +9,9 @@ final class Uploader {
     /// 로그인이 무효가 됐을 때
     var onSignedOut: (() -> Void)?
     private(set) var lastOkAt: Double = 0
-    private(set) var lastError = ""
+    private(set) var lastError = "" {
+        didSet { if !lastError.isEmpty, lastError != oldValue { NSLog("[gyeot] %@", lastError) } }
+    }
 
     private var queue: [[String: Any]] = (Vault.read("queue.json") as? [[String: Any]]) ?? []
     private var nextId = Int(Date().timeIntervalSince1970 * 1000)
@@ -102,7 +104,10 @@ final class Uploader {
 
     private func withToken(_ done: @escaping (String?) -> Void) {
         if let idToken, idTokenUntil > Date() { return done(idToken) }
-        guard let refresh = Vault.refreshToken, let url = URL(string: "https://securetoken.googleapis.com/v1/token?key=\(apiKey)") else { return done(nil) }
+        guard let refresh = Vault.refreshToken, let url = URL(string: "https://securetoken.googleapis.com/v1/token?key=\(apiKey)") else {
+            lastError = "no refresh token"
+            return done(nil)
+        }
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")

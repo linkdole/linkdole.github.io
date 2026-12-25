@@ -26,6 +26,7 @@ import android.util.Log;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.ServiceCompat;
 import androidx.core.content.ContextCompat;
+import com.google.android.gms.location.CurrentLocationRequest;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
@@ -41,7 +42,7 @@ import org.json.JSONObject;
 
 /**
  * 앱 화면과 상관없이 도는 위치 추적기.
- * 움직이는 동안은 GPS 로, 3분 넘게 제자리면 GPS 를 끄고 2분마다 대강만 살핀다.
+ * 움직이는 동안은 GPS 로, 3분 넘게 제자리면 GPS 를 끄고 와이파이·기지국으로 2분마다 대강만 살핀다.
  * 도착·출발 같은 판단은 아이폰과 함께 쓰는 gyeot-brain.js 가 한다.
  */
 public class TrackerService extends Service {
@@ -61,6 +62,7 @@ public class TrackerService extends Service {
     private FusedLocationProviderClient fused;
     private String applied = "";
     private long lastWake = 0;
+    private long lastFresh = 0; // 마지막으로 새 위치를 받은 때
 
     static boolean canLocate(Context c) {
         return ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -246,6 +248,7 @@ public class TrackerService extends Service {
         @Override
         public void run() {
             process(null, false);
+            if ("rest".equals(mode) && SystemClock.elapsedRealtime() - lastFresh > 290_000) peek();
             work.postDelayed(this, foreground ? 15_000 : "rest".equals(mode) ? 180_000 : 30_000);
         }
     };
@@ -254,9 +257,26 @@ public class TrackerService extends Service {
         @Override
         public void onLocationResult(LocationResult r) {
             Location l = r.getLastLocation();
-            if (l != null && ageMs(l) < 60_000) process(l, false);
+            if (l != null && ageMs(l) < 60_000) {
+                lastFresh = SystemClock.elapsedRealtime();
+                process(l, false);
+            }
         }
     };
+
+    /** 와이파이·기지국 위치가 안 잡히는 곳에서는 5분에 한 번 GPS 를 잠깐 켜서 그대로 있는지 본다 */
+    @SuppressWarnings("MissingPermission")
+    private void peek() {
+        if (!canLocate(this)) return;
+        CurrentLocationRequest req = new CurrentLocationRequest.Builder().setPriority(Priority.PRIORITY_HIGH_ACCURACY).setMaxUpdateAgeMillis(5_000).setDurationMillis(15_000).build();
+        fused.getCurrentLocation(req, null).addOnSuccessListener(l -> {
+            if (l == null || live != this) return;
+            work.post(() -> {
+                lastFresh = SystemClock.elapsedRealtime();
+                process(l, false);
+            });
+        });
+    }
 
     static long ageMs(Location l) {
         return (SystemClock.elapsedRealtimeNanos() - l.getElapsedRealtimeNanos()) / 1_000_000;
