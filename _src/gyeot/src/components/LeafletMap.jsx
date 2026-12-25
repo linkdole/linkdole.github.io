@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Circle, CircleMarker, MapContainer, Marker, Polygon, Polyline, useMap, useMapEvents } from 'react-leaflet';
-import { DEFAULT_CENTER, REACTIONS, STALE_MS, placeEmoji } from '../config.js';
+import { DEFAULT_CENTER, REACTIONS, isStale, placeEmoji } from '../config.js';
 import { emojiSrc } from '../emoji.js';
 import { landColor } from '../mapStyle.js';
 import { splitByGap } from '../services/geo.js';
@@ -71,7 +71,7 @@ function Members({ members, locations, places, now, selectedId, sosIds, bubbles,
   const shift = useFan(shown, locations);
   return shown.map((m) => {
     const loc = locations[m.id];
-    const stale = now - loc.updatedAt > STALE_MS;
+    const stale = isStale(loc, now);
     const stay = loc.place && places.some((p) => p.id === loc.place.id) ? stayShort((stale ? loc.updatedAt : now) - loc.place.since) : '';
     return (
       <MemberMarker key={m.id} member={m} loc={loc} stale={stale} stay={stay} shift={shift[m.id] || 0} selected={selectedId === m.id}

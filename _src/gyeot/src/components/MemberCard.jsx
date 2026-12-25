@@ -1,5 +1,5 @@
 import { MessageCircle } from 'lucide-react';
-import { STALE_MS } from '../config.js';
+import { isStale } from '../config.js';
 import { distanceM } from '../services/geo.js';
 import { STATUS } from '../services/motion.js';
 import { ago, distanceLabel, stayLabel } from '../services/time.js';
@@ -26,7 +26,7 @@ export function BatteryPill({ loc, className = '' }) {
 export function whereText(loc, places, now) {
   const here = loc.place && places.find((p) => p.id === loc.place.id);
   if (here) {
-    const until = now - loc.updatedAt > STALE_MS ? loc.updatedAt : now;
+    const until = isStale(loc, now) ? loc.updatedAt : now;
     return `${here.name} · ${stayLabel(until - loc.place.since)}`;
   }
   if (!places.length) return '';
@@ -36,7 +36,7 @@ export function whereText(loc, places, now) {
 
 /** 지도 아래 작은 카드. 누르면 상세 창이 열린다 */
 export default function MemberCard({ member, loc, places, now, isMe, wide, onSelect, onQuick }) {
-  const stale = loc && now - loc.updatedAt > STALE_MS;
+  const stale = loc && isStale(loc, now);
   const line = !member.sharing ? '위치 공유 꺼짐' : !loc ? '첫 위치를 기다리는 중' : whereText(loc, places, now);
   return (
     <div className={`flex items-center gap-1 rounded-sheet py-2 pr-2 pl-2.5 ${wide ? 'bg-paper' : 'w-[252px] shrink-0 bg-card'}`}>

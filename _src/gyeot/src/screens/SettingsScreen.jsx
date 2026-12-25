@@ -1,8 +1,10 @@
+import { Share } from '@capacitor/share';
 import { Check, Copy, KeyRound, Plus, RefreshCw, Share2 } from 'lucide-react';
 import { useState } from 'react';
 import { EditProfile } from '../components/ProfileFields.jsx';
 import { Avatar, Button, Card, Label, Sheet, TextField, Toggle, TopBar } from '../components/ui.jsx';
-import { APP_NAME, APP_VERSION, TRACK_KEEP_DAYS } from '../config.js';
+import { APP_NAME, APP_VERSION, TRACK_KEEP_DAYS, WEB_URL } from '../config.js';
+import { isNative } from '../native/bridge.js';
 import { locationService } from '../services/locationService.js';
 import { notifyService } from '../services/notifyService.js';
 
@@ -30,7 +32,7 @@ function Rename({ name, onSave, onClose }) {
   );
 }
 
-export default function SettingsScreen({ map, store, uid, group, groups, info, members, wake, setWake, onPick, onForm, onForgetVisited, onLeaving, toast }) {
+export default function SettingsScreen({ map, store, uid, group, groups, info, members, wake, setWake, onPick, onForm, onForgetVisited, onLeaving, toast, always }) {
   const [sheet, setSheet] = useState(null);
   const [perm, setPerm] = useState(() => notifyService.permission());
   const isOwner = info?.ownerUid === uid;
@@ -45,10 +47,11 @@ export default function SettingsScreen({ map, store, uid, group, groups, info, m
     }
   };
   const close = () => setSheet(null);
-  const inviteUrl = `${location.origin}${location.pathname}?code=${code}`;
+  const inviteUrl = `${isNative ? WEB_URL : `${location.origin}${location.pathname}`}?code=${code}`;
   const inviteText = `${APP_NAME} '${group.name}' 그룹 초대 코드: ${code}`;
   const copy = () => act(() => navigator.clipboard.writeText(code), '초대 코드를 복사했습니다');
   const share = async () => {
+    if (isNative) return Share.share({ text: inviteText, url: inviteUrl }).catch(() => {});
     if (!navigator.share) return act(() => navigator.clipboard.writeText(`${inviteText}\n${inviteUrl}`), '초대 문구를 복사했습니다');
     try {
       await navigator.share({ text: inviteText, url: inviteUrl });
@@ -139,7 +142,13 @@ export default function SettingsScreen({ map, store, uid, group, groups, info, m
               <Toggle label="화면 켜 두기" hint="웹에서는 화면이 꺼지면 위치가 멈춥니다" checked={wake} onChange={setWake} disabled={!navigator.wakeLock} />
             </div>
           )}
-          <div className="border-t border-line">
+          {always.step && group.sharing && (
+            <button type="button" onClick={always.open} disabled={always.step === 'done'} className="flex min-h-14 w-full items-center gap-3 border-t border-line py-3 text-left">
+              <span className="flex-1"><span className="block font-semibold">앱을 닫아도 위치 공유</span><Label className="mt-0.5">{always.step === 'done' ? '켜져 있습니다' : '폰에서 허용이 더 필요합니다'}</Label></span>
+              {always.step === 'done' ? <Check size={22} className="text-brand" /> : <span className="text-sm font-bold text-brand">켜기</span>}
+            </button>
+          )}
+          {!isNative && <div className="border-t border-line">
             <Toggle
               label="폰 알림"
               hint={perm === 'denied' ? '폰 설정에서 이 앱의 알림을 허용해 주세요' : perm === 'unsupported' ? '아이폰은 홈 화면에 추가한 뒤 켤 수 있습니다' : perm === 'granted' ? '앱이 열려 있는 동안 알려 줍니다' : '켜면 알림 허용 창이 뜹니다'}
@@ -147,7 +156,7 @@ export default function SettingsScreen({ map, store, uid, group, groups, info, m
               disabled={perm !== 'default'}
               onChange={async () => setPerm(await notifyService.request())}
             />
-          </div>
+          </div>}
         </Card>
 
         <Card>

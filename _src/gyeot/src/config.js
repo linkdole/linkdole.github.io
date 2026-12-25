@@ -1,6 +1,7 @@
 export const APP_NAME = '곁';
 export const APP_TAGLINE = ['묻지 않아도 보이는,', '우리 가족 위치 지도'];
-export const APP_VERSION = 'v4.8';
+export const APP_VERSION = 'v5.0';
+export const WEB_URL = 'https://linkdole.github.io/gyeot/'; // 앱에서 초대를 보낼 때 쓰는 주소
 
 // 브이월드(국토교통부) 무료 인증키. 넣으면 위성지도가 건물이 보일 만큼 선명해진다. 브라우저에 드러나도 되는 지도용 키다.
 export const VWORLD_KEY = import.meta.env?.VITE_VWORLD_KEY || '30C5A050-3672-40B6-866B-578F2A6C7811';
@@ -18,6 +19,9 @@ export const UPLOAD = {
 };
 
 export const STALE_MS = 10 * 60_000; // 이보다 오래되면 '연결 끊김'으로 표시
+export const REST_STALE_MS = 12 * 3600_000; // 앱(아이폰·안드로이드)은 멈춰 있으면 GPS 를 끄고 쉰다. 그동안은 끊긴 것이 아니다
+/** 위치가 끊긴 것으로 볼지 */
+export const isStale = (loc, now) => now - loc.updatedAt > (loc.rest ? REST_STALE_MS : STALE_MS);
 export const TRACK_KEEP_DAYS = 30; // 내 이동 경로 보관 기간
 export const BUBBLE_MS = 10 * 60_000; // 한마디를 지도 말풍선으로 보여 줄 시간
 export const SOS_HOLD_MS = 2000;

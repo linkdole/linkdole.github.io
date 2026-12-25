@@ -1,7 +1,7 @@
-node_modules
-dist
+node_modules/
+dist/
 .env
-.env.local
-android
-ios
-*.log
+*.keystore
+*.jks
+*.p8
+__pycache__/

@@ -1,5 +1,6 @@
 import { EmojiText } from './components/Emoji.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import AlwaysGuide, { useAlwaysOn } from './components/AlwaysGuide.jsx';
 import BottomNav from './components/BottomNav.jsx';
 import FamilySheet from './components/FamilySheet.jsx';
 import GroupSwitcher from './components/GroupSwitcher.jsx';
@@ -10,6 +11,7 @@ import { MySosPanel, SosAlert } from './components/Sos.jsx';
 import { Button } from './components/ui.jsx';
 import { BUBBLE_MS, RADIUS, REACTIONS } from './config.js';
 import { useLive, useNow } from './hooks/useLive.js';
+import { createNativeTracker, isNative } from './native/bridge.js';
 import { useWakeLock } from './hooks/useWakeLock.js';
 import HistoryScreen from './screens/HistoryScreen.jsx';
 import MapScreen from './screens/MapScreen.jsx';
@@ -88,7 +90,8 @@ function Main({ store, uid }) {
   const [gpsError, setGpsError] = useState(null);
   const tracker = useRef(null);
   useEffect(() => {
-    tracker.current = createTracker({ store, uid, onSelf: () => setGpsError(null), onError: setGpsError });
+    const make = isNative && !store.isDemo ? createNativeTracker : createTracker;
+    tracker.current = make({ store, uid, onSelf: () => setGpsError(null), onError: setGpsError });
     return () => tracker.current.destroy();
   }, [store, uid]);
   useEffect(() => { if (groups) tracker.current.setGroups(groups); }, [groups]);
@@ -200,6 +203,9 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const now = useNow();
 
   const gid = group.id;
+  const always = useAlwaysOn(group.sharing);
+  const [guide, setGuide] = useState(true);
+  const closeGuide = useCallback(() => setGuide(false), []);
   const leaving = useRef(false); // 내가 나가는 중에 끊기는 것은 정상
   const lost = (e) => e.code === 'permission-denied' && !leaving.current && setDenied(true);
   const info = useLive((cb, err) => store.subscribeGroup(gid, cb, err), null, [gid], lost);
@@ -353,7 +359,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   ) : gpsError ? (
     <div className="pointer-events-auto max-w-sm rounded-card bg-card p-3 text-sm">
       <p className="font-bold">{gpsError.code === 'denied' ? '위치 권한이 꺼져 있습니다' : '지금 위치를 찾지 못하고 있습니다'}</p>
-      <p className="mt-0.5 text-muted">{gpsError.code === 'denied' ? '폰 설정에서 이 브라우저(앱)의 위치를 ‘사용하는 동안 허용’으로 바꾼 뒤 다시 시도하세요.' : '창가나 바깥으로 옮기면 잡힐 수 있습니다.'}</p>
+      <p className="mt-0.5 text-muted">{gpsError.code === 'denied' ? `폰 설정에서 이 ${isNative ? '앱' : '브라우저(앱)'}의 위치를 켠 뒤 다시 시도하세요.` : '창가나 바깥으로 옮기면 잡힐 수 있습니다.'}</p>
       <button type="button" onClick={onRetryGps} className="mt-1 min-h-11 font-bold text-brand underline">다시 시도</button>
     </div>
   ) : null;
@@ -378,10 +384,11 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
         )}
         {tab === 'history' && <HistoryScreen store={store} group={group} uid={uid} members={members} places={places} />}
         {tab === 'settings' && (
-          <SettingsScreen map={{ sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
+          <SettingsScreen map={{ sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
             wake={wake} setWake={(v) => { setWakeState(v); write('gyeot.wake', v ? '1' : '0'); }} />
         )}
       </main>
+      {guide && always.step && always.step !== 'done' && <AlwaysGuide {...always} onClose={closeGuide} />}
       <BottomNav tab={tab} onTab={setTab} onFamily={() => setFamily(true)} />
       {family && (
         <FamilySheet members={members} locations={locations} places={places} now={now} uid={uid} onClose={() => setFamily(false)}

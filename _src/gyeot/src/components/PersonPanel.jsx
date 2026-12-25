@@ -1,6 +1,6 @@
 import { Camera, Navigation, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { STALE_MS } from '../config.js';
+import { isStale } from '../config.js';
 import { useLive } from '../hooks/useLive.js';
 import { eventText } from '../services/eventText.js';
 import { pathLengthM, splitByGap } from '../services/geo.js';
@@ -37,7 +37,7 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
   const events = useLive((cb) => store.subscribeEvents(groupId, { from: today }, cb), [], [groupId, today]);
   const last = events.filter((e) => e.uid === member.id).slice(0, 2);
   const km = useMemo(() => (splitByGap(points).reduce((n, s) => n + pathLengthM(s), 0) / 1000).toFixed(1), [points]);
-  const stale = loc && now - loc.updatedAt > STALE_MS;
+  const stale = loc && isStale(loc, now);
   return (
     <section aria-label={`${member.nickname} 상세`} className="sheet-in pointer-events-auto mx-2 rounded-[28px] bg-card px-4 pt-3 pb-4 shadow-xl shadow-deep/25">
       <div className="flex items-center gap-3">

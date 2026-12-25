@@ -3,6 +3,7 @@ import { Fragment, useState } from 'react';
 import { CreateGroupForm, JoinGroupForm } from '../components/GroupForms.jsx';
 import { Sheet, TopBar } from '../components/ui.jsx';
 import { APP_NAME, APP_TAGLINE, APP_VERSION } from '../config.js';
+import { isNative } from '../native/bridge.js';
 import { cleanCode } from '../services/inviteCode.js';
 
 // 첫 화면 한 장에 이름·한 줄·초대 코드·새 그룹이 다 들어오고, 설명은 아래로 내리면 나온다
@@ -102,6 +103,12 @@ export default function Welcome({ store, uid, onEnter, initialCode }) {
           <button type="button" onClick={() => setForm('create')} className="flex h-14 w-full items-center justify-center gap-1.5 rounded-card bg-accent text-[17px] font-bold text-ink"><Plus size={22} /> 새 그룹 만들기</button>
           <p className="mt-4 text-center text-[14px] font-semibold text-white/90">0원 · 장소 무제한 · 우리끼리만</p>
         </section>
+
+        {!isNative && /Android/.test(navigator.userAgent) && (
+          <a href="../gyeot-app/" className="mt-3 flex min-h-14 items-center justify-between rounded-sheet bg-card px-5 py-3">
+            <span><span className="block font-bold">앱으로 설치하기</span><span className="block text-[13px] text-muted">앱을 닫아도 서로 보입니다</span></span><ChevronRight size={20} />
+          </a>
+        )}
 
         <section className="mt-3 rounded-sheet bg-deep px-4 pt-0.5 pb-3 text-white"><Steps /></section>
 

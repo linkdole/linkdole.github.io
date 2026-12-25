@@ -2,5 +2,7 @@
   "appId": "kr.linkdole.gyeot",
   "appName": "곁",
   "webDir": "dist",
-  "android": { "useLegacyBridge": true }
+  "backgroundColor": "#F4F1EA",
+  "ios": { "contentInset": "never", "scheme": "App" },
+  "plugins": { "SystemBars": { "style": "LIGHT" } }
 }

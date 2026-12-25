@@ -2,16 +2,15 @@
  * 위치 추적 서비스. 앱의 나머지 코드는 이 파일의 start / stop / getCurrent 만 쓴다.
  *
  * 웹         → navigator.geolocation.watchPosition
- * Capacitor  → @capacitor-community/background-geolocation (화면이 꺼져도 동작)
+ * 앱         → native/tracker 플러그인
  *
- * 네이티브 앱으로 감싸면 아래 pickProvider() 가 자동으로 capacitorProvider 를 고른다.
  * 다른 플러그인을 쓰고 싶으면 같은 모양의 provider 를 만들어 setProvider() 로 넣으면 된다.
  *
  * 모든 provider 는 같은 모양의 위치 값(fix)을 돌려준다:
  *   { lat, lng, accuracy(m), speed(m/s 또는 null), heading, time(ms) }
  * 오류는 { code: 'denied' | 'unavailable' | 'unsupported', message }
  */
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { isNative, tracker } from '../native/bridge.js';
 
 /* ───────── 웹 ───────── */
 const fromBrowser = (pos) => ({
@@ -41,44 +40,21 @@ export const webProvider = {
   },
 };
 
-/* ───────── Capacitor (안드로이드 / iOS) ───────── */
-let bgPlugin = null;
+/* ───────── 아이폰·안드로이드 앱 ───────── */
+/** 계속 추적하는 일은 네이티브가 따로 하므로(native/bridge.js) 여기서는 '지금 위치 한 번'만 쓴다 */
 export const capacitorProvider = {
   name: 'capacitor',
   background: true,
   async watch(onFix, onError) {
-    bgPlugin ||= registerPlugin('BackgroundGeolocation');
-    const id = await bgPlugin.addWatcher(
-      {
-        backgroundTitle: '위치를 가족과 공유하는 중',
-        backgroundMessage: '앱에서 공유를 끄면 이 알림도 사라집니다.',
-        requestPermissions: true,
-        stale: false,
-        distanceFilter: 15,
-      },
-      (loc, error) => {
-        if (error) {
-          onError({ code: error.code === 'NOT_AUTHORIZED' ? 'denied' : 'unavailable', message: error.message });
-          return;
-        }
-        if (!loc) return;
-        onFix({
-          lat: loc.latitude,
-          lng: loc.longitude,
-          accuracy: loc.accuracy,
-          speed: loc.speed,
-          heading: loc.bearing,
-          time: loc.time || Date.now(),
-        });
-      },
-    );
-    return () => bgPlugin.removeWatcher({ id });
+    let live = true;
+    tracker.getCurrent().then((fix) => live && onFix(fix), (e) => live && onError({ code: 'unavailable', message: String(e?.message || e) }));
+    return () => { live = false; };
   },
 };
 
 /* ───────── 공통 ───────── */
 function pickProvider() {
-  return Capacitor.isNativePlatform() ? capacitorProvider : webProvider;
+  return isNative ? capacitorProvider : webProvider;
 }
 
 let provider = pickProvider();

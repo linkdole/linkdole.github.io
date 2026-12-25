@@ -70,6 +70,12 @@ export function createFirestoreStore() {
       return user ? user.uid : (await signInAnonymously(auth)).user.uid;
     },
 
+    /** 앱이 닫혀 있을 때 네이티브가 내 이름으로 저장하는 데 쓴다 */
+    credentials() {
+      const { apiKey, projectId } = auth.app.options;
+      return { apiKey, projectId, refreshToken: auth.currentUser.refreshToken };
+    },
+
     subscribeMyGroups(uid, cb, onError) {
       return onSnapshot(collection(db, 'users', uid, 'groups'), (s) => {
         cb(rows(s).sort((a, b) => a.joinedAt - b.joinedAt));
