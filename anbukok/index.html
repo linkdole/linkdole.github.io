@@ -20,7 +20,7 @@ const FIREBASE_CONFIG = {
   appId: ''
 };
 
-const APP_VERSION  = 'v3';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
+const APP_VERSION  = 'v4';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
 const COOLDOWN_SEC = 10;        // 보낸 뒤 버튼이 쉬는 시간(초)
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -126,7 +126,8 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .log p:first-child{font-size:clamp(20px,5.7vw,24px);font-weight:700;line-height:1.35}
 .log p+p{font-size:16px;color:var(--soft);margin-top:2px}
 .foot{flex:none;display:flex;justify-content:flex-end;margin-top:10px}
-.sos{min-height:48px;padding:0 18px;border-radius:14px;background:var(--red);color:#fff;font-size:17px;font-weight:700}
+.sos small{display:block;font-size:12.5px;font-weight:600;line-height:1.2;margin-top:1px}
+.sos{min-height:50px;line-height:1.25;padding:0 18px;border-radius:14px;background:var(--red);color:#fff;font-size:17px;font-weight:700}
 
 /* ---------- 처음 설정·설정 화면 ---------- */
 .page{max-width:520px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 18px calc(32px + env(safe-area-inset-bottom))}
@@ -164,6 +165,11 @@ input.code{letter-spacing:.28em;text-align:center;font-size:32px}
 .seg{display:flex;gap:8px}.seg button{flex:1;min-height:52px;border-radius:14px;background:var(--wait-bg);font-size:19px;font-weight:700}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .inline{display:flex;gap:8px}.inline .sub{width:auto;flex:none;margin:0;min-height:60px;padding:0 20px}
+.pic{margin:0 0 12px;background:var(--ok-bg);color:var(--green-deep);min-height:60px;font-size:19px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;margin-top:14px}
+figure{margin:0}figure svg{display:block;width:100%;max-width:170px;margin:0 auto 8px}
+.figs.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.three figcaption{text-align:center;font-size:15px;font-weight:700}
+figcaption{font-size:16.5px;line-height:1.45}
 .ver{text-align:center;font-size:10px;color:var(--soft);opacity:.7;margin-top:14px}
 
 /* ---------- 팝업 ---------- */
@@ -201,7 +207,7 @@ dialog.alarm[open]{display:flex;flex-direction:column;align-items:center;justify
   </div>
   <div class="well"><button class="sw" id="sw"><span class="dome"><b id="swT"></b><small id="swS"></small></span></button></div>
   <div class="log" id="log" aria-live="polite"></div>
-  <div class="foot"><button class="sos" id="bSos" data-i="sos"></button></div>
+  <div class="foot"><button class="sos" id="bSos"><span data-i="sos"></span><small data-i="sosTiny"></small></button></div>
 </main>
 
 <!-- 처음 설정 -->
@@ -209,6 +215,9 @@ dialog.alarm[open]{display:flex;flex-direction:column;align-items:center;justify
 
 <!-- 설정(톱니바퀴) -->
 <section class="page" id="vSet" hidden></section>
+
+<!-- 그림으로 보는 사용 방법 -->
+<section class="page" id="vGuide" hidden></section>
 
 <!-- 도움 요청 확인 -->
 <dialog class="box" id="dSos">
@@ -239,7 +248,7 @@ const T = {
     noParent:'부모님이 아직 방에 없어요', noParentSub:'방 코드를 부모님께 알려 주세요', loading:'소식을 확인하는 중…',
     offline:'인터넷이 끊겼어요. 마지막으로 받은 소식이에요.',
     log:n=>`${n} 안부 확인 완료`, logSos:n=>`${n} 도움 요청`, logNone:'아직 주고받은 안부가 없어요',
-    sos:'도움이 필요해요', sosAsk:'가족에게 도움을 요청할까요?', sosNote:'앱을 켜 둔 가족에게만 바로 울려요. 위급하면 119에 먼저 전화하세요.',
+    sos:'도움이 필요해요', sosTiny:'가족 알림 · 119', sosAsk:'가족에게 도움을 요청할까요?', sosNote:'앱을 켜 둔 가족에게만 바로 울려요. 위급하면 119에 먼저 전화하세요.',
     sosYes:'네, 알려 주세요', call119:'119에 전화하기', no:'아니요', sosSent:'가족에게 도움 요청을 보냈어요', sosGot:'도움이 필요해요!', alarmOk:'확인했어요',
     who:'누가 쓰는 전화기인가요?', parent:'부모님', parentSub:'어머니, 아버지, 할머니, 할아버지', family:'가족', familySub:'자녀, 손주, 형제자매',
     name:'뭐라고 부를까요?', namePh:'예: 어머니', namePhF:'예: 첫째 아들', namesP:['어머니','아버지','할머니','할아버지'], namesF:['첫째 아들','둘째 딸','막내','며느리','사위'],
@@ -253,6 +262,12 @@ const T = {
     openT:'새 가족 받기', openS:'다 모였으면 꺼 두세요. 코드를 알아도 못 들어와요.',
     myName:'내 호칭', save:'저장', saved:'저장했어요',
     sound:'알림음 삐삐!', test:'소리 들어 보기', noti:'알림 띄우기', notiS:'앱이 뒤에 켜져 있을 때 알림을 띄워요. 완전히 닫으면 오지 않고, 다시 열 때 보여 드려요.', notiNo:'이 기기에서는 알림을 켤 수 없어요. 휴대폰 설정에서 알림을 허용해 주세요.',
+    guide:'사용 방법 그림으로 보기', guideT:'사용 방법', iphone:'아이폰', android:'안드로이드',
+    gd:{ h1:'홈 화면에 넣기', i1:'공유 버튼', i2:'홈 화면에 추가', a1:'점 세 개', a2:'홈 화면에 추가', i3:'이 아이콘으로 열기', a3:'이 아이콘으로 열기', iN:'사파리에서 하세요. 공유 버튼이 안 보이면 ⋯ 을 먼저 누르세요. 꼭 아이콘으로 열어야 알림이 와요.', aN:'크롬에서 하세요.', one:'홈 화면에 한 번에 넣기',
+      h2:'부모님 휴대폰', p1:'‘부모님’을 누르고 호칭을 고르세요.', p2:'‘방 만들기’를 누르면 방 번호 6자리가 나와요. 가족에게 보내세요.',
+      h3:'자녀·가족 휴대폰', f1:'‘가족’을 누르고 호칭을 고르세요.', f2:'받은 번호 6자리를 넣고 ‘들어가기’를 누르세요.',
+      h4:'알림 켜기 (모두)', n1:'‘알림 켜기’를 누르세요.', n2:'휴대폰이 물어보면 ‘허용’을 누르세요.',
+      h5:'이제 누르기만 하세요', u1:'생각날 때 초록 버튼을 누르면 가족에게 알림이 가요.', u2:'알림을 받으면 들어와서 똑같이 눌러 주세요.', add:'홈 화면에 추가', copyRow:'복사', book:'책갈피에 추가', allow:'허용', deny:'허용 안 함', askN:'알림을 보내도 될까요?', bell:'어머니님이 안부를 보냈어요!' },
     pushOff:'알림이 꺼져 있어요. 눌러서 켜기', pushT:'알림을 켜 주세요', pushP:'켜 두면 앱을 닫아 두어도 가족의 안부가 알림으로 울려요. 다음 화면에서 ‘허용’을 눌러 주세요.', pushY:'알림 켜기', pushLater:'나중에 할게요', pushOn:'알림을 켰어요', pushNoTag:'알림 꺼짐', notiPush:'앱을 닫아 두어도 알림이 와요. 소리는 휴대폰의 알림 소리를 따라요.', sosPush:'알림을 켠 가족에게 바로 알려요. 위급하면 119에 먼저 전화하세요.', eMany:'너무 여러 번 시도했어요. 1분 뒤에 다시 눌러 주세요.',
     awake:'화면 계속 켜 두기', awakeS:'충전기에 꽂아 두고 안부 전용으로 쓸 때 켜 주세요.', awakeNo:'이 기기에서는 화면을 계속 켜 둘 수 없어요.',
     lang:'언어', join:'다른 가족 방에 참여하기', create:'새 가족 방 만들기', leave:'이 방에서 나가기', leaveAsk:'이 방에서 나갈까요?', leaveSub:'더 이상 안부를 주고받을 수 없어요.', leaveY:'나가기', kicked:'이 가족 방에서 나왔어요',
@@ -269,7 +284,7 @@ const T = {
     noParent:'親御さんがまだ参加していません', noParentSub:'ルーム番号を親御さんに伝えてください', loading:'確認しています…',
     offline:'ネットにつながっていません。最後に届いた内容です。',
     log:n=>`${san(n)} 確認ずみ`, logSos:n=>`${san(n)} たすけて`, logNone:'まだ合図はありません',
-    sos:'たすけて', sosAsk:'家族に助けを求めますか？', sosNote:'アプリを開いている家族にだけ、すぐ鳴ります。緊急のときは先に119番へ電話してください。',
+    sos:'たすけて', sosTiny:'家族に通知・119', sosAsk:'家族に助けを求めますか？', sosNote:'アプリを開いている家族にだけ、すぐ鳴ります。緊急のときは先に119番へ電話してください。',
     sosYes:'はい、知らせます', call119:'119番に電話する', no:'いいえ', sosSent:'家族に知らせました', sosGot:'たすけて！', alarmOk:'確認しました',
     who:'どなたが使うスマホですか？', parent:'親', parentSub:'お母さん、お父さん、おばあちゃん、おじいちゃん', family:'家族', familySub:'子ども、孫、きょうだい',
     name:'呼び名を決めてください', namePh:'例：お母さん', namePhF:'例：長男', namesP:['お母さん','お父さん','おばあちゃん','おじいちゃん'], namesF:['長男','長女','次男','次女','末っ子'],
@@ -283,6 +298,12 @@ const T = {
     openT:'新しい家族を受け付ける', openS:'全員そろったらオフに。番号を知っていても入れません。',
     myName:'自分の呼び名', save:'保存', saved:'保存しました',
     sound:'お知らせ音 ピピッ！', test:'音を聞いてみる', noti:'通知を出す', notiS:'アプリが裏で動いている間に通知します。完全に閉じると届かず、次に開いたときに表示します。', notiNo:'この端末では通知をオンにできません。スマホの設定で通知を許可してください。',
+    guide:'使い方を絵で見る', guideT:'使い方', iphone:'iPhone', android:'Android',
+    gd:{ h1:'ホーム画面に入れる', i1:'共有ボタン', i2:'ホーム画面に追加', a1:'点3つ', a2:'ホーム画面に追加', i3:'このアイコンで開く', a3:'このアイコンで開く', iN:'Safariで行います。共有ボタンが見えないときは先に ⋯ を押します。必ずアイコンから開かないと通知が届きません。', aN:'Chromeで行います。', one:'ホーム画面に一度で入れる',
+      h2:'親のスマホ', p1:'「親」を押して呼び名を選びます。', p2:'「ルームを作る」を押すと6けたの番号が出ます。家族に送ってください。',
+      h3:'子ども・家族のスマホ', f1:'「家族」を押して呼び名を選びます。', f2:'もらった6けたの番号を入れて「参加する」を押します。',
+      h4:'通知をオンにする（全員）', n1:'「通知をオンにする」を押します。', n2:'スマホに聞かれたら「許可」を押します。',
+      h5:'あとは押すだけ', u1:'好きなときに緑のボタンを押すと、家族に通知が届きます。', u2:'通知が来たら、開いて同じように押してください。', add:'ホーム画面に追加', copyRow:'コピー', book:'ブックマークに追加', allow:'許可', deny:'許可しない', askN:'通知を送ってもいいですか？', bell:'お母さんから合図が届きました！' },
     pushOff:'通知がオフです。押してオンにする', pushT:'通知をオンにしてください', pushP:'オンにすると、アプリを閉じていても家族の合図が通知で届きます。次の画面で「許可」を押してください。', pushY:'通知をオンにする', pushLater:'あとで', pushOn:'通知をオンにしました', pushNoTag:'通知オフ', notiPush:'アプリを閉じていても通知が届きます。音はスマホの通知音になります。', sosPush:'通知をオンにした家族にすぐ知らせます。緊急のときは先に119番へ電話してください。', eMany:'何度も試しすぎました。1分後にもう一度押してください。',
     awake:'画面をつけたままにする', awakeS:'充電しながら専用機として使うときにオンにしてください。', awakeNo:'この端末では画面をつけたままにできません。',
     lang:'言語', join:'ほかの家族ルームに参加する', create:'新しい家族ルームを作る', leave:'このルームから出る', leaveAsk:'このルームから出ますか？', leaveSub:'合図のやりとりができなくなります。', leaveY:'出る', kicked:'家族ルームから出ました',
@@ -598,7 +619,7 @@ const LIVE = !DEMO && !!(SERVER_URL || (FIREBASE_CONFIG.apiKey && FIREBASE_CONFI
 const store = LIVE && SERVER_URL ? new CloudStore() : LIVE ? new FireStore() : new DemoStore();
 let S = null, sw = { state:'idle', until:0 }, shown = new Set(), gotNow = [], sosNow = null, firstLook = true;
 
-function show(view){ for (const v of ['vMain', 'vSetup', 'vSet']) $(v).hidden = v !== view; scrollTo(0, 0); $('toast').hidden = true; }
+function show(view){ for (const v of ['vMain', 'vSetup', 'vSet', 'vGuide']) $(v).hidden = v !== view; scrollTo(0, 0); $('toast').hidden = true; }
 const self_ = () => S?.members.find(m => m.id === store.me);
 const signalName = s => nameOf(S.members.find(m => m.id === s.by) || s);
 
@@ -747,7 +768,7 @@ function setup(role = null, useCode = false, given = params.get('code') || ''){
   if (LIVE && isIOS && !installed) p.append(el('p', { className:'tip', textContent:t.ios }));
   if (!role) {
     const pick = (cls, a, b, r) => el('button', { className:'pick ' + cls, onclick:() => setup(r, r === 'family', given) }, el('span', { className:'t', textContent:a }), el('span', { textContent:b }));
-    p.append(el('h1', { textContent:t.who }), pick('p', t.parent, t.parentSub, 'parent'), pick('', t.family, t.familySub, 'family'), langSeg(again));
+    p.append(el('h1', { textContent:t.who }), pick('p', t.parent, t.parentSub, 'parent'), pick('', t.family, t.familySub, 'family'), langSeg(again), btn('sub', t.guide, () => guide('vSetup')));
     return;
   }
   const P = role === 'parent', name = el('input', { type:'text', id:'fName', maxLength:12, placeholder:P ? t.namePh : t.namePhF, autocomplete:'off' });
@@ -814,6 +835,7 @@ function settings(){
   p.replaceChildren(
     el('div', { className:'bar' }, el('h2', { textContent:t.set }), btn('txt', t.back, () => { show('vMain'); drawMain(); })),
     store.demo ? el('p', { className:'tip', textContent:t.demoSet }) : '',
+    btn('sub pic', t.guide, () => guide('vSet')),
     sec(t.room, el('p', { className:'big', textContent:codeText(S.code) }), btn('sub', t.invite, () => invite(S.code, nameOf(parent))), btn('sub', t.copy, () => copy(S.code))),
     sec(t.members, ...S.members.map(m => row(nameOf(m), [m.id === store.me && t.me, m.role === 'parent' && t.parentTag, store.push && !m.push && t.pushNoTag].filter(Boolean).join(' · '),
         S.mine && m.id !== store.me ? btn('txt', t.out, async () => { if (await ask(t.outAsk(nameOf(m)), t.outSub, t.outY)) guard(() => store.remove(m.id))(); }) : null)),
@@ -840,7 +862,58 @@ async function keepAwake(){
 }
 
 /* ============================================================
-   11. 시작
+   11. 그림으로 보는 사용 방법 — 그림은 모두 SVG 로 그린다
+   ============================================================ */
+const draw = {
+  text:(x, y, s, size = 9, color = '#33291F', bold = 700, room = 88) => `<text x="${x}" y="${y}" font-size="${Math.min(size, room / s.length)}" fill="${color}" font-weight="${bold}" text-anchor="middle">${s}</text>`,
+  box:(x, y, w, h, fill, rx = 6) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`,
+  ring:(x, y, w, h, rx = 9) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="none" stroke="#E2571E" stroke-width="3.500"/>`,
+  lines:y => [0, 1, 2].map(i => draw.box(20, y + i * 13, [80, 66, 74][i], 6, '#E3D9CA', 3)).join(''),
+  phone:inner => `<svg viewBox="0 0 120 176" aria-hidden="true"><rect x="1" y="1" width="118" height="174" rx="17" fill="#33291F"/><rect x="6" y="6" width="108" height="164" rx="12" fill="#F6F2EB"/>${inner}</svg>`
+};
+function pictures(){
+  const { text, box, ring, lines, phone } = draw, g = t.gd;
+  const share = (x, y) => `<g fill="none" stroke="#2F6FB3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M${x - 4} ${y - 1}h-3v11h14v-11h-3M${x} ${y + 4}v-13M${x - 4} ${y - 5}l4-4 4 4"/></g>`;
+  const row = (y, s, on) => box(12, y, 96, 24, on ? '#FFFFFF' : '#FBF8F2', 6) + text(60, y + 15.5, s, 8.500, on ? '#33291F' : '#94877A') + (on ? ring(10, y - 2, 100, 28) : '');
+  const icon = `<image href="icons/icon-192.png" x="42" y="62" width="36" height="36" clip-path="inset(0 round 8px)"/>`;
+  const roles = up => text(60, 30, t.app, 10) + box(14, 42, 92, 44, '#DDEFC2', 9) + text(60, 68, t.parent, 13, '#1E4212') + box(14, 96, 92, 44, '#FFFDF9', 9) + text(60, 122, t.family, 13) + (up ? ring(11, 39, 98, 50, 11) : ring(11, 93, 98, 50, 11));
+  const green = (y, s) => box(14, y, 92, 27, '#8CC63F', 8) + text(60, y + 17, s, 10, '#1E4212');
+  return {
+    i1:phone(lines(30) + lines(80) + box(6, 138, 108, 24, '#FFFDF9', 0) + share(60, 149) + ring(45, 135, 30, 30)),
+    i2:phone(box(6, 40, 108, 130, '#EFE8DC', 12) + row(52, g.copyRow) + row(82, g.book) + row(114, g.add, true)),
+    i3:phone([[14, 20], [46, 20], [78, 20], [14, 62], [78, 62], [14, 110], [46, 110], [78, 110]].map(([x, y]) => box(x, y, 28, 28, '#E3D9CA', 7)).join('') + icon + text(60, 107, t.app, 7) + ring(37, 57, 46, 55, 11)),
+    a1:phone(box(6, 6, 108, 26, '#FFFDF9', 11) + box(16, 15, 68, 9, '#E3D9CA', 5) + [13, 19, 25].map(y => `<circle cx="99" cy="${y}" r="2" fill="#33291F"/>`).join('') + ring(88, 7, 22, 25, 8) + lines(50) + lines(100)),
+    a2:phone(lines(20) + box(6, 40, 108, 130, '#EFE8DC', 12) + row(52, g.copyRow) + row(82, g.book) + row(114, g.add, true)),
+    p1:phone(roles(true)),
+    p2:phone(text(60, 36, t.room, 9) + box(12, 46, 96, 42, '#FFFDF9', 9) + text(60, 75, '123 456', 21, undefined, 700, 160) + ring(10, 44, 100, 46, 11) + box(14, 104, 92, 27, '#EADFCF', 8) + text(60, 121, t.invite, 9)),
+    f1:phone(roles(false)),
+    f2:phone(text(60, 40, t.code, 8) + box(14, 50, 92, 34, '#fff', 8) + text(60, 73, '123456', 18, undefined, 700, 160) + green(102, t.enter) + ring(11, 99, 98, 33, 11)),
+    n1:phone(text(60, 50, t.pushT, 10) + green(74, t.pushY) + ring(11, 71, 98, 33, 11)),
+    n2:phone(lines(24) + box(12, 62, 96, 74, '#FFFFFF', 11) + text(60, 84, g.askN, 7.500) + box(18, 102, 40, 24, '#EFE8DC', 7) + text(38, 117, g.deny, 7) + box(62, 102, 40, 24, '#2F6FB3', 7) + text(82, 117.500, g.allow, 9, '#fff') + ring(59, 99, 46, 30, 9)),
+    u1:phone(text(60, 32, t.app, 10) + `<circle cx="60" cy="92" r="43" fill="#E5DCCD"/><circle cx="60" cy="94" r="35" fill="#56861D"/><circle cx="60" cy="90" r="35" fill="#9AD04A"/>` + text(60, 94, t.idle, 11, '#1E4212')),
+    u2:phone(box(11, 26, 98, 38, '#FFFFFF', 9) + `<image href="icons/icon-192.png" x="16" y="32" width="14" height="14"/>` + `<text x="34" y="42" font-size="8" font-weight="700" fill="#33291F">${t.app}</text><text x="17" y="57" font-size="${Math.min(6.3, 84 / g.bell.length)}" fill="#33291F">${g.bell}</text>` + ring(9, 24, 102, 42, 11) + `<circle cx="60" cy="118" r="30" fill="#E5DCCD"/><circle cx="60" cy="119" r="24" fill="#56861D"/><circle cx="60" cy="116" r="24" fill="#9AD04A"/>`)
+  };
+}
+let installer = null; // 안드로이드 크롬이 주는 '한 번에 설치' 기회
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; });
+function guide(from, os = isIOS ? 'i' : 'a'){
+  const p = $('vGuide'), pic = pictures(), g = t.gd; let n = 0;
+  const fig = (img, cap) => { const f = el('figure', {}, el('figcaption', { textContent:g[cap] })); f.insertAdjacentHTML('afterbegin', pic[img]); return f; };
+  const sec = (h, top, ...figs) => el('div', { className:'sec' }, el('h2', { textContent:`${++n}. ${h}` }), top, el('div', { className:'figs' }, ...figs));
+  const pickOS = el('div', { className:'seg' }, ...[['i', t.iphone], ['a', t.android]].map(([k, s]) => { const b = btn('', s, () => guide(from, k)); b.setAttribute('aria-pressed', os === k); return b; }));
+  const first = sec(g.h1, pickOS, ...(os === 'i' ? [fig('i1', 'i1'), fig('i2', 'i2'), fig('i3', 'i3')] : [fig('a1', 'a1'), fig('a2', 'a2'), fig('i3', 'a3')]));
+  first.querySelector('.figs').classList.add('three'); first.append(el('p', { className:'note', textContent:g[os + 'N'] }));
+  if (os === 'a' && installer) first.querySelector('.figs').before(btn('go t', g.one, async () => { const x = installer; installer = null; x.prompt(); await x.userChoice; guide(from, os); }));
+  p.replaceChildren(el('div', { className:'bar' }, el('h2', { textContent:t.guideT }), btn('txt', t.back, () => show(from))),
+    first,
+    sec(g.h2, null, fig('p1', 'p1'), fig('p2', 'p2')), sec(g.h3, null, fig('f1', 'f1'), fig('f2', 'f2')),
+    sec(g.h4, null, fig('n1', 'n1'), fig('n2', 'n2')), sec(g.h5, null, fig('u1', 'u1'), fig('u2', 'u2')),
+    btn('go t', t.back, () => show(from)));
+  if ($('vGuide').hidden) show('vGuide');
+}
+
+/* ============================================================
+   12. 시작
    ============================================================ */
 function begin(){
   show('vMain'); S = null; drawMain();

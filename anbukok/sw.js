@@ -1,6 +1,6 @@
 // 앱을 고칠 때마다 이 숫자와 index.html 의 APP_VERSION 을 함께 올려 주세요.
 const PREFIX = 'anbukok-';
-const CACHE = PREFIX + 'v3';
+const CACHE = PREFIX + 'v4';
 const SHELL = ['./', './manifest.json', './manifest.ja.json', './firebase-sdk.js',
   './fonts/do-hyeon-ko.woff2', './fonts/zen-maru-ja.woff2',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
