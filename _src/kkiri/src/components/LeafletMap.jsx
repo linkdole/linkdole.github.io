@@ -2,7 +2,7 @@ import L from 'leaflet';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Circle, CircleMarker, MapContainer, Marker, Polygon, Polyline, useMap, useMapEvents } from 'react-leaflet';
 import { DEFAULT_CENTER, isStale, placeSrc } from '../config.js';
-import { emojiSrc } from '../emoji.js';
+import { emojiSrc, gyulOf } from '../emoji.js';
 import { landColor } from '../mapStyle.js';
 import { splitByGap } from '../services/geo.js';
 import { cellRing, outline } from '../services/hexGrid.js';
@@ -21,7 +21,7 @@ const safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#56676A');
 
 /** 지도 HTML 용 이모티콘 */
 const building = (kind) => `<img class="building" src="${placeSrc(kind)}" alt="">`;
-const em = (e) => (emojiSrc(e) ? `<img class="em" src="${emojiSrc(e)}" alt="">` : esc(e));
+const em = (e) => (emojiSrc(e) ? `<img class="em${gyulOf(e) ? ' gyul' : ''}" src="${emojiSrc(e)}" alt="">` : esc(e));
 
 const FACE = 58;
 
@@ -36,7 +36,7 @@ function MemberMarker({ member, loc, stale, selected, sos, bubble, mood, shift, 
   const sticker = readSticker(bubble);
   const big = Boolean(sticker);
   const said = sticker ? `${em(sticker.emoji)}${sticker.count > 1 ? `<b>×${sticker.count}</b>` : ''}` : bubble ? esc(bubble) : mood ? `${em(mood.emoji)} ${esc(mood.label)}` : '';
-  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''}" style="--c:${safeColor(member.color)}">${beam}${said ? `<div class="pin-bubble ${big ? 'big' : bubble ? '' : 'mood'}">${said}</div>` : ''}<div class="pin-body"><div class="pin-face">${face}</div></div>${battery}<div class="pin-tag"><span>${esc(member.nickname)}</span>${side ? `<i>${side}</i>` : ''}</div></div>`;
+  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''}" style="--c:${safeColor(member.color)}">${beam}${said ? `<div class="pin-bubble ${big ? `big${gyulOf(sticker.emoji) ? ' gyul-big' : ''}` : bubble ? '' : 'mood'}">${said}</div>` : ''}<div class="pin-body"><div class="pin-face">${face}</div></div>${battery}<div class="pin-tag"><span>${esc(member.nickname)}</span>${side ? `<i>${side}</i>` : ''}</div></div>`;
   const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [FACE, FACE], iconAnchor: [FACE / 2 - shift, FACE + 8] }), [html, shift]);
 
   // 위치가 바뀌면 순간 이동하지 않고 미끄러지듯 따라간다

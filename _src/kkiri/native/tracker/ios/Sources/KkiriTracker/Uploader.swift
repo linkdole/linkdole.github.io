@@ -4,6 +4,8 @@ import Foundation
 final class Uploader {
     var apiKey = ""
     var projectId = ""
+    /// 알림 서버. 비어 있으면 부르지 않는다
+    var server = ""
     /// 그룹에서 빠져 더는 쓸 수 없을 때
     var onRefused: ((String) -> Void)?
     /// 로그인이 무효가 됐을 때
@@ -102,9 +104,25 @@ final class Uploader {
                     return self.finish()
                 }
                 self.queue.removeAll { $0["id"] as? Int == id }
-                self.step(retried: false)
+                // 도착 같은 기록은 남긴 뒤 바로 알림 서버에 알린다 (앱을 닫아 둔 가족 아이폰이 울리게)
+                if code == 200, job["kind"] as? String == "event", let call = self.notifyRequest(job, token) {
+                    self.send(call) { _, _ in self.step(retried: false) }
+                } else {
+                    self.step(retried: false)
+                }
             }
         }
+    }
+
+    private func notifyRequest(_ job: [String: Any], _ token: String) -> URLRequest? {
+        guard !server.isEmpty, let url = URL(string: server + "/notify"), let gid = job["gid"] as? String,
+              let write = (job["writes"] as? [[String: Any]])?.first, let name = (write["update"] as? [String: Any])?["name"] as? String,
+              let id = name.split(separator: "/").last else { return nil }
+        var req = URLRequest(url: url, timeoutInterval: 10)
+        req.httpMethod = "POST"
+        req.httpBody = try? JSONSerialization.data(withJSONObject: ["gid": gid, "id": String(id)])
+        req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        return req
     }
 
     private func withToken(_ done: @escaping (String?) -> Void) {

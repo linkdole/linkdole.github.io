@@ -12,7 +12,7 @@ import { pathLengthM, splitByGap } from '../services/geo.js';
 import { driveSummary, flights, timeline } from '../services/insights.js';
 import { addDays, clock, dayKey, dayLabel, dayStart } from '../services/time.js';
 
-const DOT = { near: 'bg-leaf', arrive: 'bg-leaf', leave: 'bg-accent', msg: 'bg-brand', sos: 'bg-danger', sosEnd: 'bg-muted' };
+const DOT = { near: 'bg-leaf', city: 'bg-accent', arrive: 'bg-leaf', leave: 'bg-accent', msg: 'bg-brand', sos: 'bg-danger', sosEnd: 'bg-muted' };
 
 const inputDay = (ms) => dayKey(ms).replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3');
 const mins = (ms) => { const m = Math.max(1, Math.round(ms / 60_000)); return m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`; };

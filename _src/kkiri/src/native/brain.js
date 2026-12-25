@@ -16,6 +16,7 @@ import { currentStay, evaluateGeofences } from '../services/geofence.js';
 import { cellsBetween } from '../services/hexGrid.js';
 import { createMotion } from '../services/motion.js';
 import { packNear } from '../services/packNear.js';
+import { watchCity } from './regions.js';
 import { dayKey, hourStart } from '../services/time.js';
 
 const REST_AFTER_MS = 3 * 60_000; // 이만큼 제자리면 쉰다
@@ -49,6 +50,7 @@ export function brain(input) {
   let anchor = st.anchor || null; // 제자리 판정 기준점
   let sent = st.sent || null;
   let lastPoint = st.lastPoint || null;
+  let city = st.city || null;
   const rooms = {};
   config.rooms.forEach((r) => { rooms[r.gid] = (st.rooms && st.rooms[r.gid]) || { fences: {}, stay: null, cells: [], isNew: true }; });
 
@@ -115,6 +117,17 @@ export function brain(input) {
     });
   }
 
+  // 다른 도시·나라에 도착했는지. 새 위치가 없어도 '3분 머묾'은 채워진다
+  if (current) {
+    const w = watchCity(city, current, current.status === 'vehicle', now);
+    city = w.state;
+    if (w.event) {
+      config.rooms.forEach((r) => {
+        commits.push({ gid: r.gid, kind: 'event', writes: [set(r.gid, `events/${config.uid}_city_${now}`, packNear({ type: 'city', uid: config.uid, nickname: r.nickname, ...w.event, at: now }))] });
+      });
+    }
+  }
+
   // 4) 올릴 때인지
   const fresh = config.rooms.some((r) => rooms[r.gid].isNew);
   if (current && config.rooms.length) {
@@ -160,7 +173,7 @@ export function brain(input) {
     }
   }
 
-  return { state: { motion: motion.save(), current, lastFixAt, anchor, sent, lastPoint, rooms }, mode: rest ? 'rest' : 'active', commits };
+  return { state: { motion: motion.save(), current, lastFixAt, anchor, sent, lastPoint, city, rooms }, mode: rest ? 'rest' : 'active', commits };
 }
 
 /** 네이티브가 부르는 입구: 글자(JSON)로 주고받는다 */

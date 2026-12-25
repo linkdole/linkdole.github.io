@@ -1,10 +1,11 @@
 import { Share } from '@capacitor/share';
 import { Check, Copy, KeyRound, Plus, RefreshCw, Share2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { EditProfile } from '../components/ProfileFields.jsx';
 import { Avatar, Button, Card, Label, Sheet, TextField, Toggle, TopBar } from '../components/ui.jsx';
 import { APP_NAME, APP_VERSION, TRACK_KEEP_DAYS, WEB_URL } from '../config.js';
 import { isNative } from '../native/bridge.js';
+import { hasPush } from '../native/push.js';
 import { locationService } from '../services/locationService.js';
 import { notifyService } from '../services/notifyService.js';
 
@@ -22,6 +23,26 @@ function MapChoice({ name, on, onClick, art: [land, road, park, water], photo })
     </button>
   );
 }
+/** 아이폰: 앱을 닫아도 오는 알림 */
+function PushRow({ push, gid, toast }) {
+  const [state, setState] = useState(push.state);
+  useEffect(() => push.listen(setState), [push]);
+  const text = { on: '도착·한마디·SOS를 알려 줍니다', denied: '폰 설정에서 끼리의 알림을 허용해 주세요', wait: '알림 서버를 준비하는 중입니다', error: '알림 서버에 연결하지 못했습니다' }[state] || '알림을 준비하는 중입니다';
+  const tryIt = async () => {
+    try {
+      const r = await push.test(gid);
+      toast(r.ok ? '시험 알림을 보냈습니다. 앱을 닫고 기다려 보세요' : '시험 알림을 보내지 못했습니다');
+    } catch {
+      toast('시험 알림을 보내지 못했습니다');
+    }
+  };
+  return (
+    <button type="button" onClick={state === 'on' ? tryIt : push.retry} className="flex min-h-14 w-full items-center gap-3 border-t border-line py-3 text-left">
+      <span className="flex-1"><span className="block font-semibold">앱을 닫아도 알림</span><Label className="mt-0.5">{text}</Label></span>
+      <span className="shrink-0 text-sm font-bold text-brand">{state === 'on' ? '시험해 보기' : state === 'denied' ? '설정 열기' : '다시'}</span>
+    </button>
+  );
+}
 function Rename({ name, onSave, onClose }) {
   const [v, setV] = useState(name);
   return (
@@ -32,7 +53,7 @@ function Rename({ name, onSave, onClose }) {
   );
 }
 
-export default function SettingsScreen({ onMeet, map, store, uid, group, groups, info, members, wake, setWake, onPick, onForm, onForgetVisited, onLeaving, toast, always }) {
+export default function SettingsScreen({ onMeet, onCity, push, map, store, uid, group, groups, info, members, wake, setWake, onPick, onForm, onForgetVisited, onLeaving, toast, always }) {
   const [sheet, setSheet] = useState(null);
   const [perm, setPerm] = useState(() => notifyService.permission());
   const isOwner = info?.ownerUid === uid;
@@ -127,6 +148,8 @@ export default function SettingsScreen({ onMeet, map, store, uid, group, groups,
             <div className="grid grid-cols-2 gap-2">
               <Button tone="soft" className="!px-1 text-sm" onClick={() => store.demo.arrive(group.id)}>도착·출발</Button>
               <Button tone="soft" className="!px-1 text-sm" onClick={() => onMeet(members.slice(0, 3))}>가족 만남</Button>
+              <Button tone="soft" className="!px-1 text-sm" onClick={() => onCity({ name: members[1]?.nickname, member: members[1], from: '제주', to: '서울' })}>다른 도시 도착</Button>
+              <Button tone="soft" className="!px-1 text-sm" onClick={() => onCity({ name: members[2]?.nickname, member: members[2], from: '제주', to: '일본 오사카', abroad: true })}>다른 나라 도착</Button>
               <Button tone="soft" className="!px-1 text-sm" onClick={() => store.demo.message(group.id)}>한마디</Button>
               <Button tone="soft" className="!px-1 text-sm" onClick={() => store.demo.sos(group.id)}>SOS 받기</Button>
             </div>
@@ -149,6 +172,7 @@ export default function SettingsScreen({ onMeet, map, store, uid, group, groups,
               {always.step === 'done' ? <Check size={22} className="text-brand" /> : <span className="text-sm font-bold text-brand">켜기</span>}
             </button>
           )}
+          {hasPush && <PushRow push={push} gid={group.id} toast={toast} />}
           {!isNative && <div className="border-t border-line">
             <Toggle
               label="폰 알림"
@@ -182,7 +206,7 @@ export default function SettingsScreen({ onMeet, map, store, uid, group, groups,
           <button type="button" onClick={() => setSheet('leave')} className="block min-h-12 w-full py-3 text-left font-semibold text-danger">그룹 나가기</button>
         </Card>
       </div>
-      <p className="mt-3 text-center text-[10px] text-muted">{APP_VERSION}</p>
+      <p className="mt-3 px-6 text-center text-[10px] leading-4 text-muted">지도 OpenFreeMap, OpenMapTiles, OpenStreetMap, 브이월드(국토교통부), EOxCloudless(Copernicus Sentinel 2024) · 이모티콘 Microsoft Fluent Emoji<br />{APP_VERSION}</p>
 
       {sheet === 'profile' && <EditProfile profile={group} onClose={close} onSave={(p) => { act(() => store.updateProfile(uid, group.id, p)); close(); }} />}
       {sheet === 'rename' && <Rename name={group.name} onClose={close} onSave={(n) => { act(() => store.renameGroup(group.id, n)); close(); }} />}

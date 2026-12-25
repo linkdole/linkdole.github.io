@@ -1,4 +1,5 @@
 import { UPLOAD } from '../config.js';
+import { watchCity } from '../native/regions.js';
 import { getBattery } from './batteryService.js';
 import { bearing, distanceM } from './geo.js';
 import { currentStay, evaluateGeofences } from './geofence.js';
@@ -113,6 +114,19 @@ export function createTracker({ store, uid, onSelf, onError }) {
     return changed;
   }
 
+  const cityKey = `kkiri.city.${uid}`;
+  let city = load(cityKey);
+  /** 다른 도시·나라에 도착했으면 모든 그룹에 알린다 */
+  function checkCity() {
+    if (!current) return;
+    const now = Date.now();
+    const before = JSON.stringify(city);
+    const w = watchCity(city, current, current.status === 'vehicle', now);
+    city = w.state;
+    if (JSON.stringify(city) !== before) save(cityKey, city);
+    if (w.event) for (const [gid, room] of rooms) store.addEvent(gid, { type: 'city', uid, nickname: room.group.nickname, ...w.event, at: now }).catch(() => {});
+  }
+
   function onFix(fix) {
     // 이미 괜찮은 위치가 있는데 아주 부정확한 값이 들어오면 무시
     if (current && fix.accuracy > 200 && fix.accuracy > (current.accuracy || 0) * 2 && Date.now() - lastFixAt < 120_000) return;
@@ -127,6 +141,7 @@ export function createTracker({ store, uid, onSelf, onError }) {
     }
     current = { lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy, heading, ...m };
     onSelf(current);
+    checkCity();
     maybeUpload(checkPlaces());
   }
 
@@ -136,6 +151,7 @@ export function createTracker({ store, uid, onSelf, onError }) {
       current = { ...current, ...motion.settle() };
       onSelf(current);
     }
+    checkCity();
     maybeUpload();
   }
 

@@ -1,0 +1,8 @@
+{
+  "name": "kkiri-server",
+  "private": true,
+  "type": "module",
+  "description": "끼리 알림 서버 (Cloudflare Workers 무료 요금제)",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}

@@ -37,6 +37,11 @@
     -webkit-tap-highlight-color: transparent;
     word-break: keep-all;
   }
+  /* 길게 눌러 쓰는 앱이라 글자 선택·복사 메뉴가 뜨지 않게 한다. 글을 쓰는 칸과 초대 코드만 예외 */
+  html, body, #root { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  a, img { -webkit-touch-callout: none; -webkit-user-drag: none; }
+  input, textarea, .select-all { -webkit-user-select: text; user-select: text; }
+  .select-all { -webkit-user-select: all; user-select: all; }
   button { cursor: pointer; }
   button:disabled { opacity: 0.45; cursor: default; }
   :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
@@ -62,6 +67,11 @@
 /* 3D 이모티콘: 글자 크기를 따라간다 */
 .em { display: inline-block; width: 1.25em; height: 1.25em; max-width: none; vertical-align: -0.28em; object-fit: contain; user-select: none; -webkit-touch-callout: none; }
 
+.em.gyul { width: 1.4em; height: 1.4em; vertical-align: -0.4em; }
+.burst-hero { position: absolute; top: 38%; left: 50%; font-size: min(170px, 44vw); line-height: 1; animation: hero-pop 2.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; filter: drop-shadow(0 10px 18px rgb(11 40 44 / 0.3)); }
+@keyframes hero-pop { 0% { transform: translate(-50%, -50%) scale(0.2) rotate(-14deg); opacity: 0; } 16% { transform: translate(-50%, -50%) scale(1.08) rotate(5deg); opacity: 1; } 26%, 82% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; } 100% { transform: translate(-50%, -60%) scale(0.9); opacity: 0; } }
+.pin-bubble.gyul-big { font-size: 62px; line-height: 88px; bottom: 58px; }
+
 /* 지도 */
 .leaflet-container { font-family: var(--font-sans); -webkit-touch-callout: none; user-select: none; }
 .leaflet-container .leaflet-control-attribution { font-size: 9px; line-height: 13px; background: none; color: var(--color-muted); padding: 0 6px; }
@@ -69,6 +79,10 @@
 .map-night .leaflet-control-attribution { color: #8fb0af; }
 .map-sat .leaflet-control-attribution { color: #fff; text-shadow: 0 0 2px #0b2529, 0 0 3px #0b2529; }
 .leaflet-control-attribution svg { display: none !important; }
+/* 지도 출처: 평소에는 ⓘ 하나로 접어 두고 누르면 펼친다 (출처 표시는 지도를 무료로 쓰는 조건이라 없앨 수는 없다) */
+.leaflet-container .leaflet-control-attribution.folded { font-size: 0; line-height: 0; padding: 0; width: 32px; height: 32px; cursor: pointer; }
+.leaflet-container .leaflet-control-attribution.folded > * { display: none; }
+.leaflet-control-attribution.folded::before { content: 'i'; display: grid; place-items: center; width: 16px; height: 16px; margin: 8px; border-radius: 50%; border: 1.3px solid currentColor; font: 700 10px/1 var(--font-sans); opacity: 0.6; }
 .hero-map .leaflet-bottom { bottom: var(--dock); }
 .glide { transition: transform 2.6s linear; }
 
@@ -159,3 +173,11 @@
 @keyframes meet-fly { from { transform: translate(0, 0) scale(0); } }
 
 .replay-bar { accent-color: #F0954B; }
+
+/* 다른 도시·나라에 도착한 소식 */
+.ticket { animation: meet-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.ticket-plane { animation: fly 1.5s cubic-bezier(0.5, 0, 0.3, 1) 0.3s both; }
+@keyframes fly { from { left: 0; } }
+.meet.long { animation-delay: 5.1s; }
+.burst-count.under { top: calc(38% + min(150px, 40vw)); font-size: 64px; }
+button > .em.gyul { vertical-align: middle; display: block; }

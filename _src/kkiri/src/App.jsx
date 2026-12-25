@@ -8,12 +8,15 @@ import SearchSheet from './components/SearchSheet.jsx';
 import { MemoryViewer, PlaceSheet } from './components/Memories.jsx';
 import QuickSheet, { Burst } from './components/QuickSheet.jsx';
 import { TripSheet, activeTrips } from './components/Trip.jsx';
+import CityCard from './components/CityCard.jsx';
 import Meet from './components/Meet.jsx';
 import { MoodSheet, activeMood } from './components/Mood.jsx';
 import { MySosPanel, SosAlert } from './components/Sos.jsx';
 import { Button } from './components/ui.jsx';
 import { BUBBLE_MS, LOW_BATTERY, RADIUS, isStale } from './config.js';
+import { plainText } from './emoji.js';
 import { useLive, useNow } from './hooks/useLive.js';
+import { createPush } from './native/push.js';
 import { createNativeTracker, isNative } from './native/bridge.js';
 import { useWakeLock } from './hooks/useWakeLock.js';
 import HistoryScreen from './screens/HistoryScreen.jsx';
@@ -101,6 +104,10 @@ function Main({ store, uid }) {
   }, [store, uid]);
   useEffect(() => { if (groups) tracker.current.setGroups(groups); }, [groups]);
 
+  // 아이폰 앱: 닫아 두어도 알림이 오게 내 알림 주소를 서버에 알려 둔다
+  const [push] = useState(() => createPush(store));
+  useEffect(() => { if (groups) push.setGroups(groups); }, [groups, push]);
+
   const [toasts, setToasts] = useState([]);
   const toastId = useRef(0);
   const toast = useCallback((text) => {
@@ -116,6 +123,12 @@ function Main({ store, uid }) {
     const id = Date.now();
     setMeet({ id, people });
     setTimeout(() => setMeet((m) => (m?.id === id ? null : m)), 4200);
+  }, []);
+  const [arrival, setArrival] = useState(null);
+  const showCity = useCallback((c) => {
+    const id = Date.now();
+    setArrival({ id, ...c });
+    setTimeout(() => setArrival((a) => (a?.id === id ? null : a)), 5700);
   }, []);
   const showBurst = useCallback((emoji, count = 1) => {
     const id = Date.now();
@@ -138,10 +151,11 @@ function Main({ store, uid }) {
           seen.add(e.id);
           const text = eventText(e);
           const wanted = shouldToast(e, uid, alertsNow.current[g.id]);
-          if (wanted) toast(text);
+          if (e.type === 'city') showCity({ uid: e.uid, name: e.nickname, from: e.from, to: e.to, abroad: e.code !== 'KR' || /[ ]/.test(e.from) });
+          else if (wanted) toast(text);
           const sticker = e.type === 'msg' && readSticker(e.text);
           if (sticker && (e.uid === uid || wanted)) showBurst(sticker.emoji, sticker.count);
-          if (e.uid !== uid && (e.type === 'sos' || wanted)) notifyService.show(g.name, text);
+          if (e.uid !== uid && (e.type === 'sos' || wanted)) notifyService.show(g.name, plainText(text));
         }
       }, () => {}),
       store.subscribeSos(g.id, (list) => setSosMap((m) => ({ ...m, [g.id]: list })), () => {}),
@@ -187,7 +201,7 @@ function Main({ store, uid }) {
         gpsError={gpsError} onRetryGps={() => { setGpsError(null); tracker.current.retry(); }}
         onSwitch={() => setSwitcher('list')} onPick={pick} onForm={setSwitcher} toast={toast}
         groups={groups} sosList={sosMap[group.id] || []} jump={jump?.gid === group.id ? jump : null}
-        onMeet={showMeet}
+        onMeet={showMeet} onCity={showCity} arrival={arrival} push={push}
         onForgetVisited={(gid) => tracker.current.forgetVisited(gid)}
       />
       {switcher && (
@@ -209,7 +223,7 @@ function Main({ store, uid }) {
   );
 }
 
-function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, onPick, onForm, toast, sosList, jump, onForgetVisited, onMeet }) {
+function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, onPick, onForm, toast, sosList, jump, onForgetVisited, onMeet, onCity, arrival, push }) {
   const [tab, setTab] = useState('map');
   const [draft, setDraftState] = useState(null);
   const [searching, setSearching] = useState(false);
@@ -465,11 +479,12 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
         )}
         {tab === 'history' && <HistoryScreen onAddPlace={(p) => { setTab('map'); setDraft(p); }} store={store} group={group} uid={uid} members={members} places={places} />}
         {tab === 'settings' && (
-          <SettingsScreen onMeet={onMeet} map={{ sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
+          <SettingsScreen onMeet={onMeet} onCity={onCity} push={push} map={{ sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
             wake={wake} setWake={(v) => { setWakeState(v); write('kkiri.wake', v ? '1' : '0'); }} />
         )}
       </main>
       {guide && always.step && always.step !== 'done' && <AlwaysGuide {...always} onClose={closeGuide} />}
+      {arrival && <CityCard key={arrival.id} member={members.find((m) => m.id === arrival.uid)} {...arrival} />}
       <BottomNav tab={tab} onTab={setTab} onFamily={() => setFamily(true)} />
       {family && (
         <FamilySheet members={members} locations={locations} places={places} now={now} uid={uid} onClose={() => setFamily(false)}

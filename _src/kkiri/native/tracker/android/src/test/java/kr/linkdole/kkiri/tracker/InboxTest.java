@@ -22,6 +22,12 @@ public class InboxTest {
     }
 
     @Test
+    public void 도시_소식과_귤이() throws Exception {
+        assertEquals("엄마 · 제주 → 서울 도착", Inbox.line(event("msg", "city").put("text", new JSONObject("{'stringValue':'제주 → 서울 도착'}")), "me", null));
+        assertEquals("엄마: 안녕!×3", Inbox.line(event("msg", "").put("text", new JSONObject("{'stringValue':'[안녕!|hi]×3'}")), "me", null));
+    }
+
+    @Test
     public void 사람마다_고른_것만() throws Exception {
         JSONObject alerts = new JSONObject("{'p':{'on':true,'who':{'mom':'n'}}}");
         assertEquals("엄마 · 집 곧 도착", Inbox.line(event("msg", "near"), "me", alerts));

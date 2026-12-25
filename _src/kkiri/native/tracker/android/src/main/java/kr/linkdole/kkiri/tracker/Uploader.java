@@ -27,7 +27,7 @@ final class Uploader {
     private final Vault vault;
     private final Listener listener;
     private final List<JSONObject> queue = new ArrayList<>();
-    private String apiKey = "", projectId = "", idToken;
+    private String apiKey = "", projectId = "", server = "", idToken;
     private long idTokenUntil = 0;
 
     Uploader(Vault vault, Listener listener) {
@@ -44,6 +44,7 @@ final class Uploader {
     void use(JSONObject config) {
         apiKey = config.optString("apiKey");
         projectId = config.optString("projectId");
+        server = config.optString("server");
     }
 
     void signedInAgain() {
@@ -94,12 +95,24 @@ final class Uploader {
             lastError = r.code == 200 ? "" : "commit " + r.code;
             if (r.code == 200) lastOkAt = System.currentTimeMillis();
             else if (!refused) break;
+            if (r.code == 200 && "event".equals(job.optString("kind"))) tellServer(job, token);
             queue.remove(job);
             changed = true;
             retried = false;
             if (r.code == 403 && "location".equals(job.optString("kind"))) listener.refused(job.optString("gid"));
         }
         if (changed) save();
+    }
+
+    /** 기록을 남긴 뒤 알림 서버에 알린다. 앱을 닫아 둔 가족 아이폰이 바로 울린다 */
+    private void tellServer(JSONObject job, String token) {
+        if (server.isEmpty()) return;
+        try {
+            String name = job.getJSONArray("writes").getJSONObject(0).getJSONObject("update").getString("name");
+            post(server + "/notify", new JSONObject().put("gid", job.getString("gid")).put("id", name.substring(name.lastIndexOf('/') + 1)), token);
+        } catch (JSONException e) {
+            // 기록은 이미 남았으므로 알림만 건너뛴다
+        }
     }
 
     private String token() {
