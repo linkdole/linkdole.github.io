@@ -1,0 +1,53 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=kr.linkdole.gyeot/.MainActivity }
+restarting adbd as root
+/home/runner/work/_temp/p.xml: 1 file pushed, 0 skipped. 9.0 MB/s (613 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+total 32
+-rw-rw---- 1 u0_a192 u0_a192 360 2026-12-25 11:52 AwOriginVisitLoggerPrefs.xml
+-rw-rw---- 1 u0_a192 u0_a192 220 2026-12-25 11:51 CapWebViewSettings.xml
+-rw-rw---- 1 u0_a192 u0_a192 127 2026-12-25 11:51 WebViewChromiumPrefs.xml
+-rw-rw---- 1 u0_a192 u0_a192 613 2026-12-25 11:52 gyeot.tracker.xml
+── 폰을 껐다 켠다
+통과 home (29초)
+{"위치": {"heading": null, "rest": false, "lng": 126.5311983, "battery": 100, "updatedAt": 1798199603745, "place": {"since": 1798199603745, "id": "home"}, "charging": true, "status": "still", "lat": 33.4996, "speedKmh": 0, "accuracy": 5}, "알림": [], "경로 점": 1, "칸": 1}
+  * ServiceRecord{15d597e u0 kr.linkdole.gyeot/.tracker.TrackerService}
+    isForeground=true foregroundId=4711 types=00000008 foregroundNoti=Notification(channel=gyeot.location shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0xff0e5a60 vis=PRIVATE)
+통과 rest (4초)
+{"위치": {"rest": true, "accuracy": 5, "lng": 126.5311983, "heading": null, "place": {"since": 1798199603745, "id": "home"}, "lat": 33.4996, "battery": 100, "status": "still", "speedKmh": 0, "updatedAt": 1798199809567, "charging": true}, "알림": [], "경로 점": 1, "칸": 1}
+── 북쪽으로 약 2km 이동
+통과 left (179초)
+{"위치": {"status": "still", "place": null, "battery": 100, "updatedAt": 1798200295179, "lat": 33.5131817, "lng": 126.5311983, "rest": false, "heading": null, "charging": true, "accuracy": 5, "speedKmh": 0}, "알림": ["leave"], "경로 점": 2, "칸": 2}
+── 집으로 돌아옴
+통과 back (229초)
+{"위치": {"accuracy": 5, "battery": 100, "heading": 180, "speedKmh": 32.8, "charging": true, "status": "vehicle", "lng": 126.5311983, "updatedAt": 1798200607869, "rest": false, "place": {"since": 1798200607869, "id": "home"}, "lat": 33.499845}, "알림": ["leave", "arrive"], "경로 점": 17, "칸": 11}
+      last location=Location[gps 33.499600,126.531198 hAcc=5.0 et=+18m8s308ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+      last location=null
+      stationary throttled=false (not idle) (not stationary)
+      last location=Location[fused 33.499600,126.531198 hAcc=5.0 et=+18m8s308ms alt=0.0 vAcc=0.5 vel=1.5339581E-5 sAcc=0.5]
+      stationary throttled=false (not idle) (not stationary)
+      service: ProviderRequest[@+10s0ms, HIGH_ACCURACY, WorkSource{10192 kr.linkdole.gyeot}]
+        10131/com.google.android.gms[fused_location_provider]/59E0D12C Request[@+10s0ms HIGH_ACCURACY, hiddenFromAppOps, WorkSource{10192 kr.linkdole.gyeot}]
+      last location=Location[gps 33.499600,126.531198 hAcc=5.0 et=+18m8s308ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+      stationary throttled=false (not idle) (not stationary)
+    12-25 11:53:19.789: gps provider +registration 10131/com.google.android.gms[fused_location_provider]/AF2033CD -> Request[@+10s0ms HIGH_ACCURACY, hiddenFromAppOps, WorkSource{10192 kr.linkdole.gyeot}]
+    12-25 11:53:19.789: gps provider request = ProviderRequest[@+10s0ms, HIGH_ACCURACY, WorkSource{10192 kr.linkdole.gyeot}]
+    12-25 11:53:50.156: gps provider +registration 10131/com.google.android.gms[fused_location_provider]/59E0D12C -> Request[@+10s0ms HIGH_ACCURACY, hiddenFromAppOps, WorkSource{10192 kr.linkdole.gyeot}]
+    12-25 11:53:50.156: gps provider request = ProviderRequest[@+10s0ms, HIGH_ACCURACY, WorkSource{10192 kr.linkdole.gyeot}]
+    12-25 11:58:49.823: gps provider +registration 10131/com.google.android.gms[fused_location_provider]/59E0D12C -> Request[@0 HIGH_ACCURACY, hiddenFromAppOps, WorkSource{10192 kr.linkdole.gyeot}]
+    12-25 11:58:49.823: gps provider request = ProviderRequest[@0, HIGH_ACCURACY, WorkSource{10192 kr.linkdole.gyeot}]
+    12-25 12:04:49.975: gps provider +registration 10131/com.google.android.gms[fused_location_provider]/59E0D12C -> Request[@0 HIGH_ACCURACY, hiddenFromAppOps, WorkSource{10192 kr.linkdole.gyeot}]
+    12-25 12:04:49.975: gps provider request = ProviderRequest[@0, HIGH_ACCURACY, WorkSource{10192 kr.linkdole.gyeot}]
+    12-25 12:04:53.848: gps provider +registration 10131/com.google.android.gms[fused_location_provider]/59E0D12C -> Request[@+10s0ms HIGH_ACCURACY, hiddenFromAppOps, WorkSource{10192 kr.linkdole.gyeot}]
+    12-25 12:04:53.848: gps provider request = ProviderRequest[@+10s0ms, HIGH_ACCURACY, WorkSource{10192 kr.linkdole.gyeot}]
+--------- beginning of main
+12-25 11:53:19.415  3399  3426 I gyeot   : 상태 activefalse
+12-25 11:56:49.572  3399  3426 I gyeot   : 상태 restfalse
+12-25 11:58:53.786  3399  3399 I gyeot   : 잠깐 확인: 0초 전 값, 오차 5m
+12-25 12:04:53.827  3399  3399 I gyeot   : 잠깐 확인: 0초 전 값, 오차 5m
+12-25 12:04:53.833  3399  3426 I gyeot   : 상태 activefalse
+시험 그룹과 시험 계정을 지웠음
