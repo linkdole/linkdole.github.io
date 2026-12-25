@@ -1,0 +1,21 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace = "kr.linkdole.gyeot.tracker"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        minSdkVersion rootProject.ext.minSdkVersion
+        consumerProguardFiles 'proguard-rules.pro'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}
+
+dependencies {
+    implementation project(':capacitor-android')
+    implementation 'com.google.android.gms:play-services-location:21.3.0'
+    implementation 'org.mozilla:rhino:1.7.15'
+    testImplementation 'junit:junit:4.13.2'
+}

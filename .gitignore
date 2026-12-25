@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+*.keystore
+*.jks
+*.p8
+__pycache__/
