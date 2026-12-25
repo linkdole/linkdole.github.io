@@ -1,0 +1,149 @@
+import { ArrowLeftRight, Copy, RefreshCw, Share2 } from 'lucide-react';
+import { useState } from 'react';
+import ProfileFields from '../components/ProfileFields.jsx';
+import { Avatar, Button, Card, Label, Sheet, TextField, Toggle } from '../components/ui.jsx';
+import { APP_NAME, APP_VERSION, TRACK_KEEP_DAYS } from '../config.js';
+import { locationService } from '../services/locationService.js';
+import { notifyService } from '../services/notifyService.js';
+
+function EditProfile({ group, onSave, onClose }) {
+  const [p, setP] = useState({ nickname: group.nickname, emoji: group.emoji, color: group.color });
+  return (
+    <Sheet title="내 프로필" onClose={onClose}>
+      <ProfileFields value={p} onChange={setP} />
+      <Button className="mt-4 w-full" disabled={!p.nickname.trim()} onClick={() => onSave({ ...p, nickname: p.nickname.trim() })}>저장</Button>
+    </Sheet>
+  );
+}
+function Rename({ name, onSave, onClose }) {
+  const [v, setV] = useState(name);
+  return (
+    <Sheet title="그룹 이름" onClose={onClose}>
+      <TextField label="이름" maxLength={20} value={v} onChange={(e) => setV(e.target.value)} />
+      <Button className="mt-4 w-full" disabled={!v.trim()} onClick={() => onSave(v.trim())}>저장</Button>
+    </Sheet>
+  );
+}
+
+export default function SettingsScreen({ store, uid, group, info, members, wake, setWake, onSwitch, onLeaving, toast }) {
+  const [sheet, setSheet] = useState(null);
+  const [perm, setPerm] = useState(() => notifyService.permission());
+  const isOwner = info?.ownerUid === uid;
+  const code = info?.inviteCode || '';
+
+  const act = async (fn, done) => {
+    try {
+      await fn();
+      if (done) toast(done);
+    } catch {
+      toast('처리하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+    }
+  };
+  const close = () => setSheet(null);
+  const inviteUrl = `${location.origin}${location.pathname}?code=${code}`;
+  const inviteText = `${APP_NAME} '${group.name}' 그룹 초대 코드: ${code}`;
+  const copy = () => act(() => navigator.clipboard.writeText(code), '초대 코드를 복사했습니다');
+  const share = async () => {
+    if (!navigator.share) return act(() => navigator.clipboard.writeText(`${inviteText}\n${inviteUrl}`), '초대 문구를 복사했습니다');
+    try {
+      await navigator.share({ text: inviteText, url: inviteUrl });
+    } catch { /* 공유 창을 닫은 경우 */ }
+    return undefined;
+  };
+
+  const confirmSheets = {
+    renew: { title: '초대 코드 바꾸기', text: '지금 코드로는 더 이상 들어올 수 없게 됩니다. 이미 들어온 가족은 그대로입니다.', button: '새 코드 만들기', run: () => store.renewCode(group.id), done: '새 초대 코드를 만들었습니다' },
+    clear: { title: '내 이동이력 삭제', text: '이 그룹에 저장된 내 이동 경로와 도착·출발 기록을 모두 지웁니다. 되돌릴 수 없습니다.', button: '모두 삭제', run: () => store.clearMyHistory(uid, group.id), done: '이동이력을 삭제했습니다' },
+    leave: {
+      title: '그룹 나가기',
+      text: members.length > 1 ? '내 위치와 이동이력이 이 그룹에서 지워집니다. 다시 들어오려면 초대 코드가 필요합니다.' : '마지막 사람이라 그룹의 장소와 기록이 모두 삭제됩니다. 되돌릴 수 없습니다.',
+      button: '나가기',
+      run: async () => {
+        onLeaving(true);
+        try {
+          await store.leaveGroup(uid, group.id);
+        } catch (e) {
+          onLeaving(false);
+          throw e;
+        }
+      },
+    },
+  };
+  const kick = sheet?.kick && members.find((m) => m.id === sheet.kick);
+  const ask = kick
+    ? { title: `${kick.nickname} 내보내기`, text: '이 사람의 위치와 이동 경로를 지우고 초대 코드도 새로 바꿉니다.', button: '내보내기', run: () => store.removeMember(group.id, kick.id), done: `${kick.nickname} 님을 내보냈습니다` }
+    : confirmSheets[sheet];
+
+  return (
+    <div className="h-full overflow-y-auto px-3 pt-[calc(16px+env(safe-area-inset-top))] pb-4">
+      <h1 className="mb-3 px-1 text-xl font-bold">설정</h1>
+      <div className="space-y-2">
+        <section className="rounded-sheet bg-brand p-4 text-white">
+          <div className="text-xs font-semibold">{group.name} 초대 코드</div>
+          <div className="font-number text-5xl leading-[56px] tracking-wider select-all" data-testid="invite-code">{code || '······'}</div>
+          <div className="mt-3 flex gap-2">
+            <Button tone="plain" className="flex-1" onClick={copy}><Copy size={17} /> 복사</Button>
+            <Button tone="plain" className="flex-1" onClick={share}><Share2 size={17} /> 보내기</Button>
+          </div>
+        </section>
+
+        <button type="button" onClick={onSwitch} className="flex min-h-14 w-full items-center gap-3 rounded-card bg-card px-4 font-bold">
+          <ArrowLeftRight size={20} /> 그룹 전환 <span className="ml-auto max-w-40 truncate text-sm font-semibold text-muted">{group.name}</span>
+        </button>
+
+        <Card className="!py-1">
+          <button type="button" onClick={() => setSheet('profile')} className="flex w-full items-center gap-3 border-b border-line py-3 text-left">
+            <Avatar member={group} /> <span className="flex-1 truncate font-bold">{group.nickname}</span> <span className="text-sm font-semibold text-muted">프로필 바꾸기</span>
+          </button>
+          <Toggle label="이 그룹에 내 위치 공유" hint={group.sharing ? '끄면 지도에서 내 위치가 바로 사라집니다' : '지금은 아무도 내 위치를 볼 수 없습니다'} checked={group.sharing} onChange={(v) => act(() => store.setSharing(uid, group.id, v))} />
+          {!locationService.supportsBackground && (
+            <div className="border-t border-line">
+              <Toggle label="화면 켜 두기" hint="웹에서는 화면이 꺼지면 위치가 멈춥니다" checked={wake} onChange={setWake} disabled={!navigator.wakeLock} />
+            </div>
+          )}
+          <div className="border-t border-line">
+            <Toggle
+              label="도착·출발 폰 알림"
+              hint={perm === 'denied' ? '폰 설정에서 이 앱의 알림을 허용해 주세요' : perm === 'unsupported' ? '아이폰은 홈 화면에 추가한 뒤 켤 수 있습니다' : perm === 'granted' ? '앱이 열려 있는 동안 알려 줍니다' : '켜면 알림 허용 창이 뜹니다'}
+              checked={perm === 'granted'}
+              disabled={perm !== 'default'}
+              onChange={async () => setPerm(await notifyService.request())}
+            />
+          </div>
+        </Card>
+
+        <Card>
+          <h2 className="text-sm font-bold">그룹원 {members.length}명</h2>
+          {members.map((m) => (
+            <div key={m.id} className="flex items-center gap-3 border-b border-line py-2.5 last:border-0">
+              <Avatar member={m} size={36} />
+              <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{m.nickname}</span><Label>{m.id === info?.ownerUid ? '방장' : m.sharing ? '위치 공유 중' : '위치 공유 꺼짐'}</Label></span>
+              {isOwner && m.id !== uid && <button type="button" onClick={() => setSheet({ kick: m.id })} className="min-h-11 px-2 text-sm font-semibold text-muted">내보내기</button>}
+            </div>
+          ))}
+          {isOwner && (
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <Button tone="soft" className="!px-2" onClick={() => setSheet('rename')}>그룹 이름 바꾸기</Button>
+              <Button tone="soft" className="!px-2" onClick={() => setSheet('renew')}><RefreshCw size={16} /> 코드 바꾸기</Button>
+            </div>
+          )}
+        </Card>
+
+        <Card className="!py-1">
+          <button type="button" onClick={() => setSheet('clear')} className="block w-full border-b border-line py-3 text-left font-semibold">내 이동이력 삭제<Label className="mt-0.5">경로는 {TRACK_KEEP_DAYS}일이 지나면 자동으로 지워집니다</Label></button>
+          <button type="button" onClick={() => setSheet('leave')} className="block min-h-12 w-full py-3 text-left font-semibold text-danger">그룹 나가기</button>
+        </Card>
+      </div>
+      <p className="mt-3 text-center text-[10px] text-muted">{APP_VERSION}</p>
+
+      {sheet === 'profile' && <EditProfile group={group} onClose={close} onSave={(p) => { act(() => store.updateProfile(uid, group.id, p)); close(); }} />}
+      {sheet === 'rename' && <Rename name={group.name} onClose={close} onSave={(n) => { act(() => store.renameGroup(group.id, n)); close(); }} />}
+      {ask && (
+        <Sheet title={ask.title} onClose={close}>
+          <p className="mb-4">{ask.text}</p>
+          <Button tone={sheet === 'renew' ? 'brand' : 'danger'} className="w-full" onClick={() => { act(ask.run, ask.done); close(); }}>{ask.button}</Button>
+        </Sheet>
+      )}
+    </div>
+  );
+}

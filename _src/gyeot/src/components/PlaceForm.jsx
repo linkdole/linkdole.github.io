@@ -1,0 +1,59 @@
+import { useState } from 'react';
+import { PLACE_KINDS, RADIUS } from '../config.js';
+import { Button, TextField, Toggle } from './ui.jsx';
+
+/** 지도 아래에 붙는 장소 등록·수정 칸. 반경과 핀 위치는 지도에 바로 보인다 */
+export default function PlaceForm({ draft, onChange, onSave, onCancel, onDelete }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [sure, setSure] = useState(false);
+  const run = (fn) => async () => {
+    setBusy(true);
+    setError('');
+    try {
+      await fn();
+    } catch {
+      setError('저장하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+      setBusy(false);
+    }
+  };
+  const pickKind = (k) => {
+    const auto = !draft.name.trim() || PLACE_KINDS.some((x) => x.label === draft.name);
+    onChange({ kind: k.id, ...(auto && k.id !== 'etc' ? { name: k.label } : {}) });
+  };
+  return (
+    <div className="rounded-t-sheet bg-card px-4 pt-4 pb-3">
+      <div className="mb-2 flex items-baseline justify-between">
+        <h2 className="text-xl font-bold">{draft.id ? '장소 수정' : '장소 추가'}</h2>
+        <span className="text-[13px] text-muted">핀을 끌어 위치 조정</span>
+      </div>
+      <div className="no-scrollbar -mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4">
+        {PLACE_KINDS.map((k) => (
+          <button key={k.id} type="button" aria-pressed={draft.kind === k.id} onClick={() => pickKind(k)}
+            className={`h-10 shrink-0 rounded-full px-3.5 text-sm font-semibold ${draft.kind === k.id ? 'bg-brand text-white' : 'bg-paper'}`}>
+            {k.emoji} {k.label}
+          </button>
+        ))}
+      </div>
+      <TextField label="이름" maxLength={20} placeholder="예: 태권도 학원" value={draft.name} onChange={(e) => onChange({ name: e.target.value })} />
+      <label className="mt-3 block">
+        <span className="flex items-baseline justify-between">
+          <span className="text-xs font-semibold text-muted">반경</span>
+          <span className="font-number text-xl">{draft.radius}<span className="ml-0.5 font-sans text-xs font-semibold text-muted">m</span></span>
+        </span>
+        <input type="range" className="w-full" min={RADIUS.min} max={RADIUS.max} step={RADIUS.step} value={draft.radius} onChange={(e) => onChange({ radius: Number(e.target.value) })} />
+      </label>
+      <Toggle label="도착·출발 알림" checked={draft.notify} onChange={(notify) => onChange({ notify })} />
+      {error && <p role="alert" className="mb-2 text-sm font-semibold text-danger">{error}</p>}
+      <div className="flex gap-2">
+        {draft.id && (
+          <Button tone={sure ? 'danger' : 'soft'} disabled={busy} onClick={sure ? run(onDelete) : () => setSure(true)}>
+            {sure ? '정말 삭제' : '삭제'}
+          </Button>
+        )}
+        <Button tone="soft" className="flex-1" onClick={onCancel}>취소</Button>
+        <Button className="flex-1" disabled={busy || !draft.name.trim()} onClick={run(onSave)}>저장</Button>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,33 @@
+{
+  "name": "gyeot-family-location",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run tests/unit",
+    "test:rules": "npx -y firebase-tools emulators:exec --only firestore --project demo-gyeot \"vitest run tests/rules\"",
+    "deploy:rules": "npx -y firebase-tools deploy --only firestore:rules"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.1",
+    "@fontsource/black-han-sans": "^5.3.1",
+    "@fontsource/ibm-plex-sans-kr": "^5.3.1",
+    "firebase": "^13.5.1",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-leaflet": "^5.0.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

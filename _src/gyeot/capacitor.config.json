@@ -1,0 +1,6 @@
+{
+  "appId": "kr.linkdole.gyeot",
+  "appName": "곁",
+  "webDir": "dist",
+  "android": { "useLegacyBridge": true }
+}

@@ -1,0 +1,101 @@
+# 곁 - 가족 위치 공유 (v2)
+
+React + Vite + Tailwind CSS + Firebase Firestore + Leaflet(OpenStreetMap).
+Firebase 키를 넣기 전에는 **체험 모드**(가상 가족, 새로고침하면 초기화)로 열립니다.
+
+## 1. 바로 실행
+
+```bash
+npm install
+npm run dev
+```
+
+## 2. Firebase 연결 (한 번만)
+
+1. https://console.firebase.google.com 에서 프로젝트 만들기
+2. **Authentication > 로그인 방법 > 익명** 켜기
+3. **Firestore Database > 데이터베이스 만들기** (프로덕션 모드, 위치 `asia-northeast3` 서울)
+4. **Firestore > 규칙** 탭에 `firestore.rules` 내용을 전부 붙여 넣고 **게시**
+   - 이 규칙이 그룹끼리 자료가 섞이거나 새는 것을 막습니다. 빼먹지 마세요.
+5. **프로젝트 설정 > 내 앱 > 웹(</>)** 으로 앱을 등록하면 나오는 값 6개를 `.env` 에 입력
+
+```bash
+cp .env.example .env    # 그다음 .env 를 열어 값 채우기
+```
+
+`.env` 대신 `src/firebase.js` 위쪽의 `''` 안에 직접 넣어도 됩니다. 넣은 뒤 `npm run dev` 를 다시 실행하세요.
+
+## 3. 웹에 올리기
+
+`npm run build` 후 `dist` 폴더를 올립니다. 위치 기능은 **https 주소**에서만 동작합니다(localhost 는 예외).
+
+## 4. 폴더 구조
+
+```
+src/
+  firebase.js                 Firebase 키
+  config.js                   속도 기준, 업로드 간격, 색, 버전
+  services/
+    locationService.js        위치 추적 (웹 / Capacitor 교체 지점)
+    tracker.js                위치 → 상태 → 도착·출발 → 그룹별 저장
+    motion.js                 속도(km/h)와 정지·걷기·차량 판정
+    geofence.js               장소 도착·출발 판정
+    batteryService.js         배터리
+    notifyService.js          폰 알림
+    placeSearch.js            장소 검색 (Nominatim)
+    store/firestoreStore.js   Firestore 읽기·쓰기 전부
+    store/demoStore.js        체험 모드
+  screens/  components/  hooks/
+firestore.rules               보안 규칙
+```
+
+## 5. Firestore 자료 구조
+
+```
+groups/{groupId}                   이름, 방장, 초대 코드
+  /members/{uid}                   닉네임, 색, 이모지, 공유 여부
+  /locations/{uid}                 현재 위치, 속도, 상태, 배터리
+  /places/{placeId}                장소 (개수 제한 없음)
+  /events/{eventId}                도착·출발 기록
+  /tracks/{uid_날짜_시}             이동 경로 (1시간에 문서 1개)
+inviteCodes/{code}                 코드 → groupId (위치 정보 없음)
+users/{uid}/groups/{groupId}       그룹 전환 메뉴용 내 목록 (위치 정보 없음)
+```
+
+## 6. 안드로이드 / iOS 앱으로 감싸기
+
+`capacitor.config.json` 과 `locationService.js` 의 Capacitor 코드는 이미 들어 있습니다.
+
+```bash
+npm i -D @capacitor/cli
+npm i @capacitor/android @capacitor/ios @capacitor-community/background-geolocation
+npm run build
+npx cap add android
+npx cap add ios          # 맥에서만
+npx cap sync
+npx cap open android
+```
+
+네이티브로 열리면 `locationService` 가 자동으로 백그라운드 플러그인을 씁니다. 화면 코드는 고칠 필요가 없습니다.
+
+- **안드로이드**: `android/variables.gradle` 의 `minSdkVersion` 을 **26** 으로 올리기 (플러그인 최소 조건). 안드로이드 13 이상은 알림 권한도 필요합니다.
+- **iOS** `Info.plist`: `NSLocationWhenInUseUsageDescription`, `NSLocationAlwaysAndWhenInUseUsageDescription`, `UIBackgroundModes` = `location`
+- **안드로이드 5분 제한**: 앱이 뒤로 간 지 5분이 지나면 안드로이드가 웹뷰의 인터넷 전송을 늦춥니다. 위치는 계속 잡히지만 업로드가 밀릴 수 있으므로, `writeLocation` / `appendTrack` / `addEvent` 를 CapacitorHttp + Firestore REST 로 보내도록 바꾸는 작업이 추가로 필요합니다.
+- 앱스토어·플레이에 공개 출시하면 위치정보법상 신고 대상인지 먼저 확인하세요. [확인 필요]
+
+## 7. 웹 버전의 한계
+
+- 화면이 꺼지거나 다른 앱으로 넘어가면 위치가 멈춥니다. 설정의 `화면 켜 두기` 로 임시 대응합니다.
+- 도착·출발도 그 사람의 앱이 켜져 있을 때만 판정됩니다.
+- 다른 가족의 폰 알림은 앱이 열려 있을 때만 뜹니다. 닫아도 받으려면 FCM 푸시와 서버 함수(Firebase 유료 요금제 등록 필요)를 붙여야 합니다.
+- 아이폰 사파리는 배터리 잔량을 주지 않습니다. 네이티브에서는 `@capacitor/device` 로 표시할 수 있습니다.
+- 익명 로그인이라 브라우저 자료를 지우거나 폰을 바꾸면 새 사람으로 들어옵니다. 방장이 예전 이름을 내보내면 됩니다.
+- Firestore 무료 한도(하루 읽기 5만, 쓰기 2만)를 넘으면 그날은 멈춥니다. 움직이는 동안 최소 10초, 멈춰 있으면 3분 간격으로만 저장해 줄여 두었고, `src/config.js` 의 `UPLOAD` 에서 조절합니다.
+- 무료 지도 서버는 소규모 사용 기준입니다. 많은 사람에게 공개하려면 유료 지도 타일로 바꿔야 합니다.
+
+## 8. 테스트
+
+```bash
+npm test             # 속도·도착·출발·저장 로직
+npm run test:rules   # 보안 규칙 (자바 JDK 21 이상 필요, 에뮬레이터를 내려받음)
+```
