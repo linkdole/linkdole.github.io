@@ -1,7 +1,7 @@
 export const APP_NAME = '끼리';
 export const APP_NAME_EN = 'Kkiri';
 export const APP_TAGLINE = '우리끼리 실시간 위치·추억 지도';
-export const APP_VERSION = 'v6.0';
+export const APP_VERSION = 'v6.1';
 export const WEB_URL = 'https://linkdole.github.io/kkiri/'; // 앱에서 초대를 보낼 때 쓰는 주소
 
 // 브이월드(국토교통부) 무료 인증키. 넣으면 위성지도가 건물이 보일 만큼 선명해진다. 브라우저에 드러나도 되는 지도용 키다.
