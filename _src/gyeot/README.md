@@ -1,4 +1,4 @@
-# 곁 - 가족 위치 공유 (v4.6)
+# 곁 - 가족 위치 공유 (v4.7)
 
 React + Vite + Tailwind CSS + Firebase Firestore + Leaflet(OpenStreetMap).
 Firebase 키를 넣기 전에는 **체험 모드**(가상 가족, 새로고침하면 초기화)로 열립니다.

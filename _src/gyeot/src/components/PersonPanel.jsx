@@ -1,6 +1,5 @@
 import { Camera, Navigation, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { STALE_MS } from '../config.js';
 import { useLive } from '../hooks/useLive.js';
 import { eventText } from '../services/eventText.js';
@@ -71,7 +70,7 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
         </ul>
       )}
       <div className="mt-2"><QuickButtons onSend={onSend} /></div>
-      {edit && createPortal(<EditProfile profile={member} onSave={save} onClose={() => setEdit(false)} />, document.body)}
+      {edit && <EditProfile profile={member} onSave={save} onClose={() => setEdit(false)} />}
     </section>
   );
 }

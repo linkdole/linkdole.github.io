@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { Emoji } from './Emoji.jsx';
 import { useEffect } from 'react';
 
@@ -77,7 +78,8 @@ export function Sheet({ title, onClose, children }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
-  return (
+  // 화면 맨 바깥에 그려야 아래 메뉴에 가려지지 않는다
+  return createPortal(
     <div className="fixed inset-0 z-[2000] flex items-end justify-center bg-deep/50" onClick={onClose}>
       <div
         role="dialog"
@@ -93,7 +95,8 @@ export function Sheet({ title, onClose, children }) {
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
