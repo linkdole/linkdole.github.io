@@ -20,7 +20,7 @@ const FIREBASE_CONFIG = {
   appId: ''
 };
 
-const APP_VERSION  = 'v4';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
+const APP_VERSION  = 'v5';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
 const COOLDOWN_SEC = 10;        // 보낸 뒤 버튼이 쉬는 시간(초)
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -145,6 +145,7 @@ input.code{letter-spacing:.28em;text-align:center;font-size:32px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .chips button{min-height:46px;padding:0 15px;border-radius:12px;background:var(--wait-bg);font-size:18px}
 .go{display:block;width:100%;min-height:64px;border-radius:18px;background:var(--green);color:var(--green-deep);font-size:25px;margin-top:22px;box-shadow:0 5px 0 #56861D}
+.giant{min-height:96px;font-size:34px;border-radius:24px;margin-top:28px}
 .go:active{transform:translateY(4px);box-shadow:0 1px 0 #56861D}
 .go:disabled{opacity:.55}
 .sub{display:block;width:100%;min-height:54px;border-radius:14px;background:var(--wait-bg);font-size:18px;font-weight:700;margin-top:10px;padding:8px 14px}
@@ -170,6 +171,9 @@ input.code{letter-spacing:.28em;text-align:center;font-size:32px}
 figure{margin:0}figure svg{display:block;width:100%;max-width:170px;margin:0 auto 8px}
 .figs.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.three figcaption{text-align:center;font-size:15px;font-weight:700}
 figcaption{font-size:16.5px;line-height:1.45}
+.sec select{width:100%;height:56px;border:2px solid var(--line);border-radius:14px;background:#fff;color:inherit;font:700 20px/1 var(--body);padding:0 14px}
+.danger{color:var(--red)}
+.small{font-size:15px;color:var(--soft);text-align:center;margin-top:16px}.small a{color:inherit;display:inline-block;padding:10px 6px}
 .ver{text-align:center;font-size:10px;color:var(--soft);opacity:.7;margin-top:14px}
 
 /* ---------- 팝업 ---------- */
@@ -219,6 +223,9 @@ dialog.alarm[open]{display:flex;flex-direction:column;align-items:center;justify
 <!-- 그림으로 보는 사용 방법 -->
 <section class="page" id="vGuide" hidden></section>
 
+<!-- 가족 초대·휴대폰 옮기기 -->
+<section class="page" id="vInvite" hidden></section>
+
 <!-- 도움 요청 확인 -->
 <dialog class="box" id="dSos">
   <h2 data-i="sosAsk"></h2><p data-i="sosNote"></p>
@@ -248,7 +255,7 @@ const T = {
     noParent:'부모님이 아직 방에 없어요', noParentSub:'방 코드를 부모님께 알려 주세요', loading:'소식을 확인하는 중…',
     offline:'인터넷이 끊겼어요. 마지막으로 받은 소식이에요.',
     log:n=>`${n} 안부 확인 완료`, logSos:n=>`${n} 도움 요청`, logNone:'아직 주고받은 안부가 없어요',
-    sos:'도움이 필요해요', sosTiny:'가족 알림 · 119', sosAsk:'가족에게 도움을 요청할까요?', sosNote:'앱을 켜 둔 가족에게만 바로 울려요. 위급하면 119에 먼저 전화하세요.',
+    sos:'도움이 필요해요', sosTiny:'가족 알림 · 119', sosAsk:'가족에게 도움을 요청할까요?', sosNote:'앱을 켜 둔 가족에게만 바로 울려요. 119 신고를 대신하지 않으니, 위급하면 119에 먼저 전화하세요.',
     sosYes:'네, 알려 주세요', call119:'119에 전화하기', no:'아니요', sosSent:'가족에게 도움 요청을 보냈어요', sosGot:'도움이 필요해요!', alarmOk:'확인했어요',
     who:'누가 쓰는 전화기인가요?', parent:'부모님', parentSub:'어머니, 아버지, 할머니, 할아버지', family:'가족', familySub:'자녀, 손주, 형제자매',
     name:'뭐라고 부를까요?', namePh:'예: 어머니', namePhF:'예: 첫째 아들', namesP:['어머니','아버지','할머니','할아버지'], namesF:['첫째 아들','둘째 딸','막내','며느리','사위'],
@@ -258,21 +265,33 @@ const T = {
     eName:'부를 이름을 적어 주세요', eCode:'숫자 6자리를 적어 주세요', eNoRoom:'그런 방이 없거나 새 가족을 받지 않는 방이에요. 코드를 다시 확인해 주세요.',
     eNet:'연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.', eSetup:'Firebase 설정이 아직 끝나지 않았어요. 익명 로그인과 규칙을 확인해 주세요.',
     ios:'아이폰은 먼저 공유 버튼에서 ‘홈 화면에 추가’를 하고, 홈 화면에 생긴 아이콘으로 열어 시작해 주세요. 여기서 정한 내용은 그 아이콘으로 옮겨지지 않아요.',
-    set:'설정', room:'가족 방 코드', members:'함께하는 가족', me:'나', parentTag:'부모님', out:'내보내기', outAsk:n=>`${n}님을 내보낼까요?`, outSub:'같은 분이 다시 들어오지 못하게 하려면 새 가족 받기를 꺼 두세요.', outY:'내보내기',
+    set:'설정', room:'가족 방 코드', members:'함께하는 가족', me:'나', parentTag:'부모님', out:'내보내기', outAsk:n=>`${n}님을 내보낼까요?`, outSub:'같은 분이 다시 들어오지 못하게 하려면 새 가족 받기를 꺼 두세요.', outOk:'내보내기',
     openT:'새 가족 받기', openS:'다 모였으면 꺼 두세요. 코드를 알아도 못 들어와요.',
     myName:'내 호칭', save:'저장', saved:'저장했어요',
     sound:'알림음 삐삐!', test:'소리 들어 보기', noti:'알림 띄우기', notiS:'앱이 뒤에 켜져 있을 때 알림을 띄워요. 완전히 닫으면 오지 않고, 다시 열 때 보여 드려요.', notiNo:'이 기기에서는 알림을 켤 수 없어요. 휴대폰 설정에서 알림을 허용해 주세요.',
     guide:'사용 방법 그림으로 보기', guideT:'사용 방법', iphone:'아이폰', android:'안드로이드',
-    gd:{ h1:'홈 화면에 넣기', i1:'공유 버튼', i2:'홈 화면에 추가', a1:'점 세 개', a2:'홈 화면에 추가', i3:'이 아이콘으로 열기', a3:'이 아이콘으로 열기', iN:'사파리에서 하세요. 공유 버튼이 안 보이면 ⋯ 을 먼저 누르세요. 꼭 아이콘으로 열어야 알림이 와요.', aN:'크롬에서 하세요.', one:'홈 화면에 한 번에 넣기',
-      h2:'부모님 휴대폰', p1:'‘부모님’을 누르고 호칭을 고르세요.', p2:'‘방 만들기’를 누르면 방 번호 6자리가 나와요. 가족에게 보내세요.',
-      h3:'자녀·가족 휴대폰', f1:'‘가족’을 누르고 호칭을 고르세요.', f2:'받은 번호 6자리를 넣고 ‘들어가기’를 누르세요.',
+    gd:{ h1:'홈 화면에 넣기 (모두)', i1:'공유 버튼', i2:'홈 화면에 추가', a1:'점 세 개', a2:'홈 화면에 추가', i3:'이 아이콘으로 열기', a3:'이 아이콘으로 열기', iN:'사파리에서 하세요. 공유 버튼이 안 보이면 ⋯ 을 먼저 누르세요. 꼭 아이콘으로 열어야 알림이 와요. 초대 링크를 받았다면 링크를 연 화면에서 넣으세요.', aN:'크롬에서 하세요.', one:'홈 화면에 한 번에 넣기',
+      h2:'부모님은 링크만 누르세요', p1:'카톡이나 문자로 받은 링크를 누르세요.', p2:'‘시작하기’를 누르면 바로 연결돼요.',
+      h3:'자녀가 먼저 시작하기', f1:'‘가족’을 누르고 호칭을 골라 방을 만드세요.', f2:'부모님 호칭을 고르고 초대 링크를 보내세요.',
       h4:'알림 켜기 (모두)', n1:'‘알림 켜기’를 누르세요.', n2:'휴대폰이 물어보면 ‘허용’을 누르세요.',
       h5:'이제 누르기만 하세요', u1:'생각날 때 초록 버튼을 누르면 가족에게 알림이 가요.', u2:'알림을 받으면 들어와서 똑같이 눌러 주세요.', add:'홈 화면에 추가', copyRow:'복사', book:'책갈피에 추가', allow:'허용', deny:'허용 안 함', askN:'알림을 보내도 될까요?', bell:'어머니님이 안부를 보냈어요!' },
-    pushOff:'알림이 꺼져 있어요. 눌러서 켜기', pushT:'알림을 켜 주세요', pushP:'켜 두면 앱을 닫아 두어도 가족의 안부가 알림으로 울려요. 다음 화면에서 ‘허용’을 눌러 주세요.', pushY:'알림 켜기', pushLater:'나중에 할게요', pushOn:'알림을 켰어요', pushNoTag:'알림 꺼짐', notiPush:'앱을 닫아 두어도 알림이 와요. 소리는 휴대폰의 알림 소리를 따라요.', sosPush:'알림을 켠 가족에게 바로 알려요. 위급하면 119에 먼저 전화하세요.', eMany:'너무 여러 번 시도했어요. 1분 뒤에 다시 눌러 주세요.',
+    pushOff:'알림이 꺼져 있어요. 눌러서 켜기', pushT:'알림을 켜 주세요', pushP:'켜 두면 앱을 닫아 두어도 가족의 안부가 알림으로 울려요. 다음 화면에서 ‘허용’을 눌러 주세요.', pushY:'알림 켜기', pushLater:'나중에 할게요', pushOn:'알림을 켰어요', pushNoTag:'알림 꺼짐', notiPush:'앱을 닫아 두어도 알림이 와요. 소리는 휴대폰의 알림 소리를 따라요.', sosPush:'알림을 켠 가족에게만 알려요. 119 신고를 대신하지 않으니, 위급하면 119에 먼저 전화하세요.', eMany:'너무 여러 번 시도했어요. 1분 뒤에 다시 눌러 주세요.',
     awake:'화면 계속 켜 두기', awakeS:'충전기에 꽂아 두고 안부 전용으로 쓸 때 켜 주세요.', awakeNo:'이 기기에서는 화면을 계속 켜 둘 수 없어요.',
-    lang:'언어', join:'다른 가족 방에 참여하기', create:'새 가족 방 만들기', leave:'이 방에서 나가기', leaveAsk:'이 방에서 나갈까요?', leaveSub:'더 이상 안부를 주고받을 수 없어요.', leaveY:'나가기', kicked:'이 가족 방에서 나왔어요',
+    lang:'언어', join:'다른 가족 방에 참여하기', create:'새 가족 방 만들기', leave:'이 방에서 나가기', leaveAsk:'이 방에서 나갈까요?', leaveSub:'내 호칭과 안부 기록이 지워지고, 더 이상 안부를 주고받을 수 없어요.', leaveY:'나가기', kicked:'이 가족 방에서 나왔어요',
     demo:'체험 중', demoSet:'체험 모드예요. 이 기기 안에서만 움직여요.', demoReset:'체험 처음부터 다시',
     mom:'어머니', son:'첫째 아들', dau:'둘째 딸',
+    makeF:'가족 방 만들기', firstTip:'자녀가 먼저 시작해서 부모님께 초대 링크를 보내면 쉬워요.', policy:'개인정보 처리방침', notRescue:'안부 콕은 119 신고나 응급 구조를 대신하지 않아요.',
+    invT:'누구를 초대할까요?', invP:'호칭을 정해 링크를 보내면, 받은 분은 누르기만 하면 돼요.', invBtn:'가족 초대하기', invMake:'초대 링크 만들기', invName:'받는 분 호칭',
+    linkT:n=>`${n} 초대 링크가 나왔어요`, linkP:n=>`${n}께만 보내 주세요. 7일 동안 쓸 수 있어요.`, send:'카톡·문자로 보내기', copyLink:'링크 복사', another:'한 분 더 초대하기', done:'다 보냈어요', later:'나중에 초대할게요', byCode:'번호로 알려 주기', byCodeS:'링크를 못 받는 분은 이 번호로 들어올 수 있어요.',
+    linkMsg:(f,n,u)=>`${f}님이 안부 콕에 초대했어요.\n아래 주소를 누르면 바로 연결돼요. (${n} 전용, 7일 동안)\n${u}`, moveMsg:(f,n,u)=>`안부 콕을 새 휴대폰으로 옮기는 링크예요.\n새 휴대폰에서 눌러 주세요. (${n} 전용, 7일 동안)\n${u}`,
+    invited:f=>f ? `${f}님이 초대했어요` : '초대를 받았어요', invitedS:n=>`‘${n}’ 자리로 바로 연결돼요.`, moveHere:n=>`${n} 휴대폰을 바꿨나요?`, moveHereS:'이 휴대폰에서 이어서 쓰고, 예전 휴대폰은 자동으로 나가요.', switchS:'지금 들어가 있는 가족 방에서는 나오게 돼요.', accept:'시작하기',
+    iosInv:'아이폰은 홈 화면에 넣으면 시작돼요', iosInvS:'새로 생긴 아이콘을 누르면 이 초대로 이어져요.', hereAnyway:'여기서 바로 시작하기 (알림은 안 와요)',
+    gone:'이 링크는 더 쓸 수 없어요', goneS:'기간이 지났거나 바뀐 링크예요. 가족에게 새 링크를 보내 달라고 해 주세요.', fresh:'처음 화면으로', here:'이미 이 가족 방에 있는 휴대폰이에요', hereS:'이 링크는 초대받은 분의 휴대폰에서 눌러 주세요.', toMain:'안부 화면으로',
+    outT:'한 번만 더 눌러 주세요', outP:'카카오톡 안에서는 알림을 받을 수 없어서, 휴대폰 인터넷 화면으로 옮겨요.', outY:'인터넷 화면으로 열기', stay:'여기서 계속하기',
+    phone:'휴대폰을 바꿨나요?', phoneS:'링크를 만들어 새 휴대폰에서 누르면 기록까지 그대로 이어져요.', moveMe:'내 새 휴대폰으로 옮기기', moveP:n=>`${n} 새 휴대폰 연결하기`, moveT:n=>`${n} 새 휴대폰 연결`, movedAway:'다른 휴대폰으로 옮겨서 여기서는 나왔어요',
+    watch:'소식이 없으면 알려 주기', watchS:'정한 시각까지 부모님이 오늘 안부를 안 보내셨으면 나에게만 알려요. 부모님께는 알리지 않아요.', watchAt:'확인할 시각', watchOff:'알림을 켜야 쓸 수 있어요',
+    data:'내 정보', erase:'내 안부 기록 지우기', eraseAsk:'내 안부 기록을 지울까요?', eraseSub:'내가 보낸 안부가 모든 가족 화면에서 사라져요. 되돌릴 수 없어요.', eraseY:'지우기', erased:'지웠어요',
+    destroy:'가족 방 모두 지우기', destroyAsk:'가족 방을 모두 지울까요?', destroySub:'모든 가족이 나가고 기록도 전부 사라져요. 되돌릴 수 없어요.', destroyed:'가족 방을 지웠어요',
     day0:'오늘', day1:'어제', date:d=>`${d.getMonth()+1}월 ${d.getDate()}일`, am:'오전', pm:'오후', sep:' ', paren:s=>`(${s})`
   },
   ja: {
@@ -284,7 +303,7 @@ const T = {
     noParent:'親御さんがまだ参加していません', noParentSub:'ルーム番号を親御さんに伝えてください', loading:'確認しています…',
     offline:'ネットにつながっていません。最後に届いた内容です。',
     log:n=>`${san(n)} 確認ずみ`, logSos:n=>`${san(n)} たすけて`, logNone:'まだ合図はありません',
-    sos:'たすけて', sosTiny:'家族に通知・119', sosAsk:'家族に助けを求めますか？', sosNote:'アプリを開いている家族にだけ、すぐ鳴ります。緊急のときは先に119番へ電話してください。',
+    sos:'たすけて', sosTiny:'家族に通知・119', sosAsk:'家族に助けを求めますか？', sosNote:'アプリを開いている家族にだけ、すぐ鳴ります。119番通報の代わりにはなりません。緊急のときは先に119番へ電話してください。',
     sosYes:'はい、知らせます', call119:'119番に電話する', no:'いいえ', sosSent:'家族に知らせました', sosGot:'たすけて！', alarmOk:'確認しました',
     who:'どなたが使うスマホですか？', parent:'親', parentSub:'お母さん、お父さん、おばあちゃん、おじいちゃん', family:'家族', familySub:'子ども、孫、きょうだい',
     name:'呼び名を決めてください', namePh:'例：お母さん', namePhF:'例：長男', namesP:['お母さん','お父さん','おばあちゃん','おじいちゃん'], namesF:['長男','長女','次男','次女','末っ子'],
@@ -294,21 +313,33 @@ const T = {
     eName:'呼び名を入力してください', eCode:'6けたの数字を入力してください', eNoRoom:'ルームが見つからないか、新しい家族を受け付けていません。番号をもう一度確認してください。',
     eNet:'つながりませんでした。ネットを確認してもう一度押してください。', eSetup:'Firebaseの設定がまだ終わっていません。匿名ログインとルールを確認してください。',
     ios:'iPhoneでは、先に共有ボタンから「ホーム画面に追加」をして、ホーム画面のアイコンから開いて始めてください。ここで決めた内容はそのアイコンには引き継がれません。',
-    set:'設定', room:'家族ルーム番号', members:'参加している家族', me:'自分', parentTag:'親', out:'外す', outAsk:n=>`${san(n)}を外しますか？`, outSub:'同じ人がまた入れないようにするには「新しい家族を受け付ける」をオフにしてください。', outY:'外す',
+    set:'設定', room:'家族ルーム番号', members:'参加している家族', me:'自分', parentTag:'親', out:'外す', outAsk:n=>`${san(n)}を外しますか？`, outSub:'同じ人がまた入れないようにするには「新しい家族を受け付ける」をオフにしてください。', outOk:'外す',
     openT:'新しい家族を受け付ける', openS:'全員そろったらオフに。番号を知っていても入れません。',
     myName:'自分の呼び名', save:'保存', saved:'保存しました',
     sound:'お知らせ音 ピピッ！', test:'音を聞いてみる', noti:'通知を出す', notiS:'アプリが裏で動いている間に通知します。完全に閉じると届かず、次に開いたときに表示します。', notiNo:'この端末では通知をオンにできません。スマホの設定で通知を許可してください。',
     guide:'使い方を絵で見る', guideT:'使い方', iphone:'iPhone', android:'Android',
-    gd:{ h1:'ホーム画面に入れる', i1:'共有ボタン', i2:'ホーム画面に追加', a1:'点3つ', a2:'ホーム画面に追加', i3:'このアイコンで開く', a3:'このアイコンで開く', iN:'Safariで行います。共有ボタンが見えないときは先に ⋯ を押します。必ずアイコンから開かないと通知が届きません。', aN:'Chromeで行います。', one:'ホーム画面に一度で入れる',
-      h2:'親のスマホ', p1:'「親」を押して呼び名を選びます。', p2:'「ルームを作る」を押すと6けたの番号が出ます。家族に送ってください。',
-      h3:'子ども・家族のスマホ', f1:'「家族」を押して呼び名を選びます。', f2:'もらった6けたの番号を入れて「参加する」を押します。',
+    gd:{ h1:'ホーム画面に入れる（全員）', i1:'共有ボタン', i2:'ホーム画面に追加', a1:'点3つ', a2:'ホーム画面に追加', i3:'このアイコンで開く', a3:'このアイコンで開く', iN:'Safariで行います。共有ボタンが見えないときは先に ⋯ を押します。必ずアイコンから開かないと通知が届きません。招待リンクをもらった方は、リンクを開いた画面で入れてください。', aN:'Chromeで行います。', one:'ホーム画面に一度で入れる',
+      h2:'親御さんはリンクを押すだけ', p1:'LINEやメールで届いたリンクを押します。', p2:'「はじめる」を押すと、すぐにつながります。',
+      h3:'お子さんが先に始める', f1:'「家族」を押し、呼び名を選んでルームを作ります。', f2:'親御さんの呼び名を選び、招待リンクを送ります。',
       h4:'通知をオンにする（全員）', n1:'「通知をオンにする」を押します。', n2:'スマホに聞かれたら「許可」を押します。',
       h5:'あとは押すだけ', u1:'好きなときに緑のボタンを押すと、家族に通知が届きます。', u2:'通知が来たら、開いて同じように押してください。', add:'ホーム画面に追加', copyRow:'コピー', book:'ブックマークに追加', allow:'許可', deny:'許可しない', askN:'通知を送ってもいいですか？', bell:'お母さんから合図が届きました！' },
-    pushOff:'通知がオフです。押してオンにする', pushT:'通知をオンにしてください', pushP:'オンにすると、アプリを閉じていても家族の合図が通知で届きます。次の画面で「許可」を押してください。', pushY:'通知をオンにする', pushLater:'あとで', pushOn:'通知をオンにしました', pushNoTag:'通知オフ', notiPush:'アプリを閉じていても通知が届きます。音はスマホの通知音になります。', sosPush:'通知をオンにした家族にすぐ知らせます。緊急のときは先に119番へ電話してください。', eMany:'何度も試しすぎました。1分後にもう一度押してください。',
+    pushOff:'通知がオフです。押してオンにする', pushT:'通知をオンにしてください', pushP:'オンにすると、アプリを閉じていても家族の合図が通知で届きます。次の画面で「許可」を押してください。', pushY:'通知をオンにする', pushLater:'あとで', pushOn:'通知をオンにしました', pushNoTag:'通知オフ', notiPush:'アプリを閉じていても通知が届きます。音はスマホの通知音になります。', sosPush:'通知をオンにした家族にだけ知らせます。119番通報の代わりにはなりません。緊急のときは先に119番へ電話してください。', eMany:'何度も試しすぎました。1分後にもう一度押してください。',
     awake:'画面をつけたままにする', awakeS:'充電しながら専用機として使うときにオンにしてください。', awakeNo:'この端末では画面をつけたままにできません。',
-    lang:'言語', join:'ほかの家族ルームに参加する', create:'新しい家族ルームを作る', leave:'このルームから出る', leaveAsk:'このルームから出ますか？', leaveSub:'合図のやりとりができなくなります。', leaveY:'出る', kicked:'家族ルームから出ました',
+    lang:'言語', join:'ほかの家族ルームに参加する', create:'新しい家族ルームを作る', leave:'このルームから出る', leaveAsk:'このルームから出ますか？', leaveSub:'自分の呼び名と記録が消え、合図のやりとりができなくなります。', leaveY:'出る', kicked:'家族ルームから出ました',
     demo:'お試し中', demoSet:'お試しモードです。この端末の中だけで動きます。', demoReset:'お試しを最初から',
     mom:'お母さん', son:'長男', dau:'次女',
+    makeF:'家族ルームを作る', firstTip:'お子さんが先に始めて、親御さんに招待リンクを送ると簡単です。', policy:'プライバシーポリシー', notRescue:'「げんき？」は119番通報や救急の代わりにはなりません。',
+    invT:'どなたを招待しますか？', invP:'呼び名を決めてリンクを送ると、受け取った方は押すだけです。', invBtn:'家族を招待する', invMake:'招待リンクを作る', invName:'受け取る方の呼び名',
+    linkT:n=>`${san(n)}の招待リンクができました`, linkP:n=>`${san(n)}にだけ送ってください。7日間使えます。`, send:'LINE・メールで送る', copyLink:'リンクをコピー', another:'もう一人招待する', done:'送りました', later:'あとで招待する', byCode:'番号で伝える', byCodeS:'リンクを受け取れない方は、この番号で参加できます。',
+    linkMsg:(f,n,u)=>`${san(f)}から「げんき？」への招待です。\n下のリンクを押すと、すぐにつながります。（${san(n)}専用・7日間）\n${u}`, moveMsg:(f,n,u)=>`「げんき？」を新しいスマホに移すリンクです。\n新しいスマホで押してください。（${san(n)}専用・7日間）\n${u}`,
+    invited:f=>f ? `${san(f)}からの招待です` : '招待が届きました', invitedS:n=>`「${n}」としてすぐにつながります。`, moveHere:n=>`${san(n)}のスマホを替えましたか？`, moveHereS:'このスマホで続きから使えます。前のスマホは自動で外れます。', switchS:'いま参加している家族ルームからは出ます。', accept:'はじめる',
+    iosInv:'iPhoneはホーム画面に入れると始まります', iosInvS:'新しくできたアイコンを押すと、この招待につながります。', hereAnyway:'ここですぐ始める（通知は届きません）',
+    gone:'このリンクはもう使えません', goneS:'期限が切れたか、変わったリンクです。家族に新しいリンクを送ってもらってください。', fresh:'最初の画面へ', here:'すでにこの家族ルームに入っているスマホです', hereS:'このリンクは招待された方のスマホで押してください。', toMain:'合図の画面へ',
+    outT:'もう一度だけ押してください', outP:'このアプリの中では通知を受け取れないため、スマホのブラウザで開きます。', outY:'ブラウザで開く', stay:'ここで続ける',
+    phone:'スマホを替えましたか？', phoneS:'リンクを作って新しいスマホで押すと、記録もそのまま引き継がれます。', moveMe:'自分の新しいスマホに移す', moveP:n=>`${san(n)}の新しいスマホをつなぐ`, moveT:n=>`${san(n)}の新しいスマホ`, movedAway:'別のスマホに移したので、ここからは出ました',
+    watch:'合図がないときに知らせる', watchS:'決めた時刻までに親御さんから今日の合図がなければ、自分にだけ知らせます。親御さんには知らせません。', watchAt:'確認する時刻', watchOff:'通知をオンにすると使えます',
+    data:'自分の情報', erase:'自分の記録を消す', eraseAsk:'自分の記録を消しますか？', eraseSub:'自分が送った合図が家族全員の画面から消えます。元に戻せません。', eraseY:'消す', erased:'消しました',
+    destroy:'家族ルームをすべて消す', destroyAsk:'家族ルームをすべて消しますか？', destroySub:'家族全員が外れ、記録もすべて消えます。元に戻せません。', destroyed:'家族ルームを消しました',
     day0:'今日', day1:'昨日', date:d=>`${d.getMonth()+1}月${d.getDate()}日`, am:'午前', pm:'午後', sep:'', paren:s=>`（${s}）`
   }
 };
@@ -412,10 +443,10 @@ class DemoStore {
   }
   async ready(){ return true; }
   switchTo(id){ this.me = id; SS.set('who', id); this.emit(); }
-  async create(name){
+  async create(name, role = 'parent'){
     const code = newCode(); LS.set('seen', {});
     this.me = 'p1'; SS.set('who', 'p1');
-    this.save({ code, open:true, owner:'p1', signals:[], members:{ p1:{ name, role:'parent' } } });
+    this.save({ code, open:true, owner:'p1', signals:[], members:{ p1:{ name, role } } });
     return code;
   }
   async join(code, name, role){
@@ -533,7 +564,7 @@ class FireStore {
 
 /* 5-3. 알림 서버 저장소: Cloudflare (웹소켓 실시간 + 닫혀 있어도 울리는 푸시 알림) */
 class CloudStore {
-  demo = false; push = true;
+  demo = false; push = true; links = true; // links: 초대 링크·휴대폰 옮기기·소식 없음 알림·기록 삭제를 할 수 있는 저장소
   async ready(){
     let k = LS.get('key');
     if (!k) { const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, '0')).join(''); k = { id:hex(12), token:hex(32) }; LS.set('key', k); }
@@ -546,15 +577,22 @@ class CloudStore {
     try { r = await fetch(SERVER_URL.replace(/\/$/, '') + '/api/' + path, { method:'POST', headers:{ 'content-type':'application/json' }, body:JSON.stringify({ ...this.key, ...body }), signal:AbortSignal.timeout?.(12000) }); }
     catch { throw { code:'network' }; }
     if (r.ok) return r.json();
-    throw { code:r.status === 403 ? 'permission-denied' : r.status === 429 ? 'many' : r.status === 400 ? 'bad' : 'network' };
+    throw { code:r.status === 403 ? 'permission-denied' : r.status === 429 ? 'many' : r.status === 410 ? 'gone' : r.status === 409 ? 'here' : r.status === 400 ? 'bad' : 'network' };
   }
   moved(code, name, role){
     const old = this.code; this.code = code; LS.set('profile', { code, name, role }); LS.del('state'); LS.del('outbox');
     if (old && old !== code) { this.stop(); this.call(old + '/leave').catch(() => {}); }
   }
-  async create(name){ const { code } = await this.call('create', { name }); this.moved(code, name, 'parent'); return code; }
+  async create(name, role = 'parent'){ const { code } = await this.call('create', { name, role }); this.moved(code, name, role); return code; }
+  async invite(who, name, role){ const { i } = await this.call(this.code + '/invite', who ? { who } : { name, role }); return `${location.origin}${location.pathname}?i=${i}&lang=${opt.lang}&openExternalBrowser=1`; } // 맨 끝 값은 라인에서 바깥 브라우저로 열리게 한다
+  peek(inv){ const [code, i] = inv.split('.'); return this.call(code + '/peek', { i }); }
+  async accept(inv){ const [code, i] = inv.split('.'), { name, role } = await this.call(code + '/accept', { i }); this.moved(code, name, role); LS.set('used', [...LS.get('used', []), inv].slice(-20)); }
+  watch(h){ return this.call(this.code + '/watch', { h, tz:-new Date().getTimezoneOffset() }); }
+  erase(){ return this.call(this.code + '/erase'); }
+  async destroy(){ await this.call(this.code + '/destroy'); this.forget(); }
+  forget(){ this.stop(); this.code = null; ['profile', 'seen', 'state', 'outbox'].forEach(k => LS.del(k)); }
   async join(code, name, role){ await this.call(code + '/join', { name, role }); this.moved(code, name, role); }
-  async leave(){ const c = this.code; this.stop(); this.code = null; ['profile', 'seen', 'state', 'outbox'].forEach(k => LS.del(k)); await this.call(c + '/leave').catch(() => {}); }
+  async leave(){ await this.call(this.code + '/leave'); this.forget(); } // 서버에서 지워진 것을 확인한 뒤에 나간다
   remove(who){ return this.call(this.code + '/remove', { who }); }
   async rename(name){ await this.call(this.code + '/rename', { name }); LS.set('profile', { ...LS.get('profile'), name }); }
   setOpen(open){ return this.call(this.code + '/open', { open }); }
@@ -589,7 +627,7 @@ class CloudStore {
     const lost = () => { if (ws !== this.ws) return; clearInterval(this.beat); ws.onclose = null; ws.close(); const s = LS.get('state'); if (s) this.cb({ ...s, live:false }); this.again = setTimeout(() => this.on && this.open(), 3000); };
     ws.onopen = () => ws.send(JSON.stringify(this.key));
     ws.onmessage = e => { heard = Date.now(); if (e.data === 'pong') return; const s = JSON.parse(e.data); LS.set('state', s); this.cb({ ...s, live:true }); };
-    ws.onclose = e => { if (e.code === 4003) { this.stop(); LS.del('state'); this.cb(null); } else lost(); };
+    ws.onclose = e => { if (e.code === 4003 || e.code === 4004) { this.stop(); LS.del('state'); this.cb(null, e.code === 4004); } else lost(); };
     this.beat = setInterval(() => { if (Date.now() - heard > 45000) return lost(); if (ws.readyState === 1) ws.send('ping'); }, 20000);
   }
   stop(){ this.on = false; clearTimeout(this.again); clearInterval(this.beat); if (this.ws) { this.ws.onclose = null; this.ws.close(); this.ws = null; } }
@@ -617,15 +655,16 @@ class CloudStore {
 const DEMO = params.get('demo') === '1';
 const LIVE = !DEMO && !!(SERVER_URL || (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId));
 const store = LIVE && SERVER_URL ? new CloudStore() : LIVE ? new FireStore() : new DemoStore();
+const INVITE = store.links && /^\d{6}\.[\w-]{20}$/.test(params.get('i') || '') ? params.get('i') : '';
 let S = null, sw = { state:'idle', until:0 }, shown = new Set(), gotNow = [], sosNow = null, firstLook = true;
 
-function show(view){ for (const v of ['vMain', 'vSetup', 'vSet', 'vGuide']) $(v).hidden = v !== view; scrollTo(0, 0); $('toast').hidden = true; }
+function show(view){ for (const v of ['vMain', 'vSetup', 'vSet', 'vGuide', 'vInvite']) $(v).hidden = v !== view; scrollTo(0, 0); $('toast').hidden = true; }
 const self_ = () => S?.members.find(m => m.id === store.me);
 const signalName = s => nameOf(S.members.find(m => m.id === s.by) || s);
 
 function applyLang(){
   t = T[opt.lang]; document.documentElement.lang = opt.lang; document.title = t.app;
-  $('appleTitle').content = t.app; $('manifest').href = opt.lang === 'ja' ? 'manifest.ja.json' : 'manifest.json';
+  $('appleTitle').content = t.app; $('manifest').href = INVITE && isIOS && !installed ? `${SERVER_URL}/m/${opt.lang}/${INVITE}.json` : opt.lang === 'ja' ? 'manifest.ja.json' : 'manifest.json'; // 아이폰: 새 아이콘이 초대를 기억하게
   document.querySelectorAll('[data-i]').forEach(e => e.textContent = t[e.dataset.i]);
   if (store.push) document.querySelector('[data-i=sosNote]').textContent = t.sosPush;
   document.querySelectorAll('[data-a]').forEach(e => e.ariaLabel = t.set);
@@ -767,33 +806,33 @@ function setup(role = null, useCode = false, given = params.get('code') || ''){
   p.replaceChildren(el('div', { className:'bar' }, el('h2', { textContent:t.app }), goBack && btn('txt', t.back, goBack)));
   if (LIVE && isIOS && !installed) p.append(el('p', { className:'tip', textContent:t.ios }));
   if (!role) {
-    const pick = (cls, a, b, r) => el('button', { className:'pick ' + cls, onclick:() => setup(r, r === 'family', given) }, el('span', { className:'t', textContent:a }), el('span', { textContent:b }));
-    p.append(el('h1', { textContent:t.who }), pick('p', t.parent, t.parentSub, 'parent'), pick('', t.family, t.familySub, 'family'), langSeg(again), btn('sub', t.guide, () => guide('vSetup')));
+    const pick = (cls, a, b, r) => el('button', { className:'pick ' + cls, onclick:() => setup(r, !!given || (r === 'family' && !store.links && !store.demo), given) }, el('span', { className:'t', textContent:a }), el('span', { textContent:b }));
+    p.append(el('h1', { textContent:t.who }), store.links ? el('p', { className:'note', style:'margin:-8px 0 14px', textContent:t.firstTip }) : '', pick('p', t.parent, t.parentSub, 'parent'), pick('', t.family, t.familySub, 'family'), langSeg(again), btn('sub', t.guide, () => guide('vSetup')), fine());
     return;
   }
   const P = role === 'parent', name = el('input', { type:'text', id:'fName', maxLength:12, placeholder:P ? t.namePh : t.namePhF, autocomplete:'off' });
   const code = el('input', { type:'text', id:'fCode', className:'code', inputMode:'numeric', maxLength:7, placeholder:'000000', autocomplete:'off', value:given });
-  const err = el('p', { className:'err', role:'alert', hidden:true }), go = btn('go t', useCode ? t.enter : t.make);
+  const err = el('p', { className:'err', role:'alert', hidden:true }), go = btn('go t', useCode ? t.enter : P ? t.make : t.makeF);
   p.append(el('label', { className:'f', htmlFor:'fName', textContent:t.name }),
     el('div', { className:'chips' }, ...(P ? t.namesP : t.namesF).map(n => btn('', n, () => name.value = n))), name);
   if (useCode) p.append(el('label', { className:'f', htmlFor:'fCode', textContent:t.code }), code);
   p.append(err, go);
-  if (P) p.append(btn('sub', useCode ? t.newRoom : t.haveCode, () => setup(role, !useCode, given)));
+  if (P || store.links || store.demo) p.append(btn('sub', useCode ? t.newRoom : t.haveCode, () => setup(role, !useCode, given)));
   go.onclick = async () => {
     const n = name.value.trim(), c = code.value.replace(/\D/g, ''), bad = m => { err.textContent = m; err.hidden = false; };
     if (!n) return bad(t.eName);
     if (useCode && c.length !== 6) return bad(t.eCode);
     err.hidden = true; go.disabled = true; go.textContent = t.busy;
     try {
-      const work = async () => { if (!store.me) await store.ready(); return useCode ? store.join(c, n, role) : store.create(n); };
+      const work = async () => { if (!store.me) await store.ready(); return useCode ? store.join(c, n, role) : store.create(n, role); };
       const made = await Promise.race([work(), new Promise((_, no) => setTimeout(() => no({ code:'timeout' }), 15000))]);
       sw = { state:'idle', until:0 }; shown.clear(); gotNow = []; firstLook = true;
       if (params.has('code')) history.replaceState(null, '', location.pathname);
-      if (made) roomMade(made, n); else askPush();
+      if (made && store.links) inviteView({ next:askPush, kind:P ? 'family' : 'parent', from:n, code:made, made:true }); else if (made) roomMade(made, n); else askPush();
     } catch (e) {
       console.warn(e);
       bad(e.code === 'permission-denied' ? t.eNoRoom : e.code === 'setup' || /^auth\/(?!network)/.test(e.code || '') ? t.eSetup : e.code === 'many' ? t.eMany : t.eNet);
-      go.disabled = false; go.textContent = useCode ? t.enter : t.make;
+      go.disabled = false; go.textContent = useCode ? t.enter : P ? t.make : t.makeF;
     }
   };
 }
@@ -805,8 +844,64 @@ function roomMade(code, name){
 function askPush(){
   if (!store.push || !store.canPush() || Notification.permission === 'denied') return begin();
   if (Notification.permission === 'granted') { store.subscribe().catch(console.warn); return begin(); }
-  $('vSetup').replaceChildren(el('div', { className:'bar' }, el('h2', { textContent:t.app })), el('h1', { textContent:t.pushT }), el('p', { textContent:t.pushP }),
+  show('vSetup'); $('vSetup').replaceChildren(el('div', { className:'bar' }, el('h2', { textContent:t.app })), el('h1', { textContent:t.pushT }), el('p', { textContent:t.pushP }),
     btn('go t', t.pushY, async e => { e.target.disabled = true; await turnOn(); begin(); }), btn('sub', t.pushLater, begin));
+}
+const fine = () => el('div', { className:'small' }, t.notRescue, el('br'), el('a', { href:`privacy.html${opt.lang === 'ja' ? '#ja' : ''}`, textContent:t.policy }));
+
+/* 가족 초대 링크 만들기 · 새 휴대폰 연결 링크 만들기 (who 가 있으면 옮기기) */
+function inviteView({ next, kind = 'parent', from, code, made = false, who = null }){
+  const p = $('vInvite'), again = o => inviteView({ next, kind, from, code, ...o }); show('vInvite');
+  const bar = el('div', { className:'bar' }, el('h2', { textContent:t.app }), made ? null : btn('txt', t.back, next));
+  const name = el('input', { type:'text', id:'iName', maxLength:12, placeholder:kind === 'parent' ? t.namePh : t.namePhF, autocomplete:'off' });
+  const err = el('p', { className:'err', role:'alert', hidden:true }), go = btn('go t', t.invMake);
+  go.onclick = async () => {
+    const n = who ? nameOf(who) : name.value.trim();
+    if (!n) { err.textContent = t.eName; err.hidden = false; return; }
+    err.hidden = true; go.disabled = true; go.textContent = t.busy;
+    let link; try { link = await store.invite(who?.id, n, kind); } catch (e) { console.warn(e); err.textContent = e.code === 'permission-denied' ? t.openS : t.eNet; err.hidden = false; go.disabled = false; go.textContent = t.invMake; return; }
+    const msg = (who ? t.moveMsg : t.linkMsg)(from, n, link);
+    p.replaceChildren(bar, el('h1', { textContent:t.linkT(n) }), el('p', { textContent:t.linkP(n) }),
+      btn('go t', t.send, async () => { if (navigator.share) try { return await navigator.share({ text:msg }); } catch (e) { if (e.name === 'AbortError') return; } copy(msg); }),
+      btn('sub', t.copyLink, () => copy(link)), who ? '' : btn('sub', t.another, () => again({ made })), btn('sub', t.done, next)); scrollTo(0, 0);
+  };
+  if (who) return p.replaceChildren(bar, el('h1', { textContent:t.moveT(nameOf(who)) }), el('p', { textContent:t.phoneS }), err, go);
+  const seg = el('div', { className:'seg', style:'margin-top:16px' }, ...['parent', 'family'].map(k => { const b = btn('', t[k], () => again({ kind:k, made })); b.setAttribute('aria-pressed', k === kind); return b; }));
+  p.replaceChildren(bar, el('h1', { textContent:made ? t.made : t.invT }), el('p', { textContent:t.invP }), seg,
+    el('label', { className:'f', htmlFor:'iName', textContent:t.invName }), el('div', { className:'chips' }, ...(kind === 'parent' ? t.namesP : t.namesF).map(n => btn('', n, () => name.value = n))), name, err, go,
+    made ? btn('sub', t.later, next) : '',
+    el('div', { className:'sec', style:'margin-top:22px' }, el('h2', { textContent:t.byCode }), el('p', { className:'big', textContent:codeText(code) }), el('p', { className:'note', textContent:t.byCodeS }), btn('sub', t.copy, () => copy(code))));
+}
+
+/* 초대 링크를 누르고 들어온 화면 — 어르신은 큰 단추 하나만 누르면 된다 */
+async function invited(){
+  const p = $('vSetup'), prof = LS.get('profile'), room = INVITE.split('.')[0], page = (h, s, ...k) => { p.replaceChildren(el('div', { className:'bar' }, el('h2', { textContent:t.app })), el('h1', { textContent:h }), el('p', { textContent:s }), ...k); scrollTo(0, 0); };
+  const clean = () => history.replaceState(null, '', location.pathname);
+  const home = () => { clean(); prof ? begin() : setup(); };
+  const here = () => page(t.here, t.hereS, btn('go t', t.toMain, home));
+  show('vSetup'); await store.ready();
+  if (prof?.code === room) return here();
+  page(t.busy, '');
+  let v; try { v = await store.peek(INVITE); }
+  catch (e) { console.warn(e); return e.code === 'here' ? here() : e.code === 'network' || e.code === 'many' ? page(e.code === 'many' ? t.eMany : t.eNet, '', btn('go t', t.accept, invited)) : page(t.gone, t.goneS, btn('go t', prof ? t.toMain : t.fresh, home)); }
+  const err = el('p', { className:'err', role:'alert', hidden:true });
+  const start = async e => {
+    const b = e.target; b.disabled = true; err.hidden = true;
+    try { await store.accept(INVITE); if (!isIOS) clean(); sw = { state:'idle', until:0 }; shown.clear(); gotNow = []; firstLook = true; S = null; askPush(); }
+    catch (x) { console.warn(x); if (x.code === 'gone') return invited(); err.textContent = x.code === 'many' ? t.eMany : t.eNet; err.hidden = false; b.disabled = false; }
+  };
+  const title = v.move ? t.moveHere(v.name) : t.invited(v.from), sub = v.move ? t.moveHereS : t.invitedS(v.name), warn = prof ? el('p', { className:'tip', style:'margin-top:16px', textContent:t.switchS }) : '';
+  if (isIOS && !installed) { // 아이폰은 홈 화면 아이콘으로 열어야 알림이 온다
+    const pic = pictures(), fig = k => { const f = el('figure', {}, el('figcaption', { textContent:t.gd[k] })); f.insertAdjacentHTML('afterbegin', pic[k]); return f; };
+    return page(title, sub, el('div', { className:'sec', style:'margin-top:18px' }, el('h2', { textContent:t.iosInv }), el('div', { className:'figs three' }, fig('i1'), fig('i2'), fig('i3')), el('p', { className:'note', textContent:t.iosInvS })), warn, err, btn('sub', t.hereAnyway, start));
+  }
+  page(title, sub, warn, err, btn('go t giant', t.accept, start));
+}
+/* 카카오톡 안에서 열렸으면 휴대폰 인터넷 화면으로 옮긴다 (안에서는 알림도, 홈 화면 추가도 안 된다) */
+function leaveInApp(then){
+  const go = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); };
+  show('vSetup'); $('vSetup').replaceChildren(el('div', { className:'bar' }, el('h2', { textContent:t.app })), el('h1', { textContent:t.outT }), el('p', { textContent:t.outP }), btn('go t', t.outY, go), btn('sub', t.stay, then));
+  setTimeout(go, 400); // 화면이 먼저 그려진 뒤에
 }
 async function copy(text){
   try { await navigator.clipboard.writeText(text); }
@@ -831,15 +926,22 @@ function settings(){
   const guard = f => async (...a) => { try { await f(...a); } catch (e) { console.warn(e); toast(t.eNet); return false; } };
   const parent = S.members.find(m => m.role === 'parent') || me;
 
+  const back = () => { settings(); show('vSet'); };
+  const others = S.members.filter(m => m.role === 'parent' && m.id !== me.id);
+  const hour = h => (h < 12 ? t.am : t.pm) + t.sep + (h % 12 || 12) + (opt.lang === 'ja' ? '時' : '시');
+  const setWatch = guard(async h => { if (h !== null && !me.push && !await turnOn()) { toast(t.watchOff); return false; } await store.watch(h); });
+  const at = el('select', { ariaLabel:t.watchAt, onchange:e => setWatch(+e.target.value) }, ...[...Array(16)].map((_, i) => el('option', { value:i + 8, textContent:hour(i + 8), selected:i + 8 === S.watch })));
   const name = el('input', { type:'text', maxLength:12, value:nameOf(me), ariaLabel:t.myName, autocomplete:'off' });
   p.replaceChildren(
     el('div', { className:'bar' }, el('h2', { textContent:t.set }), btn('txt', t.back, () => { show('vMain'); drawMain(); })),
     store.demo ? el('p', { className:'tip', textContent:t.demoSet }) : '',
     btn('sub pic', t.guide, () => guide('vSet')),
-    sec(t.room, el('p', { className:'big', textContent:codeText(S.code) }), btn('sub', t.invite, () => invite(S.code, nameOf(parent))), btn('sub', t.copy, () => copy(S.code))),
+    sec(t.room, el('p', { className:'big', textContent:codeText(S.code) }), store.links ? btn('go t', t.invBtn, () => inviteView({ next:back, from:nameOf(me), code:S.code })) : btn('sub', t.invite, () => invite(S.code, nameOf(parent))), btn('sub', t.copy, () => copy(S.code))),
     sec(t.members, ...S.members.map(m => row(nameOf(m), [m.id === store.me && t.me, m.role === 'parent' && t.parentTag, store.push && !m.push && t.pushNoTag].filter(Boolean).join(' · '),
-        S.mine && m.id !== store.me ? btn('txt', t.out, async () => { if (await ask(t.outAsk(nameOf(m)), t.outSub, t.outY)) guard(() => store.remove(m.id))(); }) : null)),
+        S.mine && m.id !== store.me ? btn('txt', t.out, async () => { if (await ask(t.outAsk(nameOf(m)), t.outSub, t.outOk)) guard(() => store.remove(m.id))(); }) : null)),
       S.mine ? row(t.openT, t.openS, tog(t.openT, S.open, guard(v => store.setOpen(v)))) : null),
+    store.links && others.length ? sec(null, row(t.watch, t.watchS, tog(t.watch, S.watch != null, v => setWatch(v ? 20 : null))), S.watch != null ? at : null) : '',
+    store.links ? sec(t.phone, el('p', { className:'note', textContent:t.phoneS }), btn('sub', t.moveMe, () => inviteView({ next:back, from:nameOf(me), who:me })), ...others.map(m => btn('sub', t.moveP(nameOf(m)), () => inviteView({ next:back, from:nameOf(me), who:m })))) : '',
     sec(t.myName, el('div', { className:'inline' }, name, btn('sub', t.save, guard(async () => { const n = name.value.trim(); if (!n) return toast(t.eName); if (n !== nameOf(me)) await store.rename(n); toast(t.saved); })))),
     sec(null, row(t.sound, '', tog(t.sound, opt.sound, v => { opt.sound = v; saveOpt(); if (v) beep('hi'); })), btn('sub', t.test, () => { beep('got', true); buzz(100); })),
     sec(null,
@@ -849,9 +951,12 @@ function settings(){
         opt.noti = v; saveOpt(); })),
       row(t.awake, t.awakeS, tog(t.awake, opt.awake, async v => { opt.awake = v; if (!await keepAwake() && v) { opt.awake = false; toast(t.awakeNo); return false; } saveOpt(); }))),
     sec(t.lang, langSeg(settings)),
-    sec(null, btn('sub', t.join, () => setup('family', true)), btn('sub', t.create, () => setup('parent')),
+    sec(null, btn('sub', t.join, () => setup('family', true)), btn('sub', t.create, () => setup()),
       store.demo ? btn('sub', t.demoReset, () => { shown.clear(); gotNow = []; sw = { state:'idle', until:0 }; store.reset(); show('vMain'); })
-                 : btn('sub', t.leave, async () => { if (await ask(t.leaveAsk, t.leaveSub, t.leaveY)) { await store.leave(); S = null; gotNow = []; setup(); } })),
+                 : btn('sub', t.leave, async () => { if (await ask(t.leaveAsk, t.leaveSub, t.leaveY)) { try { await store.leave(); } catch (e) { console.warn(e); return toast(t.eNet); } S = null; gotNow = []; setup(); } })),
+    store.links ? sec(t.data, btn('sub', t.erase, async () => { if (await ask(t.eraseAsk, t.eraseSub, t.eraseY)) guard(async () => { await store.erase(); toast(t.erased); })(); }),
+      S.mine ? btn('sub danger', t.destroy, async () => { if (await ask(t.destroyAsk, t.destroySub, t.eraseY)) guard(async () => { await store.destroy(); S = null; gotNow = []; setup(); toast(t.destroyed); })(); }) : null) : '',
+    fine(),
     el('p', { className:'ver', textContent:APP_VERSION }));
   p.querySelectorAll(':scope > :empty').forEach(e => e.remove());
 }
@@ -884,10 +989,10 @@ function pictures(){
     i3:phone([[14, 20], [46, 20], [78, 20], [14, 62], [78, 62], [14, 110], [46, 110], [78, 110]].map(([x, y]) => box(x, y, 28, 28, '#E3D9CA', 7)).join('') + icon + text(60, 107, t.app, 7) + ring(37, 57, 46, 55, 11)),
     a1:phone(box(6, 6, 108, 26, '#FFFDF9', 11) + box(16, 15, 68, 9, '#E3D9CA', 5) + [13, 19, 25].map(y => `<circle cx="99" cy="${y}" r="2" fill="#33291F"/>`).join('') + ring(88, 7, 22, 25, 8) + lines(50) + lines(100)),
     a2:phone(lines(20) + box(6, 40, 108, 130, '#EFE8DC', 12) + row(52, g.copyRow) + row(82, g.book) + row(114, g.add, true)),
-    p1:phone(roles(true)),
-    p2:phone(text(60, 36, t.room, 9) + box(12, 46, 96, 42, '#FFFDF9', 9) + text(60, 75, '123 456', 21, undefined, 700, 160) + ring(10, 44, 100, 46, 11) + box(14, 104, 92, 27, '#EADFCF', 8) + text(60, 121, t.invite, 9)),
+    p1:phone(box(12, 34, 84, 92, '#FFFFFF', 9) + `<image href="icons/icon-192.png" x="42" y="42" width="24" height="24"/>` + text(54, 80, t.app, 9) + box(18, 90, 72, 24, '#DCE8F5', 6) + text(54, 105, 'linkdole.github.io…', 7, '#2F6FB3', 700, 130) + ring(15, 87, 78, 30, 8)),
+    p2:phone(text(60, 52, t.invited(t.son), 9, undefined, 700, 150) + box(14, 74, 92, 40, '#8CC63F', 10) + text(60, 99, t.accept, 14, '#1E4212') + ring(11, 71, 98, 46, 12)),
     f1:phone(roles(false)),
-    f2:phone(text(60, 40, t.code, 8) + box(14, 50, 92, 34, '#fff', 8) + text(60, 73, '123456', 18, undefined, 700, 160) + green(102, t.enter) + ring(11, 99, 98, 33, 11)),
+    f2:phone(text(60, 34, t.invT, 9, undefined, 700, 150) + box(14, 48, 92, 32, '#fff', 8) + text(60, 69, t.mom, 13) + green(100, t.invMake) + ring(11, 97, 98, 33, 11)),
     n1:phone(text(60, 50, t.pushT, 10) + green(74, t.pushY) + ring(11, 71, 98, 33, 11)),
     n2:phone(lines(24) + box(12, 62, 96, 74, '#FFFFFF', 11) + text(60, 84, g.askN, 7.500) + box(18, 102, 40, 24, '#EFE8DC', 7) + text(38, 117, g.deny, 7) + box(62, 102, 40, 24, '#2F6FB3', 7) + text(82, 117.500, g.allow, 9, '#fff') + ring(59, 99, 46, 30, 9)),
     u1:phone(text(60, 32, t.app, 10) + `<circle cx="60" cy="92" r="43" fill="#E5DCCD"/><circle cx="60" cy="94" r="35" fill="#56861D"/><circle cx="60" cy="90" r="35" fill="#9AD04A"/>` + text(60, 94, t.idle, 11, '#1E4212')),
@@ -901,12 +1006,12 @@ function guide(from, os = isIOS ? 'i' : 'a'){
   const fig = (img, cap) => { const f = el('figure', {}, el('figcaption', { textContent:g[cap] })); f.insertAdjacentHTML('afterbegin', pic[img]); return f; };
   const sec = (h, top, ...figs) => el('div', { className:'sec' }, el('h2', { textContent:`${++n}. ${h}` }), top, el('div', { className:'figs' }, ...figs));
   const pickOS = el('div', { className:'seg' }, ...[['i', t.iphone], ['a', t.android]].map(([k, s]) => { const b = btn('', s, () => guide(from, k)); b.setAttribute('aria-pressed', os === k); return b; }));
+  const kids = sec(g.h3, null, fig('f1', 'f1'), fig('f2', 'f2')), elders = sec(g.h2, null, fig('p1', 'p1'), fig('p2', 'p2'));
   const first = sec(g.h1, pickOS, ...(os === 'i' ? [fig('i1', 'i1'), fig('i2', 'i2'), fig('i3', 'i3')] : [fig('a1', 'a1'), fig('a2', 'a2'), fig('i3', 'a3')]));
   first.querySelector('.figs').classList.add('three'); first.append(el('p', { className:'note', textContent:g[os + 'N'] }));
   if (os === 'a' && installer) first.querySelector('.figs').before(btn('go t', g.one, async () => { const x = installer; installer = null; x.prompt(); await x.userChoice; guide(from, os); }));
   p.replaceChildren(el('div', { className:'bar' }, el('h2', { textContent:t.guideT }), btn('txt', t.back, () => show(from))),
-    first,
-    sec(g.h2, null, fig('p1', 'p1'), fig('p2', 'p2')), sec(g.h3, null, fig('f1', 'f1'), fig('f2', 'f2')),
+    kids, elders, first,
     sec(g.h4, null, fig('n1', 'n1'), fig('n2', 'n2')), sec(g.h5, null, fig('u1', 'u1'), fig('u2', 'u2')),
     btn('go t', t.back, () => show(from)));
   if ($('vGuide').hidden) show('vGuide');
@@ -918,12 +1023,12 @@ function guide(from, os = isIOS ? 'i' : 'a'){
 function begin(){
   show('vMain'); S = null; drawMain();
   if (store.push && store.canPush() && Notification.permission === 'granted' && LS.get('state')?.members.some(m => m.id === store.me && m.push)) store.subscribe().catch(console.warn); // 알림 등록이 바뀌었으면 새로 알린다
-  store.listen(state => {
-    if (!state) { S = null; gotNow = []; LS.del('profile'); LS.del('state'); store.code = null; setup(); return toast(t.kicked); }
-    const before = S && JSON.stringify([S.members.map(m => [m.id, m.name, m.push]), S.open, S.mine, S.code]);
+  store.listen((state, moved) => {
+    if (!state) { S = null; gotNow = []; LS.del('profile'); LS.del('state'); store.code = null; setup(); return toast(moved ? t.movedAway : t.kicked); }
+    const before = S && JSON.stringify([S.members.map(m => [m.id, m.name, m.push]), S.open, S.mine, S.code, S.watch]);
     S = state; drawMain(); incoming();
     // 설정을 보는 중에 가족이 바뀌면 목록도 새로 (글 쓰는 중에는 건드리지 않는다)
-    if (!$('vSet').hidden && before !== JSON.stringify([S.members.map(m => [m.id, m.name, m.push]), S.open, S.mine, S.code]) && document.activeElement?.tagName !== 'INPUT') { const y = scrollY; settings(); scrollTo(0, y); }
+    if (!$('vSet').hidden && before !== JSON.stringify([S.members.map(m => [m.id, m.name, m.push]), S.open, S.mine, S.code, S.watch]) && document.activeElement?.tagName !== 'INPUT') { const y = scrollY; settings(); scrollTo(0, y); }
   });
 }
 async function boot(){
@@ -933,6 +1038,9 @@ async function boot(){
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { keepAwake(); drawMain(); } });
   addEventListener('online', drawBadge); addEventListener('offline', drawBadge);
   if (store.demo) return begin();
+  const used = LS.get('used', []).includes(INVITE), start = INVITE && !used ? invited : null;
+  if (/KAKAOTALK/i.test(navigator.userAgent) && (start || !LS.get('profile'))) return leaveInApp(() => start ? start() : setup());
+  if (start) return start();
   if (!LS.get('profile')) { setup(); store.ready().catch(console.warn); return; } // 첫 화면은 바로 보여 주고 연결은 뒤에서
   show('vMain');
   for (;;) {

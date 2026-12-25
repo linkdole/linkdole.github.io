@@ -1,7 +1,7 @@
 // 앱을 고칠 때마다 이 숫자와 index.html 의 APP_VERSION 을 함께 올려 주세요.
 const PREFIX = 'anbukok-';
-const CACHE = PREFIX + 'v4';
-const SHELL = ['./', './manifest.json', './manifest.ja.json', './firebase-sdk.js',
+const CACHE = PREFIX + 'v5';
+const SHELL = ['./', './manifest.json', './manifest.ja.json', './firebase-sdk.js', './privacy.html',
   './fonts/do-hyeon-ko.woff2', './fonts/zen-maru-ja.woff2',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
@@ -16,7 +16,7 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys()
 self.addEventListener('fetch', e => {
   const { request } = e;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return; // Firebase 통신은 그대로 통과
-  if (request.mode === 'navigate') { // 화면은 새 버전 먼저, 인터넷이 없으면 저장된 화면
+  if (request.mode === 'navigate' && /\/(index\.html)?$/.test(new URL(request.url).pathname)) { // 화면은 새 버전 먼저, 인터넷이 없으면 저장된 화면
     e.respondWith(fetch(request).then(res => {
       if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put('./', copy))); }
       return res;
