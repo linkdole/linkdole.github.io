@@ -264,6 +264,8 @@ export function createFirestoreStore() {
     },
     /** '가는 중' 시작(trip) 또는 끝(null) */
     setTrip: (gid, uid, trip) => updateDoc(sub(gid, 'members', uid), { trip: trip || deleteField() }),
+    /** 지금 뭐 해: { id, at } 또는 null */
+    setMood: (gid, uid, mood) => updateDoc(sub(gid, 'members', uid), { mood: mood || deleteField() }),
     async clearMyHistory(uid, gid) {
       await deleteDoc(sub(gid, 'visited', uid));
       await removeAll(tracksOf(gid, uid));

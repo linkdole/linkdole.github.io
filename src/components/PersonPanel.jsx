@@ -1,14 +1,16 @@
-import { Camera, Footprints, Navigation, X } from 'lucide-react';
+import { Bike, Camera, Car, Footprints, Navigation, PersonStanding, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { isStale } from '../config.js';
 import { useAddress } from '../hooks/useAddress.js';
 import { useLive } from '../hooks/useLive.js';
 import { eventText } from '../services/eventText.js';
-import { pathLengthM, splitByGap } from '../services/geo.js';
+import { distanceM, pathLengthM, splitByGap } from '../services/geo.js';
+import { travelMinutes } from '../services/insights.js';
 import { STATUS } from '../services/motion.js';
-import { ago, clock, dayStart } from '../services/time.js';
+import { ago, clock, dayStart, distanceLabel } from '../services/time.js';
 import { whereText } from './MemberCard.jsx';
 import { Emoji, EmojiText } from './Emoji.jsx';
+import { MoodText, activeMood } from './Mood.jsx';
 import { EditProfile } from './ProfileFields.jsx';
 import { QuickButtons } from './QuickSheet.jsx';
 import { Avatar, IconButton } from './ui.jsx';
@@ -23,7 +25,7 @@ function Stat({ value, unit, label }) {
 }
 
 /** 가족을 누르면 지도 아래에 열리는 상세 창 */
-export default function PersonPanel({ store, groupId, member, loc, places, points, now, isMe, trip, onTrip, onEndTrip, onSend, onClose, toast }) {
+export default function PersonPanel({ store, groupId, member, loc, places, points, now, isMe, trip, onTrip, onEndTrip, me, onMood, onSend, onClose, toast }) {
   const [edit, setEdit] = useState(false);
   const save = async (p) => {
     setEdit(false);
@@ -40,6 +42,9 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
   const km = useMemo(() => (splitByGap(points).reduce((n, s) => n + pathLengthM(s), 0) / 1000).toFixed(1), [points]);
   const atPlace = loc?.place && places.some((p) => p.id === loc.place.id);
   const address = useAddress(loc, Boolean(loc) && !atPlace && !store.isDemo);
+  const mood = activeMood(member, now);
+  const away = !isMe && loc && me ? distanceM(me, loc) : 0;
+  const eta = away > 150 && away < 200_000 ? travelMinutes(away) : null;
   const stale = loc && isStale(loc, now);
   return (
     <section aria-label={`${member.nickname} 상세`} className="sheet-in pointer-events-auto mx-2 rounded-[28px] bg-card px-4 pt-3 pb-4 shadow-xl shadow-deep/25">
@@ -53,6 +58,7 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2"><h2 className="truncate text-xl leading-7 font-bold">{member.nickname}</h2><span className="shrink-0 text-xs font-semibold text-muted">{loc ? ago(loc.updatedAt, now) : ''}</span></div>
           <p className="truncate text-[15px] font-semibold">{!member.sharing ? '위치 공유를 꺼 두었습니다' : !loc ? '첫 위치를 기다리는 중' : whereText(loc, places, now)}</p>
+          {mood && !isMe && <p className="truncate text-[13px] font-bold text-brand"><MoodText mood={mood} /></p>}
           {address && <p className="truncate text-[13px] text-muted">{address} 근처</p>}
         </div>
         {!isMe && loc && (
@@ -72,15 +78,30 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
           {loc.battery != null && <Stat value={<>{loc.charging && <span className="text-lg"><Emoji e="⚡" /></span>}{loc.battery}</>} unit="%" label={loc.charging ? '충전 중' : '배터리'} />}
         </div>
       )}
+      {eta && (
+        <div aria-label="나와의 거리" className="mt-1.5 flex items-center gap-3 rounded-card bg-tint px-3 py-2 text-[13px] font-bold">
+          <span className="mr-auto truncate">나와 <span className="font-number text-[17px]">{distanceLabel(away)}</span></span>
+          {[[PersonStanding, eta.walk, '걸어서'], [Bike, eta.bike, '자전거로'], [Car, eta.car, '차로']].filter(([, n]) => n <= 180).map(([Icon, n, how]) => (
+            <span key={how} aria-label={`${how} 약 ${n}분`} className="flex shrink-0 items-center gap-1"><Icon size={16} />{n < 60 ? `${n}분` : `${Math.floor(n / 60)}시간${n % 60 ? ` ${n % 60}분` : ''}`}</span>
+          ))}
+        </div>
+      )}
       {last.length > 0 && (
         <ul className="mt-2.5 space-y-0.5 text-[13px]">
           {last.map((e) => <li key={e.id} className="flex gap-2"><time className="w-[60px] shrink-0 font-semibold text-muted">{clock(e.at)}</time><span className="truncate"><EmojiText>{eventText(e).replace(`${member.nickname} · `, '')}</EmojiText></span></li>)}
         </ul>
       )}
-      {isMe && loc && (
-        <button type="button" onClick={trip ? onEndTrip : onTrip} className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-card bg-accent font-bold text-ink">
-          <Navigation size={18} fill="currentColor" /> {trip ? `${trip.trip.name} 가는 중 끝내기` : '지금 가는 중 알리기'}
-        </button>
+      {isMe && (
+        <div className="mt-2 grid grid-cols-2 gap-1.5">
+          <button type="button" onClick={onMood} className={`flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-card bg-tint px-2 font-bold ${loc ? '' : 'col-span-2'}`}>
+            <span className="truncate">{mood ? <MoodText mood={mood} /> : <><Emoji e="🍽️" /> 지금 뭐 해?</>}</span>
+          </button>
+          {loc && (
+            <button type="button" onClick={trip ? onEndTrip : onTrip} className="flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-card bg-accent px-2 font-bold text-ink">
+              <Navigation size={17} fill="currentColor" className="shrink-0" /> <span className="truncate">{trip ? '가는 중 끝내기' : '가는 중 알리기'}</span>
+            </button>
+          )}
+        </div>
       )}
       <div className="mt-2"><QuickButtons compact onSend={onSend} /></div>
       {edit && <EditProfile profile={member} onSave={save} onClose={() => setEdit(false)} />}

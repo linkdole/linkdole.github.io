@@ -187,7 +187,7 @@ export function createDemoStore() {
     g.cast = scene.cast.map((m, i) => ({ ...m, id: `${id}-${i}` }));
     const home = g.places[0];
     g.cast.forEach((m, i) => {
-      g.members.set(m.id, { id: m.id, nickname: m.nickname, emoji: m.emoji, color: m.color, sharing: true, joinedAt: now + i + 1, ...(scene === SCENES[0] && i === 0 && { trip: { name: home.name, lat: home.lat, lng: home.lng, radius: home.radius, startM: 5200, at: now } }) });
+      g.members.set(m.id, { id: m.id, nickname: m.nickname, emoji: m.emoji, color: m.color, sharing: true, joinedAt: now + i + 1, ...(scene === SCENES[0] && i === 1 && { mood: { id: 'study', at: now } }), ...(scene === SCENES[0] && i === 0 && { trip: { name: home.name, lat: home.lat, lng: home.lng, radius: home.radius, startM: 5200, at: now } }) });
       if (m.route) {
         const from = Math.max(now - 25 * MIN, new Date(now).setHours(0, 0, 0, 0));
         g.tracks[m.id] = [];
@@ -348,11 +348,19 @@ export function createDemoStore() {
     subscribeDayTrack: (gid, u, day, cb) => watch(() => at(gid) && (at(gid).tracks[u] || []).filter((p) => dayKey(p.t) === day), cb),
     async readTracks(gid, u, days) {
       const out = {};
+      // 체험용 지난 사흘: 저녁부터 아침까지 다 같이 집에 있었다
+      const home = at(gid).places[0];
+      const who = [uid, ...at(gid).cast.map((m) => m.id)].indexOf(u);
+      for (let i = 1; home && i <= 3; i++) {
+        const t = new Date(Date.now() - i * 86400_000).setHours(18, 0, 0, 0) + who * 70 * MIN;
+        if (days.includes(dayKey(t))) out[dayKey(t)] = [{ t, lat: home.lat, lng: home.lng, v: 0, s: 'still' }, { t: t + 12 * 60 * MIN, lat: home.lat + 0.01, lng: home.lng + 0.004 * who, v: 0, s: 'still' }];
+      }
       for (const p of at(gid).tracks[u] || []) if (days.includes(dayKey(p.t))) (out[dayKey(p.t)] ||= []).push(p);
       return out;
     },
     async visitCounts(gid, ids) { return Object.fromEntries(ids.map((id, i) => [id, at(gid).events.filter((e) => e.placeId === id && e.type === 'arrive').length + [38, 21, 12, 9, 3][i % 5]])); },
     async setTrip(gid, u, trip) { at(gid).members.set(u, { ...at(gid).members.get(u), trip }); bump(); },
+    async setMood(gid, u, mood) { at(gid).members.set(u, { ...at(gid).members.get(u), mood }); bump(); },
     async addVisited(gid, u, cells) { paint(at(gid), u, cells); bump(); },
     subscribeVisited: (gid, cb) => watch(() => at(gid) && { ...at(gid).visited }, cb),
 

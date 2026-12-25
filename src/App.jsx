@@ -8,9 +8,11 @@ import SearchSheet from './components/SearchSheet.jsx';
 import { MemoryViewer, PlaceSheet } from './components/Memories.jsx';
 import QuickSheet, { Burst } from './components/QuickSheet.jsx';
 import { TripSheet, activeTrips } from './components/Trip.jsx';
+import Meet from './components/Meet.jsx';
+import { MoodSheet, activeMood } from './components/Mood.jsx';
 import { MySosPanel, SosAlert } from './components/Sos.jsx';
 import { Button } from './components/ui.jsx';
-import { BUBBLE_MS, LOW_BATTERY, RADIUS, isStale, REACTIONS } from './config.js';
+import { BUBBLE_MS, LOW_BATTERY, RADIUS, isStale } from './config.js';
 import { useLive, useNow } from './hooks/useLive.js';
 import { createNativeTracker, isNative } from './native/bridge.js';
 import { useWakeLock } from './hooks/useWakeLock.js';
@@ -23,6 +25,7 @@ import { eventText, shouldToast } from './services/eventText.js';
 import { together } from './services/insights.js';
 import { locationService } from './services/locationService.js';
 import { notifyService } from './services/notifyService.js';
+import { readSticker } from './services/sticker.js';
 import { openStore } from './services/store/index.js';
 import { createTracker } from './services/tracker.js';
 
@@ -108,9 +111,15 @@ function Main({ store, uid }) {
 
   // 스티커를 주고받으면 화면에 잠깐 떠오른다
   const [burst, setBurst] = useState(null);
-  const showBurst = useCallback((emoji) => {
+  const [meet, setMeet] = useState(null);
+  const showMeet = useCallback((people) => {
     const id = Date.now();
-    setBurst({ id, emoji });
+    setMeet({ id, people });
+    setTimeout(() => setMeet((m) => (m?.id === id ? null : m)), 4200);
+  }, []);
+  const showBurst = useCallback((emoji, count = 1) => {
+    const id = Date.now();
+    setBurst({ id, emoji, count });
     setTimeout(() => setBurst((b) => (b?.id === id ? null : b)), 3600);
   }, []);
 
@@ -130,7 +139,8 @@ function Main({ store, uid }) {
           const text = eventText(e);
           const wanted = shouldToast(e, uid, alertsNow.current[g.id]);
           if (wanted) toast(text);
-          if (e.type === 'msg' && REACTIONS.includes(e.text) && (e.uid === uid || wanted)) showBurst(e.text);
+          const sticker = e.type === 'msg' && readSticker(e.text);
+          if (sticker && (e.uid === uid || wanted)) showBurst(sticker.emoji, sticker.count);
           if (e.uid !== uid && (e.type === 'sos' || wanted)) notifyService.show(g.name, text);
         }
       }, () => {}),
@@ -177,14 +187,15 @@ function Main({ store, uid }) {
         gpsError={gpsError} onRetryGps={() => { setGpsError(null); tracker.current.retry(); }}
         onSwitch={() => setSwitcher('list')} onPick={pick} onForm={setSwitcher} toast={toast}
         groups={groups} sosList={sosMap[group.id] || []} jump={jump?.gid === group.id ? jump : null}
-        onMeet={() => showBurst('🎉')}
+        onMeet={showMeet}
         onForgetVisited={(gid) => tracker.current.forgetVisited(gid)}
       />
       {switcher && (
         <GroupSwitcher store={store} uid={uid} groups={groups} activeId={group.id} onPick={pick} onClose={() => setSwitcher(null)}
           initialForm={switcher === 'list' ? null : switcher} initialCode={location.search ? inviteCode : ''} />
       )}
-      {burst && <Burst key={burst.id} emoji={burst.emoji} />}
+      {burst && <Burst key={burst.id} emoji={burst.emoji} count={burst.count} />}
+      {meet && <Meet key={meet.id} people={meet.people} />}
       <div className="pointer-events-none fixed inset-x-3 top-[calc(12px+env(safe-area-inset-top))] z-[3000] mx-auto flex max-w-[calc(32rem-24px)] flex-col gap-2">
         {alerts.map((a) => (
           <SosAlert key={`${a.g.id}${a.sos.id}`} sos={a.sos} groupName={a.g.name} onAck={() => ack(a)}
@@ -310,8 +321,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     ids.forEach((x) => { metAt.current[x] = at; });
     wasWith.current = ids;
     if (!fresh.length) return;
-    onMeet();
-    toast(`${fresh.map((x) => members.find((m) => m.id === x)?.nickname).join(', ')} 만났습니다! 지금 우리끼리 ${ids.length + 1}명`);
+    onMeet([uid, ...ids].map((x) => members.find((m) => m.id === x)).filter(Boolean));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [liveLocations, members]);
 
@@ -329,6 +339,17 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       toast('알리지 못했습니다. 다시 눌러 주세요.');
     }
     setTripping(false);
+  };
+  // 지금 뭐 해
+  const [mooding, setMooding] = useState(false);
+  const pickMood = async (mood) => {
+    setMooding(false);
+    try {
+      await settle(store.setMood(gid, uid, mood && { id: mood.id, at: Date.now() }), 6000);
+      toast(mood ? `‘${mood.label}’로 바꿨습니다` : '상태를 지웠습니다');
+    } catch {
+      toast('바꾸지 못했습니다. 다시 눌러 주세요.');
+    }
   };
   // 도착했거나 오래된 내 '가는 중'은 치운다
   const myself = members.find((m) => m.id === uid);
@@ -434,7 +455,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
             draft={draft} onDraft={setDraft} onSaveDraft={saveDraft} onDeleteDraft={deleteDraft}
             onSearch={() => setSearching(true)} onSwitch={onSwitch} banner={banner} focus={focus} setFocus={setFocus}
             selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}
-            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} toast={toast}
+            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} toast={toast}
           />
         )}
         {tab === 'places' && (
@@ -444,7 +465,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
         )}
         {tab === 'history' && <HistoryScreen onAddPlace={(p) => { setTab('map'); setDraft(p); }} store={store} group={group} uid={uid} members={members} places={places} />}
         {tab === 'settings' && (
-          <SettingsScreen map={{ sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
+          <SettingsScreen onMeet={onMeet} map={{ sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
             wake={wake} setWake={(v) => { setWakeState(v); write('kkiri.wake', v ? '1' : '0'); }} />
         )}
       </main>
@@ -465,6 +486,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       )}
       {memory && <MemoryViewer memory={memory} canDelete={memory.uid === uid || info?.ownerUid === uid} onDelete={deleteMemory} onClose={() => setMemory(null)} />}
       {quick && <QuickSheet to={quick.id === uid ? null : quick} onSend={(text) => sendQuick(quick, text)} onClose={() => setQuick(null)} />}
+      {mooding && <MoodSheet current={activeMood(myself, now)} onPick={pickMood} onClose={() => setMooding(false)} />}
       {tripping && <TripSheet uid={uid} me={locations[uid]} places={places} members={members} locations={locations} onStart={startTrip} onClose={() => setTripping(false)} />}
       {searching && (
         <SearchSheet near={here} onClose={() => setSearching(false)}

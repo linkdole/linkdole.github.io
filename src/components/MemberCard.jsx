@@ -4,6 +4,7 @@ import { distanceM } from '../services/geo.js';
 import { STATUS } from '../services/motion.js';
 import { ago, distanceLabel, stayLabel } from '../services/time.js';
 import { Emoji } from './Emoji.jsx';
+import { MoodText, activeMood } from './Mood.jsx';
 import { Avatar } from './ui.jsx';
 
 export function StatusBadge({ status }) {
@@ -37,6 +38,7 @@ export function whereText(loc, places, now) {
 /** 지도 아래 작은 카드. 누르면 상세 창이 열린다 */
 export default function MemberCard({ member, loc, places, now, isMe, wide, onSelect, onQuick }) {
   const stale = loc && isStale(loc, now);
+  const mood = activeMood(member, now);
   const line = !member.sharing ? '위치 공유 꺼짐' : !loc ? '첫 위치를 기다리는 중' : whereText(loc, places, now);
   return (
     <div className={`flex items-center gap-1 rounded-sheet py-2 pr-2 pl-2.5 ${wide ? 'bg-paper' : 'w-[252px] shrink-0 bg-card'}`}>
@@ -53,6 +55,7 @@ export default function MemberCard({ member, loc, places, now, isMe, wide, onSel
           <span className="block truncate text-[13px] leading-[19px] font-semibold">{line}</span>
           {loc && member.sharing && (
             <span className="flex items-center gap-1.5">
+              {mood && <span className="truncate text-xs leading-5 font-bold text-brand"><MoodText mood={mood} /></span>}
               {stale ? <span className="rounded-md bg-line px-1.5 text-xs leading-5 font-bold">연결 끊김</span> : <StatusBadge status={loc.status} />}
               {!stale && loc.status !== 'still' && <span className="shrink-0 font-number text-[15px] leading-5">{Math.round(loc.speedKmh)}<span className="ml-0.5 font-sans text-[10px] font-semibold text-muted">km/h</span></span>}
             </span>

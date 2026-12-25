@@ -139,3 +139,23 @@
   border-radius: 99px; background: var(--color-accent); color: var(--color-ink); font-size: 13px; line-height: 20px; font-weight: 700; box-shadow: 0 3px 8px rgb(11 40 44 / 0.3);
 }
 .gather b { font-family: var(--font-number); font-weight: 400; font-size: 16px; }
+
+/* 스티커 연달아 보내기 */
+.combo { transform: translateX(-50%); animation: combo 0.18s ease-out; }
+@keyframes combo { from { transform: translateX(-50%) scale(1.35); } }
+.burst-count { position: absolute; top: 34%; left: 50%; font-size: 84px; line-height: 1; font-weight: 400; color: var(--color-accent); -webkit-text-stroke: 12px #fff; paint-order: stroke fill; transform: translate(-50%, -50%) rotate(-6deg); animation: popcount 2.4s ease-out both; }
+@keyframes popcount { 0% { transform: translate(-50%, -50%) rotate(-6deg) scale(0.3); opacity: 0; } 14% { transform: translate(-50%, -50%) rotate(-6deg) scale(1.15); opacity: 1; } 22%, 80% { transform: translate(-50%, -50%) rotate(-6deg) scale(1); opacity: 1; } 100% { opacity: 0; } }
+.pin-bubble.big b { font-family: var(--font-number); font-weight: 400; font-size: 0.7em; margin-left: 1px; }
+.pin-bubble.mood { background: var(--color-tint); font-size: 12px; line-height: 16px; padding: 3px 9px; bottom: 72px; }
+.pin-bubble.mood::after { border-top-color: var(--color-tint); }
+
+/* 만났을 때 */
+.meet { animation: meet-out 0.5s ease-in 3.6s both; }
+@keyframes meet-out { to { opacity: 0; } }
+.meet-card { animation: meet-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes meet-in { from { transform: scale(0.5); opacity: 0; } }
+.meet-face { transform: rotate(var(--tilt)); }
+.meet-bit { position: absolute; top: 50%; left: 50%; margin: -20px; animation: meet-fly 0.8s cubic-bezier(0.15, 0.9, 0.3, 1) var(--d) both; transform: translate(var(--x), var(--y)); }
+@keyframes meet-fly { from { transform: translate(0, 0) scale(0); } }
+
+.replay-bar { accent-color: #F0954B; }
