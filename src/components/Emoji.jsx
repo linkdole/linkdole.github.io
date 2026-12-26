@@ -1,10 +1,10 @@
 import { placeSrc } from '../config.js';
-import { emojiName, emojiSrc, gyulOf, splitEmoji } from '../emoji.js';
+import { emojiName, emojiSrc, isPicture, splitEmoji } from '../emoji.js';
 
 /** 글자 크기에 맞춰 나오는 3D 이모티콘 */
-export function Emoji({ e, className = '' }) {
+export function Emoji({ e, className = '', lazy }) {
   const src = emojiSrc(e);
-  return src ? <img src={src} alt={emojiName(e)} draggable="false" className={`em ${gyulOf(e) ? 'gyul' : ''} ${className}`} /> : e;
+  return src ? <img src={src} alt={emojiName(e)} draggable="false" loading={lazy ? 'lazy' : undefined} className={`em ${isPicture(e) ? 'gyul' : ''} ${className}`} /> : e;
 }
 
 /** 문장 속 이모지까지 3D 그림으로 */

@@ -63,6 +63,9 @@ describe('이모티콘', () => {
   it('모두 묶어 보내고 되읽는다 (40자 안)', () => {
     for (const e of all) { const t = packSticker(e, 12); expect(t.length).toBeLessThanOrEqual(40); expect(readSticker(t)).toMatchObject({ emoji: e, count: 12 }); }
     expect(readSticker('안녕')).toBe(null);
+    const ids = all.filter((e) => e[0] === '[').map((e) => e.split('|')[1]);
+    expect(new Set(ids).size).toBe(ids.length); // 이름이 겹치면 다른 그림이 나온다
+    expect(splitEmoji('엄마: [새해 복 많이 받으세요|axxnewyear]')[1]).toBe('[새해 복 많이 받으세요|axxnewyear]');
   });
   it('글과 폰 알림', () => {
     expect(splitEmoji('엄마: [안녕!|hi]×3')).toEqual(['엄마: ', '[안녕!|hi]', '×3']);
