@@ -10,13 +10,13 @@ export async function makeJwt(pem, kid, team, now = Date.now()) {
 }
 
 /** 알림 한 통. { status, reason } */
-export async function sendPush(jwt, topic, device, body, { collapse, ttl = 3600 } = {}) {
+export async function sendPush(jwt, topic, device, body, { collapse, ttl = 3600, silent = false } = {}) {
   try {
     const res = await fetch(`https://api.push.apple.com/3/device/${device}`, {
       method: 'POST',
       headers: {
         ...(jwt && { authorization: `bearer ${jwt}` }),
-        'apns-topic': topic, 'apns-push-type': 'alert', 'apns-priority': '10', 'apns-expiration': String(Math.floor(Date.now() / 1000) + ttl),
+        'apns-topic': topic, 'apns-push-type': silent ? 'background' : 'alert', 'apns-priority': silent ? '5' : '10', 'apns-expiration': String(Math.floor(Date.now() / 1000) + ttl),
         ...(collapse && { 'apns-collapse-id': collapse.slice(0, 64) }),
       },
       body: JSON.stringify(body),

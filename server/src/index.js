@@ -45,6 +45,9 @@ export class Keys extends DurableObject {
     await this.ctx.storage.put('key', { pem, kid, at: Date.now() });
     await this.ctx.storage.delete('jwt');
   }
+  /** 마지막 시험 알림에 애플이 한 답(누구의 폰인지는 적지 않는다) */
+  async note(v) { await this.ctx.storage.put('test', { ...v, at: Date.now() }); }
+  async last() { return (await this.ctx.storage.get('test')) || null; }
   async jwt() {
     const key = await this.ctx.storage.get('key');
     if (!key) return null;
@@ -118,13 +121,20 @@ async function notify(req, env) {
 }
 
 /** 설정의 '시험 알림' : 자기 폰으로만 */
-async function test(req, env) {
+async function test(req, env, ctx) {
   const { token, gid } = await req.json();
   const me = reader(req, env);
   if (!me.uid || !isId(gid) || !/^[0-9a-f]{64,200}$/i.test(token) || !(await me.get(`groups/${gid}/members/${me.uid}`))) return json({ error: 'bad request' }, 400);
   const jwt = await keys(env).jwt();
   if (!jwt) return json({ ok: false, ready: false });
-  const r = await sendPush(jwt, env.APP_ID, token, { aps: { alert: { title: '끼리', body: '알림이 잘 옵니다. 앱을 닫아 두어도 이렇게 알려 드립니다.' }, sound: 'default' } });
+  // 앱 화면이 떠 있는 동안 온 알림은 아이폰이 보여 주지 않는다. 먼저 소리 없는 것으로 주소가 맞는지 보고, 홈으로 나갈 틈을 준 뒤 진짜를 보낸다
+  const r = await sendPush(jwt, env.APP_ID, token, { aps: { 'content-available': 1 } }, { silent: true });
+  await keys(env).note({ first: r });
+  if (r.status === 200) ctx.waitUntil((async () => {
+    await new Promise((ok) => { setTimeout(ok, 8000); });
+    const s = await sendPush(jwt, env.APP_ID, token, { aps: { alert: { title: '끼리', body: '알림이 잘 옵니다. 앱을 닫아 두어도 이렇게 알려 드립니다.' }, sound: 'default' } });
+    await keys(env).note({ first: r, alert: s });
+  })());
   return json({ ok: r.status === 200, ready: true, reason: r.reason });
 }
 
@@ -141,7 +151,7 @@ async function setup(req, env) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const { pathname } = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     if (!(await env.LIMIT.limit({ key: req.headers.get('cf-connecting-ip') || 'x' })).success) return json({ error: 'slow down' }, 429);
@@ -149,7 +159,7 @@ export default {
       if (req.method === 'POST') {
         if (pathname === '/register') return await register(req, env);
         if (pathname === '/notify') return await notify(req, env);
-        if (pathname === '/test') return await test(req, env);
+        if (pathname === '/test') return await test(req, env, ctx);
         if (pathname === '/setup') return await setup(req, env);
       } else {
         const card = pathname.match(/^\/i\/([A-Z2-9]{6})(?:\/([\w-]{0,300}))?$/);
@@ -158,7 +168,7 @@ export default {
         // 열쇠가 들어 있는지, 애플 서버와 말이 통하는지만 알려 준다
         if (pathname === '/health') {
           const r = await sendPush(await keys(env).jwt(), env.APP_ID, '0'.repeat(64), { aps: { alert: '확인' } });
-          return json({ key: Boolean(await keys(env).jwt()), apple: r });
+          return json({ key: Boolean(await keys(env).jwt()), apple: r, test: await keys(env).last() });
         }
         if (pathname === '/') return json({ name: '끼리 알림 서버' });
       }

@@ -6,17 +6,25 @@ const PALETTE = {
   day: {
     land: '#F3EEE3', home: '#EDE6D8', water: '#B9DAD9', river: '#A9CFCE', park: '#D9E5C6', wood: '#CCDDBB', school: '#F1E0C8',
     building: '#E2D8C6', buildingEdge: '#D6CAB4', casing: '#E0D5C1', road: '#FFFFFF', major: '#FBDDBB', highway: '#F3BE8B', rail: '#CDBFA8',
-    text: '#5B6A6B', strong: '#1D4347', halo: '#F8F4EB', waterText: '#4C8587',
+    text: '#5B6A6B', border: '#A89A80', state: '#8A6A3C', strong: '#1D4347', halo: '#F8F4EB', waterText: '#4C8587',
   },
   night: {
     land: '#0F2D31', home: '#123439', water: '#071B1F', river: '#0A2327', park: '#15403A', wood: '#123A35', school: '#1C3D3F',
     building: '#1A4146', buildingEdge: '#24525777', casing: '#0C2529', road: '#275357', major: '#3C6F70', highway: '#B06A33', rail: '#2B5256',
-    text: '#8FB0AF', strong: '#E9E2D2', halo: '#0B2529', waterText: '#4F8587',
+    text: '#8FB0AF', border: '#5E8486', state: '#D9B98C', strong: '#E9E2D2', halo: '#0B2529', waterText: '#4F8587',
   },
 };
 export const landColor = (mode) => PALETTE[mode].land;
 
 const NAME = ['coalesce', ['get', 'name:ko'], ['get', 'name']];
+/** 멀리서는 짧은 이름으로: 서울특별시 → 서울, 부산광역시 → 부산, 신의주시 → 신의주 */
+const tail = (n) => ['slice', NAME, ['max', 0, ['-', ['length', NAME], n]]];
+const cut = (n) => ['slice', NAME, 0, ['max', 0, ['-', ['length', NAME], n]]];
+const SHORT = ['case', ['==', NAME, '조선민주주의인민공화국'], '북한',
+  ['==', NAME, '제주특별자치도'], '제주도', ['==', NAME, '강원특별자치도'], '강원도', ['==', NAME, '전북특별자치도'], '전라북도', ['==', NAME, '세종특별자치시'], '세종',
+  ['match', tail(3), ['특별시', '광역시'], true, false], cut(3),
+  ['all', ['==', tail(1), '시'], ['>=', ['length', NAME], 3]], cut(1),
+  NAME];
 const by = (...stops) => ['interpolate', ['exponential', 1.5], ['zoom'], ...stops];
 /** 전국 명소(public/landmarks.json). 가까이 가기 전에는 바탕 지도에 관광지가 없어서 따로 갖고 있는다 */
 let spots = { type: 'FeatureCollection', features: [] };
@@ -42,7 +50,7 @@ const has = (t) => ['in', t, NAME];
 const isClass = (...c) => ['match', ['get', 'class'], c, true, false];
 
 // 위성 사진 위에 얹는 색: 길은 옅게, 글씨는 밝게
-const ON_PHOTO = { ...PALETTE.night, road: '#FFFFFF', major: '#FBDDBB', highway: '#F3BE8B', text: '#F4F1EA', strong: '#FFFFFF', halo: '#0B2529', waterText: '#CFE6E5' };
+const ON_PHOTO = { ...PALETTE.night, road: '#FFFFFF', major: '#FBDDBB', highway: '#F3BE8B', text: '#F4F1EA', border: '#FFFFFF', state: '#FBDDBB', strong: '#FFFFFF', halo: '#0B2529', waterText: '#CFE6E5' };
 const PHOTO_ROADS = { small: 0.35, mid: 0.5, big: 0.6, highway: 0.65 };
 
 export function mapStyle(mode, sat = false) {
@@ -98,6 +106,9 @@ export function mapStyle(mode, sat = false) {
       { id: 'river', type: 'line', ...src('waterway'), paint: { 'line-color': c.river, 'line-width': by(11, 0.6, 16, 5) } },
       fill('water', 'water', c.water),
       { ...fill('building', 'building', c.building, null, { 'fill-outline-color': c.buildingEdge, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 14, 0, 15, 1] }), minzoom: 14 },
+      // 나라와 도의 경계
+      { id: 'border-do', type: 'line', ...src('boundary'), minzoom: 4, filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': c.border, 'line-width': 1, 'line-dasharray': [3, 2], 'line-opacity': 0.75 } },
+      { id: 'border', type: 'line', ...src('boundary'), filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': c.border, 'line-width': by(3, 1.2, 10, 2.6) } },
       line('path', isClass('path', 'track'), c.casing, by(14, 0.8, 18, 3), { minzoom: 14.5 }),
       line('small-case', small, c.casing, by(13, 1.5, 18, 20), { minzoom: 13 }),
       line('mid-case', mid, c.casing, by(10, 1.6, 18, 30)),
@@ -122,13 +133,17 @@ export function mapStyle(mode, sat = false) {
       ref('ref-local', ['>=', refLen, 3], '#4A3806'),
       ref('ref-nation', ['<', refLen, 3], '#FFFFFF'),
       label('dong', 'place', isClass('suburb', 'quarter', 'neighbourhood', 'village', 'hamlet'), by(11, 11, 16, 16), c.strong, 'Noto Sans Bold', { minzoom: 11, layout: { 'text-padding': 10 } }),
-      label('city', 'place', isClass('city', 'town', 'island'), by(6, 12, 13, 18), c.strong, 'Noto Sans Bold', { maxzoom: 14 }),
+      label('city', 'place', isClass('city', 'town', 'island'), by(5, 11.5, 13, 18), c.strong, 'Noto Sans Bold', { maxzoom: 14, layout: { 'text-field': SHORT, 'symbol-sort-key': ['coalesce', ['get', 'rank'], 20] } }),
+      label('state', 'place', ['all', isClass('state', 'province'), ['!', ['in', '시', ['slice', NAME, -1]]]], by(5, 12, 9, 17), c.state, 'Noto Sans Bold', { minzoom: 4.8, maxzoom: 10, layout: { 'text-field': SHORT, 'text-padding': 6 } }),
+      // 큰 도시는 도 이름보다 먼저 자리를 잡는다
+      label('metro', 'place', ['all', isClass('city'), ['match', tail(3), ['특별시', '광역시'], true, false]], by(5, 12.5, 13, 19), c.strong, 'Noto Sans Bold', { minzoom: 4.8, maxzoom: 14, layout: { 'text-field': SHORT, 'text-padding': 1 } }),
+      label('country', 'place', isClass('country'), by(2, 12, 6, 20), c.strong, 'Noto Sans Bold', { maxzoom: 5.2, layout: { 'text-field': SHORT } }),
     ],
   };
   if (!sat) return style;
   // 면은 모두 빼고 길과 이름표만 남긴다
   const layers = style.layers
-    .filter((l) => l.type === 'symbol' || l.id in PHOTO_ROADS)
-    .map((l) => (l.type === 'symbol' ? l : { ...l, paint: { ...l.paint, 'line-opacity': PHOTO_ROADS[l.id], 'line-width': by(10, 0.8, 18, l.id === 'small' ? 3 : 5) } }));
+    .filter((l) => l.type === 'symbol' || l.id.startsWith('border') || l.id in PHOTO_ROADS)
+    .map((l) => (l.type === 'symbol' || l.id.startsWith('border') ? l : { ...l, paint: { ...l.paint, 'line-opacity': PHOTO_ROADS[l.id], 'line-width': by(10, 0.8, 18, l.id === 'small' ? 3 : 5) } }));
   return { ...style, layers };
 }
