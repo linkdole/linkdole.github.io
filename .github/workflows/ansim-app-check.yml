@@ -52,6 +52,7 @@ jobs:
         run: bash scripts/push-shots.sh ansim-check-android "${{ github.token }}"
 
   ios:
+    if: ${{ !contains(github.event.head_commit.message, '[안드로이드만]') }}
     runs-on: macos-15-intel # 맥 최신형은 차례가 오래 걸려 끼리 앱과 같은 것을 쓴다
     timeout-minutes: 75
     steps:
