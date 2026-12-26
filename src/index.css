@@ -101,10 +101,9 @@
   -webkit-mask: radial-gradient(circle, #000 28px, transparent 65px); mask: radial-gradient(circle, #000 28px, transparent 65px);
 }
 .pin-tag {
-  position: absolute; top: 67px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 5px; white-space: nowrap;
+  position: absolute; top: 67px; left: 50%; transform: translateX(-50%); display: flex; align-items: baseline; gap: 2px; white-space: nowrap;
   border-radius: 99px; padding: 2px 9px; background: var(--color-ink); color: #fff; font-size: 12px; line-height: 18px; font-weight: 700;
 }
-.pin-tag i { font-style: normal; font-size: 10px; color: #f6c79c; }
 .pin-tag b { font-family: var(--font-number); font-weight: 400; font-size: 14px; }
 /* 세계 위성사진은 바다가 어두워 조금 밝힌다 */
 .far-photo { filter: brightness(1.4) saturate(1.1); }
@@ -114,11 +113,7 @@
 .pin-count { position: absolute; z-index: 3; top: 34px; left: 38px; min-width: 26px; height: 26px; border-radius: 99px; padding: 0 7px; display: grid; place-items: center; background: var(--color-ink); color: #fff; border: 2px solid #fff; font: 400 14px/1 var(--font-number); }
 .map-far .spot:not(.draft) { display: none; }
 
-/* 여럿이 나란히 설 때: 이름표를 두 줄로 좁혀 옆 사람과 겹치지 않게 */
-.pin.crowd .pin-tag { flex-direction: column; gap: 0; max-width: 80px; padding: 2px 8px; border-radius: 12px; font-size: 11px; line-height: 14px; }
-.pin.crowd .pin-tag span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .map-night .pin-tag { background: #fff; color: var(--color-ink); }
-.map-night .pin-tag i { color: #b04e0f; }
 .pin-battery { position: absolute; z-index: 2; top: -5px; left: 39px; border-radius: 99px; padding: 0 6px; white-space: nowrap; background: #fff; color: var(--color-ink); font-size: 11px; line-height: 18px; font-weight: 700; box-shadow: 0 1px 3px rgb(11 40 44 / 0.3); }
 .pin-battery.low { background: var(--color-danger); color: #fff; }
 .pin-bubble {
