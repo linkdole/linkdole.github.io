@@ -10,8 +10,8 @@ for n, x, y, k, f in json.load(open(sys.argv[1])):
     key = (n, round(x, 2), round(y, 2))
     if key in seen: continue
     seen.add(key)
-    z = 6 if f >= 30 else 7 if f >= 15 else 8 if f >= 7 else 9 if f >= 3 else 10 if f >= 1 else 11 if k in ('sight', 'fall', 'beach', 'park', 'fun', 'rail', 'air') else 13
-    if k in ('school', 'hospital', 'sport', 'shop', 'ship', 'bus') and z < 13: z = min(z + 2, 13)   # 여행지·공항·역이 먼저 보이게
+    z = 6 if f >= 30 else 7 if f >= 15 else 8 if f >= 7 else 9 if f >= 3 else 10 if f >= 1 else 11 if k in ('sight', 'fall', 'beach', 'park', 'fun', 'rail', 'air') else 12
+    if k in ('school', 'hospital', 'sport', 'shop', 'ship', 'bus'): z = min(z + 2, 12)   # 여행지·공항·역이 먼저 보이게
     out.append([n, round(x, 4), round(y, 4), k, z])
 out.sort(key=lambda r: r[4])
 json.dump(out, open(sys.argv[2], 'w'), ensure_ascii=False, separators=(',', ':'))
