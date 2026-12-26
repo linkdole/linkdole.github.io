@@ -1,0 +1,43 @@
+{
+  "packageId": "com.linkdole.anbukok",
+  "host": "linkdole.github.io",
+  "name": "안부 콕",
+  "launcherName": "안부 콕",
+  "display": "standalone",
+  "themeColor": "#F6F2EB",
+  "themeColorDark": "#F6F2EB",
+  "navigationColor": "#F6F2EB",
+  "navigationColorDark": "#F6F2EB",
+  "navigationDividerColor": "#F6F2EB",
+  "navigationDividerColorDark": "#F6F2EB",
+  "backgroundColor": "#F6F2EB",
+  "enableNotifications": true,
+  "startUrl": "/anbukok/",
+  "iconUrl": "https://linkdole.github.io/anbukok/icons/icon-512.png",
+  "maskableIconUrl": "https://linkdole.github.io/anbukok/icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "anbukok"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://linkdole.github.io/anbukok/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://linkdole.github.io/anbukok/",
+  "minSdkVersion": 23,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "appVersion": "1.0.0"
+}

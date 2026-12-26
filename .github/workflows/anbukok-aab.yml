@@ -1,0 +1,55 @@
+name: 안부 콕 안드로이드 앱 만들기 (서명 전)
+
+# 구글 플레이에 올릴 파일(AAB)을 만든다. 서명은 따로 하고, 결과는 anbukok-aab 가지에 남긴다.
+on:
+  push:
+    branches: [ main ]
+    paths: [ '_src/anbukok-android/twa-manifest.json', '.github/workflows/anbukok-aab.yml' ]
+  workflow_dispatch:
+
+permissions: { contents: write }
+concurrency: { group: anbukok-aab, cancel-in-progress: true }
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 앱 껍데기 만들기
+        run: |
+          npm i -g @bubblewrap/cli
+          mkdir -p ~/.bubblewrap /tmp/twa
+          echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
+          cp _src/anbukok-android/twa-manifest.json /tmp/twa/ && cd /tmp/twa
+          yes | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json 2>&1 | tail -20 || true
+          test -f app/build.gradle
+      - name: 안드로이드 16 기준, 안부 콕 주소만 앱으로 열기
+        working-directory: /tmp/twa
+        run: |
+          sed -i -E 's/(compileSdkVersion|compileSdk)( *=? *)[0-9]+/\1\236/; s/(targetSdkVersion|targetSdk)( *=? *)[0-9]+/\1\236/' app/build.gradle
+          python3 - <<'P'
+          import re
+          p='app/src/main/AndroidManifest.xml'; s=open(p).read()
+          n=re.subn(r'(android:host="@string/hostName")', r'\1\n                    android:pathPrefix="/anbukok"', s); print('주소 제한', n[1]); assert n[1]>=1
+          open(p,'w').write(n[0])
+          P
+          grep -nE "compileSdk|targetSdk|minSdk|versionCode|versionName|androidbrowserhelper|billing" app/build.gradle; cat app/src/main/AndroidManifest.xml
+      - name: 만들기
+        working-directory: /tmp/twa
+        run: |
+          set -o pipefail
+          chmod +x gradlew && ./gradlew --no-daemon bundleRelease 2>&1 | tail -40
+          find app/build/intermediates -path '*erged*' -name AndroidManifest.xml | head -1 | xargs -I{} cp {} /tmp/merged.xml
+      - name: 결과 남기기
+        run: |
+          mkdir /tmp/out && cd /tmp/out
+          cp /tmp/twa/app/build/outputs/bundle/release/*.aab anbukok-unsigned.aab; cp /tmp/merged.xml /tmp/twa/app/build.gradle .
+          echo "run ${{ github.run_number }} $(date -u)" > BUILD.txt
+          git init -q -b anbukok-aab && git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add . && git commit -qm "안부 콕 AAB #${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" anbukok-aab
