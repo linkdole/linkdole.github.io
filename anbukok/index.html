@@ -20,7 +20,7 @@ const FIREBASE_CONFIG = {
   appId: ''
 };
 
-const APP_VERSION  = 'v13';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
+const APP_VERSION  = 'v14';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
 const COOLDOWN_SEC = 10;        // 보낸 뒤 버튼이 쉬는 시간(초)
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -96,13 +96,17 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .off{font-size:15px;color:var(--red);text-align:center;margin-top:6px}
 
 /* 받은 안부 카드: 배지 자리를 덮고, 초록 스위치는 그대로 누를 수 있다 */
-.got{position:absolute;left:-6px;right:-6px;top:-4px;z-index:5;width:calc(100% + 12px);display:block;text-align:center;background:var(--card);border:4px solid var(--emerald);border-radius:26px;padding:16px 16px 14px;box-shadow:0 14px 34px rgba(80,58,30,.28);animation:pop .3s cubic-bezier(.2,1.5,.5,1)}
-.demo:not([hidden])+.stage .got{top:-54px} /* 체험 중에는 가족 전환 줄까지 덮는다 */
-.got .who{display:block;font-size:clamp(34px,11vw,48px);line-height:1.1}
-.got .who small{font-size:.55em;margin-left:.12em}
-.got .what{display:block;font-size:clamp(21px,6.2vw,26px);margin-top:4px}
-.got .when{display:block;font-size:17px;color:var(--soft);margin-top:4px}
-.got .ok{display:inline-block;margin-top:10px;padding:8px 26px;border-radius:12px;background:var(--ink);color:#fff;font-size:19px}
+.got{position:absolute;left:-6px;right:-6px;top:-72px;z-index:1;width:calc(100% + 12px);display:block;text-align:center;background:var(--card);border:3px solid var(--emerald);border-radius:24px;padding:12px 14px 13px;box-shadow:0 16px 40px rgba(30,20,8,.35);animation:pop .3s cubic-bezier(.2,1.5,.5,1)}
+.demo:not([hidden])+.stage .got{top:-126px} /* 체험 중에는 가족 전환 줄까지 덮는다 */
+.got .who{display:inline-block;font-size:clamp(28px,8.6vw,38px);line-height:1.15}
+.got .who small{font-size:.58em;margin-left:.12em}
+.got .what{display:block;font-size:clamp(18px,5.4vw,23px);line-height:1.25;margin-top:1px}
+.got .when{display:block;font-size:15px;line-height:1.35;color:var(--soft);margin-top:2px}
+.got .ok{display:inline-block;margin-top:7px;padding:6px 30px;border-radius:12px;background:var(--ink);color:#fff;font-size:18px}
+.main:has(#got:not([hidden]))::before{content:'';position:fixed;inset:0;z-index:3;pointer-events:none;background:rgba(34,24,14,.5);animation:dim .25s}
+.main:has(#got:not([hidden])) .well{position:relative;z-index:4}.main:has(#got:not([hidden])) .stage{z-index:5}
+.main:has(#got:not([hidden])) .stage>:not(.got){visibility:hidden}
+@keyframes dim{from{opacity:0}}
 @keyframes pop{from{transform:scale(.86);opacity:0}}
 
 /* ---------- 큰 입체 스위치 ---------- */
@@ -153,8 +157,8 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .slide{--k:54px;--x:0px;position:relative;height:calc(var(--k) + 12px);border-radius:99px;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;
   background:linear-gradient(90deg,#4A2320,#332725 38%,#2B2725);box-shadow:inset 0 0 0 2px rgba(255,255,255,.13),inset 0 3px 8px rgba(0,0,0,.45)}
 .slide .fill{position:absolute;inset:0 auto 0 0;width:calc(var(--x) + var(--k) + 12px);border-radius:99px;background:linear-gradient(90deg,#7E1D14,#B62A1B);opacity:var(--o,0)}
-.slide .lab{position:absolute;inset:0 44px 0 calc(var(--k) + 14px);display:grid;place-items:center;text-align:center;color:#fff;font:800 clamp(16px,4.7vw,20px)/1.2 var(--round);opacity:calc(1 - var(--o,0)*1.3)}
-.slide .chev{position:absolute;right:16px;top:50%;width:34px;margin-top:-10px;opacity:calc(1 - var(--o,0)*1.5)}
+.slide .lab{position:absolute;inset:0 44px 0 calc(var(--k) + 14px);display:grid;place-items:center;text-align:center;color:#fff;font:800 clamp(16px,4.7vw,20px)/1.2 var(--round);opacity:clamp(0,1 - var(--o,0)*7,1)}
+.slide .chev{position:absolute;right:16px;top:50%;width:34px;margin-top:-10px;opacity:clamp(0,1 - var(--o,0)*2,1)}
 .chev path{opacity:.3;animation:chev 1.800s infinite}.chev path:nth-child(2){animation-delay:.2s}.chev path:nth-child(3){animation-delay:.4s}
 @keyframes chev{0%,60%,100%{opacity:.3}25%{opacity:1}}
 .knob{position:absolute;left:6px;top:6px;width:var(--k);height:var(--k);border-radius:50%;display:grid;place-items:center;color:#fff;cursor:grab;touch-action:none;transform:translateX(var(--x));
@@ -209,6 +213,10 @@ figure{margin:0}figure svg{display:block;width:100%;max-width:170px;margin:0 aut
 .figs.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.three figcaption{text-align:center;font-size:15px;font-weight:700}
 figcaption{font-size:16.5px;line-height:1.45}
 .sec select{width:100%;height:56px;border:2px solid var(--line);border-radius:14px;background:#fff;color:inherit;font:700 20px/1 var(--body);padding:0 14px}
+#vSet .sec{padding:12px 16px 14px;margin-bottom:10px}#vSet .sec h2{margin-bottom:4px}
+#vSet .row{min-height:46px;padding:5px 0}#vSet .row small{line-height:1.34}#vSet .note{margin-top:2px;line-height:1.4}
+#vSet .sec .sub{min-height:48px;margin-top:8px;padding:6px 8px;font-size:17px;line-height:1.3;letter-spacing:-.01em}#vSet .inline .sub{margin:0;min-height:56px;padding:0 18px}#vSet input[type=text]{height:56px}#vSet .sec select{height:50px}
+:root:lang(ja) #vSet .sec .sub{font-size:16px}
 .danger{color:var(--red)}
 .small{font-size:15px;color:var(--soft);text-align:center;margin-top:16px}.small a{color:inherit;display:inline-block;padding:10px 6px}
 .ver{text-align:center;font-size:10px;color:var(--soft);opacity:.7;margin-top:14px}
@@ -225,7 +233,7 @@ dialog.alarm[open]{display:flex;flex-direction:column;align-items:center;justify
 .alarm .who{font-size:clamp(48px,16vw,76px)}.alarm .what{font-size:clamp(28px,8.4vw,38px)}
 .alarm button{width:100%;max-width:420px;min-height:76px;border-radius:20px;background:#fff;color:var(--red);font-size:28px;margin-top:22px}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:13px 20px;font-size:17px;z-index:20;width:max-content;max-width:88vw;text-align:center}
-@media (max-height:700px){.top{height:48px;margin-bottom:10px;padding-bottom:2px}.top h1{font-size:30px}.top h1 svg{width:30px}:root:lang(ja) .top h1{font-size:24px}.badge{padding:6px 16px}.log{padding:1px 16px}.log p{min-height:38px;padding:4px 0}.log .list{max-height:80px}.foot{margin-top:10px;padding-top:10px}.well{margin:6px 0}}
+@media (max-height:700px){.top{height:48px;margin-bottom:10px;padding-bottom:2px}.top h1{font-size:30px}.top h1 svg{width:30px}:root:lang(ja) .top h1{font-size:24px}.badge{padding:6px 16px}.log{padding:1px 16px}.log p{min-height:38px;padding:4px 0}.log .list{max-height:80px}.foot{margin-top:10px;padding-top:10px}.got{top:-60px}.demo:not([hidden])+.stage .got{top:-114px}.well{margin:6px 0}}
 @media (max-height:640px){.slide{--k:46px}.hint{display:none}.log button{font-size:15px}.log p{min-height:32px;font-size:14px;padding:2px 0}.log p:nth-of-type(n){column-gap:6px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
