@@ -1,7 +1,7 @@
 import { Emoji } from './Emoji.jsx';
 import { Avatar } from './ui.jsx';
 
-const BITS = ['🎉', '⭐', '🍊', '💛'];
+const BITS = ['🎉', '⭐', '💕', '💛'];
 
 /** 떨어져 있던 가족과 만났을 때 화면 가득 축하 */
 export default function Meet({ people }) {

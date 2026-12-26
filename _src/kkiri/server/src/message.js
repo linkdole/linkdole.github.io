@@ -34,7 +34,7 @@ export function lineFor(e, uid, alerts) {
   }
 }
 
-/** 귤이 스티커는 ':귤이-hi:' 처럼 저장되므로 알림에는 뜻으로 보여 준다 */
+/** 그림 이모티콘은 '[안녕!|nhi]' 처럼 저장되므로 알림에는 말만 보여 준다 */
 const readable = (t) => String(t || '').replace(/^\[([^\]|]+)\|[a-z0-9]+\]/, '$1');
 
 export function payload(e, line, group, gid) {

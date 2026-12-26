@@ -11,7 +11,12 @@ trap "$T clean" EXIT
 xcrun simctl location $ID set 33.4996,126.5312
 SIMCTL_CHILD_GYEOT_TEST="$($T config)" xcrun simctl launch $ID $B
 logs() { xcrun simctl spawn $ID log show --last 40m --predicate 'eventMessage CONTAINS "[kkiri]"' --style compact | tail -40; }
-$T wait home 240 || { logs; exit 1; }
+$T wait home 240 || {  # 가상 기기가 위치를 안 주는 때가 있어 한 번만 다시 켠다. 그래도 안 되면 화면을 남긴다
+  xcrun simctl io $ID screenshot "$OUT/ios-first.png"; logs; echo "── 다시 켜 본다"
+  xcrun simctl terminate $ID $B; xcrun simctl location $ID set 33.4997,126.5313
+  SIMCTL_CHILD_GYEOT_TEST="$($T config)" xcrun simctl launch $ID $B
+  $T wait home 240 || { logs; exit 1; }
+}
 echo "── 다른 앱을 연다 (끼리는 뒤로)"; xcrun simctl launch $ID com.apple.Preferences
 $T wait rest 330 || fail=1
 echo "── 북쪽으로 약 2km 이동"; xcrun simctl location $ID start --speed=12 --interval=2 33.4996,126.5312 33.5090,126.5312 33.5176,126.5312

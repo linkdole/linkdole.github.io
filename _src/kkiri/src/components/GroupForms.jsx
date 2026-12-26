@@ -65,7 +65,7 @@ export function JoinGroupForm({ store, uid, initialCode = '', initialName = '', 
     <form onSubmit={submit} className="space-y-4">
       {invited && !found?.missing ? (
         <div className="flex items-center gap-3 rounded-sheet bg-deep py-2 pr-4 pl-3 text-white">
-          <img src="./invite-gyul.webp" alt="" className="size-20 shrink-0 object-contain" />
+          <img src="./invite-cat.webp" alt="" className="size-20 shrink-0 object-contain" />
           <p className="text-[17px] leading-6 font-bold">{found?.name ? `‘${found.name}’에서 초대장이 왔습니다` : '초대장을 여는 중'}<span className="block text-[13px] leading-5 font-semibold text-[#F6B27C]">이름과 사진만 정하면 들어갑니다</span></p>
         </div>
       ) : <div>

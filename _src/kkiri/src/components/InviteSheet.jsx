@@ -29,7 +29,7 @@ export default function InviteSheet({ demo, group, code, onClose, toast }) {
       <div className="relative overflow-hidden rounded-sheet bg-deep px-5 pt-5 text-white">
         <p className="min-h-6 text-[15px] font-semibold text-[#F6B27C]">{name ? `${name}에게` : '초대장'}</p>
         <p className="mt-0.5 text-[21px] leading-[30px] font-bold">{group.nickname}님이 ‘{group.name}’에 초대합니다</p>
-        <img src="./invite-gyul.webp" alt="" className="mx-auto mt-2 mb-4 h-32 w-auto" />
+        <img src="./invite-cat.webp" alt="" className="mx-auto mt-2 mb-4 h-32 w-auto" />
       </div>
       <div className="mt-4"><TextField label="받을 사람 (안 적어도 됩니다)" maxLength={12} placeholder="예: 엄마" value={to} onChange={(e) => setTo(e.target.value)} /></div>
       <Button className="mt-3 h-14 w-full !bg-accent text-[17px] !text-ink" disabled={!code} onClick={send}><MessageCircleHeart size={21} /> 초대장 보내기</Button>

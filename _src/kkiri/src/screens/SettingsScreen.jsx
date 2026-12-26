@@ -97,7 +97,7 @@ export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, st
         <section className="rounded-sheet bg-brand p-4 text-white">
           <div className="flex items-center gap-2">
             <p className="min-w-0 flex-1 text-[19px] leading-7 font-bold">가족에게 초대장을 보내세요<span className="block text-[13px] leading-5 font-semibold text-white/80">받은 사람은 눌러서 바로 들어옵니다</span></p>
-            <img src="./invite-gyul.webp" alt="" className="-my-3 size-[88px] shrink-0 object-contain" />
+            <img src="./invite-cat.webp" alt="" className="-my-3 size-[88px] shrink-0 object-contain" />
           </div>
           <Button className="mt-2 h-14 w-full !bg-accent text-[17px] !text-ink" onClick={onInvite}><UserPlus size={20} /> 초대하기</Button>
         </section>

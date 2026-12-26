@@ -82,7 +82,7 @@ const SCENES = [
       { id: 'home', name: '외갓집', kind: 'home', lat: 33.5170, lng: 126.5560, radius: 120 },
       { id: 'market', name: '시장', kind: 'etc', lat: 33.5120, lng: 126.5480, radius: 150 },
     ],
-    memories: [{ place: 'home', by: 0, art: ['#fbd38a', '#e07b2f', '🍊'], memo: '마당 귤 따던 날', days: 30 }],
+    memories: [{ place: 'home', by: 0, art: ['#fbd38a', '#e07b2f', '🌷'], memo: '마당에서 고기 굽던 날', days: 30 }],
   },
 ];
 
@@ -255,7 +255,7 @@ export function createDemoStore() {
       bump();
     }, ms);
   }
-  const REPLIES = { '❤️': '❤️', '👍': '👍', '😂': '😂', '🍊': '귤 사 갈까', '전화 줘': '바로 할게', '버스 탔어': '조심히 와', '곧 도착': '기다릴게', '도착했어': '확인했어' };
+  const REPLIES = { '❤️': '❤️', '👍': '👍', '😂': '😂', '전화 줘': '바로 할게', '버스 탔어': '조심히 와', '곧 도착': '기다릴게', '도착했어': '확인했어' };
 
   function enter(g, profile) {
     g.members = new Map([[uid, { id: uid, ...profile, sharing: true, joinedAt: Date.now() }], ...g.members]);
