@@ -20,7 +20,7 @@ const FIREBASE_CONFIG = {
   appId: ''
 };
 
-const APP_VERSION  = 'v11';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
+const APP_VERSION  = 'v12';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
 const COOLDOWN_SEC = 10;        // 보낸 뒤 버튼이 쉬는 시간(초)
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -72,8 +72,7 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .main{max-width:520px;height:100vh;height:100dvh;min-height:540px;margin:0 auto;display:flex;flex-direction:column;
   padding:calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 .top{display:flex;align-items:center;justify-content:space-between;flex:none;height:62px;margin:0 -16px 16px;padding:0 20px 6px;border-bottom:1.5px solid #E6DACB}
-.top h1{display:flex;align-items:center;gap:9px;font:400 37px/1 Logo,var(--round);letter-spacing:-.01em;color:#46352B}
-.top h1 span,:root:lang(ko) .logo{-webkit-text-stroke:.042em currentColor;paint-order:stroke fill}
+.top h1{display:flex;align-items:center;gap:9px;font:400 41px/1 Logo,var(--round);letter-spacing:.01em;color:#3A2A21}
 .top h1 span{position:relative;top:3px}:root:lang(ja) .top h1 span{top:0}
 :root:lang(ko) .bar h2.logo{font:400 28px/1 Logo,var(--round);color:#46352B}
 .top h1 svg{width:35px;color:#B59E8B}
