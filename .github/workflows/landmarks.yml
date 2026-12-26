@@ -1,0 +1,12 @@
+name: 끼리 명소 목록
+on: { push: { branches: [ kkiri-landmarks ], paths: [ landmarks.py ] } }
+permissions: { contents: write }
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 landmarks.py 2>&1 | tee log.txt
+      - run: |
+          git config user.name github-actions; git config user.email actions@github.com
+          git add landmarks.json log.txt; git commit -qm "명소 목록"; git push -q
