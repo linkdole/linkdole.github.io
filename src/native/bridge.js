@@ -5,6 +5,15 @@ export const isNative = Capacitor.isNativePlatform();
 export const isAndroid = Capacitor.getPlatform() === 'android';
 export const tracker = isNative ? registerPlugin('KkiriTracker') : null;
 
+/** 초대장의 '앱에서 들어가기'(kkiri://join?...)로 열렸을 때. 앱이 꺼져 있었어도 한 번은 받는다 */
+export function onAppLink(cb) {
+  if (!tracker) return undefined;
+  const take = () => tracker.takeLink().then((r) => r.url && cb(r.url), () => {});
+  take();
+  const h = tracker.addListener('link', take);
+  return () => { h.then((x) => x.remove()); };
+}
+
 /**
  * 화면이 하는 일은 '누구에게, 어떤 장소를 기준으로' 를 알려 주는 것뿐이다.
  * 위치를 읽고 올리는 일은 앱이 닫혀 있어도 네이티브가 혼자 한다.

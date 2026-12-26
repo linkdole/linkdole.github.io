@@ -44,6 +44,35 @@ public class KkiriTrackerPlugin extends Plugin {
         TrackerService.screen(getContext(), false);
     }
 
+    private String link = "";
+
+    @Override
+    public void load() {
+        keep(getActivity().getIntent());
+    }
+
+    @Override
+    protected void handleOnNewIntent(Intent intent) {
+        super.handleOnNewIntent(intent);
+        if (keep(intent)) notifyListeners("link", new JSObject());
+    }
+
+    private boolean keep(Intent intent) {
+        Uri uri = intent == null ? null : intent.getData();
+        if (uri == null || !"kkiri".equals(uri.getScheme())) return false;
+        // 최근 앱 목록에서 다시 연 것이면 지난 초대장이다
+        if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return false;
+        link = uri.toString();
+        return true;
+    }
+
+    /** 초대장으로 열렸으면 그 주소를 한 번만 돌려준다 */
+    @PluginMethod
+    public void takeLink(PluginCall call) {
+        call.resolve(new JSObject().put("url", link));
+        link = "";
+    }
+
     private JSObject state() {
         boolean can = TrackerService.canLocate(getContext());
         PermissionState p = getPermissionState("location");

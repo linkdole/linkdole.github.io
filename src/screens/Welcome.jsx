@@ -9,8 +9,8 @@ import { cleanCode } from '../services/inviteCode.js';
 // 첫 화면 한 장에 이름·한 줄·초대 코드·새 그룹이 다 들어오고, 설명은 아래로 내리면 나온다
 const STEPS = [
   ['그룹 만들기', '‘우리 가족’처럼 이름을 정하고 내 얼굴 사진을 고릅니다.'],
-  ['코드 보내기', '만들면 나오는 6자리 초대 코드를 카톡으로 보냅니다.'],
-  ['가족 입장', '받은 사람은 코드만 넣으면 들어옵니다. 회원가입은 없습니다.'],
+  ['초대하기', '‘초대하기’를 눌러 가족에게 카톡으로 초대장을 보냅니다.'],
+  ['가족 입장', '받은 사람은 초대장을 눌러 들어옵니다. 회원가입은 없습니다.'],
   ['함께 보기', '지도에서 서로 어디 있는지, 얼마나 머물렀는지 바로 보입니다.'],
 ];
 function Steps() {
@@ -65,7 +65,7 @@ function CodeBoxes({ code, onChange }) {
   );
 }
 
-export default function Welcome({ store, uid, onEnter, initialCode }) {
+export default function Welcome({ store, uid, onEnter, initialCode, initialName }) {
   const [code, setCode] = useState(cleanCode(initialCode || ''));
   const [form, setForm] = useState(initialCode ? 'join' : null);
   const typeCode = (v) => {
@@ -116,7 +116,7 @@ export default function Welcome({ store, uid, onEnter, initialCode }) {
         {!store.isDemo && <a href="./?demo=1" className="mt-2 flex min-h-12 items-center justify-center font-semibold text-brand underline">가상 가족으로 먼저 둘러보기</a>}
       </div>
       {form === 'create' && <Sheet title="새 그룹 만들기" onClose={() => setForm(null)}><CreateGroupForm store={store} uid={uid} onDone={onEnter} /></Sheet>}
-      {form === 'join' && <Sheet title="초대 코드로 입장" onClose={() => setForm(null)}><JoinGroupForm store={store} uid={uid} initialCode={code} onDone={onEnter} /></Sheet>}
+      {form === 'join' && <Sheet title={code && code === cleanCode(initialCode || '') ? '초대장' : '초대 코드로 입장'} onClose={() => setForm(null)}><JoinGroupForm store={store} uid={uid} initialCode={code} initialName={initialName} onDone={onEnter} /></Sheet>}
     </main>
   );
 }

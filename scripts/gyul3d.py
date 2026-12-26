@@ -212,9 +212,13 @@ def money():
     p = ((.9, -.3, -.3), (1.0, -.85, -.55), (.42, -1.36, -.5)); body(p, p); eyes('wet'); cheeks(); mouth('cat')
     for i in range(3): cyl(0, -1.45, -.66 + i * .09, .27, .08, GOLD, .03)
     cyl(1.2, -.3, .8, .23, .07, GOLD, .03, (pi / 2, 0, .3)); cyl(-1.2, -.3, .95, .17, .06, GOLD, .03, (pi / 2, 0, -.3))
+def invite():
+    p = ((.9, -.3, -.3), (1.05, -.85, -.5), (.72, -1.3, -.6)); body(p, p); eyes('smile'); cheeks(); mouth('laugh')
+    box(0, -1.42, -1.12, 1.36, .1, .84, IVORY, .05); poly([(-.65, 0), (0, -.46), (.65, 0)], -.06, .02, 'F1DFC0', .03).location = (0, -1.47, -.31); heart(0, -1.56, -.74, .18, RED)
 
 ALL = dict(hi=hi, love=love, miss=miss, where=where, coming=coming, wait=wait, hungry=hungry, eat=eat, ok=ok, thx=thx, sorry=sorry, fight=fight,
            congrats=congrats, lol=lol, sad=sad, angry=angry, sleep=sleep, morning=morning, careful=careful, call=call, shock=shock, athome=athome, best=best, money=money)
+CARDS = dict(invite=invite)  # 이모티콘이 아닌 그림
 
 
 def shoot(name):
@@ -226,6 +230,6 @@ def shoot(name):
 
 
 if __name__ == '__main__':
-    for name, make in ALL.items():
+    for name, make in {**ALL, **CARDS}.items():
         if ONLY and name not in ONLY: continue
         scene(); make(); shoot(name)

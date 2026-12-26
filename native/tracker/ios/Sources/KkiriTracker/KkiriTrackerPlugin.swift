@@ -13,12 +13,14 @@ public class KkiriTrackerPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ask", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "push", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "takeLink", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getCurrent", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "forget", returnType: CAPPluginReturnPromise)
     ]
 
     override public func load() {
+        NotificationCenter.default.addObserver(forName: Notification.Name("kkiri.link"), object: nil, queue: .main) { [weak self] _ in self?.notifyListeners("link", data: [:]) }
         DispatchQueue.main.async {
             TrackerCore.resume()
             TrackerCore.shared.onStatus = { [weak self] in self?.notifyListeners("status", data: TrackerCore.shared.status()) }
@@ -81,6 +83,13 @@ public class KkiriTrackerPlugin: CAPPlugin, CAPBridgedPlugin {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let to = folder.appendingPathComponent("kkiri-sos.wav")
         if !FileManager.default.fileExists(atPath: to.path) { try? FileManager.default.copyItem(at: from, to: to) }
+    }
+
+    /// 초대장으로 열렸으면 그 주소를 한 번만 돌려준다
+    @objc func takeLink(_ call: CAPPluginCall) {
+        let url = UserDefaults.standard.string(forKey: "kkiri.link") ?? ""
+        UserDefaults.standard.removeObject(forKey: "kkiri.link")
+        call.resolve(["url": url])
     }
 
     @objc func openSettings(_ call: CAPPluginCall) {

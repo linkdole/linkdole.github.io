@@ -17,7 +17,8 @@ import { BUBBLE_MS, LOW_BATTERY, RADIUS, isStale } from './config.js';
 import { plainText } from './emoji.js';
 import { useLive, useNow } from './hooks/useLive.js';
 import { createPush } from './native/push.js';
-import { createNativeTracker, isNative } from './native/bridge.js';
+import InviteSheet from './components/InviteSheet.jsx';
+import { createNativeTracker, isNative, onAppLink } from './native/bridge.js';
 import { useWakeLock } from './hooks/useWakeLock.js';
 import HistoryScreen from './screens/HistoryScreen.jsx';
 import MapScreen from './screens/MapScreen.jsx';
@@ -26,6 +27,7 @@ import SettingsScreen from './screens/SettingsScreen.jsx';
 import Welcome from './screens/Welcome.jsx';
 import { eventText, shouldToast } from './services/eventText.js';
 import { together } from './services/insights.js';
+import { readInvite } from './services/invite.js';
 import { locationService } from './services/locationService.js';
 import { notifyService } from './services/notifyService.js';
 import { readSticker } from './services/sticker.js';
@@ -75,24 +77,31 @@ function Main({ store, uid }) {
   const [listError, setListError] = useState(null);
   const groups = useLive((cb, err) => store.subscribeMyGroups(uid, cb, err), null, [uid], setListError);
   const [activeId, setActiveId] = useState(() => read('kkiri.group'));
-  const [inviteCode] = useState(() => new URLSearchParams(location.search).get('code') || '');
+  const [invite, setInvite] = useState(() => readInvite(location.href)); // 받은 초대장 { code, to }
+  const [fresh, setFresh] = useState(null); // 방금 만든 그룹: 바로 초대부터
   const [switcher, setSwitcher] = useState(null);
 
+  const groupsNow = useRef([]);
+  groupsNow.current = groups || [];
   const pick = useCallback((id) => {
     setActiveId(id);
     write('kkiri.group', id);
     setSwitcher(null);
+    setInvite(null);
     if (location.search) history.replaceState(null, '', location.pathname);
   }, []);
 
   // 이미 그룹이 있는 사람이 초대 링크를 열면 입장 화면부터 띄운다
-  const opened = useRef(false);
+  useEffect(() => onAppLink((url) => { const i = readInvite(url); if (i) setInvite(i); }), []);
+  const hasGroups = Boolean(groups?.length);
   useEffect(() => {
-    if (groups?.length && inviteCode && !opened.current) {
-      opened.current = true;
-      if (location.search) setSwitcher('join');
-    }
-  }, [groups, inviteCode]);
+    if (!hasGroups || !invite) return;
+    // 이미 들어와 있는 그룹의 초대장이면 그 그룹을 보여 준다
+    store.findGroup(invite.code).catch(() => null).then((g) => {
+      if (g && groupsNow.current.some((x) => x.id === g.groupId)) pick(g.groupId);
+      else setSwitcher('join');
+    });
+  }, [hasGroups, invite, store, pick]);
 
   // 추적은 화면과 별개로, 공유를 켠 모든 그룹에 대해 돈다
   const [gpsError, setGpsError] = useState(null);
@@ -190,7 +199,7 @@ function Main({ store, uid }) {
     );
   }
   if (!groups) return <Message><p className="text-center text-muted">여는 중</p></Message>;
-  if (!groups.length) return <Welcome store={store} uid={uid} onEnter={pick} initialCode={inviteCode} />;
+  if (!groups.length) return <Welcome store={store} uid={uid} key={invite?.code || ''} onEnter={(id, made) => { pick(id); if (made) setFresh(id); }} initialCode={invite?.code} initialName={invite?.to} />;
 
   const group = groups.find((g) => g.id === activeId) || groups[0];
   return (
@@ -201,12 +210,12 @@ function Main({ store, uid }) {
         gpsError={gpsError} onRetryGps={() => { setGpsError(null); tracker.current.retry(); }}
         onSwitch={() => setSwitcher('list')} onPick={pick} onForm={setSwitcher} toast={toast}
         groups={groups} sosList={sosMap[group.id] || []} jump={jump?.gid === group.id ? jump : null}
-        onMeet={showMeet} onCity={showCity} arrival={arrival} push={push}
+        onMeet={showMeet} startInvite={fresh === group.id} onInvited={() => setFresh(null)} onCity={showCity} arrival={arrival} push={push}
         onForgetVisited={(gid) => tracker.current.forgetVisited(gid)}
       />
       {switcher && (
-        <GroupSwitcher store={store} uid={uid} groups={groups} activeId={group.id} onPick={pick} onClose={() => setSwitcher(null)}
-          initialForm={switcher === 'list' ? null : switcher} initialCode={location.search ? inviteCode : ''} />
+        <GroupSwitcher store={store} uid={uid} groups={groups} activeId={group.id} onPick={pick} onClose={() => { setSwitcher(null); setInvite(null); }}
+          initialForm={switcher === 'list' ? null : switcher} initialCode={invite?.code} initialName={invite?.to} />
       )}
       {burst && <Burst key={burst.id} emoji={burst.emoji} count={burst.count} />}
       {meet && <Meet key={meet.id} people={meet.people} />}
@@ -223,10 +232,11 @@ function Main({ store, uid }) {
   );
 }
 
-function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, onPick, onForm, toast, sosList, jump, onForgetVisited, onMeet, onCity, arrival, push }) {
+function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, onPick, onForm, toast, sosList, jump, onForgetVisited, onMeet, onCity, arrival, push, startInvite, onInvited }) {
   const [tab, setTab] = useState('map');
   const [draft, setDraftState] = useState(null);
   const [searching, setSearching] = useState(false);
+  const [inviting, setInviting] = useState(startInvite);
   const [focus, setFocusState] = useState(null);
   const [denied, setDenied] = useState(false);
   const [wake, setWakeState] = useState(() => read('kkiri.wake') === '1');
@@ -479,18 +489,19 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
         )}
         {tab === 'history' && <HistoryScreen onAddPlace={(p) => { setTab('map'); setDraft(p); }} store={store} group={group} uid={uid} members={members} places={places} />}
         {tab === 'settings' && (
-          <SettingsScreen onMeet={onMeet} onCity={onCity} push={push} map={{ sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
+          <SettingsScreen onInvite={() => setInviting(true)} onMeet={onMeet} onCity={onCity} push={push} map={{ sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
             wake={wake} setWake={(v) => { setWakeState(v); write('kkiri.wake', v ? '1' : '0'); }} />
         )}
       </main>
       {guide && always.step && always.step !== 'done' && <AlwaysGuide {...always} onClose={closeGuide} />}
+      {inviting && <InviteSheet demo={store.isDemo} group={group} code={info?.inviteCode || ''} toast={toast} onClose={() => { setInviting(false); onInvited(); }} />}
       {arrival && <CityCard key={arrival.id} member={members.find((m) => m.id === arrival.uid)} {...arrival} />}
       <BottomNav tab={tab} onTab={setTab} onFamily={() => setFamily(true)} />
       {family && (
         <FamilySheet members={members} locations={locations} places={places} now={now} uid={uid} onClose={() => setFamily(false)}
           onPick={(id) => { setFamily(false); showPerson(id); }} onQuick={(m) => { setFamily(false); setQuick(m); }}
           onSendAll={(text) => { setFamily(false); sendQuick(members.find((m) => m.id === uid), text); }}
-          onInvite={() => { setFamily(false); setTab('settings'); }} />
+          onInvite={() => { setFamily(false); setInviting(true); }} />
       )}
       {openPlace && (
         <PlaceSheet store={store} groupId={gid} place={openPlace} uid={uid} members={members} alerts={group.alerts}

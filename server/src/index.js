@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { gone, makeJwt, sendPush } from './apns.js';
 import { fieldsOf, lineFor, payload } from './message.js';
+import { invitePage } from './invite.js';
 import { SETUP } from './setup.js';
 
 const DAY = 86400_000;
@@ -151,6 +152,8 @@ export default {
         if (pathname === '/test') return await test(req, env);
         if (pathname === '/setup') return await setup(req, env);
       } else {
+        const card = pathname.match(/^\/i\/([A-Z2-9]{6})(?:\/([\w-]{0,300}))?$/);
+        if (card) return new Response(invitePage(card[1], card[2], req.headers.get('user-agent') || ''), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
         if (pathname === '/setup') return new Response(SETUP, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
         // 열쇠가 들어 있는지, 애플 서버와 말이 통하는지만 알려 준다
         if (pathname === '/health') {

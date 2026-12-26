@@ -1,9 +1,8 @@
-import { Share } from '@capacitor/share';
-import { Check, Copy, KeyRound, Plus, RefreshCw, Share2 } from 'lucide-react';
+import { Check, KeyRound, Plus, RefreshCw, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { EditProfile } from '../components/ProfileFields.jsx';
 import { Avatar, Button, Card, Label, Sheet, TextField, Toggle, TopBar } from '../components/ui.jsx';
-import { APP_NAME, APP_VERSION, TRACK_KEEP_DAYS, WEB_URL } from '../config.js';
+import { APP_VERSION, TRACK_KEEP_DAYS } from '../config.js';
 import { isNative } from '../native/bridge.js';
 import { hasPush } from '../native/push.js';
 import { locationService } from '../services/locationService.js';
@@ -53,11 +52,10 @@ function Rename({ name, onSave, onClose }) {
   );
 }
 
-export default function SettingsScreen({ onMeet, onCity, push, map, store, uid, group, groups, info, members, wake, setWake, onPick, onForm, onForgetVisited, onLeaving, toast, always }) {
+export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, store, uid, group, groups, info, members, wake, setWake, onPick, onForm, onForgetVisited, onLeaving, toast, always }) {
   const [sheet, setSheet] = useState(null);
   const [perm, setPerm] = useState(() => notifyService.permission());
   const isOwner = info?.ownerUid === uid;
-  const code = info?.inviteCode || '';
 
   const act = async (fn, done) => {
     try {
@@ -68,20 +66,9 @@ export default function SettingsScreen({ onMeet, onCity, push, map, store, uid, 
     }
   };
   const close = () => setSheet(null);
-  const inviteUrl = `${isNative ? WEB_URL : `${location.origin}${location.pathname}`}?code=${code}`;
-  const inviteText = `${APP_NAME} '${group.name}' 그룹 초대 코드: ${code}`;
-  const copy = () => act(() => navigator.clipboard.writeText(code), '초대 코드를 복사했습니다');
-  const share = async () => {
-    if (isNative) return Share.share({ text: inviteText, url: inviteUrl }).catch(() => {});
-    if (!navigator.share) return act(() => navigator.clipboard.writeText(`${inviteText}\n${inviteUrl}`), '초대 문구를 복사했습니다');
-    try {
-      await navigator.share({ text: inviteText, url: inviteUrl });
-    } catch { /* 공유 창을 닫은 경우 */ }
-    return undefined;
-  };
 
   const confirmSheets = {
-    renew: { title: '초대 코드 바꾸기', text: '지금 코드로는 더 이상 들어올 수 없게 됩니다. 이미 들어온 가족은 그대로입니다.', button: '새 코드 만들기', run: () => store.renewCode(group.id), done: '새 초대 코드를 만들었습니다' },
+    renew: { title: '초대 코드 바꾸기', text: '지금까지 보낸 초대장과 코드로는 더 이상 들어올 수 없게 됩니다. 이미 들어온 가족은 그대로입니다.', button: '새 코드 만들기', run: () => store.renewCode(group.id), done: '새 초대 코드를 만들었습니다' },
     clear: { title: '내 이동이력 삭제', text: '이 그룹에 저장된 내 이동 경로, 다녀온 동네, 알림 기록을 모두 지웁니다. 장소에 남긴 추억은 그대로입니다. 되돌릴 수 없습니다.', button: '모두 삭제', run: async () => { await store.clearMyHistory(uid, group.id); onForgetVisited(group.id); }, done: '이동이력을 삭제했습니다' },
     leave: {
       title: '그룹 나가기',
@@ -108,12 +95,11 @@ export default function SettingsScreen({ onMeet, onCity, push, map, store, uid, 
       <TopBar><h1 className="text-xl font-bold">설정</h1></TopBar>
       <div className="space-y-2 px-3 pt-3">
         <section className="rounded-sheet bg-brand p-4 text-white">
-          <div className="text-xs font-semibold">{group.name} 초대 코드</div>
-          <div className="font-number text-5xl leading-[56px] tracking-wider select-all" data-testid="invite-code">{code || '······'}</div>
-          <div className="mt-3 flex gap-2">
-            <Button tone="plain" className="flex-1" onClick={copy}><Copy size={17} /> 복사</Button>
-            <Button tone="plain" className="flex-1" onClick={share}><Share2 size={17} /> 보내기</Button>
+          <div className="flex items-center gap-2">
+            <p className="min-w-0 flex-1 text-[19px] leading-7 font-bold">가족에게 초대장을 보내세요<span className="block text-[13px] leading-5 font-semibold text-white/80">받은 사람은 눌러서 바로 들어옵니다</span></p>
+            <img src="./invite-gyul.webp" alt="" className="-my-3 size-[88px] shrink-0 object-contain" />
           </div>
+          <Button className="mt-2 h-14 w-full !bg-accent text-[17px] !text-ink" onClick={onInvite}><UserPlus size={20} /> 초대하기</Button>
         </section>
 
         <Card className="!pb-1">

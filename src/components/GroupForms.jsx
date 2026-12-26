@@ -32,7 +32,7 @@ export function CreateGroupForm({ store, uid, onDone }) {
   const [name, setName] = useState('');
   const [profile, setProfile] = useState(randomProfile);
   const { busy, error, submit } = useSubmit(async () => {
-    onDone(await store.createGroup(uid, name.trim(), { ...profile, nickname: profile.nickname.trim() }));
+    onDone(await store.createGroup(uid, name.trim(), { ...profile, nickname: profile.nickname.trim() }), true);
   });
   return (
     <form onSubmit={submit} className="space-y-4">
@@ -46,9 +46,10 @@ export function CreateGroupForm({ store, uid, onDone }) {
   );
 }
 
-export function JoinGroupForm({ store, uid, initialCode = '', onDone }) {
+export function JoinGroupForm({ store, uid, initialCode = '', initialName = '', onDone }) {
   const [code, setCode] = useState(cleanCode(initialCode));
-  const [profile, setProfile] = useState(randomProfile);
+  const [profile, setProfile] = useState(() => ({ ...randomProfile(), nickname: initialName }));
+  const invited = cleanCode(initialCode).length === 6; // 초대장으로 왔으면 코드를 칠 필요가 없다
   const [found, setFound] = useState(null);
   useEffect(() => {
     setFound(null);
@@ -62,7 +63,12 @@ export function JoinGroupForm({ store, uid, initialCode = '', onDone }) {
   });
   return (
     <form onSubmit={submit} className="space-y-4">
-      <div>
+      {invited && !found?.missing ? (
+        <div className="flex items-center gap-3 rounded-sheet bg-deep py-2 pr-4 pl-3 text-white">
+          <img src="./invite-gyul.webp" alt="" className="size-20 shrink-0 object-contain" />
+          <p className="text-[17px] leading-6 font-bold">{found?.name ? `‘${found.name}’에서 초대장이 왔습니다` : '초대장을 여는 중'}<span className="block text-[13px] leading-5 font-semibold text-[#F6B27C]">이름과 사진만 정하면 들어갑니다</span></p>
+        </div>
+      ) : <div>
         <label className="block">
           <span className="mb-1.5 block text-xs font-semibold text-muted">초대 코드 6자리</span>
           <input
@@ -78,9 +84,9 @@ export function JoinGroupForm({ store, uid, initialCode = '', onDone }) {
         {store.isDemo && !code && <button type="button" onClick={() => setCode('JEJU22')} className="mt-1.5 min-h-11 text-sm font-bold text-brand underline">체험용 코드 넣기 (JEJU22, 외갓집)</button>}
         <p aria-live="polite" className="mt-1.5 min-h-5 text-sm font-semibold">
           {found?.name && <span>‘{found.name}’ 그룹입니다</span>}
-          {found?.missing && <span className="text-danger">이 코드로 된 그룹이 없습니다</span>}
+          {found?.missing && <span className="text-danger">{invited ? '초대장이 만료되었습니다. 새 초대장을 받아 주세요' : '이 코드로 된 그룹이 없습니다'}</span>}
         </p>
-      </div>
+      </div>}
       <ProfileFields value={profile} onChange={setProfile} />
       <ErrorLine>{error}</ErrorLine>
       <Button type="submit" className="w-full" disabled={busy || code.length !== 6 || found?.missing || !profile.nickname.trim()}>
