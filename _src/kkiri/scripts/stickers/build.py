@@ -9,6 +9,7 @@ for n in CAT:
     im = Image.open(f'{sys.argv[1]}/{n}.png').convert('RGBA'); im.resize((320, 320), Image.LANCZOS).save(f'{out}/n{n}.webp', quality=86, method=6)
 tok = lambda i, say: f'[{say}|{i}]'
 sets = [dict(id='cat', name='냥이', groups=[[g, [tok('n' + n, CAT[n]) for n in ids.split()]] for g, ids in GROUPS.items()], list=[tok('n' + n, s) for n, s in CAT.items()])]
+sets.append(dict(id='balloon', name='풍선 글씨', list=[tok('t' + n, s) for n, s in dict(where='어디야?', what='뭐해??', soon='곧 도착', bus='버스 탔어', when='언제 와?', sos='SOS').items()]))  # 그림은 balloon.py
 data = json.load(open(f'{root}/scripts/stickers/list.json'))
 for style, sid, name in (('3d', 'snap', '찍어찍어'), ('2d', 'toon', '그림')):
     g = [[s['name'], [tok(i['id'], i['say'][:14]) for i in s['items']]] for s in data if s['style'] == style]
