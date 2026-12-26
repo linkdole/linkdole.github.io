@@ -1,6 +1,6 @@
 /* 이거 뭐야? — 인터넷이 없어도 앱 화면이 열리게 해 주는 파일
    앱을 고쳐서 다시 올릴 때는 아래 버전 숫자를 하나 올려 주세요. */
-const CACHE = "igeo-v4";
+const CACHE = "igeo-v5";
 const FILES = ["./", "index.html", "manifest.json", "manifest-ja.json", "privacy.html", "fonts/title-ko.woff2", "fonts/title-ja.woff2",
   "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 
