@@ -85,7 +85,13 @@ export default function MapScreen({
     setAim('me');
   };
   // 사람을 고르거나 다른 곳으로 옮겨 가면 따라가기를 멈춘다
+  const opened = useRef(false);
   useEffect(() => {
+    if (!opened.current) {
+      opened.current = true;
+      if (focus) restUntil.current = Date.now() + 20_000;   // 다른 화면에서 자리를 보러 온 경우
+      return;
+    }
     if (aimKey.current === 'next') aimKey.current = null;
     else { setAim('off'); restUntil.current = Math.max(restUntil.current, Date.now() + 20_000); }
   }, [focus?.key, selected, Boolean(draft), view.scratch]); // eslint-disable-line react-hooks/exhaustive-deps

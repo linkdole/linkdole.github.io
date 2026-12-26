@@ -243,7 +243,7 @@ function Events({ onLongPress, onTap, onDrag }) {
 }
 
 /** focus: { lat, lng, zoom? } 또는 { bounds: [[lat,lng],...] }, key 가 바뀔 때마다 이동. offsetY 는 하단 창에 가려지는 높이 */
-function Camera({ focus, offsetY, compact }) {
+function Camera({ focus, offsetY, compact, hold }) {
   const map = useMap();
   const first = useRef(true);
   useEffect(() => {
@@ -252,7 +252,8 @@ function Camera({ focus, offsetY, compact }) {
     return () => ro.disconnect();
   }, [map]);
   useEffect(() => {
-    if (!focus) return;
+    // 장소 핀을 맞추는 중에 열린 지도면, 앞서 보던 자리로 옮기지 않는다
+    if (!focus || (first.current && hold)) { first.current = false; return; }
     const animate = !first.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     first.current = false;
     if (focus.bounds) {
@@ -285,7 +286,7 @@ export default function LeafletMap({
       {setAim && <Compass aim={aim} me={locations[meId]} chase={chase && locations[chase]} chaseId={chase} offsetY={offsetY} setAim={setAim} toast={toast} glRef={glRef} />}
       <Events onLongPress={onLongPress} onTap={onTap} onDrag={onDrag} />
       {draft?.step === 'spot' && <SpotPicker draft={draft} offsetY={offsetY} glRef={glRef} onSpot={onSpot} />}
-      <Camera focus={focus} offsetY={offsetY} compact={compact} />
+      <Camera hold={draft?.step === 'spot'} focus={focus} offsetY={offsetY} compact={compact} />
       {scratch && <Scratch cells={scratch.cells} color={scratch.color} night={mode === 'night'} />}
       {places.filter((p) => p.id !== draft?.id).map((p) => <PlaceMarker key={p.id} place={p} faint={Boolean(scratch)} onSelect={() => onSelectPlace?.(p)} />)}
       {track && <Track points={track.points} color={track.color} items={track.items} />}
