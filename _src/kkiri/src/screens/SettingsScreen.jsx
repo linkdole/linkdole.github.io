@@ -56,6 +56,22 @@ function PushRow({ push, gid, toast }) {
     </button>
   );
 }
+/** 지금 코드: 옆 사람 폰에 보면서 넣어 줄 때. 첫 화면의 6칸과 같은 모양이다 */
+function CodeNow({ code, toast }) {
+  if (!code) return null;
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(code); toast('초대 코드를 복사했습니다'); } catch { toast('복사하지 못했습니다. 다시 눌러 주세요.'); }
+  };
+  return (
+    <button type="button" onClick={copy} aria-label={`지금 초대 코드 ${[...code].join(' ')}, 누르면 복사`} className="mt-3 block w-full border-t border-white/20 pt-3 text-left">
+      <span className="flex items-baseline justify-between gap-2"><span className="font-bold">지금 초대 코드</span><span className="text-[13px] text-white/80">누르면 복사</span></span>
+      <span data-testid="code-now" className="mt-2 grid grid-cols-6 gap-1.5">
+        {[...code].map((c, i) => <span key={i} className="grid h-13 place-items-center rounded-card bg-paper font-number text-[28px] leading-none text-ink">{c}</span>)}
+      </span>
+      <span className="mt-2 block text-[13px] leading-5 text-white/80">옆에서 넣어 줄 때는 그 폰의 끼리 첫 화면에 이 6자리를 넣으세요</span>
+    </button>
+  );
+}
 function Rename({ name, onSave, onClose }) {
   const [v, setV] = useState(name);
   return (
@@ -114,6 +130,7 @@ export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, st
             <span aria-hidden="true" className="postcard mini"><span className="postcard-in"><span className="postcard-stamp"><img src="./invite-cat.webp" alt="" /></span></span></span>
           </div>
           <Button className="mt-2 h-14 w-full !bg-accent text-[17px] !text-ink" onClick={onInvite}><UserPlus size={20} /> 초대하기</Button>
+          <CodeNow code={info?.inviteCode} toast={toast} />
         </section>
 
         <Card className="!pb-1">
