@@ -1,0 +1,16 @@
+None
+누르기 주변 이름: true
+None
+누르기 주변 이름: true
+주변 이름 읽어 오기
+
+Wi-Fi 이름을 읽으려면 안드로이드 규칙상 위치 권한이 필요합니다. 위치와 이름은 저장하거나 보내지 않습니다.
+
+AndroidWifi
+    BSSID              Frequency      RSSI           Age(sec)     SSID                                 Flags
+  02:15:b2:00:00:01       2437        -50             10.993    AndroidWifi                       [ESS]
+None
+누르기 카메라 켜기: true
+{"w":960,"state":"live","facing":"environment"}
+누르기 플래시: true
+홈

@@ -1,0 +1,80 @@
+12-26 08:55:51.871  2628  2628 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-26 08:55:51.872  2628  2628 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 1859414, pluginId: NearbyNames, methodName: wifi
+12-26 08:55:51.872  2628  2628 V Capacitor: callback: 1859414, pluginId: NearbyNames, methodName: wifi, methodData: {}
+12-26 08:55:51.873  2628  2628 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-26 08:55:51.873  2628  2628 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 1859415, pluginId: NearbyNames, methodName: bluetooth
+12-26 08:55:51.873  2628  2628 V Capacitor: callback: 1859415, pluginId: NearbyNames, methodName: bluetooth, methodData: {}
+12-26 08:55:55.658  2628  2628 I Capacitor/Console: File:  - Line 323 - Msg: {"items":[{"name":"AndroidWifi","signal":-50}]}
+12-26 08:55:57.917  2628  2628 I Capacitor/Console: File:  - Line 323 - Msg: {"items":[]}
+12-26 08:56:03.346  2628  2628 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-26 08:56:03.348  2628  2628 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 1859416, pluginId: Haptics, methodName: impact
+12-26 08:56:03.348  2628  2628 V Capacitor: callback: 1859416, pluginId: Haptics, methodName: impact, methodData: {"style":"LIGHT"}
+12-26 08:56:03.357  2628  2628 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-26 08:56:07.039  2628  2628 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-26 08:56:07.040  2628  2628 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 1859417, pluginId: Haptics, methodName: impact
+12-26 08:56:07.040  2628  2628 V Capacitor: callback: 1859417, pluginId: Haptics, methodName: impact, methodData: {"style":"LIGHT"}
+12-26 08:56:07.042  2628  2628 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-26 08:56:07.057  2628  2701 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+12-26 08:56:07.057  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.057  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceName(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.062  2628  2701 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+12-26 08:56:07.062  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.062  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceId(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.065  2628  2701 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+12-26 08:56:07.065  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.065  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getCaptureApiType(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.071  2628  2701 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+12-26 08:56:07.071  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.071  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getFacingMode(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.078  2628  2701 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+12-26 08:56:07.078  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.078  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isZoomSupported(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.080  2628  2701 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+12-26 08:56:07.080  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.080  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceSupportedFormats(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.086  2628  2701 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+12-26 08:56:07.086  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.086  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceName(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.090  2628  2701 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+12-26 08:56:07.090  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.090  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceId(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.091  2628  2701 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+12-26 08:56:07.091  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.091  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getCaptureApiType(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.092  2628  2701 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+12-26 08:56:07.092  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.092  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getFacingMode(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.095  2628  2701 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+12-26 08:56:07.095  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.095  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceName(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.096  2628  2701 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+12-26 08:56:07.096  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.096  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceId(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.097  2628  2701 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+12-26 08:56:07.097  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.097  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getCaptureApiType(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.182  2628  2701 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+12-26 08:56:07.182  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:07.182  2628  2701 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getFacingMode(chromium-SystemWebView.apk-default-567263606:1)
+12-26 08:56:14.702  2628  2628 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-26 08:56:14.702  2628  2628 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 1859418, pluginId: Haptics, methodName: impact
+12-26 08:56:14.702  2628  2628 V Capacitor: callback: 1859418, pluginId: Haptics, methodName: impact, methodData: {"style":"LIGHT"}
+12-26 08:56:14.705  2628  2628 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-26 08:56:17.507  2628  2628 V Capacitor/AppPlugin: Notifying listeners for event backButton
+12-26 08:56:17.509  2628  2628 I Capacitor/Console: File:  - Line 323 - Msg: {"canGoBack":false}
+12-26 08:56:19.987   504  1710 I ActivityManager: Killing 2657:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a141i1 (adj 0): isolated not needed
+12-26 08:56:20.916   504  2617 I AppsFilter: interaction: PackageSetting{1f3502c com.linkdole.ansimcheck/10141} -> PackageSetting{e52b9e3 org.chromium.webview_shell/10100} BLOCKED
+12-26 08:56:20.968   504   870 I ActivityManager: Start proc 2825:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.linkdole.ansimcheck/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 08:56:20.974  2825  2825 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 08:56:20.977  2793  2824 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-26 08:56:21.040  2793  2793 D Capacitor: Starting BridgeActivity
+12-26 08:56:21.077  2793  2793 W Capacitor: Unable to read file at path public/plugins
+12-26 08:56:21.112  2793  2793 D Capacitor: App started
+12-26 08:56:21.115  2793  2793 D Capacitor/AppPlugin: Firing change: true
+12-26 08:56:21.115  2793  2793 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-26 08:56:21.115  2793  2793 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-26 08:56:21.115  2793  2793 D Capacitor: App resumed
+12-26 08:56:21.247  2793  2855 W chromium: [WARNING:display_webview.cc(32)] WebView overlays are enabled!
+12-26 08:56:21.647  2793  2793 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-26 08:56:21.649  2793  2793 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 54096377, pluginId: App, methodName: addListener
+12-26 08:56:21.650  2793  2793 V Capacitor: callback: 54096377, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
