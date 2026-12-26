@@ -38,5 +38,5 @@ main{width:100%;max-width:420px;margin:auto;text-align:center}img{display:block;
 .to{color:#f6b27c;font-weight:700;font-size:18px}h1{font-size:27px;line-height:1.35;margin:2px 0 8px}p{color:#cfe0de}
 .go{display:block;margin-top:12px;padding:14px 18px;border-radius:24px;background:#d9691f;color:#14262a;text-decoration:none}.go b{display:block;font-size:20px;line-height:1.4}.go span{font-size:14px;font-weight:600}.go.soft{background:#dcedeb}.go:first-of-type{margin-top:26px}
 .link{display:inline-block;margin-top:14px;padding:10px;color:#cfe0de;font-size:15px}a:focus-visible{outline:3px solid #fff;outline-offset:3px}</style></head>
-<body><main><img src="${WEB}invite-gyul.webp" alt="" width="260" height="260">${to ? `<div class="to">${esc(to)}에게</div>` : ''}<h1>${esc(line)}</h1><p>서로 어디 있는지, 잘 도착했는지 지도에서 함께 보는 우리끼리만의 공간입니다.</p>${steps}</main></body></html>`;
+<body><main><img src="${WEB}invite-cat.webp" alt="" width="260" height="260">${to ? `<div class="to">${esc(to)}에게</div>` : ''}<h1>${esc(line)}</h1><p>서로 어디 있는지, 잘 도착했는지 지도에서 함께 보는 우리끼리만의 공간입니다.</p>${steps}</main></body></html>`;
 }

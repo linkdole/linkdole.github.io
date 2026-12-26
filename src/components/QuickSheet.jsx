@@ -107,15 +107,15 @@ export default function QuickSheet({ to, onSend, onClose }) {
 
 /** 스티커를 주고받을 때 화면에 잠깐 떠오르는 효과 */
 export function Burst({ emoji, count = 1 }) {
-  const gyul = Boolean(isPicture(emoji));
-  const n = gyul ? Math.min(20, 3 + count) : Math.min(44, 12 + count * 2);
+  const pic = Boolean(isPicture(emoji));
+  const n = pic ? Math.min(20, 3 + count) : Math.min(44, 12 + count * 2);
   return (
     <div aria-hidden="true" className="burst pointer-events-none fixed inset-0 z-[2900] overflow-hidden motion-reduce:hidden">
       {Array.from({ length: n }, (_, i) => (
-        <span key={i} style={{ left: `${(i * 37 + 9) % 92}%`, fontSize: (gyul ? 58 : 30) + ((i * 13) % 34), '--r': `${((i * 23) % 50) - 25}deg`, '--t': `${1.7 + ((i * 7) % 9) / 10}s`, '--d': `${(i % 7) * 0.07 + Math.floor(i / 14) * 0.25}s` }}><Emoji e={emoji} /></span>
+        <span key={i} style={{ left: `${(i * 37 + 9) % 92}%`, fontSize: (pic ? 58 : 30) + ((i * 13) % 34), '--r': `${((i * 23) % 50) - 25}deg`, '--t': `${1.7 + ((i * 7) % 9) / 10}s`, '--d': `${(i % 7) * 0.07 + Math.floor(i / 14) * 0.25}s` }}><Emoji e={emoji} /></span>
       ))}
-      {gyul && <div className="burst-hero"><Emoji e={emoji} /></div>}
-      {count > 1 && <b className={`burst-count font-number ${gyul ? 'under' : ''}`}>×{count}</b>}
+      {pic && <div className="burst-hero"><Emoji e={emoji} /></div>}
+      {count > 1 && <b className={`burst-count font-number ${pic ? 'under' : ''}`}>×{count}</b>}
     </div>
   );
 }

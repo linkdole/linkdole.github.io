@@ -1,7 +1,7 @@
 export const APP_NAME = '끼리';
 export const APP_NAME_EN = 'Kkiri';
 export const APP_TAGLINE = '우리끼리 실시간 위치·추억 지도';
-export const APP_VERSION = 'v6.7';
+export const APP_VERSION = 'v6.8';
 export const WEB_URL = 'https://linkdole.github.io/kkiri/'; // 앱에서 초대를 보낼 때 쓰는 주소
 
 export const SERVER_URL = 'https://kkiri-server.han0829.workers.dev'; // 아이폰에서 앱을 닫아도 알림을 보내 주는 서버 (server/README.md)
@@ -36,7 +36,7 @@ export const MOODS = [
   { id: 'movie', emoji: '🎬', label: '영화 보는 중' }, { id: 'trip', emoji: '✈️', label: '여행 중' }, { id: 'sleep', emoji: '😴', label: '자는 중' }, { id: 'sick', emoji: '🤒', label: '아파요' },
 ];
 export const MOOD_KEEP_MS = 4 * 3600_000;
-export const MEMORY_EMOJIS = ['🌅', '🌊', '🌸', '🍊', '🎂', '🍜', '☕', '🎒', '⚽', '🎵', '💛', '🎉'];
+export const MEMORY_EMOJIS = ['🌅', '🌊', '🌸', '🌷', '🎂', '🍜', '☕', '🎒', '⚽', '🎵', '💛', '🎉'];
 
 export const RADIUS = { min: 50, max: 500, step: 10, initial: 100 };
 
