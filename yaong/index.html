@@ -94,6 +94,9 @@ h1,h2,h3,.j{font-family:var(--fd)}
 .cities{display:flex;gap:12px;overflow-x:auto;margin:-6px -20px 0;padding:6px 20px 8px;scroll-padding:0 20px;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
 .cities::-webkit-scrollbar{display:none}
 @media(hover:hover) and (pointer:fine){.cities{scrollbar-width:thin;scrollbar-color:#cdb89d #0000}.cities::-webkit-scrollbar{display:block;height:8px}.cities::-webkit-scrollbar-thumb{background:#cdb89d;border-radius:8px}}
+.regs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}.regs button{min-height:52px;padding:6px 2px;border-radius:17px;background:var(--paper);border:1.5px solid var(--line);font:16px/1.2 var(--fd);white-space:nowrap;letter-spacing:-.03em}.regs small{display:block;margin-top:2px;font:13px/1.2 var(--fb);letter-spacing:0;color:var(--sub)}.regs [aria-pressed=true]{background:var(--c);color:var(--on);border-color:var(--c)}.regs [aria-pressed=true] small{color:inherit;opacity:.9}
+html[lang=ja] .city .j.lx{font-size:11.5px!important;letter-spacing:-.09em}html[lang=ja] .city .j.lx b{font-size:10px;margin-left:2px}
+html[lang=ja] .regs button{font-size:13.5px}.rh{display:none}.deck.all .rh,.pickers .rh{display:block;flex:0 0 100%;grid-column:1/-1;margin:10px 0 0;font:18px/1.3 var(--fd);text-align:left}.rh small{margin-left:8px;font:14px/1.3 var(--fb);color:var(--sub)}.deck:not(.all) .city.off{display:none}.pickers .ln{font-size:14.5px!important;letter-spacing:-.05em}.rec{margin:-4px 0 12px;font-size:15px;color:var(--sub)}.rec[hidden]{display:none}
 .deck{position:relative}.deck .go{position:absolute;top:calc(33vw*.5);z-index:2;width:46px;height:46px;border-radius:50%;background:var(--c);color:var(--on);display:grid;place-items:center;box-shadow:0 4px 12px #3b2a1c55;transition:opacity .25s}
 @media(min-width:560px){.deck .go{top:62px}}
 .deck .go svg{width:22px;height:22px}.deck .go.r{right:-10px;animation:nudge 1.6s 1s ease-in-out 4}.deck .go.l{left:-10px}.deck .go[data-end]{opacity:0;pointer-events:none}
@@ -177,9 +180,9 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .talk{display:block;position:absolute;bottom:calc(100% - 4px);left:50%;width:max-content;max-width:210px;padding:9px 15px 10px;border-radius:18px;background:var(--paper);color:var(--ink);font:17px/1.3 var(--fd);text-align:center;box-shadow:0 5px 14px #20150c55;translate:calc(-50% + var(--dx,0px)) 0;animation:pop .3s cubic-bezier(.3,1.5,.5,1);z-index:9;pointer-events:none}
 .talk::after{content:"";position:absolute;bottom:-6px;left:calc(50% - var(--dx,0px));width:15px;height:15px;margin-left:-8px;background:inherit;border-radius:0 0 4px 0;transform:rotate(45deg)}
 @font-face{font-family:MWord;src:url(fonts/MPlusRounded-Words.woff2) format("woff2");font-display:swap}
-.say{pointer-events:auto;max-width:264px;padding:11px 18px 12px;font-family:var(--fb);text-wrap:balance}.say b,.got-w b,.pgw b{font-family:MWord,Jua,"PingFang TC","Noto Sans TC",Thonburi,"Noto Sans Thai",sans-serif;font-weight:400}.say b{display:block;font-size:23px;line-height:1.3}.say span{display:block;font-size:16px;line-height:1.4;margin-top:2px}
+.say{pointer-events:auto;max-width:264px;padding:11px 18px 12px;font-family:var(--fb);text-wrap:balance}.regs{contain:layout}.say b,.got-w b,.pgw b{font-family:MWord,Jua,"PingFang TC","Noto Sans TC",Thonburi,"Noto Sans Thai","Khmer Sangam MN","Noto Sans Khmer",sans-serif;font-weight:400}.say b{display:block;font-size:23px;line-height:1.3}.say span{display:block;font-size:16px;line-height:1.4;margin-top:2px}
 .say .spk{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:5px;font:14px/1.3 var(--fb);color:var(--sub)}.spk svg{width:17px;height:17px;flex:none}.say.on .spk{color:var(--c)}
-.got-w{margin:14px 0 0;font:15px/1.5 var(--fb);color:var(--sub)}.got-w span{display:block;color:var(--ink)}.got-w b{font-size:17px}
+.got-w{margin:14px 0 0;font:15px/1.5 var(--fb);color:var(--sub)}.got-w span{display:block;color:var(--ink)}.got-w b{font-size:17px;display:inline-block}
 .pgw{left:6cqw;right:6cqw;bottom:3.500cqw;font:3.700cqw/1.4 var(--fb);color:var(--sub);z-index:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pgw b{color:var(--ink)}
 .talk.bye{opacity:0;transition:opacity .35s}
 .cat-w:has(.talk){z-index:5!important}.cat-w.guest{height:36%;max-height:176px;bottom:7px;z-index:2}
@@ -279,7 +282,7 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .got{left:6cqw;right:6cqw;top:4.500cqw;display:flex;justify-content:space-between;align-items:baseline;font:5.600cqw/1.2 var(--fd)}.got b{font:400 6.500cqw/1 MNum,var(--fd);color:var(--stamp)}
 .gbar{left:6cqw;right:6cqw;top:14cqw;height:2cqw;border-radius:2cqw;background:#eadcc7;overflow:hidden}.gbar i{display:block;height:100%;border-radius:2cqw;background:var(--stamp)}
 .slots{left:4cqw;right:4cqw;top:20cqw;display:grid;grid-template-columns:repeat(5,1fr);gap:2.500cqw 1.500cqw}
-.pg.more .slots{top:11cqw}.slot em{font-style:normal;font-size:2.900cqw;letter-spacing:-.07em;white-space:nowrap}.slot{text-align:center;font:3.700cqw/1.25 var(--fd);color:var(--ks)}
+.pg.more .slots{top:16cqw}.got.sm b{font-size:5cqw}.slot em{font-style:normal;font-size:2.900cqw;letter-spacing:-.07em;white-space:nowrap}.slot{text-align:center;font:3.700cqw/1.25 var(--fd);color:var(--ks)}
 .slot i{display:grid;place-items:center;width:14.500cqw;height:14.500cqw;margin:0 auto .8cqw;border-radius:50%;border:.7cqw solid var(--ks);font:4.400cqw/1 MNum,sans-serif;rotate:var(--r);box-shadow:inset 0 0 0 .9cqw #fffaf0,inset 0 0 0 1.200cqw var(--ks)}
 .slot.no,.slot.wait{color:#8d7a69}.slot.no i,.slot.wait i{border:.5cqw dashed #b5a08a;box-shadow:none;rotate:none;color:#a8937e}
 .slot.hit i{animation:hit .42s cubic-bezier(.3,1.5,.5,1)}
@@ -334,8 +337,8 @@ dialog[open]{animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
       <div class="bubble" id="bubble" aria-live="polite"><b></b><p></p><i id="tail"></i></div>
       <div class="cats" id="cats"></div>
     </section>
-    <section class="sec"><div class="mode" id="mode" role="group" aria-label="비행 목적"><button data-v="focus">집중</button><button data-v="rest">멍때리기</button></div><button class="from" id="from"><span class="lab">출발</span><b id="fromB"></b><small id="fromS"></small><span class="chg">바꾸기</span></button><div class="toph"><h2>어디로 떠날까요?</h2><button id="allB"></button></div><div class="deck" id="deck"><button class="go l" id="goL" aria-label="앞 도시 보기" data-end><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cities" id="cities"></div><button class="go r" id="goR" aria-label="다음 도시 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></section>
-    <section class="sec"><div class="minh"><h2 id="howH"></h2><b id="minB"></b></div><div class="chips" id="chips"></div><div class="fine"><button id="minus" aria-label="1분 줄이기">−</button><input type="range" id="range" min="5" max="120" step="1" aria-label="비행 시간"><button id="plus" aria-label="1분 늘리기">+</button></div></section>
+    <section class="sec"><div class="mode" id="mode" role="group" aria-label="비행 목적"><button data-v="focus">집중</button><button data-v="rest">멍때리기</button></div><button class="from" id="from"><span class="lab">출발</span><b id="fromB"></b><small id="fromS"></small><span class="chg">바꾸기</span></button><div class="toph"><h2>어디로 떠날까요?</h2><button id="allB"></button></div><div class="regs" id="regs" role="group" aria-label="지역"></div><div class="deck" id="deck"><button class="go l" id="goL" aria-label="앞 도시 보기" data-end><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cities" id="cities"></div><button class="go r" id="goR" aria-label="다음 도시 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></section>
+    <section class="sec"><div class="minh"><h2 id="howH"></h2><b id="minB"></b></div><p class="rec" id="rec"></p><div class="chips" id="chips"></div><div class="fine"><button id="minus" aria-label="1분 줄이기">−</button><input type="range" id="range" min="5" max="120" step="1" aria-label="비행 시간"><button id="plus" aria-label="1분 늘리기">+</button></div></section>
     <section class="sec"><div class="toph"><h2>어떤 소리를 들을까요?</h2></div><div class="sounds" id="sounds"></div></section>
     <button class="lang" id="lang"></button><a class="lang pv" id="pv">개인정보 안내</a>
   </div>
@@ -396,19 +399,40 @@ const CITY_BACKGROUNDS = {
   UKY: {file:'assets/views/kyoto.jpg',   spot:64},
   TYO: {file:'assets/views/tokyo.jpg',   spot:27},
   CTS: {file:'assets/views/sapporo.jpg', spot:47},
-  CDG: {file:'assets/views/paris.jpg',   spot:28},
+  CDG: {file:'assets/views/paris.jpg',   spot:69},
   LHR: {file:'assets/views/london.jpg',  spot:55},
-  JFK: {file:'assets/views/newyork.jpg', spot:42},
-  FCO: {file:'assets/cities/rome.jpg',       spot:67},
+  JFK: {file:'assets/views/newyork.jpg', spot:46},
+  FCO: {file:'assets/cities/rome.jpg',       spot:68},
   VCE: {file:'assets/cities/venice.jpg',     spot:55},
-  BCN: {file:'assets/cities/barcelona.jpg',  spot:58},
+  BCN: {file:'assets/cities/barcelona.jpg',  spot:43},
   ZRH: {file:'assets/cities/zurich.jpg',     spot:50},
   SYD: {file:'assets/cities/sydney.jpg',     spot:33},
-  BKK: {file:'assets/cities/bangkok.jpg',    spot:62},
+  BKK: {file:'assets/cities/bangkok.jpg',    spot:34},
   SIN: {file:'assets/cities/singapore.jpg',  spot:20},
   TPE: {file:'assets/cities/taipei.jpg',     spot:68},
-  LAX: {file:'assets/cities/losangeles.jpg', spot:33},
+  LAX: {file:'assets/cities/losangeles.jpg', spot:63},
   KEF: {file:'assets/cities/reykjavik.jpg',  spot:60},
+  HNL: {file:'assets/cities/honolulu.jpg',     spot:38},
+  SPN: {file:'assets/cities/saipan.jpg',       spot:54},
+  GUM: {file:'assets/cities/guam.jpg',         spot:66},
+  LAS: {file:'assets/cities/lasvegas.jpg',     spot:64},
+  ZIN: {file:'assets/cities/interlaken.jpg',   spot:52},
+  ATH: {file:'assets/cities/athens.jpg',       spot:58},
+  JTR: {file:'assets/cities/santorini.jpg',    spot:30},
+  LIS: {file:'assets/cities/lisbon.jpg',       spot:34},
+  BUD: {file:'assets/cities/budapest.jpg',     spot:62},
+  AMS: {file:'assets/cities/amsterdam.jpg',    spot:64},
+  PRG: {file:'assets/cities/prague.jpg',       spot:38},
+  HAN: {file:'assets/cities/hanoi.jpg',        spot:62},
+  SFO: {file:'assets/cities/sanfrancisco.jpg', spot:61},
+  IST: {file:'assets/cities/istanbul.jpg',     spot:48},
+  AMM: {file:'assets/cities/petra.jpg',        spot:36},
+  JRS: {file:'assets/cities/jerusalem.jpg',    spot:43},
+  DXB: {file:'assets/cities/dubai.jpg',        spot:45},
+  CEB: {file:'assets/cities/cebu.jpg',         spot:34},
+  SAI: {file:'assets/cities/siemreap.jpg',     spot:57},
+  DPS: {file:'assets/cities/bali.jpg',         spot:45},
+  BKI: {file:'assets/cities/kotakinabalu.jpg', spot:66},
 };
 // 도시 고르는 화면의 작은 사진은 같은 이름에 -s (jeju.jpg → jeju-s.jpg)
 const small = k => CITY_BACKGROUNDS[k].file.replace(/\.(\w+)$/, '-s.$1');
@@ -474,20 +498,33 @@ const SAY = {ko:['안녕하세요','고마워요','실례합니다, 미안해요
   ja:['こんにちは','ありがとう','すみません','いくらですか？','おいしい！','トイレはどこですか？','これください','さようなら、またね','ねこ','だいじょうぶ']};
 const WORDS = {
   ja: {name:["일본어", "日本語"], voice:"ja-JP", at:"FUK OSA UKY TYO CTS", list:[["こんにちは", "곤니치와", ""], ["ありがとう", "아리가토", ""], ["すみません", "스미마센", ""], ["いくらですか？", "이쿠라데스카", ""], ["おいしい！", "오이시이", ""], ["トイレはどこですか？", "토이레와 도코데스카", ""], ["これください", "고레 구다사이", ""], ["またね", "마타네", ""], ["ねこ", "네코", ""], ["だいじょうぶ", "다이조부", ""]]},
-  en: {name:["영어", "英語"], voice:"en-US", at:"JFK LAX LHR SYD SIN", list:[["Hello!", "헬로", "ハロー"], ["Thank you", "땡큐", "サンキュー"], ["Excuse me", "익스큐즈 미", "エクスキューズ ミー"], ["How much is it?", "하우 머치 이즈 잇", "ハウ マッチ イズ イット"], ["It's delicious!", "잇츠 딜리셔스", "イッツ デリシャス"], ["Where's the restroom?", "웨어즈 더 레스트룸", "ウェアズ ザ レストルーム"], ["This one, please", "디스 원 플리즈", "ディス ワン プリーズ"], ["See you!", "씨 유", "シー ユー"], ["Cat", "캣", "キャット"], ["No worries", "노 워리즈", "ノー ウォリーズ"]]},
+  en: {name:["영어", "英語"], voice:"en-US", at:"JFK LAX LHR SYD SIN HNL GUM SPN LAS SFO", list:[["Hello!", "헬로", "ハロー"], ["Thank you", "땡큐", "サンキュー"], ["Excuse me", "익스큐즈 미", "エクスキューズ ミー"], ["How much is it?", "하우 머치 이즈 잇", "ハウ マッチ イズ イット"], ["It's delicious!", "잇츠 딜리셔스", "イッツ デリシャス"], ["Where's the restroom?", "웨어즈 더 레스트룸", "ウェアズ ザ レストルーム"], ["This one, please", "디스 원 플리즈", "ディス ワン プリーズ"], ["See you!", "씨 유", "シー ユー"], ["Cat", "캣", "キャット"], ["No worries", "노 워리즈", "ノー ウォリーズ"]]},
   it: {name:["이탈리아어", "イタリア語"], voice:"it-IT", at:"FCO VCE", list:[["Buongiorno", "본조르노", "ボンジョルノ"], ["Grazie", "그라치에", "グラツィエ"], ["Scusi", "스쿠지", "スクーズィ"], ["Quanto costa?", "콴토 코스타", "クアント コスタ"], ["Buono!", "부오노", "ブオーノ"], ["Dov'è il bagno?", "도베 일 바뇨", "ドヴェ イル バーニョ"], ["Vorrei questo", "보레이 퀘스토", "ヴォッレイ クエスト"], ["Arrivederci", "아리베데르치", "アリヴェデルチ"], ["Gatto", "가토", "ガット"], ["Va bene", "바 베네", "ヴァ ベーネ"]]},
   fr: {name:["프랑스어", "フランス語"], voice:"fr-FR", at:"CDG", list:[["Bonjour", "봉주르", "ボンジュール"], ["Merci", "메르시", "メルスィ"], ["Pardon", "파르동", "パルドン"], ["C'est combien ?", "세 콩비앵", "セ コンビアン"], ["C'est bon !", "세 봉", "セ ボン"], ["Où sont les toilettes ?", "우 송 레 투알레트", "ウ ソン レ トワレット"], ["Je voudrais ça", "주 부드레 사", "ジュ ヴドレ サ"], ["Au revoir", "오 르부아르", "オ ルヴォワール"], ["Chat", "샤", "シャ"], ["Pas de souci", "파 드 수시", "パ ドゥ ススィ"]]},
   es: {name:["스페인어", "スペイン語"], voice:"es-ES", at:"BCN", list:[["¡Hola!", "올라", "オラ"], ["Gracias", "그라시아스", "グラシアス"], ["Perdón", "페르돈", "ペルドン"], ["¿Cuánto cuesta?", "콴토 쿠에스타", "クアント クエスタ"], ["¡Qué rico!", "케 리코", "ケ リコ"], ["¿Dónde está el baño?", "돈데 에스타 엘 바뇨", "ドンデ エスタ エル バーニョ"], ["Esto, por favor", "에스토 포르 파보르", "エスト ポル ファボール"], ["Adiós", "아디오스", "アディオス"], ["Gato", "가토", "ガト"], ["No pasa nada", "노 파사 나다", "ノ パサ ナダ"]]},
-  de: {name:["독일어", "ドイツ語"], voice:"de-DE", at:"ZRH", list:[["Guten Tag", "구텐 탁", "グーテン ターク"], ["Danke", "당케", "ダンケ"], ["Entschuldigung", "엔트슐디궁", "エントシュルディグング"], ["Was kostet das?", "바스 코스테트 다스", "ヴァス コステット ダス"], ["Lecker!", "레커", "レッカー"], ["Wo ist die Toilette?", "보 이스트 디 토알레테", "ヴォー イスト ディ トアレッテ"], ["Das hier, bitte", "다스 히어 비테", "ダス ヒア ビッテ"], ["Auf Wiedersehen", "아우프 비더제엔", "アウフ ヴィーダーゼーエン"], ["Katze", "카체", "カッツェ"], ["Kein Problem", "카인 프로블렘", "カイン プロブレーム"]]},
+  de: {name:["독일어", "ドイツ語"], voice:"de-DE", at:"ZRH ZIN", list:[["Guten Tag", "구텐 탁", "グーテン ターク"], ["Danke", "당케", "ダンケ"], ["Entschuldigung", "엔트슐디궁", "エントシュルディグング"], ["Was kostet das?", "바스 코스테트 다스", "ヴァス コステット ダス"], ["Lecker!", "레커", "レッカー"], ["Wo ist die Toilette?", "보 이스트 디 토알레테", "ヴォー イスト ディ トアレッテ"], ["Das hier, bitte", "다스 히어 비테", "ダス ヒア ビッテ"], ["Auf Wiedersehen", "아우프 비더제엔", "アウフ ヴィーダーゼーエン"], ["Katze", "카체", "カッツェ"], ["Kein Problem", "카인 프로블렘", "カイン プロブレーム"]]},
   th: {name:["태국어", "タイ語"], voice:"th-TH", at:"BKK", list:[["สวัสดี", "사왓디", "サワッディー"], ["ขอบคุณ", "콥쿤", "コープクン"], ["ขอโทษ", "커톳", "コートート"], ["เท่าไหร่", "타오라이", "タオライ"], ["อร่อย", "아로이", "アロイ"], ["ห้องน้ำอยู่ที่ไหน", "홍남 유 티나이", "ホンナーム ユー ティーナイ"], ["เอาอันนี้", "아오 안니", "アオ アンニー"], ["ลาก่อน", "라꼰", "ラーコーン"], ["แมว", "매우", "メーオ"], ["ไม่เป็นไร", "마이뻰라이", "マイペンライ"]]},
   zh: {name:["중국어", "中国語"], voice:"zh-TW", at:"TPE", list:[["你好", "니하오", "ニーハオ"], ["謝謝", "셰셰", "シエシエ"], ["不好意思", "부하오이쓰", "ブーハオイース"], ["多少錢？", "둬사오첸", "ドゥオシャオチエン"], ["好吃！", "하오츠", "ハオチー"], ["廁所在哪裡？", "처쒀 짜이 나리", "ツァースオ ザイ ナーリ"], ["我要這個", "워 야오 저거", "ウォー ヤオ ジェイガ"], ["再見", "짜이젠", "ザイジエン"], ["貓", "마오", "マオ"], ["沒關係", "메이관시", "メイグアンシ"]]},
   is: {name:["아이슬란드어", "アイスランド語"], voice:"is-IS", at:"KEF", list:[["Góðan daginn", "고단 다이인", "ゴーザン ダイイン"], ["Takk", "타크", "タック"], ["Afsakið", "아프사키드", "アフサキズ"], ["Hvað kostar þetta?", "크바드 코스타르 세타", "クヴァズ コスタル セッタ"], ["Mjög gott!", "미외그 고트", "ミョーグ ゴット"], ["Hvar er klósettið?", "크바르 에르 클로세티드", "クヴァル エル クローセッティズ"], ["Þetta, takk", "세타 타크", "セッタ タック"], ["Bless", "블레스", "ブレス"], ["Köttur", "쾨튀르", "ケットゥル"], ["Allt í lagi", "알트 이 라이이", "アルト イ ライイ"]]},
   ko: {name:["한국어", "韓国語"], voice:"ko-KR", at:"SEL CJU", list:[["안녕하세요", "", "アンニョンハセヨ"], ["고마워요", "", "コマウォヨ"], ["죄송합니다", "", "チェソンハムニダ"], ["얼마예요?", "", "オルマエヨ"], ["맛있어요!", "", "マシッソヨ"], ["화장실 어디예요?", "", "ファジャンシル オディエヨ"], ["이거 주세요", "", "イゴ ジュセヨ"], ["안녕히 계세요", "", "アンニョンヒ ケセヨ"], ["고양이", "", "コヤンイ"], ["괜찮아요", "", "ケンチャナヨ"]]},
+  el: {name:["그리스어", "ギリシャ語"], voice:"el-GR", at:"ATH JTR", list:[["Γεια σας", "야 사스", "ヤ サス"], ["Ευχαριστώ", "에프하리스토", "エフハリスト"], ["Συγγνώμη", "시그노미", "スィグノーミ"], ["Πόσο κάνει;", "포소 카니", "ポソ カーニ"], ["Νόστιμο!", "노스티모", "ノスティモ"], ["Πού είναι η τουαλέτα;", "푸 이네 이 투알레타", "プー イーネ イ トゥアレタ"], ["Αυτό, παρακαλώ", "아프토 파라칼로", "アフト パラカロ"], ["Αντίο", "안디오", "アンディーオ"], ["Γάτα", "가타", "ガータ"], ["Δεν πειράζει", "덴 피라지", "デン ピラーズィ"]]},
+  pt: {name:["포르투갈어", "ポルトガル語"], voice:"pt-PT", at:"LIS", list:[["Olá", "올라", "オラ"], ["Obrigado", "오브리가두", "オブリガード"], ["Desculpe", "데스쿨프", "デスクルプ"], ["Quanto custa?", "콴투 쿠스타", "クアントゥ クシュタ"], ["Delicioso!", "델리시오주", "デリスィオーズ"], ["Onde é a casa de banho?", "온드 에 아 카자 드 바뉴", "オンデ エ ア カーザ デ バーニョ"], ["Este, por favor", "에스트 포르 파보르", "エシュテ ポル ファヴォール"], ["Adeus", "아데우스", "アデウシュ"], ["Gato", "가투", "ガトゥ"], ["Não faz mal", "나웅 파스 말", "ナォン ファシュ マル"]]},
+  hu: {name:["헝가리어", "ハンガリー語"], voice:"hu-HU", at:"BUD", list:[["Jó napot!", "요 너포트", "ヨー ナポト"], ["Köszönöm", "쾨쇠뇜", "ケセネム"], ["Elnézést", "엘네제슈트", "エルネーゼーシュト"], ["Mennyibe kerül?", "멘니베 케륄", "メンニベ ケリュル"], ["Finom!", "피놈", "フィノム"], ["Hol van a mosdó?", "홀 번 어 모슈도", "ホル ヴァン ア モシュドー"], ["Ezt kérem", "에스트 케렘", "エスト ケーレム"], ["Viszlát", "비슬라트", "ヴィスラート"], ["Macska", "머치커", "マチカ"], ["Semmi baj", "셈미 버이", "シェンミ バイ"]]},
+  nl: {name:["네덜란드어", "オランダ語"], voice:"nl-NL", at:"AMS", list:[["Hallo", "할로", "ハロー"], ["Dank je wel", "당크 여 벨", "ダンク ユ ウェル"], ["Pardon", "파르돈", "パルドン"], ["Hoeveel kost het?", "후페일 코스트 헷", "フーフェール コスト ヘット"], ["Lekker!", "레커르", "レッケル"], ["Waar is het toilet?", "바르 이스 헷 트발렛", "ワール イス ヘット トワレット"], ["Deze, alstublieft", "데저 알스튀블리프트", "デーゼ アルステュブリーフト"], ["Tot ziens", "톳 진스", "トット ツィーンス"], ["Kat", "캇", "カット"], ["Geen probleem", "헤인 프로블레임", "ヘーン プロブレーム"]]},
+  cs: {name:["체코어", "チェコ語"], voice:"cs-CZ", at:"PRG", list:[["Dobrý den", "도브리 덴", "ドブリー デン"], ["Děkuji", "데쿠이", "ヂェクイ"], ["Promiňte", "프로민테", "プロミニュテ"], ["Kolik to stojí?", "콜리크 토 스토이", "コリク ト ストイー"], ["Výborné!", "비보르네", "ヴィーボルネー"], ["Kde je toaleta?", "그데 예 토알레타", "グデ イェ トアレタ"], ["Tohle, prosím", "토흘레 프로심", "トフレ プロスィーム"], ["Na shledanou", "나 스흘레다노우", "ナ スフレダノウ"], ["Kočka", "코치카", "コチカ"], ["To nevadí", "토 네바디", "ト ネヴァヂー"]]},
+  tr: {name:["튀르키예어", "トルコ語"], voice:"tr-TR", at:"IST", list:[["Merhaba", "메르하바", "メルハバ"], ["Teşekkürler", "테셰퀴를레르", "テシェッキュルレル"], ["Pardon", "파르돈", "パルドン"], ["Ne kadar?", "네 카다르", "ネ カダル"], ["Çok lezzetli!", "초크 레제틀리", "チョク レッゼトリ"], ["Tuvalet nerede?", "투발레트 네레데", "トゥヴァレット ネレデ"], ["Bunu istiyorum", "부누 이스티요룸", "ブヌ イスティヨルム"], ["Görüşürüz", "괴뤼쉬뤼즈", "ギョリュシュリュズ"], ["Kedi", "케디", "ケディ"], ["Sorun değil", "소룬 데일", "ソルン デイル"]]},
+  ar: {name:["아랍어", "アラビア語"], voice:"ar-SA", at:"DXB AMM", list:[["مرحبا", "마르하바", "マルハバ"], ["شكرا", "슈크란", "シュクラン"], ["عفوا", "아프완", "アフワン"], ["بكم هذا؟", "비캄 하다", "ビカム ハーザー"], ["لذيذ!", "라디드", "ラズィーズ"], ["أين الحمام؟", "아이날 함맘", "アイナル ハンマーム"], ["هذا من فضلك", "하다 민 파들릭", "ハーザー ミン ファドリク"], ["مع السلامة", "마아 살라마", "マアッサラーマ"], ["قطة", "키타", "キッタ"], ["لا مشكلة", "라 무슈킬라", "ラー ムシュキラ"]]},
+  he: {name:["히브리어", "ヘブライ語"], voice:"he-IL", at:"JRS", list:[["שלום", "샬롬", "シャローム"], ["תודה", "토다", "トダー"], ["סליחה", "슬리하", "スリハー"], ["כמה זה עולה?", "카마 제 올레", "カマー ゼ オレ"], ["טעים!", "타임", "タイーム"], ["איפה השירותים?", "에이포 하셰루팀", "エイフォ ハシェルティーム"], ["את זה, בבקשה", "에트 제 베바카샤", "エト ゼ ベヴァカシャー"], ["להתראות", "레히트라옷", "レヒトラオート"], ["חתול", "하툴", "ハトゥール"], ["אין בעיה", "에인 베아야", "エイン ベアヤー"]]},
+  vi: {name:["베트남어", "ベトナム語"], voice:"vi-VN", at:"HAN", list:[["Xin chào", "씬 짜오", "シン チャオ"], ["Cảm ơn", "깜 언", "カム オン"], ["Xin lỗi", "씬 로이", "シン ローイ"], ["Bao nhiêu tiền?", "바오 니에우 띠엔", "バオ ニュー ティエン"], ["Ngon quá!", "응온 꽈", "ンゴン クア"], ["Nhà vệ sinh ở đâu?", "냐 베 신 어 더우", "ニャー ヴェ シン オー ダウ"], ["Cho tôi cái này", "쪼 또이 까이 나이", "チョー トイ カイ ナイ"], ["Tạm biệt", "땀 비엣", "タム ビエット"], ["Con mèo", "꼰 매오", "コン メオ"], ["Không sao", "콩 사오", "ホン サオ"]]},
+  tl: {name:["필리핀어", "フィリピン語"], voice:"fil-PH", at:"CEB", list:[["Kumusta", "쿠무스타", "クムスタ"], ["Salamat", "살라맛", "サラマット"], ["Pasensya na", "파센샤 나", "パセンシャ ナ"], ["Magkano ito?", "마그카노 이토", "マグカノ イト"], ["Masarap!", "마사랍", "マサラップ"], ["Nasaan ang banyo?", "나사안 앙 바뇨", "ナサアン アン バニョ"], ["Ito po", "이토 포", "イト ポ"], ["Paalam", "파알람", "パアラム"], ["Pusa", "푸사", "プサ"], ["Walang problema", "왈랑 프로블레마", "ワラン プロブレマ"]]},
+  km: {name:["크메르어", "クメール語"], voice:"km-KH", at:"SAI", list:[["សួស្តី", "수어스다이", "スオスダイ"], ["អរគុណ", "어꾼", "オークン"], ["សុំទោស", "솜또", "ソムトー"], ["ថ្លៃប៉ុន្មាន?", "틀라이 뽄만", "トライ ポンマーン"], ["ឆ្ងាញ់!", "층안", "チュガニュ"], ["បង្គន់នៅឯណា?", "벙꾼 너으 아에나", "ボンコン ナウ アエナー"], ["យកមួយនេះ", "욕 무이 니", "ヨーク ムイ ニヒ"], ["លាហើយ", "리어 하으이", "リア ハウイ"], ["ឆ្មា", "츠마", "チュマー"], ["មិនអីទេ", "먼 아이 떼", "マン アイ テー"]]},
+  id: {name:["인도네시아어", "インドネシア語"], voice:"id-ID", at:"DPS", list:[["Halo", "할로", "ハロー"], ["Terima kasih", "트리마 카시", "テリマ カシ"], ["Permisi", "프르미시", "プルミスィ"], ["Berapa harganya?", "브라파 하르가냐", "ブラパ ハルガニャ"], ["Enak!", "에낙", "エナッ"], ["Di mana toilet?", "디 마나 토일렛", "ディ マナ トイレット"], ["Yang ini", "양 이니", "ヤン イニ"], ["Sampai jumpa", "삼파이 줌파", "サンパイ ジュンパ"], ["Kucing", "쿠칭", "クチン"], ["Tidak apa-apa", "티닥 아파아파", "ティダ アパアパ"]]},
+  ms: {name:["말레이어", "マレー語"], voice:"ms-MY", at:"BKI", list:[["Helo", "헬로", "ヘロー"], ["Terima kasih", "트리마 카시", "テリマ カシ"], ["Maaf", "마아프", "マアフ"], ["Berapa harganya?", "브라파 하르가냐", "ブラパ ハルガニャ"], ["Sedap!", "스답", "スダップ"], ["Tandas di mana?", "탄다스 디 마나", "タンダス ディ マナ"], ["Yang ini", "양 이니", "ヤン イニ"], ["Jumpa lagi", "줌파 라기", "ジュンパ ラギ"], ["Kucing", "쿠칭", "クチン"], ["Tak apa", "탁 아파", "タッ アパ"]]},
   // 제주어는 읽어 주는 음성이 없어 글자로만. 둘째 칸은 뜻
   jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
 };
 
-const VERSION = 'v33';
+const VERSION = 'v34';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -502,27 +539,59 @@ const CATS = {
 const CITIES = {
   CJU: {name:'제주', en:'JEJU', from:'SEL', sight:'한라산과 푸른 바다', min:25, light:'day', glow:'#fff3d6', sky:'linear-gradient(#5b9bd0,#cfe4f0 52%,#2f7f93)', land:['#7fa7b8','#5c8a72']},
   SEL: {name:'서울', en:'SEOUL', from:'CJU', sight:'한강과 남산타워', min:25, light:'dusk', glow:'#ffb87a', sky:'linear-gradient(#6d7ba4,#e2a27c 52%,#5b4a4a)', land:['#b77e78','#7d5563']},
-  FUK: {name:'후쿠오카', en:'FUKUOKA', from:'SEL', sight:'노을 해변과 타워', min:45, light:'dusk', glow:'#ffb48a', sky:'linear-gradient(#cdb3bd,#f0a980 45%,#7b6460)', land:['#d8a5b2','#a8788e']},
-  OSA: {name:'오사카', en:'OSAKA', from:'SEL', sight:'오사카성과 쓰텐카쿠', min:45, light:'day', glow:'#fff6e2', sky:'linear-gradient(#7fa6c9,#dfe7ec 48%,#8d918c)', land:['#8fa9bb','#6d7f78']},
-  UKY: {name:'교토', en:'KYOTO', from:'SEL', sight:'오층탑과 가모강', min:45, light:'dusk', glow:'#ffc67c', sky:'linear-gradient(#b9b5b2,#f3cd92 35%,#5d5140)', land:['#a9906a','#6d5a3f']},
-  TYO: {name:'도쿄', en:'TOKYO', from:'SEL', sight:'도쿄타워와 후지산', min:50, light:'night', glow:'#d79a8c', sky:'linear-gradient(#5f75a6,#d9a08e 45%,#3b3a45)', land:['#6d5a88','#40375f']},
-  CTS: {name:'삿포로', en:'SAPPORO', from:'SEL', sight:'TV타워와 설산', min:60, light:'day', glow:'#f1f6ff', sky:'linear-gradient(#8fb8de,#e8eef3 45%,#8f959b)', land:['#93a9c0','#63788e']},
-  CDG: {name:'파리', en:'PARIS', from:'SEL', sight:'에펠탑과 센강', min:90, light:'dusk', glow:'#ffb676', sky:'linear-gradient(#74739b,#dca57e 45%,#6a5238)', land:['#b08fae','#775f86']},
-  LHR: {name:'런던', en:'LONDON', from:'SEL', sight:'빅벤과 템스강', min:90, light:'dusk', glow:'#ffc07d', sky:'linear-gradient(#c3aeb0,#f2b880 38%,#6b5546)', land:['#b58f7c','#7a5c50']},
-  JFK: {name:'뉴욕', en:'NEW YORK', from:'SEL', sight:'자유의 여신상', min:90, light:'night', glow:'#c98f86', sky:'linear-gradient(#4a66a0,#a98a96 50%,#1c1d28)', land:['#3b4374','#1b2347']},
-  FCO: {name:'로마', en:'ROME', from:'SEL', sight:'콜로세움과 노을빛 지붕', min:90, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#cfd0df,#f6cfa0 35%,#a8683f)', land:['#d3a07c','#9a6246']},
-  VCE: {name:'베네치아', en:'VENICE', from:'SEL', sight:'대운하와 석양의 석호', min:90, light:'dusk', glow:'#f7b9a0', sky:'linear-gradient(#cbb9d2,#f0b48e 30%,#7a4d48)', land:['#b893a6','#8d5a55']},
-  BCN: {name:'바르셀로나', en:'BARCELONA', from:'SEL', sight:'사그라다 파밀리아', min:90, light:'day', glow:'#fff0cf', sky:'linear-gradient(#a9c8e6,#f3ead6 25%,#a88768)', land:['#b7a184','#8f6d4f']},
-  ZRH: {name:'취리히', en:'ZURICH', from:'SEL', sight:'알프스와 에메랄드 호수', min:90, light:'day', glow:'#f2f7ff', sky:'linear-gradient(#a5c4ea,#eaf1f8 38%,#4e8a92)', land:['#9db4cc','#56808a']},
-  SYD: {name:'시드니', en:'SYDNEY', from:'SEL', sight:'오페라하우스와 하버브릿지', min:90, light:'dusk', glow:'#ffc797', sky:'linear-gradient(#d9c2cf,#f7c68c 42%,#46707c)', land:['#a895ab','#5d7185']},
-  BKK: {name:'방콕', en:'BANGKOK', from:'SEL', sight:'짜오프라야강 황금 야경', min:60, light:'night', glow:'#d9a07c', sky:'linear-gradient(#5f7fb8,#d99b7c 46%,#2a2520)', land:['#5d5a86','#33304f']},
-  SIN: {name:'싱가포르', en:'SINGAPORE', from:'SEL', sight:'마리나베이와 정원 야경', min:60, light:'night', glow:'#c79aa0', sky:'linear-gradient(#2f6ab5,#c7a0a8 42%,#1f2a3a)', land:['#48608f','#24375c']},
-  TPE: {name:'타이베이', en:'TAIPEI', from:'SEL', sight:'타이베이 101과 노을', min:45, light:'dusk', glow:'#ffbf7a', sky:'linear-gradient(#e3c3a8,#f8bf74 40%,#6a5647)', land:['#c39a7c','#7c6552']},
-  LAX: {name:'로스앤젤레스', en:'LOS ANGELES', from:'SEL', sight:'태평양 해안과 해질녘', min:90, light:'dusk', glow:'#ffb79a', sky:'linear-gradient(#b9bfe0,#f7b48c 44%,#5c4a50)', land:['#b98b9c','#74576a']},
-  KEF: {name:'레이캬비크', en:'REYKJAVIK', from:'SEL', sight:'오로라와 눈 덮인 설원', min:90, light:'night', glow:'#9fc7a8', sky:'linear-gradient(#1f3357,#3f7a66 40%,#1a2434)', land:['#5f7f8f','#2b4257']},
+  FUK: {name:'후쿠오카', en:'FUKUOKA', from:'SEL', sight:'노을 해변과 타워', min:25, light:'dusk', glow:'#ffb48a', sky:'linear-gradient(#cdb3bd,#f0a980 45%,#7b6460)', land:['#d8a5b2','#a8788e']},
+  OSA: {name:'오사카', en:'OSAKA', from:'SEL', sight:'오사카성과 쓰텐카쿠', min:25, light:'day', glow:'#fff6e2', sky:'linear-gradient(#7fa6c9,#dfe7ec 48%,#8d918c)', land:['#8fa9bb','#6d7f78']},
+  UKY: {name:'교토', en:'KYOTO', from:'SEL', sight:'오층탑과 가모강', min:25, light:'dusk', glow:'#ffc67c', sky:'linear-gradient(#b9b5b2,#f3cd92 35%,#5d5140)', land:['#a9906a','#6d5a3f']},
+  TYO: {name:'도쿄', en:'TOKYO', from:'SEL', sight:'도쿄타워와 후지산', min:25, light:'night', glow:'#d79a8c', sky:'linear-gradient(#5f75a6,#d9a08e 45%,#3b3a45)', land:['#6d5a88','#40375f']},
+  CTS: {name:'삿포로', en:'SAPPORO', from:'SEL', sight:'TV타워와 설산', min:25, light:'day', glow:'#f1f6ff', sky:'linear-gradient(#8fb8de,#e8eef3 45%,#8f959b)', land:['#93a9c0','#63788e']},
+  CDG: {name:'파리', en:'PARIS', from:'SEL', sight:'에펠탑과 센강', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#ddbec1,#eec7b6 40%,#564a45)', land:['#b08fae','#775f86']},
+  LHR: {name:'런던', en:'LONDON', from:'SEL', sight:'빅벤과 템스강', min:60, light:'dusk', glow:'#ffc07d', sky:'linear-gradient(#c3aeb0,#f2b880 38%,#6b5546)', land:['#b58f7c','#7a5c50']},
+  JFK: {name:'뉴욕', en:'NEW YORK', from:'SEL', sight:'센트럴파크와 마천루', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#b58f8a,#e2ac83 40%,#5b4f42)', land:['#3b4374','#1b2347']},
+  FCO: {name:'로마', en:'ROME', from:'SEL', sight:'콜로세움과 노을빛 지붕', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#d8b391,#e4b686 40%,#615040)', land:['#d3a07c','#9a6246']},
+  VCE: {name:'베네치아', en:'VENICE', from:'SEL', sight:'대운하와 석양의 석호', min:60, light:'dusk', glow:'#f7b9a0', sky:'linear-gradient(#cbb9d2,#f0b48e 30%,#7a4d48)', land:['#b893a6','#8d5a55']},
+  BCN: {name:'바르셀로나', en:'BARCELONA', from:'SEL', sight:'사그라다 파밀리아', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#caa994,#c59b7c 40%,#6c5648)', land:['#b7a184','#8f6d4f']},
+  ZRH: {name:'취리히', en:'ZURICH', from:'SEL', sight:'알프스와 에메랄드 호수', min:60, light:'day', glow:'#f2f7ff', sky:'linear-gradient(#a5c4ea,#eaf1f8 38%,#4e8a92)', land:['#9db4cc','#56808a']},
+  SYD: {name:'시드니', en:'SYDNEY', from:'SEL', sight:'오페라하우스와 하버브릿지', min:40, light:'dusk', glow:'#ffc797', sky:'linear-gradient(#d9c2cf,#f7c68c 42%,#46707c)', land:['#a895ab','#5d7185']},
+  BKK: {name:'방콕', en:'BANGKOK', from:'SEL', sight:'왓아룬과 노을 진 강', min:25, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#d1a282,#e6ab71 40%,#795e4b)', land:['#5d5a86','#33304f']},
+  SIN: {name:'싱가포르', en:'SINGAPORE', from:'SEL', sight:'마리나베이와 정원 야경', min:25, light:'night', glow:'#c79aa0', sky:'linear-gradient(#2f6ab5,#c7a0a8 42%,#1f2a3a)', land:['#48608f','#24375c']},
+  TPE: {name:'타이베이', en:'TAIPEI', from:'SEL', sight:'타이베이 101과 노을', min:25, light:'dusk', glow:'#ffbf7a', sky:'linear-gradient(#e3c3a8,#f8bf74 40%,#6a5647)', land:['#c39a7c','#7c6552']},
+  LAX: {name:'로스앤젤레스', en:'LOS ANGELES', from:'SEL', sight:'도심 빌딩과 노을 바다', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#e6bcb2,#d1a38e 40%,#53473e)', land:['#b98b9c','#74576a']},
+  KEF: {name:'레이캬비크', en:'REYKJAVIK', from:'SEL', sight:'오로라와 눈 덮인 설원', min:60, light:'night', glow:'#9fc7a8', sky:'linear-gradient(#1f3357,#3f7a66 40%,#1a2434)', land:['#5f7f8f','#2b4257']},
+  HNL: {name:'하와이', en:'HAWAII', from:'SEL', sight:'다이아몬드헤드와 바다', min:40, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#d0acb1,#e5b9a7 40%,#495755)', land:["#b89e90", "#534e46"]},
+  SPN: {name:'사이판', en:'SAIPAN', from:'SEL', sight:'마나가하섬과 산호 바다', min:40, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#dcb2a6,#ecbea0 40%,#586657)', land:["#b59d8a", "#646151"]},
+  GUM: {name:'괌', en:'GUAM', from:'SEL', sight:'투몬 비치와 절벽', min:40, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#e3cab5,#b9a290 40%,#707365)', land:["#a89f94", "#6d6e65"]},
+  LAS: {name:'라스베이거스', en:'LAS VEGAS', from:'SEL', sight:'불 켜진 사막의 거리', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#bfa9bc,#9b777f 40%,#50403d)', land:["#897679", "#4f3d39"]},
+  ZIN: {name:'인터라켄', en:'INTERLAKEN', from:'SEL', sight:'융프라우와 두 호수', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#c99f9a,#d2a595 40%,#48494a)', land:["#938b91", "#393c3f"]},
+  ATH: {name:'아테네', en:'ATHENS', from:'SEL', sight:'파르테논과 하얀 도시', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#d3a87c,#ad8f71 40%,#514736)', land:["#a89c91", "#5d4d3d"]},
+  JTR: {name:'산토리니', en:'SANTORINI', from:'SEL', sight:'절벽 위 하얀 마을', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#e9c3b2,#b09290 40%,#60514f)', land:["#b6a2a1", "#62514d"]},
+  LIS: {name:'리스본', en:'LISBON', from:'SEL', sight:'붉은 다리와 지붕들', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#e4b49d,#cc9f7f 40%,#755647)', land:["#bd9c87", "#664e41"]},
+  BUD: {name:'부다페스트', en:'BUDAPEST', from:'SEL', sight:'도나우강과 국회의사당', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#b1a3b6,#d1a188 40%,#544742)', land:["#a08985", "#604a41"]},
+  AMS: {name:'암스테르담', en:'AMSTERDAM', from:'SEL', sight:'운하와 뾰족 지붕', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#e6c2a7,#bc9981 40%,#605142)', land:["#a49286", "#5c4d3f"]},
+  PRG: {name:'프라하', en:'PRAGUE', from:'SEL', sight:'카를교와 프라하성', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#d1ad8d,#b49070 40%,#74553f)', land:["#8b7e72", "#684f3c"]},
+  HAN: {name:'하노이', en:'HANOI', from:'SEL', sight:'호안끼엠 호수', min:25, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#cca386,#d9a67f 40%,#54453b)', land:["#a59285", "#564838"]},
+  SFO: {name:'샌프란시스코', en:'SAN FRANCISCO', from:'SEL', sight:'금문교와 안개', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#cbb2ad,#e7c1a7 40%,#7e6653)', land:["#d9bba4", "#786355"]},
+  IST: {name:'이스탄불', en:'ISTANBUL', from:'SEL', sight:'보스포루스와 모스크', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#daa38d,#edb285 40%,#7a6458)', land:["#cba28d", "#755e52"]},
+  AMM: {name:'페트라', en:'PETRA', from:'SEL', sight:'붉은 바위 도시', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#d2b299,#bc8c6f 40%,#725247)', land:["#a88576", "#63463b"]},
+  JRS: {name:'예루살렘', en:'JERUSALEM', from:'SEL', sight:'황금 돔과 옛 성벽', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#c9a381,#cda070 40%,#806955)', land:["#8c8073", "#6f5c4c"]},
+  DXB: {name:'두바이', en:'DUBAI', from:'SEL', sight:'부르즈 할리파와 사막', min:60, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#e5bd97,#ecb87e 40%,#584a41)', land:["#ba9982", "#51453c"]},
+  CEB: {name:'세부', en:'CEBU', from:'SEL', sight:'섬들과 산호 바다', min:25, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#cfbab3,#eacbae 40%,#63655c)', land:["#ccb29d", "#676156"]},
+  SAI: {name:'시엠레아프', en:'SIEM REAP', from:'SEL', sight:'앙코르와트와 숲', min:25, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#dbb69d,#e7ba8f 40%,#57482b)', land:["#9a8c76", "#594831"]},
+  DPS: {name:'발리', en:'BALI', from:'SEL', sight:'계단논과 파도', min:25, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#d8c2b0,#d8b898 40%,#4a431c)', land:["#a99a85", "#4f4626"]},
+  BKI: {name:'코타키나발루', en:'KOTA KINABALU', from:'SEL', sight:'섬들과 붉은 노을', min:25, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#bd8c98,#e98a68 40%,#5c423f)', land:["#cf9289", "#6e4a47"]},
 };
 
 // 출발지로만 고를 수 있는 곳 (여기에 한 줄 더하면 목록에 늘어남)
+// 도시를 지역별로 나눔. rec: 추천 시간(분). 보여 주기만 하고 시간은 마음대로 고름
+const REGIONS = [
+  {name:['한국·일본·대만','韓国・日本・台湾'], rec:[15, 30], list:'CJU SEL FUK OSA UKY TYO CTS TPE'.split(' ')},
+  {name:['동남아시아','東南アジア'], rec:[15, 30], list:'BKK SIN HAN SAI CEB DPS BKI'.split(' ')},
+  {name:['남태평양','南太平洋'], rec:[30, 50], list:'GUM SPN HNL SYD'.split(' ')},
+  {name:['아메리카','アメリカ'], rec:[50, 90], list:'JFK LAX SFO LAS'.split(' ')},
+  {name:['중동','中東'], rec:[50, 90], list:'DXB JRS AMM IST'.split(' ')},
+  {name:['유럽','ヨーロッパ'], rec:[50, 90], list:'CDG LHR FCO VCE BCN LIS ATH JTR ZRH ZIN PRG BUD AMS KEF'.split(' ')},
+];
+const tr2 = n => n[LANG === 'ja' ? 1 : 0], regionOf = k => REGIONS.findIndex(g => g.list.includes(k));
+
 const DEPARTS = {
   PUS: {name:'부산',   en:'BUSAN'},
 };
@@ -532,6 +601,7 @@ const TIMES = {focus:[15, 25, 45, 60, 90], rest:[5, 10, 15, 25, 45]}; // 집중 
 
 /* ═══════════ 일본어 (일본 휴대폰은 자동, 홈 맨 아래에서 바꿀 수 있음) ═══════════ */
 const JA = {
+  '추천 {0}~{1}분':'おすすめ {0}〜{1}分', '{0}~{1}분':'{0}〜{1}分',
   '나를 누르면 {0} 한마디!':'わたしを押すと{0}をひとこと！', '한 번 더 누르면 읽어 줘요':'もう一度押すと読みます', '오늘 배운 말':'今日おぼえたことば', '배운 말 {0}개':'おぼえたことば {0}こ',
   "야옹 비행": "にゃんこフライト",
   "내 여권": "パスポート",
@@ -693,8 +763,8 @@ const JA_CATS = {
   cheese: {name:'プク', en:'PUKU', hobby:'のんびり', say:'ゆっくり、のんびりで大丈夫ですよ。', rest:'じっとしているだけでいいんですよ。'},
   white: {name:'シロ', en:'SHIRO', hobby:'雲かぞえ', say:'目的地まで、いっしょに集中しませんか？', rest:'雲を数えるだけでもいいですよ。'},
 };
-const JA_CITIES = {"CJU": "済州", "SEL": "ソウル", "FUK": "福岡", "TYO": "東京", "CDG": "パリ", "JFK": "ニューヨーク", "PUS": "釜山", "OSA": "大阪", "CTS": "札幌", "UKY": "京都", "LHR": "ロンドン", "FCO": "ローマ", "VCE": "ベネチア", "BCN": "バルセロナ", "ZRH": "チューリッヒ", "SYD": "シドニー", "BKK": "バンコク", "SIN": "シンガポール", "TPE": "台北", "LAX": "ロサンゼルス", "KEF": "レイキャビク"};
-const JA_SIGHT = {CJU:"漢拏山と青い海", SEL:"漢江とタワー", FUK:"夕焼けの浜とタワー", OSA:"大阪城と通天閣", UKY:"五重塔と鴨川", TYO:"タワーと富士山", CTS:"テレビ塔と雪山", CDG:"エッフェル塔", LHR:"ビッグ・ベン", JFK:"自由の女神", FCO:"コロッセオと夕空", VCE:"大運河と夕暮れ", BCN:"サグラダと街並み", ZRH:"アルプスと湖", SYD:"オペラハウスと橋", BKK:"川と黄金の夜景", SIN:"湾と庭園の夜景", TPE:"台北101と夕空", LAX:"太平洋の夕暮れ", KEF:"オーロラと雪原"};
+const JA_CITIES = {"CJU": "済州", "SEL": "ソウル", "FUK": "福岡", "TYO": "東京", "CDG": "パリ", "JFK": "ニューヨーク", "PUS": "釜山", "OSA": "大阪", "CTS": "札幌", "UKY": "京都", "LHR": "ロンドン", "FCO": "ローマ", "VCE": "ベネチア", "BCN": "バルセロナ", "ZRH": "チューリッヒ", "SYD": "シドニー", "BKK": "バンコク", "SIN": "シンガポール", "TPE": "台北", "LAX": "ロサンゼルス", "KEF": "レイキャビク", "HNL": "ハワイ", "SPN": "サイパン", "GUM": "グアム", "LAS": "ラスベガス", "ZIN": "インターラーケン", "ATH": "アテネ", "JTR": "サントリーニ", "LIS": "リスボン", "BUD": "ブダペスト", "AMS": "アムステルダム", "PRG": "プラハ", "HAN": "ハノイ", "SFO": "サンフランシスコ", "IST": "イスタンブール", "AMM": "ペトラ", "JRS": "エルサレム", "DXB": "ドバイ", "CEB": "セブ", "SAI": "シェムリアップ", "DPS": "バリ", "BKI": "コタキナバル"};
+const JA_SIGHT = {CJU:"漢拏山と青い海", SEL:"漢江とタワー", FUK:"夕焼けの浜とタワー", OSA:"大阪城と通天閣", UKY:"五重塔と鴨川", TYO:"タワーと富士山", CTS:"テレビ塔と雪山", CDG:"エッフェル塔", LHR:"ビッグ・ベン", JFK:"公園と摩天楼", FCO:"コロッセオと夕空", VCE:"大運河と夕暮れ", BCN:"サグラダと街並み", ZRH:"アルプスと湖", SYD:"オペラハウスと橋", BKK:"寺院と夕焼けの川", SIN:"湾と庭園の夜景", TPE:"台北101と夕空", LAX:"太平洋の夕暮れ", KEF:"オーロラと雪原", HNL:"ダイヤモンドヘッド", SPN:"マニャガハ島の海", GUM:"タモンビーチ", LAS:"砂漠の街明かり", ZIN:"ユングフラウと湖", ATH:"パルテノン神殿", JTR:"崖の上の白い村", LIS:"赤い橋と屋根", BUD:"ドナウ川と国会", AMS:"運河と三角屋根", PRG:"カレル橋とお城", HAN:"ホアンキエム湖", SFO:"金門橋と霧", IST:"海峡とモスク", AMM:"赤い岩の都", JRS:"黄金ドームと城壁", DXB:"ブルジュと砂漠", CEB:"島々と珊瑚の海", SAI:"アンコールワット", DPS:"棚田と波", BKI:"島々と赤い夕日"};
 let LANG = new URLSearchParams(location.search).get('lang'); // 주소 끝에 ?lang=ja 로도 고를 수 있음
 try { if (LANG) localStorage.setItem('yaong-lang', LANG); LANG = localStorage.getItem('yaong-lang') } catch {}
 if (LANG !== 'ja' && LANG !== 'ko') LANG = /^ja/i.test(navigator.language) ? 'ja' : 'ko';
@@ -753,8 +823,50 @@ const LAND = {
        'M0 100V94H30V100ZM150 100V72H164V100ZM166 100V58H178V100ZM180 100V48H196V100ZM198 100V64H210V100ZM212 100V76H228V100ZM232 100V88H256V100ZM260 100V92H300V100ZM0 100H300V120H0ZM46 100Q49 76 48 56Q36 54 31 63Q34 48 48 52Q42 42 34 43Q46 36 50 50Q54 38 64 42Q56 44 52 52Q64 48 68 62Q60 54 51 56Q53 78 51 100ZM88 100Q91 76 90 56Q78 54 73 63Q76 48 90 52Q84 42 76 43Q88 36 92 50Q96 38 106 42Q98 44 94 52Q106 48 110 62Q102 54 93 56Q95 78 93 100Z'],
   KEF:['M0 80L40 60 74 66 120 48 168 62 210 50 252 64 300 56V120H0ZM120 48l-16 8 10 1 7 5 6-5 12 0Z',
        'M0 100V90H24V100ZM30 100V86H46V100ZM52 100V90H72V100ZM78 100V84H94V100ZM186 100V88H204V100ZM210 100V84H230V100ZM236 100V90H254V100ZM262 100V86H280V100ZM284 100V90H300V100ZM0 100H300V120H0ZM140 100V34L147 14 154 34V100ZM132 100V52L139 40V100ZM124 100V64L131 54V100ZM116 100V76L123 67V100ZM155 100V40L162 52V100ZM163 100V54L170 64V100ZM171 100V67L178 76V100Z'],
+  HNL:['M0 84Q40 66 90 74Q150 58 210 72Q260 64 300 78V120H0Z',
+       'M0 102H300V120H0ZM70 102L104 70Q112 64 120 70Q150 78 182 69Q190 64 198 72L236 102ZM30 104Q33 80 32 60Q20 58 15 67Q18 52 32 56Q26 46 18 47Q30 40 34 54Q38 42 48 46Q40 48 36 56Q48 52 52 66Q44 58 35 60Q37 82 35 104ZM258 104Q261 80 260 60Q248 58 243 67Q246 52 260 56Q254 46 246 47Q258 40 262 54Q266 42 276 46Q268 48 264 56Q276 52 280 66Q272 58 263 60Q265 82 263 104Z'],
+  SPN:['M0 84Q40 66 90 74Q150 58 210 72Q260 64 300 78V120H0Z',
+       'M0 102H300V120H0ZM96 102Q123.5 80 151 80Q184 82.2 206 102ZM128 88Q131 64 130 44Q118 42 113 51Q116 36 130 40Q124 30 116 31Q128 24 132 38Q136 26 146 30Q138 32 134 40Q146 36 150 50Q142 42 133 44Q135 66 133 88ZM150 86Q153 62 152 42Q140 40 135 49Q138 34 152 38Q146 28 138 29Q150 22 154 36Q158 24 168 28Q160 30 156 38Q168 34 172 48Q164 40 155 42Q157 64 155 86ZM170 90Q173 66 172 46Q160 44 155 53Q158 38 172 42Q166 32 158 33Q170 26 174 40Q178 28 188 32Q180 34 176 42Q188 38 192 52Q184 44 175 46Q177 68 175 90Z'],
+  GUM:['M0 90Q80 82 150 87Q230 80 300 88V120H0Z',
+       'M0 102H300V120H0ZM170 102V62Q176 54 200 56H252Q270 60 300 58V102ZM20 102V66H46V102ZM50 102V74H86V102ZM92 102V60H112V102ZM136 104Q139 80 138 60Q126 58 121 67Q124 52 138 56Q132 46 124 47Q136 40 140 54Q144 42 154 46Q146 48 142 56Q154 52 158 66Q150 58 141 60Q143 82 141 104Z'],
+  LAS:['M0 78L40 56 80 70 130 48 180 68 230 54 300 74V120H0Z',
+       'M0 100V82H24V100ZM28 100V72H48V100ZM52 100V86H74V100ZM176 100V70H198V100ZM202 100V80H226V100ZM268 100V84H300V100ZM0 100H300V120H0ZM96 100L99 40H92L95 32H98L100 14 102 32H105L108 40H101L104 100ZM118 100L144 62L170 100ZM224 76a22 22 0 1 0 44 0a22 22 0 1 0-44 0ZM228 76a18 18 0 1 0 36 0a18 18 0 1 0-36 0ZM244 76L236 100H240L246 82 252 100H256L248 76Z'],
+  SFO:['M0 84Q40 66 90 74Q150 58 210 72Q260 64 300 78V120H0Z',
+       'M0 102H300V120H0ZM84 104V28H90V104ZM202 104V28H208V104ZM0 82H300V86H0ZM87 30Q146 130 205 30L205 33Q146 134 87 33ZM87 30L0 78V81L87 33ZM205 30L300 78V81L205 33Z'],
+  ZIN:['M0 80L28 54 48 66 80 34 108 60 134 44 160 62 196 28 226 58 250 44 300 76V120H0ZM80 34l-14 13 9 1 5 5 6-5 9 0ZM196 28l-15 14 10 1 6 5 6-5 9 1Z',
+       'M0 100H300V120H0ZM20 100V86L37 77L54 86V100ZM62 100V88L75 79L88 88V100ZM210 100V86L225 77L240 86V100ZM248 100V84L266 73L284 84V100ZM128 100V66L135 42 142 66V100ZM142 100V84L159 75L176 84V100Z'],
+  ATH:['M0 86Q60 78 100 80L150 52 196 80Q250 76 300 84V120H0Z',
+       'M0 100H60L84 88H216L240 100H300V120H0ZM96 50L150 32 204 50V56H96ZM99.0 84V58H106.0V84ZM112.6 84V58H119.6V84ZM126.2 84V58H133.2V84ZM139.8 84V58H146.8V84ZM153.4 84V58H160.4V84ZM167.0 84V58H174.0V84ZM180.6 84V58H187.6V84ZM194.2 84V58H201.2V84ZM94 90V84H206V90Z'],
+  JTR:['M0 88Q50 80 110 86L170 74 240 78 300 86V120H0Z',
+       'M0 102V74H22V64H50V72H70V58H96V68H112V80H140V72H160V88H186L214 102H300V120H0ZM70 60V58A13 13 0 0 1 82 45V36H84V45A13 13 0 0 1 96 58V60ZM25 66V64A11 11 0 0 1 35 53V44H37V53A11 11 0 0 1 47 64V66ZM176 88V68H192V88ZM184 68L178 58H190ZM184 62L166 46 168 44 184 59 200 44 202 46Z'],
+  LIS:['M70 96V34H76V96ZM214 96V34H220V96ZM0 74H300V78H0ZM73 36Q145 108 217 36L217 39Q145 112 73 39ZM73 36L0 70V73L73 39ZM217 36L300 70V73L217 39ZM0 92H300V120H0Z',
+       'M0 100H300V120H0ZM0 100V84L15 76L30 84V100ZM32 100V76L44 68L56 76V100ZM58 100V86L72 78L86 86V100ZM88 100V78L101 70L114 78V100ZM116 100V86L131 78L146 86V100ZM148 100V74L160 66L172 74V100ZM174 100V84L189 76L204 84V100ZM206 100V78L219 70L232 78V100ZM234 100V86L249 78L264 86V100ZM266 100V80L283 72L300 80V100Z'],
+  BUD:['M0 90Q80 82 150 87Q230 80 300 88V120H0Z',
+       'M0 102H300V120H0ZM70 102V74H230V102ZM131 76V66A19 19 0 0 1 149 47V38H151V47A19 19 0 0 1 169 66V76ZM74 78V56L78 40L82 56V78ZM92 78V56L96 40L100 56V78ZM112 78V56L116 40L120 56V78ZM180 78V56L184 40L188 56V78ZM200 78V56L204 40L208 56V78ZM218 78V56L222 40L226 56V78ZM140 76V62H160V76Z'],
+  AMS:['M0 90Q80 82 150 87Q230 80 300 88V120H0Z',
+       'M0 100H300V120H0ZM6 100V74H10V67H14V60H26V67H30V74H34V100ZM36 100V66H40V59H44V52H54V59H58V66H62V100ZM64 100V78H68V71H72V64H86V71H90V78H94V100ZM96 100V62H100V55H104V48H114V55H118V62H122V100ZM124 100V72H128V65H132V58H144V65H148V72H152V100ZM154 100V64H158V57H162V50H172V57H176V64H180V100ZM182 100V76H186V69H190V62H204V69H208V76H212V100ZM214 100V66H218V59H222V52H232V59H236V66H240V100ZM242 100V74H246V67H250V60H262V67H266V74H270V100ZM272 100V68H276V61H280V54H290V61H294V68H298V100Z'],
+  PRG:['M0 84Q70 60 150 64Q230 62 300 82V120H0ZM120 66V50L125 32L130 50V66ZM134 66V50L139 32L144 50V66ZM152 66V50L157 32L162 50V66ZM100 70V56H190V70Z',
+       'M0 84H300V100H0ZM40 102V98A11 11 0 0 1 62 98V102ZM72 102V98A11 11 0 0 1 94 98V102ZM104 102V98A11 11 0 0 1 126 98V102ZM136 102V98A11 11 0 0 1 158 98V102ZM168 102V98A11 11 0 0 1 190 98V102ZM200 102V98A11 11 0 0 1 222 98V102ZM232 102V98A11 11 0 0 1 254 98V102ZM264 102V98A11 11 0 0 1 286 98V102ZM14 100V54H10L22 28 34 54H30V100ZM0 102H300V120H0Z'],
+  HAN:['M0 84Q40 66 90 74Q150 58 210 72Q260 64 300 78V120H0Z',
+       'M0 102H300V120H0ZM90 102Q120 90 150 90Q186 91.2 210 102ZM118 92V74H182V92ZM126 74V60H174V74ZM134 60V48H166V60ZM112 76Q150 66 188 76L182 70Q150 62 118 70ZM122 62Q150 52 178 62L172 56Q150 48 128 56ZM130 49L150 30 170 49Z'],
+  CEB:['M0 84Q40 66 90 74Q150 58 210 72Q260 64 300 78V120H0Z',
+       'M0 102H300V120H0ZM20 102Q41 86 62 86Q87.2 87.6 104 102ZM200 102Q222.5 82 245 82Q272 84 290 102ZM52 90Q55 66 54 46Q42 44 37 53Q40 38 54 42Q48 32 40 33Q52 26 56 40Q60 28 70 32Q62 34 58 42Q70 38 74 52Q66 44 57 46Q59 68 57 90ZM232 86Q235 62 234 42Q222 40 217 49Q220 34 234 38Q228 28 220 29Q232 22 236 36Q240 24 250 28Q242 30 238 38Q250 34 254 48Q246 40 237 42Q239 64 237 86ZM118 96H182Q176 106 150 106Q124 106 118 96ZM149 94V52L174 90H151V94ZM146 56L128 90H146Z'],
+  SAI:['M0 90Q80 82 150 87Q230 80 300 88V120H0Z',
+       'M40 100V84H260V100ZM0 100H300V120H0ZM70 86V74H230V86ZM136 100V42Q138.8 28 150 20Q161.2 28 164 42V100ZM102 100V64Q104 50 112 42Q120 50 122 64V100ZM178 100V64Q180 50 188 42Q196 50 198 64V100ZM72 100V78Q73.6 64 80 56Q86.4 64 88 78V100ZM212 100V78Q213.6 64 220 56Q226.4 64 228 78V100Z'],
+  DPS:['M0 82L60 66 110 74 160 34 214 72 300 80V120H0Z',
+       'M0 100H300V120H0ZM144 100V30L132 42V50L122 56V66L112 72V82L102 88V100ZM156 100V30L168 42V50L178 56V66L188 72V82L198 88V100ZM44 100Q47 76 46 56Q34 54 29 63Q32 48 46 52Q40 42 32 43Q44 36 48 50Q52 38 62 42Q54 44 50 52Q62 48 66 62Q58 54 49 56Q51 78 49 100ZM244 100Q247 76 246 56Q234 54 229 63Q232 48 246 52Q240 42 232 43Q244 36 248 50Q252 38 262 42Q254 44 250 52Q262 48 266 62Q258 54 249 56Q251 78 249 100Z'],
+  BKI:['M0 84L60 70 110 50 124 42 132 46 142 38 154 42 164 40 184 52 230 68 300 82V120H0Z',
+       'M0 102H300V120H0ZM30 102Q47.5 84 65 84Q86 85.8 100 102ZM120 102Q134 90 148 90Q164.8 91.2 176 102ZM196 102Q216 80 236 80Q260 82.2 276 102ZM228 84Q231 60 230 40Q218 38 213 47Q216 32 230 36Q224 26 216 27Q228 20 232 34Q236 22 246 26Q238 28 234 36Q246 32 250 46Q242 38 233 40Q235 62 233 84ZM58 88Q61 64 60 44Q48 42 43 51Q46 36 60 40Q54 30 46 31Q58 24 62 38Q66 26 76 30Q68 32 64 40Q76 36 80 50Q72 42 63 44Q65 66 63 88Z'],
+  DXB:['M0 90Q80 82 150 87Q230 80 300 88V120H0Z',
+       'M0 100V80H20V100ZM24 100V64H40V100ZM44 100V74H64V100ZM68 100V54H82V100ZM86 100V82H108V100ZM182 100V72H202V100ZM206 100V52H220V100ZM224 100V78H246V100ZM250 100V60H266V100ZM270 100V82H300V100ZM0 100H300V120H0ZM126 100V76H132V58H138V40H143V24H147L148.500 4 150 24H154V40H158V58H164V76H170V100Z'],
+  JRS:['M0 84Q40 66 90 74Q150 58 210 72Q260 64 300 78V120H0Z',
+       'M0 100V84H8V78H14V84H22V78H28V84H36V78H42V84H50V78H56V84H64V78H70V84H230V78H236V84H244V78H250V84H258V78H264V84H272V78H278V84H286V78H292V84H300V120H0ZM123 62V58A27 27 0 0 1 149 31V22H151V31A27 27 0 0 1 177 58V62ZM118 86V62H182V86ZM212 84V46H221V84ZM210 46L216.500 34 223 46Z'],
+  AMM:['M0 70L40 40 76 54 110 30 190 30 226 52 262 38 300 66V120H0Z',
+       'M0 104V34L30 22 62 36 84 24V104ZM300 104V30L262 20 236 34 216 24V104ZM0 104H300V120H0ZM96 60H204V66H96ZM100 50L150 34 200 50V56H100ZM103.0 104V70H110.0V104ZM120.4 104V70H127.4V104ZM137.8 104V70H144.8V104ZM155.2 104V70H162.2V104ZM172.6 104V70H179.6V104ZM190.0 104V70H197.0V104ZM136 34V20Q150 6 164 20V34Z'],
+  IST:['M0 84Q40 66 90 74Q150 58 210 72Q260 64 300 78V120H0Z',
+       'M0 100V88H30V100ZM270 100V86H300V100ZM0 100H300V120H0ZM120 102V66A30 30 0 0 1 149 36V27H151V36A30 30 0 0 1 180 66V102ZM95 102V80A17 17 0 0 1 111 63V54H113V63A17 17 0 0 1 129 80V102ZM171 102V80A17 17 0 0 1 187 63V54H189V63A17 17 0 0 1 205 80V102ZM84 102V82H216V102ZM68 102V44L71 26L74 44V102ZM92 102V44L95 26L98 44V102ZM202 102V44L205 26L208 44V102ZM226 102V44L229 26L232 44V102Z'],
 };
-const LIGHTS = {JFK:1, TYO:1, BKK:1, SIN:1, KEF:1};
+const LIGHTS = {JFK:1, TYO:1, BKK:1, SIN:1, KEF:1, LAS:1, BUD:1, DXB:1};
 const land = (k, look = k, cls = '') => { // look: 하늘색에 맞춘 풍경색을 빌려 올 도시
   const [a,b] = CITIES[look].land;
   let w = '';
@@ -795,8 +907,9 @@ const SHAPE = {
   LAX:['M4 5H156L141 109H19Z','M9.7 10.72H150.3L136.4 103.3H23.57Z'],
   KEF:['M4 57Q4 5 80 5Q156 5 156 57Q156 109 80 109Q4 109 4 57Z','M9.7 57Q9.7 10.72 80 10.72Q150.3 10.72 150.3 57Q150.3 103.3 80 103.3Q9.7 103.3 9.7 57Z'],
 };
+for (const [k,v] of Object.entries({"HNL": "SYD", "SPN": "KEF", "GUM": "LAX", "LAS": "VCE", "ZIN": "SEL", "ATH": "ZRH", "JTR": "FCO", "LIS": "TPE", "BUD": "SIN", "AMS": "BKK", "PRG": "UKY", "HAN": "LHR", "SFO": "BCN", "IST": "BKK", "AMM": "CTS", "JRS": "TYO", "DXB": "FUK", "CEB": "CDG", "SAI": "CJU", "DPS": "JFK", "BKI": "KEF"})) SHAPE[k] = SHAPE[v]; // 새 도시는 도장 테두리를 나눠 씀
 const visaSVG = r => `<svg viewBox="0 0 160 114" role="img" aria-label="${tr('{0} 도착 도장 {1}',CITIES[r.city].name,ymd(r.end))}"><g fill="none" stroke="currentColor"><path d="${SHAPE[r.city][0]}" stroke-width="3.5"/><path d="${SHAPE[r.city][1]}" stroke-width="1.3"/></g>
-  <g fill="currentColor" text-anchor="middle" font-family="MNum,sans-serif"><text x="80" y="33" font-size="17">${CITIES[r.city].en}</text><path d="M20 41H140V42.500H20ZM20 65H140V66.500H20Z"/><text x="80" y="60" font-size="18">${ymd(r.end)}</text><text x="100" y="87" font-size="15" style="font-family:var(--fd)">${CATS[r.cat].name}</text></g><g transform="translate(45 69) scale(.42)">${PAW.replace('<svg','<svg width="65" height="58"')}</g></svg>`;
+  <g fill="currentColor" text-anchor="middle" font-family="MNum,sans-serif"><text x="80" y="33" font-size="${CITIES[r.city].en.length > 10 ? 12.5 : 17}">${CITIES[r.city].en}</text><path d="M20 41H140V42.500H20ZM20 65H140V66.500H20Z"/><text x="80" y="60" font-size="18">${ymd(r.end)}</text><text x="100" y="87" font-size="15" style="font-family:var(--fd)">${CATS[r.cat].name}</text></g><g transform="translate(45 69) scale(.42)">${PAW.replace('<svg','<svg width="65" height="58"')}</g></svg>`;
 
 /* ═══════════ 저장 ═══════════ */
 const KEY = 'yaong-flight', RUN = 'yaong-flight-run';
@@ -1101,7 +1214,11 @@ const openD = d => { d.tabIndex = -1; d.showModal(); d.focus() }; // 첫 단추 
 
 /* ═══════════ ① 홈 ═══════════ */
 $('cats').innerHTML = Object.keys(CATS).map(k => `<button class="cat" data-v="${k}"><span class="fig"><img src="${CAT_IMAGES[k]}" alt=""></span><span class="nm">${CATS[k].name}</span></button>`).join('');
-$('cities').innerHTML = Object.entries(CITIES).map(([k,c]) => `<button class="city" data-v="${k}"><span class="pane" style="background:${c.sky}"><img src="${small(k)}" alt=""></span><span class="j${c.name.length > 4 ? ' ln' : ''}">${c.name}<b>${k}</b></span><small>${c.sight}</small><small class="m"></small></button>`).join('');
+const cityCard = k => { const c = CITIES[k]; return `<button class="city" data-v="${k}"><span class="pane" style="background:${c.sky}"><img src="${small(k)}" alt=""></span><span class="j${c.name.length > 4 ? (c.name.length > 6 ? ' ln lx' : ' ln') : ''}">${c.name}<b>${k}</b></span><small>${c.sight}</small><small class="m"></small></button>` };
+$('cities').innerHTML = REGIONS.map((g,i) => `<p class="rh">${tr2(g.name)}<small>${tr('추천 {0}~{1}분', ...g.rec)}</small></p>`+g.list.map(cityCard).join('')).join('');
+$('regs').innerHTML = REGIONS.map((g,i) => `<button data-v="${i}">${tr2(g.name)}<small>${tr('{0}~{1}분', ...g.rec)}</small></button>`).join('');
+let region = 0; // 지금 펼쳐 놓은 지역
+function showRegion(i){ region = i; press($('regs'), String(i)); $('cities').querySelectorAll('.city').forEach(b => b.classList.toggle('off', !REGIONS[i].list.includes(b.dataset.v))) }
 $('lang').textContent = LANG === 'ja' ? '한국어로 보기' : '日本語で見る';
 $('pv').href = LANG === 'ja' ? 'ja/privacy.html' : 'privacy.html';
 $('lang').onclick = () => { persist(); try { localStorage.setItem('yaong-lang', LANG === 'ja' ? 'ko' : 'ja') } catch {} location.search ? location.replace(location.pathname) : location.reload() };
@@ -1121,7 +1238,8 @@ function drawHome(pop){
   const x = (i + .85) / 4.7 * st - (st - b.offsetWidth) / 2;
   $('tail').style.left = Math.max(26, Math.min(b.offsetWidth - 26, x)) + 'px';
   $('fromB').textContent = PLACES[pick.from].name; $('fromS').textContent = pick.from;
-  $('cities').querySelectorAll('button').forEach(b => { const me = b.dataset.v === pick.from; b.disabled = me; b.querySelector('.m').textContent = me ? tr('출발지') : rest ? '' : tr('추천 {0}분',CITIES[b.dataset.v].min) });
+  $('cities').querySelectorAll('button').forEach(b => { const me = b.dataset.v === pick.from; b.disabled = me; b.querySelector('.m').textContent = me ? tr('출발지') : '' });
+  const g = REGIONS[regionOf(pick.city)]; $('rec').textContent = `${to.name} ${tr('추천 {0}~{1}분', ...g.rec)}`; $('rec').hidden = rest;
   $('goSub').textContent = tr(rest ? '{0} → {1}, {2}분 멍때리기 시작' : '{0} → {1}, {2}분 집중 시작',PLACES[pick.from].name,to.name,pick.min);
   document.querySelector('meta[name=theme-color]').content = c.soft;
 }
@@ -1135,13 +1253,15 @@ addEventListener('pointermove', e => { if (drag){ const f = (v,m) => Math.max(-m
 for (const n of ['pointerup','pointercancel']) addEventListener(n, () => drag = null);
 const onPick = (box,fn) => $(box).addEventListener('click', e => { const b = e.target.closest('button'); if (b){ fn(b.dataset.v); persist() } });
 onPick('cats', v => { pick.cat = v; drawHome(true) });
-onPick('cities', v => { pick.city = v; if (pick.mode === 'focus') pick.min = CITIES[v].min; drawHome() });
+onPick('cities', v => { if (!v) return; pick.city = v; showRegion(regionOf(v)); drawHome() }); // 시간은 그대로 두고 추천만 보여 줌
+$('regs').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ showRegion(+b.dataset.v); $('cities').scrollLeft = 0; drawDeck() } });
 onPick('mode', v => { if (v === pick.mode) return; pick.mode = v; pick.min = v === 'rest' ? 10 : CITIES[pick.city].min; drawHome(true) });
-$('fromL').innerHTML = Object.entries(PLACES).map(([k,c]) => `<button data-v="${k}">${c.name}<small>${k}</small></button>`).join('');
+const fromBtn = k => `<button data-v="${k}"${PLACES[k].name.length > 5 ? ' class="ln"' : ''}>${PLACES[k].name}<small>${k}</small></button>`;
+$('fromL').innerHTML = REGIONS.map((g,i) => `<p class="rh">${tr2(g.name)}</p>`+[...g.list, ...(i ? [] : Object.keys(DEPARTS))].map(fromBtn).join('')).join('');
 $('from').onclick = () => { press($('fromL'), pick.from); openD($('fromD')) };
 $('fromX').onclick = () => $('fromD').close();
 onPick('fromL', v => {
-  if (v === pick.city){ pick.city = CITIES[pick.from] && pick.from !== v ? pick.from : Object.keys(CITIES).find(k => k !== v); if (pick.mode === 'focus') pick.min = CITIES[pick.city].min } // 출발지와 도착지가 같아지면 서로 바꿈
+  if (v === pick.city){ pick.city = CITIES[pick.from] && pick.from !== v ? pick.from : Object.keys(CITIES).find(k => k !== v) } // 출발지와 도착지가 같아지면 서로 바꿈
   pick.from = v; $('fromD').close(); drawHome(); seeCity();
 });
 const setMin = n => { pick.min = Math.max(5, Math.min(120, n)); drawHome(); persist() };
@@ -1152,7 +1272,7 @@ const drawDeck = () => { const c = $('cities'), all = $('deck').classList.contai
 $('cities').addEventListener('scroll', drawDeck, {passive:true});
 for (const [id,d] of [['goL',-1],['goR',1]]) $(id).onclick = () => $('cities').scrollBy({left:d*$('cities').clientWidth*.7, behavior:'smooth'});
 $('allB').onclick = () => { $('deck').classList.toggle('all'); drawDeck(); seeCity() };
-const seeCity = () => { const b = $('cities').querySelector('[aria-pressed=true]'); if (b) $('cities').scrollLeft = b.offsetLeft - 34; drawDeck() }; // 고른 도시가 보이게
+const seeCity = () => { showRegion(regionOf(pick.city)); const b = $('cities').querySelector('[aria-pressed=true]'); if (b) $('cities').scrollLeft = b.offsetLeft - 34; drawDeck() }; // 고른 도시가 보이게
 
 /* ═══════════ 소리 ═══════════
    방식 두 가지. TAG=true: 음악 앱처럼 <audio>로 재생(아이폰 기본). false: Web Audio로 섞어서 재생(그 밖의 기기 기본).
@@ -1533,12 +1653,12 @@ function walk(el,to,speed,done){
 }
 /* 도착할 나라의 말 */
 const lesson = city => { const k = LANG === 'ko' && city === 'CJU' ? 'jeju' : Object.keys(WORDS).find(k => WORDS[k].at.split(' ').includes(city)); return k && k !== LANG ? WORDS[k] : null }; // 자기 나라로 갈 때는 평소처럼 수다만
-const wordOf = (city,i) => { const L = lesson(city), w = L?.list[i]; if (!w) return null; let o = w[0]; if (L === WORDS.en && !['JFK','LAX'].includes(city)) o = o.replace('restroom','toilet'); // 영국·호주·싱가포르에서는 toilet
+const wordOf = (city,i) => { const L = lesson(city), w = L?.list[i]; if (!w) return null; let o = w[0]; if (L === WORDS.en && ['LHR','SYD','SIN'].includes(city)) o = o.replace('restroom','toilet'); // 영국·호주·싱가포르에서는 toilet
   return L.own ? {o, p:'', m:w[1]} : {o, p:o.includes('toilet') ? (LANG === 'ja' ? 'ウェアズ ザ トイレット' : '웨어즈 더 토일렛') : w[LANG === 'ja' ? 2 : 1], m:SAY[LANG][i]} };
 const VOX = window.speechSynthesis && window.SpeechSynthesisUtterance ? speechSynthesis : null; VOX?.getVoices();
 const enOf = {LHR:'en-GB', SYD:'en-AU', SIN:'en-SG'};
-const voiceFor = city => { const v = lesson(city)?.voice; if (!v || !VOX) return null; const want = (enOf[city] || v).toLowerCase(), all = VOX.getVoices().map(x => [x, x.lang.replace('_','-').toLowerCase()]), a = v.slice(0,2);
-  return (all.find(x => x[1].startsWith(want)) || (a === 'zh' ? all.find(x => /^cmn-(hant-)?tw|^zh-hant/.test(x[1])) : all.find(x => x[1] === v.toLowerCase()) || all.find(x => x[1].slice(0,2) === a)))?.[0] || null }; // 휴대폰에 그 나라 음성이 없으면 글자만
+const voiceFor = city => { const v = lesson(city)?.voice; if (!v || !VOX) return null; const want = (enOf[city] || v).toLowerCase(), all = VOX.getVoices().map(x => [x, x.lang.replace('_','-').toLowerCase()]), a = v.split('-')[0];
+  return (all.find(x => x[1].startsWith(want)) || (a === 'zh' ? all.find(x => /^cmn-(hant-)?tw|^zh-hant/.test(x[1])) : all.find(x => x[1] === v.toLowerCase()) || all.find(x => { const p = x[1].split('-')[0]; return p === a || (a === 'fil' && p === 'tl') || (a === 'he' && p === 'iw') || (a === 'id' && p === 'in') })))?.[0] || null }; // 휴대폰에 그 나라 음성이 없으면 글자만
 let phr = null; // 지금 말풍선에 떠 있는 말
 function speak(w, b){
   const v = voiceFor(run.city), u = new SpeechSynthesisUtterance(w.o); u.voice = v; u.lang = v.lang; u.rate = .82;
@@ -1553,7 +1673,7 @@ function teach(el){ // 한 번 누르면 한마디, 한 번 더 누르면 읽어
   const i = fresh.length ? fresh[0] : left.length ? left[0] : all[((phr?.i ?? -1)+1)%all.length];
   if (!seen.includes(i)){ seen.push(i); write(RUN, run) }
   phr = {...wordOf(run.city,i), i}; VOX?.cancel(); const b = bubble(el, ''); b.classList.add('say');
-  b.innerHTML = `<b>${phr.o}</b><span>${phr.p ? phr.p+' · ' : ''}${phr.m}</span>${voiceFor(run.city) ? '<i class="spk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.500a8 8 0 0 1 0 11"/></svg>'+tr('한 번 더 누르면 읽어 줘요')+'</i>' : ''}`;
+  b.innerHTML = `<b dir="auto">${phr.o}</b><span>${phr.p ? phr.p+' · ' : ''}${phr.m}</span>${voiceFor(run.city) ? '<i class="spk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.500a8 8 0 0 1 0 11"/></svg>'+tr('한 번 더 누르면 읽어 줘요')+'</i>' : ''}`;
   fit(el, b); bubbleOff(b, 6000);
 }
 const learned = (city, ws) => [...new Set(ws)].map(i => wordOf(city,i)).filter(Boolean);
@@ -1805,19 +1925,22 @@ const flown = k => DB.logs.filter(r => r.cat === k).length;
 // 여권 주인: 직접 고른 고양이 → 가장 많이 함께한 고양이(같으면 최근) → 홈에서 고른 고양이
 const topCat = () => DB.logs.length ? Object.keys(CATS).sort((a,b) => flown(b)-flown(a) || DB.logs.findIndex(r => r.cat===a)-DB.logs.findIndex(r => r.cat===b)).find(flown) : pick.cat;
 const owner = () => pick.face || topCat();
+const GRID = 7; // GRID: '다녀온 도시' 장 수
 function buildBook(){
   const L = [...(fresh && freshTest ? [fresh] : []), ...DB.logs].reverse(), who = owner(), k = CATS[who], order = [...new Set(L.map(r => r.city))];
   const mine = DB.logs.filter(r => r.cat === who).reverse(), pg = (h,c='') => `<div class="pg ${c}">${h}</div>`;
   const all = Object.keys(CITIES);
-  const wordsIn = (c, R) => { const w = learned(c, R.flatMap(r => r.words || [])); return w.length ? `<div class="pgw">${tr('배운 말 {0}개', w.length)} <b>${w.slice(-3).map(x => x.o).join(' · ')}</b></div>` : '' };
+  const wordsIn = (c, R) => { const w = learned(c, R.flatMap(r => r.words || [])); return w.length ? `<div class="pgw">${tr('배운 말 {0}개', w.length)} <b>${w.slice(-3).map(x => `<bdi>${x.o}</bdi>`).join(' · ')}</b></div>` : '' };
   const cityPage = c => {
     const R = L.filter(r => r.city === c), S = R.slice(-6), n = S.length;
     const at = n===1 ? [[24,20,52]] : n===2 ? [[4,20,45],[51,25,45]] : [[3,15,32],[34,17,32],[65,14,32],[4,39,32],[35,42,32],[65,39,32]];
     return pg(`${land(c)}<div class="pgt">${CITIES[c].name}<small>${tr('{0}번 도착',R.length)}</small></div>` + S.map((r,i) => `<div class="visa${r===fresh?' wait':''}" style="--ks:${CATS[r.cat].stamp};left:${at[i][0]}cqw;top:${at[i][1]}cqw;width:${at[i][2]}cqw;rotate:${(r.start/1000|0)%19-9}deg">${visaSVG(r)}</div>`).join('') + wordsIn(c, R));
   };
   const blank = first => pg(`<div class="vac">${first ? (order.length ? `${tr('다음 도시의 도장이')}<br>${tr('찍힐 자리예요')}` : `${tr('첫 비행을 완료하고')}<br>${tr('고양이 도장을 모아보세요')}`) : ''}</div>`);
-  const slots = (from,to) => `<div class="slots">${all.slice(from,to).map((c,i) => { const R = L.filter(r => r.city === c), a = R.at(-1); return `<div class="slot ${!a ? 'no' : fresh && fresh.city === c && R.length === 1 ? 'wait' : ''}" style="--ks:${a ? CATS[a.cat].stamp : ''};--r:${(i*37)%21-10}deg"><i>${c}</i>${long(CITIES[c].name)}</div>` }).join('')}</div>`;
-  const gridPages = [pg(`<div class="got"><span>${tr('다녀온 도시')}</span><b>${order.length} / ${all.length}</b></div><div class="gbar"><i style="width:${order.length/all.length*100}%"></i></div>${slots(0,10)}`), pg(slots(10),'more')];
+  const slots = l => `<div class="slots">${l.map((c,i) => { const R = L.filter(r => r.city === c), a = R.at(-1); return `<div class="slot ${!a ? 'no' : fresh && fresh.city === c && R.length === 1 ? 'wait' : ''}" style="--ks:${a ? CATS[a.cat].stamp : ''};--r:${(i*37)%21-10}deg"><i>${c}</i>${long(CITIES[c].name)}</div>` }).join('')}</div>`;
+  const rg = i => tr2(REGIONS[i].name), had = L => L.filter(c => order.includes(c)).length, more = (h,l,T = l) => pg(`<div class="got sm"><span>${h}</span><b>${had(T)} / ${T.length}</b></div>${slots(l)}`,'more');
+  const E = REGIONS[5].list, gridPages = [pg(`<div class="got"><span>${tr('다녀온 도시')}</span><b>${order.length} / ${all.length}</b></div><div class="gbar"><i style="width:${order.length/all.length*100}%"></i></div>${slots(REGIONS[0].list)}`), more(rg(1), REGIONS[1].list), more(rg(2), REGIONS[2].list), more(rg(3), REGIONS[3].list), more(rg(4), REGIONS[4].list), more(rg(5), E.slice(0,7), E), more(rg(5), E.slice(7), E)];
+
   BP = [
     pg(`${PAW}<b>${tr('야옹 여권')}</b><span>${tr('YAONG PASSPORT')}</span><em>${tr('눌러서 펼치기')}</em>`,'cover'),
     pg(`<div class="note">${tr('이 여권은 고양이가 곁에 있는 동안')}<br>${tr('모든 하늘에서 쓸 수 있습니다.')}<br>${tr('진짜 공항에서는 간식만 받습니다.')}</div><div class="sign"><small>${tr('고양이 서명')}</small>${PAW}</div>`),
@@ -1850,7 +1973,7 @@ async function flip(t){
 const wait = ms => new Promise(f => setTimeout(f, ms));
 async function stampIn(){ // 도착 → 여권이 열리고 → 그 도시 장으로 넘어가 → 도장
   const my = ++bookRun, r = fresh; flipping = false; theme(owner());
-  const page = 5 + buildBook().indexOf(r.city), target = Math.ceil(page/2), ok = () => my === bookRun;
+  const page = 3+GRID + buildBook().indexOf(r.city), target = Math.ceil(page/2), ok = () => my === bookRun;
   $('passBody').innerHTML = `<section class="book" id="book"></section><p class="said" id="said" aria-live="polite">${tr('여권을 펼치고 있어요')}</p>`;
   $('passFoot').hidden = false; show('pass'); $('passBody').scrollTop = 0; setSpread(0);
   await wait(650); if (!ok()) return; await flip(1);
@@ -1859,7 +1982,7 @@ async function stampIn(){ // 도착 → 여권이 열리고 → 그 도시 장�
   const v = book().querySelector('.visa.wait'); v.classList.replace('wait','hit'); book().querySelector('.slot.wait')?.classList.replace('wait','hit'); BP = BP.map(h => h.replace('class="slot wait"','class="slot "')); book().classList.add('shake'); thud(); navigator.vibrate?.(40);
   const n = [...DB.logs, ...(freshTest ? [r] : [])].filter(x => x.city === r.city).length;
   $('said').innerHTML = `${tr('{0} 도장을 찍었어요',CITIES[r.city].name)}<small>${freshTest ? tr('시험 비행 도장은 저장되지 않아요') : n === 1 ? tr('처음 온 도시라 새 장이 생겼어요') : tr('{0}에 {1}번째 왔어요',CITIES[r.city].name,n)}</small>`;
-  const ws = learned(r.city, r.words || []); if (ws.length) $('said').insertAdjacentHTML('beforeend', `<p class="got-w">${tr('오늘 배운 말')}<span>${ws.slice(-3).map(w => `<b>${w.o}</b>`).join(' · ')}</span></p>`);
+  const ws = learned(r.city, r.words || []); if (ws.length) $('said').insertAdjacentHTML('beforeend', `<p class="got-w">${tr('오늘 배운 말')}<span>${ws.slice(-3).map(w => `<b dir="auto">${w.o}</b>`).join(' · ')}</span></p>`);
   fresh = null;
 }
 $('passHome').onclick = () => leavePass();
