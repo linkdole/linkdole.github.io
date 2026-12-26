@@ -6,6 +6,7 @@ import { currentStay, evaluateGeofences } from './geofence.js';
 import { cellsBetween } from './hexGrid.js';
 import { locationService } from './locationService.js';
 import { createMotion } from './motion.js';
+import { steady } from './steady.js';
 
 const fenceKey = (uid, gid) => `kkiri.fence.${uid}.${gid}`;
 const load = (k) => {
@@ -35,6 +36,7 @@ export function createTracker({ store, uid, onSelf, onError }) {
   let sent = null; // 마지막 업로드
   let lastPoint = null; // 마지막으로 경로에 남긴 점
   let lastFixAt = 0;
+  let calm = null; // 멈춰 있는 동안의 평균 자리
   let timer = null;
 
   async function upload(now) {
@@ -139,7 +141,9 @@ export function createTracker({ store, uid, onSelf, onError }) {
       if (Number.isFinite(fix.heading)) heading = Math.round(fix.heading);
       else if (current && distanceM(current, fix) > 4) heading = bearing(current, fix);
     }
-    current = { lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy, heading, ...m };
+    const spot = steady(calm, fix, m.speedKmh);
+    calm = spot.state;
+    current = { lat: spot.lat, lng: spot.lng, accuracy: spot.accuracy, heading, ...m };
     onSelf(current);
     checkCity();
     maybeUpload(checkPlaces());

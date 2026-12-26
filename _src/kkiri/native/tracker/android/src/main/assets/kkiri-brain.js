@@ -279,6 +279,59 @@ var kkiriBrainModule = (function (exports) {
             }
         };
     }
+    // src/services/steady.js
+    /**
+    * 가만히 있을 때 GPS 가 이리저리 튀는 것을 잡아 준다 (순수 함수. 앱이 닫혀 있을 때도 같은 것을 쓴다).
+    * 멈춰 있는 동안의 값을 오차가 작은 것일수록 무겁게 쳐서 평균 내고, 혼자 튄 값은 버린다. 움직이면 바로 실제 값을 쓴다.
+    * @param prev  앞서 돌려준 state (없으면 null)
+    * @returns { state, lat, lng, accuracy }
+    */
+    function steady(prev, fix, speedKmh) {
+        var acc = Math.max(4, fix.accuracy || 50);
+        var raw = {
+            state: null,
+            lat: fix.lat,
+            lng: fix.lng,
+            accuracy: fix.accuracy
+        };
+        if (speedKmh >= (acc > 20 ? 3 : 1.5))
+            return raw;
+        var w = 1 / (acc * acc);
+        var start = __assign(__assign({}, raw), { state: {
+                lat: fix.lat,
+                lng: fix.lng,
+                w: w,
+                best: acc,
+                odd: 0
+            } });
+        if (!prev)
+            return start;
+        var d = distanceM(prev, fix);
+        if (d > Math.max(20, acc + prev.best)) {
+            if (d > 100 + acc || prev.odd >= 2)
+                return start;
+            return {
+                state: __assign(__assign({}, prev), { odd: prev.odd + 1 }),
+                lat: prev.lat,
+                lng: prev.lng,
+                accuracy: prev.best
+            };
+        }
+        var k = w / (prev.w + w);
+        var next = {
+            lat: prev.lat + (fix.lat - prev.lat) * k,
+            lng: prev.lng + (fix.lng - prev.lng) * k,
+            w: Math.min(prev.w + w, 30 * w, .25),
+            best: Math.min(prev.best, acc),
+            odd: 0
+        };
+        return {
+            state: next,
+            lat: next.lat,
+            lng: next.lng,
+            accuracy: next.best
+        };
+    }
     // src/services/packNear.js
     /** '곧 도착'·'다른 도시 도착' 기록을 보안 규칙이 받는 모양(msg)으로. 웹과 네이티브가 함께 쓴다 */
     var packNear = function (ev) { return ev.type === "near" ? __assign(__assign({}, ev), { type: "msg", kind: "near", text: "".concat(ev.placeName, " \uACE7 \uB3C4\uCC29") }) : ev.type === "city" ? __assign(__assign({}, ev), { type: "msg", kind: "city", text: "".concat(ev.from, " \u2192 ").concat(ev.to, " \uB3C4\uCC29").slice(0, 40) }) : ev; };
@@ -547,6 +600,7 @@ var kkiriBrainModule = (function (exports) {
         var sent = st.sent || null;
         var lastPoint = st.lastPoint || null;
         var city = st.city || null;
+        var calm = st.calm || null;
         var rooms = {};
         config.rooms.forEach(function (r) {
             rooms[r.gid] = st.rooms && st.rooms[r.gid] || {
@@ -590,10 +644,12 @@ var kkiriBrainModule = (function (exports) {
                     else if (current && distanceM(current, fix) > 4)
                         heading = bearing(current, fix);
                 }
+                var spot = steady(calm, fix, m.speedKmh);
+                calm = spot.state;
                 current = {
-                    lat: fix.lat,
-                    lng: fix.lng,
-                    accuracy: fix.accuracy,
+                    lat: spot.lat,
+                    lng: spot.lng,
+                    accuracy: spot.accuracy,
                     heading: heading,
                     speedKmh: m.speedKmh,
                     status: m.status
@@ -747,6 +803,7 @@ var kkiriBrainModule = (function (exports) {
                 sent: sent,
                 lastPoint: lastPoint,
                 city: city,
+                calm: calm,
                 rooms: rooms
             },
             mode: rest ? "rest" : "active",

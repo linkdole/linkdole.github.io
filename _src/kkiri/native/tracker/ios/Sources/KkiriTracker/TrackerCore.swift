@@ -197,7 +197,8 @@ public final class TrackerCore: NSObject, CLLocationManagerDelegate {
         guard config != nil, allowed else { return }
         let rest = next == "rest"
         let always = manager.authorizationStatus == .authorizedAlways
-        let key = "\(next) \(foreground) \(always)"
+        let status = ((state as? [String: Any])?["current"] as? [String: Any])?["status"] as? String ?? ""
+        let key = "\(next) \(foreground) \(always) \(status)"
         guard key != applied else { return }
         applied = key
         if rest && always {
@@ -205,7 +206,9 @@ public final class TrackerCore: NSObject, CLLocationManagerDelegate {
             if mode != "rest" { watchHere() }
         } else {
             // '사용하는 동안'만 허용한 폰은 끄면 뒤에서 다시 켤 수 없어, 약하게 계속 켜 둔다
-            manager.desiredAccuracy = rest ? kCLLocationAccuracyHundredMeters : foreground ? kCLLocationAccuracyBest : kCLLocationAccuracyNearestTenMeters
+            manager.desiredAccuracy = rest ? kCLLocationAccuracyHundredMeters : foreground || status != "still" ? kCLLocationAccuracyBest : kCLLocationAccuracyNearestTenMeters
+            // 차로 가는 중이면 iOS 가 위치를 도로에 맞춰 준다
+            manager.activityType = status == "vehicle" ? .automotiveNavigation : .other
             // 거리로 거르면 iOS 16.4 부터 제자리일 때 앱이 재워져 '쉬는 중' 판단을 못 한다. 대신 아래에서 시간으로 거른다
             manager.distanceFilter = kCLDistanceFilterNone
             manager.startUpdatingLocation()

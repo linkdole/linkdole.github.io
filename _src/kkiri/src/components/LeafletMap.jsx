@@ -9,11 +9,13 @@ import { cellRing, outline } from '../services/hexGrid.js';
 import { fastParts } from '../services/insights.js';
 import { rideGroups } from '../services/rides.js';
 import { STATUS } from '../services/motion.js';
+import { rollSpeed } from '../services/speedRoll.js';
 import { readSticker } from '../services/sticker.js';
 import BaseMap from './BaseMap.jsx';
 import Compass from './Compass.jsx';
 import { activeMood } from './Mood.jsx';
 import SatLayer from './SatLayer.jsx';
+import SpotPicker from './SpotPicker.jsx';
 import { isPhoto } from './ui.jsx';
 
 // 닉네임·장소 이름·한마디는 다른 사람이 쓴 글이므로 지도 HTML 에 넣기 전에 반드시 바꾼다
@@ -24,6 +26,8 @@ const safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#56676A');
 const building = (kind) => `<img class="building" src="${placeSrc(kind)}" alt="">`;
 const em = (e) => (emojiSrc(e) ? `<img class="em${isPicture(e) ? ' pic' : ''}" src="${emojiSrc(e)}" alt="">` : esc(e));
 
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
 const FACE = 58;
 const LIFT = 54;
 
@@ -32,24 +36,35 @@ const faceOf = (m) => (isPhoto(m.photo) ? `<img src="${m.photo}" alt="">` : em(m
 /** stack: 멀리서 볼 때 이 얼굴 뒤에 겹쳐 둔 사람들 */
 function MemberMarker({ me, stack, ride, far, member, loc, stale, selected, sos, bubble, mood, shift, snap, onSelect }) {
   const moving = !stale && loc.status !== 'still';
-  // 이름과 머문 시간은 얼굴을 누르면 나온다. 지도에는 움직일 때의 속도만 붙인다
-  const speed = !far && moving ? `<div class="pin-tag"><b>${Math.round(loc.speedKmh)}</b>km/h</div>` : '';
+  // 이름과 머문 시간은 얼굴을 누르면 나온다. 지도에는 움직일 때의 속도만 큼직하게 붙인다
+  const speed = !far && moving ? '<div class="pin-speed"><b></b><i>KM/H</i></div>' : '';
   const low = loc.battery != null && loc.battery <= 20 && !loc.charging;
-  const battery = loc.battery == null || stack ? '' : `<div class="pin-battery ${low ? 'low' : ''}">${loc.charging ? em('⚡') : ''}${Number(loc.battery)}%</div>`;
+  const battery = loc.battery == null || stack || (speed && !low) ? '' : `<div class="pin-battery ${low ? 'low' : ''}">${loc.charging ? em('⚡') : ''}${Number(loc.battery)}%</div>`;
   const label = stack ? `${member.nickname} 외 ${stack.length}명${ride ? ', 함께 이동 중' : '. 누르면 가까이 봅니다'}` : `${member.nickname}, ${sos ? 'SOS, ' : ''}${stale ? '연결 끊김' : STATUS[loc.status]?.label}`;
   const face = faceOf(member);
   const behind = stack ? stack.slice(0, 2).map((m, i) => `<div class="pin-face behind" style="--c:${safeColor(m.color)};--i:${i + 1}">${faceOf(m)}</div>`).reverse().join('') : '';
-  const beam = moving && (!stack || ride) && Number.isFinite(loc.heading) ? `<div class="pin-beam" style="transform:rotate(calc(${Number(loc.heading)}deg - var(--spin, 0deg)))"></div>` : '';
+  const beam = moving && (!stack || ride) && Number.isFinite(loc.heading) ? `${speed && loc.status === 'vehicle' ? '<div class="pin-tail"></div>' : ''}<div class="pin-beam"></div>` : '';
   const sticker = readSticker(bubble);
   const big = Boolean(sticker);
   const said = sticker ? `${em(sticker.emoji)}${sticker.count > 1 ? `<b>×${sticker.count}</b>` : ''}` : bubble ? esc(bubble) : mood ? `${em(mood.emoji)} ${esc(mood.label)}` : '';
   // 장소에 모인 얼굴은 건물 그림 위로 올려 서로 가리지 않게 한다
-  const lift = loc.settled && !far ? LIFT : 0;
-  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''}" style="--c:${safeColor(member.color)};--ax:${FACE / 2 - shift}px;--ay:${FACE + 8 + lift}px">${me ? '<div class="pin-look"></div>' : ''}${beam}${said ? `<div class="pin-bubble ${big ? `big${isPicture(sticker.emoji) ? ' pic-big' : ''}` : bubble ? '' : 'mood'}">${said}</div>` : ''}<div class="pin-body">${behind}<div class="pin-face">${face}</div></div>${stack ? `<b class="pin-count">${stack.length + 1}</b>` : ''}${battery}${speed}</div>`;
-  const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [FACE, FACE], iconAnchor: [FACE / 2 - shift, FACE + 8 + lift] }), [html, shift, lift]);
+  const lift = loc.settled && !far ? FACE / 2 + 8 + LIFT : 0;
+  // 얼굴 한가운데가 실제 자리에 오게 그린다. 위로 띄우면 차가 도로 옆 밭에 있는 것처럼 보인다
+  const ay = FACE / 2 + lift;
+  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''} ${speed ? 'moving' : ''} ${lift ? 'lifted' : ''}" style="--c:${safeColor(member.color)};--ax:${FACE / 2 - shift}px;--ay:${ay}px">${me ? '<div class="pin-look"></div>' : ''}${beam}${said ? `<div class="pin-bubble ${big ? `big${isPicture(sticker.emoji) ? ' pic-big' : ''}` : bubble ? '' : 'mood'}">${said}</div>` : ''}<div class="pin-body">${behind}<div class="pin-face">${face}</div></div>${stack ? `<b class="pin-count">${stack.length + 1}</b>` : ''}${battery}${speed}</div>`;
+  const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [FACE, FACE], iconAnchor: [FACE / 2 - shift, ay] }), [html, shift, ay]);
 
   // 위치가 바뀌면 순간 이동하지 않고 미끄러지듯 따라간다
   const ref = useRef(null);
+  // 속도와 방향은 자주 바뀌므로 얼굴을 새로 그리지 않고 그 부분만 바꾼다. (얼굴이 그려진 다음이어야 하므로 useEffect)
+  const shownKmh = useRef(0);
+  const heading = Number.isFinite(loc.heading) ? Number(loc.heading) : 0;
+  useEffect(() => { ref.current?.getElement()?.firstChild?.style.setProperty('--h', `${heading}deg`); }, [icon, heading]);
+  useEffect(() => {
+    const box = ref.current?.getElement()?.querySelector('.pin-speed');
+    if (!box) { shownKmh.current = 0; return undefined; }
+    return rollSpeed(box, shownKmh, Math.round(loc.speedKmh));
+  }, [icon, loc.speedKmh]);
   const [initial] = useState([loc.lat, loc.lng]);
   const last = useRef(initial);
   const at = useRef(0);
@@ -213,12 +228,13 @@ function Scratch({ cells, color, night }) {
 
 const still = (map) => map.getPane('markerPane').childNodes.forEach((el) => { el.style.transition = ''; });
 
-function Events({ onLongPress, onTap }) {
+function Events({ onLongPress, onTap, onDrag }) {
   const map = useMap();
   // contextmenu = 모바일 길게 누르기 / PC 오른쪽 클릭
   useMapEvents({
     contextmenu: (e) => onLongPress?.({ lat: e.latlng.lat, lng: e.latlng.lng }),
     click: () => onTap?.(),
+    dragstart: () => onDrag?.(),
     // 확대·축소 중에는 미끄러짐을 꺼야 마커가 지도에서 떨어져 보이지 않는다
     zoomstart: () => still(map),
     viewreset: () => still(map),
@@ -255,7 +271,7 @@ function Camera({ focus, offsetY, compact }) {
 
 export default function LeafletMap({
   members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), mode: light = 'day', sat = false, onSatFail,
-  offsetY = 0, compact = false, onSelectMember, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, meId, aim = 'off', setAim, toast, className = 'h-full w-full',
+  offsetY = 0, compact = false, onSelectMember, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, meId, aim = 'off', setAim, chase, onSpot, onDrag, toast, className = 'h-full w-full',
 }) {
   // 사진 위에서는 밤 지도처럼 밝은 글씨를 쓴다
   const mode = sat ? 'night' : light;
@@ -263,11 +279,12 @@ export default function LeafletMap({
   return (
     // 낮·밤이 바뀔 때 따라 바뀌도록 색은 바깥 상자에 둔다 (MapContainer 는 처음 값만 쓴다)
     <div className={`${className} map-${mode} ${sat ? 'map-sat' : ''} ${compact ? 'map-compact' : ''}`} style={{ background: landColor(mode) }}>
-    <MapContainer center={DEFAULT_CENTER} zoom={14} minZoom={3} zoomSnap={0.25} zoomControl={false} className="h-full w-full" style={{ background: 'none' }}>
+    <MapContainer center={DEFAULT_CENTER} zoom={14} minZoom={3} zoomSnap={0.25} zoomControl={false} tapHold={IOS} className="h-full w-full" style={{ background: 'none' }}>
       {sat && <SatLayer onFail={onSatFail} />}
       <BaseMap mode={light} sat={sat} offsetY={offsetY} anchor={locations[meId] || Object.values(locations)[0]} onPlaceName={onPlaceName} glRef={glRef} />
-      {setAim && <Compass aim={aim} me={locations[meId]} offsetY={offsetY} setAim={setAim} toast={toast} glRef={glRef} />}
-      <Events onLongPress={onLongPress} onTap={onTap} />
+      {setAim && <Compass aim={aim} me={locations[meId]} chase={chase && locations[chase]} chaseId={chase} offsetY={offsetY} setAim={setAim} toast={toast} glRef={glRef} />}
+      <Events onLongPress={onLongPress} onTap={onTap} onDrag={onDrag} />
+      {draft?.step === 'spot' && <SpotPicker draft={draft} offsetY={offsetY} glRef={glRef} onSpot={onSpot} />}
       <Camera focus={focus} offsetY={offsetY} compact={compact} />
       {scratch && <Scratch cells={scratch.cells} color={scratch.color} night={mode === 'night'} />}
       {places.filter((p) => p.id !== draft?.id).map((p) => <PlaceMarker key={p.id} place={p} faint={Boolean(scratch)} onSelect={() => onSelectPlace?.(p)} />)}
@@ -275,8 +292,9 @@ export default function LeafletMap({
       {trips.map((t) => <TripLine key={t.member.id} from={locations[t.member.id]} to={t.goal} color={t.member.color} night={mode === 'night'} />)}
       <Members offsetY={offsetY} meId={meId} members={members} locations={locations} now={now} selectedId={selectedId} sosIds={sosIds} bubbles={bubbles} onSelect={onSelectMember} />
       {runner && <Runner {...runner} />}
-      {draft && <DraftMarker draft={draft} onMove={onDraftMove} />}
+      {draft && draft.step !== 'spot' && <DraftMarker draft={draft} onMove={onDraftMove} />}
     </MapContainer>
+    {draft?.step === 'spot' && <div className="spot-aim" style={{ top: `calc((100% - ${offsetY}px) / 2 + 40px)` }} aria-hidden="true"><img src={placeSrc(draft.kind)} alt="" /><i /></div>}
     </div>
   );
 }

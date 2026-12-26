@@ -13,10 +13,13 @@ export function rideGroups(locations, now, before = []) {
   const together = (a, b) => {
     const [p, q] = [locations[a], locations[b]];
     const d = distanceM(p, q);
-    if (was(a, b) && d < 150) return true;
-    if (p.status !== 'vehicle' || q.status !== 'vehicle') return false;
     const v = Math.max(p.speedKmh || 0, q.speedKmh || 0) / 3.6;
     const lag = Math.min(25, Math.abs(p.updatedAt - q.updatedAt) / 1000 + 5);
+    if (was(a, b) && d < Math.min(500, 150 + v * lag)) return true;
+    const cars = (p.status === 'vehicle') + (q.status === 'vehicle');
+    if (!cars) return false;
+    // 막 출발한 차: 한 폰은 아직 느릴 때 값을 올려 둔 상태다
+    if (cars === 1) return p.status !== 'still' && q.status !== 'still' && d < Math.min(200, 40 + v * lag) && apart(p.heading, q.heading) < 50;
     return d < Math.min(500, 60 + v * lag) && apart(p.heading, q.heading) < 80;
   };
   const left = [...ids];

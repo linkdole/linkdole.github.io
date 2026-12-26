@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import LeafletMap from '../components/LeafletMap.jsx';
 import PersonPanel from '../components/PersonPanel.jsx';
 import PlaceForm from '../components/PlaceForm.jsx';
+import SpotPanel from '../components/SpotPanel.jsx';
 import ScratchPanel from '../components/ScratchPanel.jsx';
 import { SosButton } from '../components/Sos.jsx';
 import { TripCard, activeTrips } from '../components/Trip.jsx';
@@ -51,25 +52,33 @@ export default function MapScreen({
   const [aim, setAim] = useState('off');
   const aimKey = useRef(null);
   const live = members.filter((m) => locations[m.id]);
-  const goAll = () => {
+  // 지도를 손으로 옮기면 잠시 따라가지 않는다. 그 뒤에도 차로 가고 있으면 저절로 다시 따라간다
+  const restUntil = useRef(0);
+  const [chasing, setChasing] = useState(true);
+  useEffect(() => { setChasing(true); }, [selected]);
+  const onDrag = () => { restUntil.current = Date.now() + 20_000; setChasing(false); };
+  const goAll = (byHand) => {
+    if (byHand) restUntil.current = Infinity;   // 모두 보기로 두고 싶은 것이므로 다시 부를 때까지 그대로 둔다
     setSelected(null);
     if (live.length) setFocus({ bounds: live.map((m) => [locations[m.id].lat, locations[m.id].lng]) });
   };
   // 그룹에 들어온 뒤 첫 위치가 오면 한 번만 전체 보기
   const fitted = useRef(false);
   useEffect(() => {
-    if (!fitted.current && live.length && !draft) {
+    if (draft) fitted.current = true;
+    if (!fitted.current && live.length) {
       fitted.current = true;
       // 차로 이동하는 중에 열었으면 나를 따라가는 화면으로 시작한다
       const me = locations[uid];
       if (!focus && me?.status === 'vehicle' && now - me.updatedAt < 60_000) { aimKey.current = 'next'; setAim('me'); setFocus({ lat: me.lat, lng: me.lng, zoom: 16 }); }
-      else if (!focus) goAll();
+      else if (!focus) { aimKey.current = 'next'; goAll(); }
     }
   });
 
   // 내 위치 단추: 한 번 누르면 내 자리, 한 번 더 누르면 나침반, 또 누르면 북쪽이 위로
   const onAim = () => {
     const me = locations[uid];
+    restUntil.current = 0;
     if (!me) { toast('내 위치를 아직 찾지 못했습니다'); return; }
     if (aim === 'me') { setAim('compass'); return; }
     if (aim === 'off') { aimKey.current = 'next'; setFocus({ lat: me.lat, lng: me.lng }); }
@@ -78,8 +87,16 @@ export default function MapScreen({
   // 사람을 고르거나 다른 곳으로 옮겨 가면 따라가기를 멈춘다
   useEffect(() => {
     if (aimKey.current === 'next') aimKey.current = null;
-    else setAim('off');
+    else { setAim('off'); restUntil.current = Math.max(restUntil.current, Date.now() + 20_000); }
   }, [focus?.key, selected, Boolean(draft), view.scratch]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 차로 이동하는 동안에는 나침반을 켜지 않아도 지도가 나를 따라온다
+  const mine = locations[uid];
+  useEffect(() => {
+    if (aim !== 'off' || selected || draft || view.scratch || mine?.status !== 'vehicle' || Date.now() - mine.updatedAt > 30_000 || Date.now() < restUntil.current) return;
+    aimKey.current = 'next';
+    setFocus({ lat: mine.lat, lng: mine.lng });
+    setAim('me');
+  }, [mine?.lat, mine?.lng, now]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 어두운 지도 위에서는 폰 맨 위 시계·배터리를 흰색으로
   const dark = sat || mode === 'night';
@@ -102,7 +119,9 @@ export default function MapScreen({
         onSelectMember={onPerson}
         onSelectPlace={(p) => !draft && onOpenPlace(p)}
         onTap={() => setSelected(null)}
-        onLongPress={(p) => onDraft(draft ? { ...draft, ...p } : p)}
+        onLongPress={(p) => draft?.step !== 'spot' && onDraft(draft ? { ...draft, ...p } : { ...p, step: 'spot' })}
+        onSpot={({ name, ...p }) => onDraft({ ...draft, ...p, ...(!draft.id && { name: name ?? (draft.autoName ? '' : draft.name), autoName: Boolean(name) }) })}
+        chase={member && !draft && chasing && locations[member.id]?.status !== 'still' ? member.id : null} onDrag={onDrag}
         onDraftMove={(p) => onDraft({ ...draft, ...p })}
         onPlaceName={setTown}
         meId={uid} aim={aim} setAim={setAim} toast={toast}
@@ -120,7 +139,7 @@ export default function MapScreen({
             </button>
             <WeatherChip at={locations[uid] || live.map((m) => locations[m.id])[0]} now={now} className={shadow} />
             </div>
-            {banner}
+            {!draft && banner}
             <UpdateNote />
           </div>
           <div className="pointer-events-auto relative flex shrink-0 flex-col items-center gap-2">
@@ -129,7 +148,7 @@ export default function MapScreen({
             {/* 작은 폰에서 상세 창이 열려도 가려지지 않도록 위쪽에 둔다 */}
             {!sosIds.includes(uid) && !draft && <SosButton onSend={onSos} onTooShort={() => toast('SOS는 2초간 길게 눌러야 보내집니다')} />}
             <IconButton className={shadow} label={view.scratch ? '다녀온 동네 숨기기' : '다녀온 동네 보기'} active={view.scratch} aria-pressed={view.scratch} onClick={toggleScratch}><Hexagon size={21} /></IconButton>
-            <IconButton className={shadow} label="가족 모두 보기" onClick={goAll}><Users size={21} /></IconButton>
+            <IconButton className={shadow} label="가족 모두 보기" onClick={() => goAll(true)}><Users size={21} /></IconButton>
           </div>
         </div>
       </div>
@@ -137,7 +156,13 @@ export default function MapScreen({
       <div ref={bottom} className={`absolute inset-x-0 bottom-0 z-[1000] pb-[calc(104px+env(safe-area-inset-bottom))] ${draft ? '' : 'pointer-events-none'}`}>
         {draft ? (
           <div className={`sheet-in mx-2 overflow-hidden rounded-[28px] ${shadow}`}>
-            <PlaceForm key={draft.id || 'new'} draft={draft} onChange={(patch) => onDraft({ ...draft, ...patch })} onSave={onSaveDraft} onDelete={onDeleteDraft} onCancel={() => onDraft(null)} />
+            {draft.step === 'spot' ? (
+              <SpotPanel draft={draft} demo={store.isDemo} me={mine} onJump={(jump) => onDraft({ ...draft, jump })} onCancel={() => onDraft(null)}
+                onDone={() => {
+                  onDraft({ ...draft, step: null, jump: null, near: null });
+                  setTimeout(() => setFocus({ lat: draft.lat, lng: draft.lng, zoom: 16.5 }), 80);
+                }} />
+            ) : <PlaceForm key={draft.id || 'new'} draft={draft} onChange={(patch) => onDraft({ ...draft, ...patch })} onSave={onSaveDraft} onDelete={onDeleteDraft} onCancel={() => onDraft(null)} />}
           </div>
         ) : (
           <>
@@ -148,7 +173,7 @@ export default function MapScreen({
                     {trips.slice(0, 2).map((t) => <TripCard key={t.member.id} item={t} isMe={t.member.id === uid} onEnd={onEndTrip} onShow={() => setFocus({ bounds: [[locations[t.member.id].lat, locations[t.member.id].lng], [t.goal.lat, t.goal.lng]] })} />)}
                   </div>
                 )}
-                {!places.length && <p className="rounded-md bg-deep px-3 py-1.5 text-[13px] font-semibold text-white">길게 누르면 장소 등록</p>}
+                {!places.length && <p className="rounded-md bg-deep px-3 py-1.5 text-[13px] font-semibold text-white">아래 ‘장소’에서 집부터 등록해 보세요</p>}
                 <button type="button" onClick={onAim} aria-label={{ off: '내 위치로', me: '나침반 켜기', compass: '나침반 끄기' }[aim]} className={`pointer-events-auto mr-3 grid size-[52px] place-items-center self-end rounded-full bg-card transition-transform active:scale-90 ${aim === 'off' ? 'text-ink' : 'text-[#C2560F]'} ${shadow}`}>
                   {aim === 'compass' ? <Compass size={29} strokeWidth={2.2} /> : <Crosshair size={29} strokeWidth={2.2} />}
                 </button>

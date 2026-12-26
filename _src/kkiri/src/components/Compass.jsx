@@ -7,7 +7,7 @@ import { startCompass, turn } from '../services/compass.js';
  * 내 위치 단추의 동작.  aim: 'off' | 'me'(따라가기) | 'compass'(보는 방향이 위로 오게 지도를 돌린다)
  * 지도 상자를 내 자리를 가운데 둔 큰 정사각형으로 바꿔 통째로 돌리고, 얼굴·글씨는 CSS 의 --spin 으로 되돌려 바로 세운다.
  */
-export default function Compass({ aim, me, offsetY, setAim, toast, glRef }) {
+export default function Compass({ aim, me, chase, chaseId, offsetY, setAim, toast, glRef }) {
   const map = useMap();
   const live = useRef({});
   live.current = { me, offsetY, setAim, toast };
@@ -16,21 +16,24 @@ export default function Compass({ aim, me, offsetY, setAim, toast, glRef }) {
   useMapEvents({ dragstart: () => aim === 'me' && setAim('off') });
 
   // 따라가기: 내 얼굴이 늘 같은 자리에 있도록 지도를 얼굴과 같은 빠르기로 민다
+  // chase: 상세 창을 열어 둔 가족. 움직이면 그 사람을 따라간다
   const go = useRef({ at: 0, key: '' });
+  const goal = chase || (aim !== 'off' ? me : null);
+  const who = chase ? chaseId : 'me';
   useEffect(() => {
-    const key = me && aim !== 'off' ? `${me.lat},${me.lng}` : '';
+    const key = goal ? `${goal.lat},${goal.lng}` : '';
     const was = go.current;
     const t = performance.now();
     if (!key || key === was.key) { if (!key) was.key = ''; return; }
-    go.current = { at: t, key };
-    if (!was.key) return;   // 막 켰을 때는 화면이 이미 그리로 가고 있다
+    go.current = { at: t, key, who };
+    if (!was.key || was.who !== who) return;   // 막 켰을 때는 화면이 이미 그리로 가고 있다
     const size = map.getSize();
     const mid = on ? size.divideBy(2) : L.point(size.x / 2, (size.y - offsetY) / 2 + 40);
-    const off = map.latLngToContainerPoint([me.lat, me.lng]).subtract(mid);
+    const off = map.latLngToContainerPoint([goal.lat, goal.lng]).subtract(mid);
     if (off.distanceTo([0, 0]) < 1) return;
     if (off.distanceTo([0, 0]) > size.x) { map.panBy(off, { animate: false }); return; }
     map.panBy(off, { animate: true, duration: Math.min(5, Math.max(1.1, ((t - was.at) / 1000) * 1.08)), easeLinearity: 1, noMoveStart: true });
-  }, [me?.lat, me?.lng, aim, on, map, me, offsetY]);
+  }, [goal?.lat, goal?.lng, who, on, map, goal, offsetY]);
 
   useEffect(() => {
     if (!on) return undefined;
