@@ -46,10 +46,12 @@ const make = (id) => {
   return id.startsWith('poi-') && icon ? pin(icon) : null;
 };
 
-/** 지도가 처음 찾는 그림을 그때 그려 준다. 낮·밤 스타일을 바꿔도 다시 그려진다 */
+/** 지도 조각이 오기 전에 그림을 모두 넣어 둔다(늦으면 이름만 나온다). 빠진 것은 찾을 때 그려 준다 */
 export function serveIcons(gl) {
-  gl.on('styleimagemissing', ({ id }) => {
+  const add = (id) => {
     const made = !gl.hasImage(id) && make(id);
     if (made) gl.addImage(id, ...made);
-  });
+  };
+  gl.on('style.load', () => [...Object.keys(MAP_ICONS).map((k) => `poi-${k}`), 'ref-local', 'ref-nation'].forEach(add));
+  gl.on('styleimagemissing', ({ id }) => add(id));
 }
