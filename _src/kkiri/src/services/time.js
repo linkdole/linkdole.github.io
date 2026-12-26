@@ -46,12 +46,6 @@ export function stayLabel(ms) {
   if (h < 24) return min % 60 ? `${h}시간 ${min % 60}분째` : `${h}시간째`;
   return h % 24 ? `${Math.floor(h / 24)}일 ${h % 24}시간째` : `${Math.floor(h / 24)}일째`;
 }
-/** 지도 마커용 짧은 체류 시간 */
-export function stayShort(ms) {
-  const min = Math.floor(ms / 60_000);
-  if (min < 1) return '';
-  return min < 60 ? `${min}분` : min < 1440 ? `${Math.floor(min / 60)}시간` : `${Math.floor(min / 1440)}일`;
-}
 export function distanceLabel(m) {
   return m < 1000 ? `${Math.round(m / 10) * 10}m` : `${(m / 1000).toFixed(1)}km`;
 }
