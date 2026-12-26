@@ -1,7 +1,7 @@
 /* 이거 뭐야? — 인터넷이 없어도 앱 화면이 열리게 해 주는 파일
    앱을 고쳐서 다시 올릴 때는 아래 버전 숫자를 하나 올려 주세요. */
-const CACHE = "igeo-v3";
-const FILES = ["./", "index.html", "manifest.json", "manifest-ja.json", "fonts/title-ko.woff2", "fonts/title-ja.woff2",
+const CACHE = "igeo-v4";
+const FILES = ["./", "index.html", "manifest.json", "manifest-ja.json", "privacy.html", "fonts/title-ko.woff2", "fonts/title-ja.woff2",
   "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
@@ -18,4 +18,14 @@ self.addEventListener("fetch", e => {
     if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(request, copy))); }
     return res;
   }).catch(async () => (await caches.match(request, { ignoreSearch: true })) || (request.mode === "navigate" ? caches.match("index.html") : Response.error())));
+});
+
+// 앱을 닫아도 오는 알림 (서버가 보냅니다)
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data.json(); } catch {}
+  e.waitUntil(self.registration.showNotification(d.title || "이거 뭐야?", { body: d.body || "", icon: "icons/icon-192.png", tag: d.tag || "igeo", renotify: true, vibrate: [200, 100, 200] }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window" }).then(all => { const w = all.find(c => c.url.startsWith(self.registration.scope)); return w ? w.focus() : self.clients.openWindow("./"); }));
 });
