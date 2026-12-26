@@ -152,6 +152,15 @@
 }
 .map-night .spot-name { color: #fff; text-shadow: 0 0 2px #0b2529, 0 0 2px #0b2529, 0 0 5px #0b2529; }
 
+/* 우리 가게 */
+.shop { position: relative; width: 44px; height: 44px; filter: drop-shadow(0 2px 3px rgb(11 40 44 / 0.4)); }
+.leaflet-container .shop img { width: 44px !important; height: 44px !important; max-width: none !important; border-radius: 50%; border: 2.5px solid #fff; background: #fff; }
+.shop span { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--color-deep); text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 4px #fff, 0 0 4px #fff; }
+.map-night .shop span { color: #fff; text-shadow: 0 0 2px #0b2529, 0 0 2px #0b2529, 0 0 5px #0b2529; }
+.map-far .shop { transform: scale(0.72); }
+.map-far .shop span, .map-wide .shop { display: none; }
+.spinning .shop { rotate: var(--spin, 0deg); }
+
 .map-compact .spot { transform: scale(0.62); }
 
 /* 나침반: 지도 상자를 통째로 돌리고, 얼굴·이름·지도 글씨는 같은 만큼 되돌려 바로 세운다 */
