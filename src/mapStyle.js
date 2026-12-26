@@ -51,6 +51,7 @@ const isClass = (...c) => ['match', ['get', 'class'], c, true, false];
 
 // 위성 사진 위에 얹는 색: 길은 옅게, 글씨는 밝게
 const ON_PHOTO = { ...PALETTE.night, road: '#FFFFFF', major: '#FBDDBB', highway: '#F3BE8B', text: '#F4F1EA', border: '#FFFFFF', state: '#FBDDBB', strong: '#FFFFFF', halo: '#0B2529', waterText: '#CFE6E5' };
+const SEA = '#21495F';
 const PHOTO_ROADS = { small: 0.35, mid: 0.5, big: 0.6, highway: 0.65 };
 
 export function mapStyle(mode, sat = false) {
@@ -150,5 +151,12 @@ export function mapStyle(mode, sat = false) {
   const layers = style.layers
     .filter((l) => l.type === 'symbol' || l.id.startsWith('border') || l.id in PHOTO_ROADS)
     .map((l) => (l.type === 'symbol' || l.id.startsWith('border') ? l : { ...l, paint: { ...l.paint, 'line-opacity': PHOTO_ROADS[l.id], 'line-width': by(10, 0.8, 18, l.id === 'small' ? 3 : 5) } }));
-  return { ...style, layers };
+  // 국내 사진은 먼바다가 비어 있어 네모난 조각이 드러난다. 바다를 한 가지 색으로 덮고, 바싹 다가가면 사진이 비치게 한다
+  const sea = { ...src('water'), minzoom: 6.5, filter: isClass('ocean') };
+  const fade = ['interpolate', ['linear'], ['zoom'], 6.5, 0, 7.5, 1, 14.5, 1, 17, 0.55];
+  const cover = [
+    { id: 'sea-edge', type: 'line', ...sea, paint: { 'line-color': SEA, 'line-width': 5, 'line-blur': 5, 'line-opacity': fade } },
+    { id: 'sea', type: 'fill', ...sea, paint: { 'fill-color': SEA, 'fill-opacity': fade, 'fill-antialias': false } },
+  ];
+  return { ...style, layers: [...cover, ...layers] };
 }
