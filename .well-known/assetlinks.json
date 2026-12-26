@@ -62,5 +62,17 @@
         "5F:D6:DA:DA:14:6C:60:5F:D0:0A:E2:91:24:7F:A9:6E:5A:CC:01:19:21:56:24:8F:AD:68:1C:46:8E:9A:3F:FB"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.linkdole.anbukok",
+      "sha256_cert_fingerprints": [
+        "B1:7B:1B:A1:F5:3F:1F:71:40:37:76:FE:8D:9B:F5:0D:32:AA:C3:C8:04:C1:C1:4D:34:51:BE:9D:2F:60:AB:A7"
+      ]
+    }
   }
 ]
