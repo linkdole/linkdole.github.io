@@ -176,6 +176,11 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .cat-w{cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .talk{display:block;position:absolute;bottom:calc(100% - 4px);left:50%;width:max-content;max-width:210px;padding:9px 15px 10px;border-radius:18px;background:var(--paper);color:var(--ink);font:17px/1.3 var(--fd);text-align:center;box-shadow:0 5px 14px #20150c55;translate:calc(-50% + var(--dx,0px)) 0;animation:pop .3s cubic-bezier(.3,1.5,.5,1);z-index:9;pointer-events:none}
 .talk::after{content:"";position:absolute;bottom:-6px;left:calc(50% - var(--dx,0px));width:15px;height:15px;margin-left:-8px;background:inherit;border-radius:0 0 4px 0;transform:rotate(45deg)}
+@font-face{font-family:MWord;src:url(fonts/MPlusRounded-Words.woff2) format("woff2");font-display:swap}
+.say{pointer-events:auto;max-width:264px;padding:11px 18px 12px;font-family:var(--fb);text-wrap:balance}.say b,.got-w b,.pgw b{font-family:MWord,Jua,"PingFang TC","Noto Sans TC",Thonburi,"Noto Sans Thai",sans-serif;font-weight:400}.say b{display:block;font-size:23px;line-height:1.3}.say span{display:block;font-size:16px;line-height:1.4;margin-top:2px}
+.say .spk{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:5px;font:14px/1.3 var(--fb);color:var(--sub)}.spk svg{width:17px;height:17px;flex:none}.say.on .spk{color:var(--c)}
+.got-w{margin:14px 0 0;font:15px/1.5 var(--fb);color:var(--sub)}.got-w span{display:block;color:var(--ink)}.got-w b{font-size:17px}
+.pgw{left:6cqw;right:6cqw;bottom:3.500cqw;font:3.700cqw/1.4 var(--fb);color:var(--sub);z-index:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pgw b{color:var(--ink)}
 .talk.bye{opacity:0;transition:opacity .35s}
 .cat-w:has(.talk){z-index:5!important}.cat-w.guest{height:36%;max-height:176px;bottom:7px;z-index:2}
 .cat-w::after{content:"";position:absolute;left:30%;right:22%;bottom:-1%;height:5%;border-radius:50%;background:#20150c66;z-index:-1}
@@ -464,7 +469,25 @@ const TALK = {
   },
 };
 
-const VERSION = 'v32';
+// 도착할 나라의 말: 비행 중에 고양이를 누르면 한마디씩. [그 나라 글자, 한글 발음, 가타카나 발음], 차례는 SAY와 같음
+const SAY = {ko:['안녕하세요','고마워요','실례합니다, 미안해요','얼마예요?','맛있어요!','화장실이 어디예요?','이거 주세요','잘 가요, 또 봐요','고양이','괜찮아요'],
+  ja:['こんにちは','ありがとう','すみません','いくらですか？','おいしい！','トイレはどこですか？','これください','さようなら、またね','ねこ','だいじょうぶ']};
+const WORDS = {
+  ja: {name:["일본어", "日本語"], voice:"ja-JP", at:"FUK OSA UKY TYO CTS", list:[["こんにちは", "곤니치와", ""], ["ありがとう", "아리가토", ""], ["すみません", "스미마센", ""], ["いくらですか？", "이쿠라데스카", ""], ["おいしい！", "오이시이", ""], ["トイレはどこですか？", "토이레와 도코데스카", ""], ["これください", "고레 구다사이", ""], ["またね", "마타네", ""], ["ねこ", "네코", ""], ["だいじょうぶ", "다이조부", ""]]},
+  en: {name:["영어", "英語"], voice:"en-US", at:"JFK LAX LHR SYD SIN", list:[["Hello!", "헬로", "ハロー"], ["Thank you", "땡큐", "サンキュー"], ["Excuse me", "익스큐즈 미", "エクスキューズ ミー"], ["How much is it?", "하우 머치 이즈 잇", "ハウ マッチ イズ イット"], ["It's delicious!", "잇츠 딜리셔스", "イッツ デリシャス"], ["Where's the restroom?", "웨어즈 더 레스트룸", "ウェアズ ザ レストルーム"], ["This one, please", "디스 원 플리즈", "ディス ワン プリーズ"], ["See you!", "씨 유", "シー ユー"], ["Cat", "캣", "キャット"], ["No worries", "노 워리즈", "ノー ウォリーズ"]]},
+  it: {name:["이탈리아어", "イタリア語"], voice:"it-IT", at:"FCO VCE", list:[["Buongiorno", "본조르노", "ボンジョルノ"], ["Grazie", "그라치에", "グラツィエ"], ["Scusi", "스쿠지", "スクーズィ"], ["Quanto costa?", "콴토 코스타", "クアント コスタ"], ["Buono!", "부오노", "ブオーノ"], ["Dov'è il bagno?", "도베 일 바뇨", "ドヴェ イル バーニョ"], ["Vorrei questo", "보레이 퀘스토", "ヴォッレイ クエスト"], ["Arrivederci", "아리베데르치", "アリヴェデルチ"], ["Gatto", "가토", "ガット"], ["Va bene", "바 베네", "ヴァ ベーネ"]]},
+  fr: {name:["프랑스어", "フランス語"], voice:"fr-FR", at:"CDG", list:[["Bonjour", "봉주르", "ボンジュール"], ["Merci", "메르시", "メルスィ"], ["Pardon", "파르동", "パルドン"], ["C'est combien ?", "세 콩비앵", "セ コンビアン"], ["C'est bon !", "세 봉", "セ ボン"], ["Où sont les toilettes ?", "우 송 레 투알레트", "ウ ソン レ トワレット"], ["Je voudrais ça", "주 부드레 사", "ジュ ヴドレ サ"], ["Au revoir", "오 르부아르", "オ ルヴォワール"], ["Chat", "샤", "シャ"], ["Pas de souci", "파 드 수시", "パ ドゥ ススィ"]]},
+  es: {name:["스페인어", "スペイン語"], voice:"es-ES", at:"BCN", list:[["¡Hola!", "올라", "オラ"], ["Gracias", "그라시아스", "グラシアス"], ["Perdón", "페르돈", "ペルドン"], ["¿Cuánto cuesta?", "콴토 쿠에스타", "クアント クエスタ"], ["¡Qué rico!", "케 리코", "ケ リコ"], ["¿Dónde está el baño?", "돈데 에스타 엘 바뇨", "ドンデ エスタ エル バーニョ"], ["Esto, por favor", "에스토 포르 파보르", "エスト ポル ファボール"], ["Adiós", "아디오스", "アディオス"], ["Gato", "가토", "ガト"], ["No pasa nada", "노 파사 나다", "ノ パサ ナダ"]]},
+  de: {name:["독일어", "ドイツ語"], voice:"de-DE", at:"ZRH", list:[["Guten Tag", "구텐 탁", "グーテン ターク"], ["Danke", "당케", "ダンケ"], ["Entschuldigung", "엔트슐디궁", "エントシュルディグング"], ["Was kostet das?", "바스 코스테트 다스", "ヴァス コステット ダス"], ["Lecker!", "레커", "レッカー"], ["Wo ist die Toilette?", "보 이스트 디 토알레테", "ヴォー イスト ディ トアレッテ"], ["Das hier, bitte", "다스 히어 비테", "ダス ヒア ビッテ"], ["Auf Wiedersehen", "아우프 비더제엔", "アウフ ヴィーダーゼーエン"], ["Katze", "카체", "カッツェ"], ["Kein Problem", "카인 프로블렘", "カイン プロブレーム"]]},
+  th: {name:["태국어", "タイ語"], voice:"th-TH", at:"BKK", list:[["สวัสดี", "사왓디", "サワッディー"], ["ขอบคุณ", "콥쿤", "コープクン"], ["ขอโทษ", "커톳", "コートート"], ["เท่าไหร่", "타오라이", "タオライ"], ["อร่อย", "아로이", "アロイ"], ["ห้องน้ำอยู่ที่ไหน", "홍남 유 티나이", "ホンナーム ユー ティーナイ"], ["เอาอันนี้", "아오 안니", "アオ アンニー"], ["ลาก่อน", "라꼰", "ラーコーン"], ["แมว", "매우", "メーオ"], ["ไม่เป็นไร", "마이뻰라이", "マイペンライ"]]},
+  zh: {name:["중국어", "中国語"], voice:"zh-TW", at:"TPE", list:[["你好", "니하오", "ニーハオ"], ["謝謝", "셰셰", "シエシエ"], ["不好意思", "부하오이쓰", "ブーハオイース"], ["多少錢？", "둬사오첸", "ドゥオシャオチエン"], ["好吃！", "하오츠", "ハオチー"], ["廁所在哪裡？", "처쒀 짜이 나리", "ツァースオ ザイ ナーリ"], ["我要這個", "워 야오 저거", "ウォー ヤオ ジェイガ"], ["再見", "짜이젠", "ザイジエン"], ["貓", "마오", "マオ"], ["沒關係", "메이관시", "メイグアンシ"]]},
+  is: {name:["아이슬란드어", "アイスランド語"], voice:"is-IS", at:"KEF", list:[["Góðan daginn", "고단 다이인", "ゴーザン ダイイン"], ["Takk", "타크", "タック"], ["Afsakið", "아프사키드", "アフサキズ"], ["Hvað kostar þetta?", "크바드 코스타르 세타", "クヴァズ コスタル セッタ"], ["Mjög gott!", "미외그 고트", "ミョーグ ゴット"], ["Hvar er klósettið?", "크바르 에르 클로세티드", "クヴァル エル クローセッティズ"], ["Þetta, takk", "세타 타크", "セッタ タック"], ["Bless", "블레스", "ブレス"], ["Köttur", "쾨튀르", "ケットゥル"], ["Allt í lagi", "알트 이 라이이", "アルト イ ライイ"]]},
+  ko: {name:["한국어", "韓国語"], voice:"ko-KR", at:"SEL CJU", list:[["안녕하세요", "", "アンニョンハセヨ"], ["고마워요", "", "コマウォヨ"], ["죄송합니다", "", "チェソンハムニダ"], ["얼마예요?", "", "オルマエヨ"], ["맛있어요!", "", "マシッソヨ"], ["화장실 어디예요?", "", "ファジャンシル オディエヨ"], ["이거 주세요", "", "イゴ ジュセヨ"], ["안녕히 계세요", "", "アンニョンヒ ケセヨ"], ["고양이", "", "コヤンイ"], ["괜찮아요", "", "ケンチャナヨ"]]},
+  // 제주어는 읽어 주는 음성이 없어 글자로만. 둘째 칸은 뜻
+  jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
+};
+
+const VERSION = 'v33';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -509,6 +532,7 @@ const TIMES = {focus:[15, 25, 45, 60, 90], rest:[5, 10, 15, 25, 45]}; // 집중 
 
 /* ═══════════ 일본어 (일본 휴대폰은 자동, 홈 맨 아래에서 바꿀 수 있음) ═══════════ */
 const JA = {
+  '나를 누르면 {0} 한마디!':'わたしを押すと{0}をひとこと！', '한 번 더 누르면 읽어 줘요':'もう一度押すと読みます', '오늘 배운 말':'今日おぼえたことば', '배운 말 {0}개':'おぼえたことば {0}こ',
   "야옹 비행": "にゃんこフライト",
   "내 여권": "パスポート",
   "출발": "出発",
@@ -801,7 +825,7 @@ let holds = read(HOLD, []); holds = (Array.isArray(holds) ? holds : []).filter(o
 const saveHolds = () => write(HOLD, holds);
 function hold(q, left){ // 15초도 안 탄 비행과 시험 비행은 남기지 않음
   if (q.test || q.ms-left < 15000 || left <= 0) return false;
-  holds = [{cat:q.cat, city:q.city, from:q.from, min:q.min, mode:q.mode, ms:q.ms, start:q.start, left:Math.round(left), at:Date.now()}, ...holds.filter(h => h.start !== q.start)].slice(0,5); saveHolds(); return true;
+  holds = [{cat:q.cat, city:q.city, from:q.from, min:q.min, mode:q.mode, ms:q.ms, start:q.start, left:Math.round(left), at:Date.now(), ...(q.words && {words:q.words})}, ...holds.filter(h => h.start !== q.start)].slice(0,5); saveHolds(); return true;
 }
 const persist = () => write(KEY, {logs:DB.logs, last:pick});
 
@@ -1507,18 +1531,53 @@ function walk(el,to,speed,done){
   el.style.transitionDuration = s+'s'; el.style.transform = `translateX(${to}px)`; el.x = to;
   later(() => { el.classList.remove('walk'); done() }, s);
 }
+/* 도착할 나라의 말 */
+const lesson = city => { const k = LANG === 'ko' && city === 'CJU' ? 'jeju' : Object.keys(WORDS).find(k => WORDS[k].at.split(' ').includes(city)); return k && k !== LANG ? WORDS[k] : null }; // 자기 나라로 갈 때는 평소처럼 수다만
+const wordOf = (city,i) => { const L = lesson(city), w = L?.list[i]; if (!w) return null; let o = w[0]; if (L === WORDS.en && !['JFK','LAX'].includes(city)) o = o.replace('restroom','toilet'); // 영국·호주·싱가포르에서는 toilet
+  return L.own ? {o, p:'', m:w[1]} : {o, p:o.includes('toilet') ? (LANG === 'ja' ? 'ウェアズ ザ トイレット' : '웨어즈 더 토일렛') : w[LANG === 'ja' ? 2 : 1], m:SAY[LANG][i]} };
+const VOX = window.speechSynthesis && window.SpeechSynthesisUtterance ? speechSynthesis : null; VOX?.getVoices();
+const enOf = {LHR:'en-GB', SYD:'en-AU', SIN:'en-SG'};
+const voiceFor = city => { const v = lesson(city)?.voice; if (!v || !VOX) return null; const want = (enOf[city] || v).toLowerCase(), all = VOX.getVoices().map(x => [x, x.lang.replace('_','-').toLowerCase()]), a = v.slice(0,2);
+  return (all.find(x => x[1].startsWith(want)) || (a === 'zh' ? all.find(x => /^cmn-(hant-)?tw|^zh-hant/.test(x[1])) : all.find(x => x[1] === v.toLowerCase()) || all.find(x => x[1].slice(0,2) === a)))?.[0] || null }; // 휴대폰에 그 나라 음성이 없으면 글자만
+let phr = null; // 지금 말풍선에 떠 있는 말
+function speak(w, b){
+  const v = voiceFor(run.city), u = new SpeechSynthesisUtterance(w.o); u.voice = v; u.lang = v.lang; u.rate = .82;
+  const end = () => { b.classList.remove('on'); if (bed?.tag && T.bed.paused && run?.left == null) T.bed.play().catch(() => {}) }; // 읽는 동안 멈춘 배경 소리를 이어 줌
+  u.onend = end; u.onerror = e => { end(); if (!/interrupted|canceled/.test(e.error)) b.querySelector('.spk')?.remove() }; b.classList.add('on'); speak.u = u; VOX.cancel(); VOX.speak(u);
+}
+function teach(el){ // 한 번 누르면 한마디, 한 번 더 누르면 읽어 주고, 그다음엔 새 말
+  const open = el.querySelector('.say');
+  if (open && phr && !phr.spoken && voiceFor(run.city)){ phr.spoken = true; speak(phr, open); return bubbleOff(open, 4200) }
+  const all = lesson(run.city).list.map((_,i) => i), seen = run.words ||= []; let left = all.filter(i => !seen.includes(i));
+  const old = new Set(DB.logs.filter(r => r.city === run.city).flatMap(r => r.words || [])), fresh = left.filter(i => !old.has(i)); // 지난 비행에서 못 배운 말부터 차례로
+  const i = fresh.length ? fresh[0] : left.length ? left[0] : all[((phr?.i ?? -1)+1)%all.length];
+  if (!seen.includes(i)){ seen.push(i); write(RUN, run) }
+  phr = {...wordOf(run.city,i), i}; VOX?.cancel(); const b = bubble(el, ''); b.classList.add('say');
+  b.innerHTML = `<b>${phr.o}</b><span>${phr.p ? phr.p+' · ' : ''}${phr.m}</span>${voiceFor(run.city) ? '<i class="spk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.500a8 8 0 0 1 0 11"/></svg>'+tr('한 번 더 누르면 읽어 줘요')+'</i>' : ''}`;
+  fit(el, b); bubbleOff(b, 6000);
+}
+const learned = (city, ws) => [...new Set(ws)].map(i => wordOf(city,i)).filter(Boolean);
 let said = [], talkT;
-function talk(el, k){ // 같은 말을 되풀이하지 않게, 다 하고 나면 처음부터
-  if (!run) return; const T = TALK[LANG], left = run.left ?? run.end-Date.now(), gone = run.ms-left;
+function talk(el, k, auto){ // 같은 말을 되풀이하지 않게, 다 하고 나면 처음부터
+  if (!run) return; const L = run.left == null && lesson(run.city);
+  if (L && !auto) return teach(el);
+  if (L && !DB.logs.some(r => r.words?.length)) return bubbleOff(bubble(el, tr('나를 누르면 {0} 한마디!', L.name[LANG === 'ja' ? 1 : 0])), 4500);
+  const T = TALK[LANG], left = run.left ?? run.end-Date.now(), gone = run.ms-left;
   const pool = run.left != null ? T.rest : gone < Math.min(60000, run.ms*.15) ? T.up : left < Math.min(60000, run.ms*.2) ? T.down : [...T.fly, ...T[k], ...T[k]];
   let left2 = pool.filter(t => !said.includes(t)); if (!left2.length){ said = said.filter(t => !pool.includes(t)); left2 = pool }
   const t = left2[Math.random()*left2.length|0]; said.push(t);
-  $('walkers').querySelectorAll('.talk').forEach(b => b.remove()); clearTimeout(talkT);
-  const b = document.createElement('span'); b.className = 'talk'; b.textContent = t.replace('{0}', CITIES[run.city].name); el.append(b);
-  const c = el.getBoundingClientRect(), m = c.left+c.width/2, half = b.offsetWidth/2, w = $('fly').getBoundingClientRect(), dx = Math.max(w.left+10-(m-half), 0) + Math.min(w.right-10-(m+half), 0); b.style.setProperty('--dx', dx+'px'); // 화면 밖으로 안 나가게
-  if (!CALM.matches) el.firstElementChild.animate([{translate:'0 0'},{translate:'0 -7%'},{translate:'0 0'}], {duration:360, easing:'ease-out'});
-  talkT = setTimeout(() => { b.classList.add('bye'); talkT = setTimeout(() => b.remove(), 400) }, 3200);
+  bubbleOff(bubble(el, t.replace('{0}', CITIES[run.city].name)), 3200);
 }
+function bubble(el, t){
+  $('walkers').querySelectorAll('.talk').forEach(b => b.remove());
+  const b = document.createElement('span'); b.className = 'talk'; b.textContent = t; el.append(b); fit(el, b);
+  if (!CALM.matches) el.firstElementChild.animate([{translate:'0 0'},{translate:'0 -7%'},{translate:'0 0'}], {duration:360, easing:'ease-out'});
+  return b;
+}
+function fit(el, b){ // 화면 밖으로 안 나가게
+  const c = el.getBoundingClientRect(), m = c.left+c.width/2, half = b.offsetWidth/2, w = $('fly').getBoundingClientRect(), dx = Math.max(w.left+10-(m-half), 0) + Math.min(w.right-10-(m+half), 0); b.style.setProperty('--dx', dx+'px');
+}
+function bubbleOff(b, ms){ clearTimeout(talkT); talkT = setTimeout(() => { b.classList.add('bye'); talkT = setTimeout(() => b.remove(), 400) }, ms) }
 $('walkers').addEventListener('click', e => { const el = e.target.closest('.cat-w'); if (el) talk(el, el.dataset.k) });
 function halt(){ // 멈추거나 끝날 때: 지금 자리에 그대로 서 있기
   walkT.forEach(clearTimeout); walkT = [];
@@ -1564,10 +1623,10 @@ function tick(){
   if (blur !== lastBlur){ lastBlur = blur; $('photo').firstElementChild.style.filter = blur ? `blur(${blur}px)` : 'none' }
   $('phase').textContent = Date.now() < noteEnd ? note : run.left != null ? tr('잠시 쉬는 중이에요') : goneMs() < Math.min(45000, run.ms*.15) ? tr('이륙하고 있어요') : left > Math.min(60000, run.ms*.25) ? tr(run.mode === 'rest' ? '멍… 창밖 구경 중 ({0}분)' : '창밖 구경 중… (집중 {0}분)',run.min) : tr('곧 {0}에 도착해요',CITIES[run.city].name);
   $('pct').textContent = tr('{0}% 왔어요',Math.floor(p*100));
-  if (hi !== run.start && goneMs() > 9000 && goneMs() < 40000 && mainCat){ hi = run.start; talk(mainCat, run.cat) }
+  if (hi !== run.start && goneMs() > 9000 && goneMs() < 40000 && mainCat){ hi = run.start; talk(mainCat, run.cat, true) }
   if (s !== lastSec){ lastSec = s; $('eta').textContent = tr('도착 예정 {0}',hm(Date.now()+left)); $('clock').textContent = `${p2(s/60|0)}:${p2(s%60)}`; document.title = `${$('clock').textContent} ${tr('야옹 비행')}` }
 }
-function endRun(){ clearInterval(timer); setTimeout(() => { if (!run) startClip() }); halt(); hush(); wake(false); run = null; tellApp(); Cat3.trim(); write(RUN, null); document.title = tr('야옹 비행'); for (const d of ['ask','sndD']) if ($(d).open) $(d).close() }
+function endRun(){ VOX?.cancel(); phr = null; clearInterval(timer); setTimeout(() => { if (!run) startClip() }); halt(); hush(); wake(false); run = null; tellApp(); Cat3.trim(); write(RUN, null); document.title = tr('야옹 비행'); for (const d of ['ask','sndD']) if ($(d).open) $(d).close() }
 // 같은 노선(출발지·도착지)의 타다 만 항공권이 있으면 이어서 탈지 먼저 물어봄. 여러 장이면 같은 목적(집중·멍때리기), 그다음 최근 것
 let kept = null;
 $('go').onclick = () => {
@@ -1711,7 +1770,7 @@ async function saveTicket(r, msg){ // 휴대폰: 공유창(사진에 저장·카
 let shown = null; // 지금 화면에 펼쳐진 탑승권
 $('arrS').onclick = () => saveTicket(shown, $('arrM')); $('viewS').onclick = () => saveTicket(shown, $('viewM'));
 function land_(){
-  const r = {cat:run.cat, city:run.city, from:run.from, min:run.min, ...(run.mode === 'rest' && {mode:'rest'}), start:run.start, end:run.end,
+  const r = {cat:run.cat, city:run.city, from:run.from, min:run.min, ...(run.mode === 'rest' && {mode:'rest'}), start:run.start, end:run.end, ...(run.words?.length && {words:run.words}),
     seat:(1+Math.random()*32|0) + 'AF'[Math.random()*2|0]}, test = run.test;
   if (!test && !DB.logs.some(l => l.start === r.start)){ DB.logs.unshift(r); persist() }
   endRun(); theme(r.cat);
@@ -1725,7 +1784,7 @@ let fresh = null, freshTest = false; // 방금 도착해서 도장을 기다리�
 $('save').onclick = () => { if (!TAG) audio(); stampIn() };
 function again(h){ // 내렸던 곳부터 이어서
   if (!h) return; holds = holds.filter(x => x !== h); saveHolds(); clearTimeout(tasteT); taste = false;
-  const now = Date.now(); run = {cat:h.cat, city:h.city, from:h.from, min:h.min, mode:h.mode, ms:h.ms, start:h.start, end:now+h.left, again:1}; write(RUN, run); dingdong(); board();
+  const now = Date.now(); run = {cat:h.cat, city:h.city, from:h.from, min:h.min, mode:h.mode, ms:h.ms, start:h.start, end:now+h.left, again:1, ...(h.words && {words:h.words})}; write(RUN, run); dingdong(); board();
 }
 const flownText = h => tr('{0}분 중 {1}분 비행했어요', h.min, Math.max(1, Math.floor((h.ms-h.left)/60000)));
 async function paintHold(b, h){ // 온 만큼만 색이 있고 나머지는 연한 항공권
@@ -1750,10 +1809,11 @@ function buildBook(){
   const L = [...(fresh && freshTest ? [fresh] : []), ...DB.logs].reverse(), who = owner(), k = CATS[who], order = [...new Set(L.map(r => r.city))];
   const mine = DB.logs.filter(r => r.cat === who).reverse(), pg = (h,c='') => `<div class="pg ${c}">${h}</div>`;
   const all = Object.keys(CITIES);
+  const wordsIn = (c, R) => { const w = learned(c, R.flatMap(r => r.words || [])); return w.length ? `<div class="pgw">${tr('배운 말 {0}개', w.length)} <b>${w.slice(-3).map(x => x.o).join(' · ')}</b></div>` : '' };
   const cityPage = c => {
     const R = L.filter(r => r.city === c), S = R.slice(-6), n = S.length;
     const at = n===1 ? [[24,20,52]] : n===2 ? [[4,20,45],[51,25,45]] : [[3,15,32],[34,17,32],[65,14,32],[4,39,32],[35,42,32],[65,39,32]];
-    return pg(`${land(c)}<div class="pgt">${CITIES[c].name}<small>${tr('{0}번 도착',R.length)}</small></div>` + S.map((r,i) => `<div class="visa${r===fresh?' wait':''}" style="--ks:${CATS[r.cat].stamp};left:${at[i][0]}cqw;top:${at[i][1]}cqw;width:${at[i][2]}cqw;rotate:${(r.start/1000|0)%19-9}deg">${visaSVG(r)}</div>`).join(''));
+    return pg(`${land(c)}<div class="pgt">${CITIES[c].name}<small>${tr('{0}번 도착',R.length)}</small></div>` + S.map((r,i) => `<div class="visa${r===fresh?' wait':''}" style="--ks:${CATS[r.cat].stamp};left:${at[i][0]}cqw;top:${at[i][1]}cqw;width:${at[i][2]}cqw;rotate:${(r.start/1000|0)%19-9}deg">${visaSVG(r)}</div>`).join('') + wordsIn(c, R));
   };
   const blank = first => pg(`<div class="vac">${first ? (order.length ? `${tr('다음 도시의 도장이')}<br>${tr('찍힐 자리예요')}` : `${tr('첫 비행을 완료하고')}<br>${tr('고양이 도장을 모아보세요')}`) : ''}</div>`);
   const slots = (from,to) => `<div class="slots">${all.slice(from,to).map((c,i) => { const R = L.filter(r => r.city === c), a = R.at(-1); return `<div class="slot ${!a ? 'no' : fresh && fresh.city === c && R.length === 1 ? 'wait' : ''}" style="--ks:${a ? CATS[a.cat].stamp : ''};--r:${(i*37)%21-10}deg"><i>${c}</i>${long(CITIES[c].name)}</div>` }).join('')}</div>`;
@@ -1799,6 +1859,7 @@ async function stampIn(){ // 도착 → 여권이 열리고 → 그 도시 장�
   const v = book().querySelector('.visa.wait'); v.classList.replace('wait','hit'); book().querySelector('.slot.wait')?.classList.replace('wait','hit'); BP = BP.map(h => h.replace('class="slot wait"','class="slot "')); book().classList.add('shake'); thud(); navigator.vibrate?.(40);
   const n = [...DB.logs, ...(freshTest ? [r] : [])].filter(x => x.city === r.city).length;
   $('said').innerHTML = `${tr('{0} 도장을 찍었어요',CITIES[r.city].name)}<small>${freshTest ? tr('시험 비행 도장은 저장되지 않아요') : n === 1 ? tr('처음 온 도시라 새 장이 생겼어요') : tr('{0}에 {1}번째 왔어요',CITIES[r.city].name,n)}</small>`;
+  const ws = learned(r.city, r.words || []); if (ws.length) $('said').insertAdjacentHTML('beforeend', `<p class="got-w">${tr('오늘 배운 말')}<span>${ws.slice(-3).map(w => `<b>${w.o}</b>`).join(' · ')}</span></p>`);
   fresh = null;
 }
 $('passHome').onclick = () => leavePass();
