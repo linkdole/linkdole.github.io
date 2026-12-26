@@ -77,9 +77,12 @@ jobs:
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[x for k in sorted(d) if 'iOS' in k for x in d[k] if 'Pro Max' in x['name']];print(c[-1]['udid'])")
           xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b; xcrun simctl install $ID "$APP"
           mkdir -p shots
+          # 처음 켤 때는 웹 화면 준비가 오래 걸려 여러 번 찍는다
           for L in ko ja; do
-            xcrun simctl launch $ID com.linkdole.ansimcheck -AppleLanguages "($L)" -AppleLocale $L; sleep 25
-            xcrun simctl io $ID screenshot "shots/ios-$L.png"
+            xcrun simctl launch $ID com.linkdole.ansimcheck -AppleLanguages "($L)" -AppleLocale $L
+            for S in 1 2 3 4; do sleep 25; xcrun simctl io $ID screenshot "shots/ios-$L-$S.png"; done
+            xcrun simctl spawn $ID log show --last 2m --style compact --predicate 'process == "App" OR process CONTAINS "WebContent"' 2>/dev/null \
+              | grep -iE "error|fail|exception|terminat|didFinish|Capacitor|⚡" | cut -c1-260 | tail -60 > "shots/log-$L.txt" || true
             xcrun simctl terminate $ID com.linkdole.ansimcheck || true
           done
       - name: 찍은 화면 남기기
