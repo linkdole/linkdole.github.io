@@ -1,9 +1,10 @@
-import { Camera, MapPin, Pencil, Trash2 } from 'lucide-react';
+import { Camera, Images, MapPin, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { MEMORY_EMOJIS } from '../config.js';
 import AlertPicker from './AlertPicker.jsx';
 import { Emoji, PlaceIcon } from './Emoji.jsx';
 import { preparePhoto } from '../services/imageService.js';
+import { distanceM } from '../services/geo.js';
 import { useLive } from '../hooks/useLive.js';
 import { Button, Sheet } from './ui.jsx';
 
@@ -49,7 +50,7 @@ export function MemoryViewer({ memory, canDelete, onDelete, onClose }) {
   );
 }
 
-function MemoryForm({ place, onSave, onCancel }) {
+function MemoryForm({ children, ready = true, onSave, onCancel }) {
   const [photo, setPhoto] = useState(null);
   const [emoji, setEmoji] = useState(null);
   const [memo, setMemo] = useState('');
@@ -80,25 +81,62 @@ function MemoryForm({ place, onSave, onCancel }) {
   };
   return (
     <div className="space-y-3">
-      <label className="relative grid h-44 cursor-pointer place-items-center overflow-hidden rounded-card bg-paper font-bold focus-within:outline-3 focus-within:outline-accent">
-        {photo
-          ? <img src={photo.photo} alt="고른 사진" className="absolute inset-0 size-full object-contain" />
-          : <span className="flex items-center gap-2"><Camera size={20} /> {busy === 'photo' ? '사진 준비 중' : '사진 고르기'}</span>}
-        <input type="file" accept="image/*" onChange={pick} className="absolute inset-0 cursor-pointer opacity-0" aria-label={`${place.name} 사진 고르기`} />
-      </label>
+      {(photo || busy === 'photo') && (
+        <div className="grid h-52 place-items-center overflow-hidden rounded-card bg-paper font-bold">
+          {photo ? <img src={photo.photo} alt="고른 사진" className="size-full object-contain" /> : '사진 준비 중'}
+        </div>
+      )}
+      <div className="grid grid-cols-2 gap-2">
+        {[[Camera, '사진 찍기', 'environment', 'bg-accent text-ink'], [Images, '앨범에서 고르기', undefined, 'bg-tint text-ink']].map(([Icon, label, capture, tone]) => (
+          <label key={label} className={`relative flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-card font-bold focus-within:outline-3 focus-within:outline-deep ${tone} ${photo ? 'h-14' : 'h-28'}`}>
+            {!photo && <Icon size={30} />}{photo ? `다시 ${label.split(' ').pop()}` : label}
+            <input type="file" accept="image/*" capture={capture} onChange={pick} className="absolute inset-0 cursor-pointer opacity-0" aria-label={label} />
+          </label>
+        ))}
+      </div>
+      {children}
       <div role="group" aria-label="이모지" className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 py-1">
         {MEMORY_EMOJIS.map((x) => (
           <button key={x} type="button" aria-pressed={emoji === x} onClick={() => setEmoji(emoji === x ? null : x)}
             className={`grid size-11 shrink-0 place-items-center rounded-lg text-2xl ${emoji === x ? 'bg-tint ring-2 ring-brand' : ''}`}><Emoji e={x} /></button>
         ))}
       </div>
-      <input value={memo} maxLength={60} onChange={(e) => setMemo(e.target.value)} aria-label="짧은 메모" placeholder="짧은 메모" className="h-12 w-full rounded-card bg-paper px-4 text-base" />
+      <input value={memo} maxLength={60} onChange={(e) => setMemo(e.target.value)} aria-label="짧은 메모" placeholder="한 줄 메모 (안 적어도 됩니다)" className="h-12 w-full rounded-card bg-paper px-4 text-base" />
       {error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>}
       <div className="flex gap-2">
         <Button tone="soft" className="flex-1" onClick={onCancel}>취소</Button>
-        <Button className="flex-1" disabled={Boolean(busy) || !(photo || emoji || memo.trim())} onClick={save}>{busy === 'save' ? '저장 중' : '저장'}</Button>
+        <Button className="flex-1" disabled={!ready || Boolean(busy) || !(photo || emoji || memo.trim())} onClick={save}>{busy === 'save' ? '저장 중' : '저장'}</Button>
       </div>
     </div>
+  );
+}
+
+/** 앨범에서 바로 사진 남기기. 어디 사진인지는 가까운 장소부터 고른다 */
+export function AddPhotoSheet({ places, here, onSave, onAddPlace, onClose }) {
+  const list = here ? [...places].sort((a, b) => distanceM(a, here) - distanceM(b, here)) : places;
+  const [id, setId] = useState(list[0]?.id);
+  const place = places.find((p) => p.id === id);
+  if (!list.length) {
+    return (
+      <Sheet title="사진 남기기" onClose={onClose}>
+        <p className="mb-4">사진은 장소에 붙여 모읍니다. 먼저 집이나 자주 가는 곳을 하나 추가해 주세요.</p>
+        <Button className="w-full" onClick={onAddPlace}><MapPin size={18} /> 장소 추가하기</Button>
+      </Sheet>
+    );
+  }
+  return (
+    <Sheet title="사진 남기기" onClose={onClose}>
+      <MemoryForm ready={Boolean(place)} onCancel={onClose} onSave={async (m) => { await onSave(place, m); onClose(); }}>
+        <div>
+          <h3 className="mb-1.5 text-xs font-semibold text-muted">어디 사진인가요?</h3>
+          <div role="group" aria-label="장소 고르기" className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4">
+            {list.map((p) => (
+              <button key={p.id} type="button" aria-pressed={p.id === id} onClick={() => setId(p.id)} className={`flex h-12 shrink-0 items-center gap-1.5 rounded-full pr-4 pl-2 font-bold ${p.id === id ? 'bg-brand text-white' : 'bg-paper'}`}><PlaceIcon kind={p.kind} size={34} />{p.name}</button>
+            ))}
+          </div>
+        </div>
+      </MemoryForm>
+    </Sheet>
   );
 }
 
@@ -108,8 +146,8 @@ export function PlaceSheet({ store, groupId, place, people, uid, members, alerts
   const memories = useLive((cb, err) => store.subscribePlaceMemories(groupId, place.id, cb, err), null, [groupId, place.id]);
   if (adding) {
     return (
-      <Sheet title={`${place.name}의 추억`} onClose={onClose}>
-        <MemoryForm place={place} onCancel={() => setAdding(false)} onSave={async (m) => { await onAdd(place, m); setAdding(false); }} />
+      <Sheet title={`${place.name}에 사진 남기기`} onClose={onClose}>
+        <MemoryForm onCancel={() => setAdding(false)} onSave={async (m) => { await onAdd(place, m); setAdding(false); }} />
       </Sheet>
     );
   }
@@ -122,7 +160,7 @@ export function PlaceSheet({ store, groupId, place, people, uid, members, alerts
           <p className="text-muted">반경 {place.radius}m</p>
         </div>
       </div>
-      <Button className="w-full" onClick={() => setAdding(true)}><Camera size={18} /> 추억 남기기</Button>
+      <Button className="w-full" onClick={() => setAdding(true)}><Camera size={18} /> 사진·메모 남기기</Button>
       <div className="mt-2 grid grid-cols-2 gap-2">
         <Button tone="soft" onClick={onShowMap}><MapPin size={17} /> 지도에서 보기</Button>
         <Button tone="soft" onClick={onEdit}><Pencil size={16} /> 장소 수정</Button>

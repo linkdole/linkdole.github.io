@@ -1,8 +1,10 @@
-import { Bell, BellOff, ChevronRight, Crosshair, MapPin, Search } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Bell, BellOff, Camera, ChevronRight, Crosshair, MapPin, Search } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { whereText } from '../components/MemberCard.jsx';
-import { MemoryTile, PlaceCover } from '../components/Memories.jsx';
+import ToTop from '../components/ToTop.jsx';
+import { AddPhotoSheet, MemoryTile, PlaceCover } from '../components/Memories.jsx';
 import { Button, Card, Label, TopBar } from '../components/ui.jsx';
+import { Emoji } from '../components/Emoji.jsx';
 import { useAddress } from '../hooks/useAddress.js';
 import { useLive } from '../hooks/useLive.js';
 import { alertOf } from '../services/alerts.js';
@@ -18,13 +20,29 @@ export function peopleAt(place, members, locations, places, now) {
     .map((m) => `${m.nickname} ${whereText(locations[m.id], places, now).split(' · ').pop()}`);
 }
 
-function Album({ store, groupId, onOpenMemory }) {
+function Album({ store, groupId, places, here, onAddMemory, onAddPlace, onOpenMemory }) {
   const [count, setCount] = useState(PAGE);
+  const [adding, setAdding] = useState(false);
   const list = useLive((cb, err) => store.subscribeAlbum(groupId, count, cb, err), null, [groupId, count]);
   if (!list) return <p className="py-10 text-center text-muted">불러오는 중</p>;
-  if (!list.length) return <Card><p>장소를 눌러 사진이나 이모지와 짧은 메모를 남기면 여기에 모입니다.</p></Card>;
+  const sheet = adding && <AddPhotoSheet places={places} here={here} onSave={onAddMemory} onAddPlace={onAddPlace} onClose={() => setAdding(false)} />;
+  if (!list.length) {
+    return (
+      <section className="rounded-sheet bg-card px-5 pt-7 pb-5 text-center">
+        <div aria-hidden="true" className="mx-auto flex h-32 w-52 items-center justify-center">
+          {['🌊', '🎂', '🌷'].map((e, i) => <span key={e} className="-mx-3 grid h-28 w-[88px] place-items-center rounded-lg border-[6px] border-b-[20px] border-white bg-tint text-[40px] shadow-md shadow-deep/20" style={{ rotate: `${(i - 1) * 9}deg`, translate: `0 ${i === 1 ? -6 : 4}px` }}><Emoji e={e} /></span>)}
+        </div>
+        <h2 className="mt-3 text-xl font-bold">우리 가족 앨범</h2>
+        <p className="mt-1 text-muted">여기서 사진을 찍거나 고르면<br />가족 모두가 함께 봅니다</p>
+        <Button className="mt-4 h-14 w-full !bg-accent text-[17px] !text-ink" onClick={() => setAdding(true)}><Camera size={22} /> 첫 사진 남기기</Button>
+        {sheet}
+      </section>
+    );
+  }
   return (
     <>
+      <Button className="mb-3 h-14 w-full !bg-accent text-[17px] !text-ink" onClick={() => setAdding(true)}><Camera size={22} /> 사진 남기기</Button>
+      {sheet}
       <div className="grid grid-cols-2 gap-x-2 gap-y-4">
         {list.map((m) => <MemoryTile key={m.id} memory={m} showPlace onOpen={() => onOpenMemory(m)} />)}
       </div>
@@ -48,7 +66,8 @@ function Suggest({ store, groupId, uid, places, now, onSuggest }) {
   );
 }
 
-export default function PlacesScreen({ alerts, store, uid, groupId, places, members, locations, now, onSuggest, onSearch, onHere, onPickOnMap, onOpenPlace, onOpenMemory }) {
+export default function PlacesScreen({ alerts, store, uid, groupId, places, members, locations, now, onSuggest, onSearch, onHere, onPickOnMap, onAddMemory, here, onOpenPlace, onOpenMemory }) {
+  const box = useRef(null);
   const [tab, setTab] = useState('list');
   const [visits, setVisits] = useState({});
   const ids = places.map((p) => p.id).join();
@@ -59,7 +78,8 @@ export default function PlacesScreen({ alerts, store, uid, groupId, places, memb
   }, [store, groupId, ids]);
   const [best] = [...places].filter((p) => p.kind !== 'home' && visits[p.id] > 1).sort((a, b) => visits[b.id] - visits[a.id]);
   return (
-    <div className="h-full overflow-y-auto pb-[calc(120px+env(safe-area-inset-bottom))]">
+    <div className="relative h-full">
+    <div ref={box} className="h-full overflow-y-auto pb-[calc(120px+env(safe-area-inset-bottom))]">
       <TopBar className="justify-between">
         <h1 className="text-xl font-bold">장소</h1>
         <div role="group" aria-label="보기 방식" className="flex rounded-full bg-card p-1">
@@ -69,7 +89,7 @@ export default function PlacesScreen({ alerts, store, uid, groupId, places, memb
         </div>
       </TopBar>
       <div className="px-3 pt-3">
-      {tab === 'album' ? <Album store={store} groupId={groupId} onOpenMemory={onOpenMemory} /> : (
+      {tab === 'album' ? <Album places={places} here={here} onAddMemory={onAddMemory} onAddPlace={onPickOnMap} store={store} groupId={groupId} onOpenMemory={onOpenMemory} /> : (
         <>
           <div className="grid grid-cols-2 gap-2">
             <section className="col-span-2 rounded-sheet bg-brand p-4 text-white">
@@ -105,6 +125,8 @@ export default function PlacesScreen({ alerts, store, uid, groupId, places, memb
         </>
       )}
       </div>
+    </div>
+    <ToTop box={box} />
     </div>
   );
 }

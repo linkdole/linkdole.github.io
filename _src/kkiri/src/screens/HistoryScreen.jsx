@@ -1,12 +1,14 @@
 import { Car, ChevronLeft, ChevronRight, Footprints, MapPin, Plane, Plus } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { EmojiText, PlaceIcon } from '../components/Emoji.jsx';
 import Replay from '../components/Replay.jsx';
+import ToTop from '../components/ToTop.jsx';
 import TogetherCard from '../components/TogetherCard.jsx';
-import { Avatar, Card, IconButton, Label, TopBar } from '../components/ui.jsx';
+import { Avatar, Button, Card, IconButton, Label, TopBar } from '../components/ui.jsx';
 import { TRACK_KEEP_DAYS } from '../config.js';
 import { useAddress } from '../hooks/useAddress.js';
 import { useLive } from '../hooks/useLive.js';
+import { isTalk, tidyEvents } from '../services/eventList.js';
 import { eventText } from '../services/eventText.js';
 import { pathLengthM, splitByGap } from '../services/geo.js';
 import { driveSummary, flights, timeline } from '../services/insights.js';
@@ -63,6 +65,39 @@ function DriveCard({ store, gid, member, places, today }) {
   );
 }
 
+const FEW = 8;
+/** 알림 기록: 종류를 고르고, 처음에는 몇 줄만 보여 준다 */
+function EventLog({ events, who }) {
+  const [kind, setKind] = useState('all');
+  const [count, setCount] = useState(FEW);
+  const top = useRef(null);
+  const mine = (events || []).filter((e) => who === 'all' || e.uid === who || e.to === who);
+  const list = tidyEvents(mine).filter((e) => kind === 'all' || isTalk(e) === (kind === 'talk'));
+  const left = list.length - count;
+  return (
+    <section ref={top} className="mt-2 scroll-mt-[calc(72px+env(safe-area-inset-top))] rounded-card bg-card p-4">
+      <h2 className="text-sm font-bold">알림 기록</h2>
+      <div role="group" aria-label="기록 종류" className="mt-2 grid grid-cols-3 rounded-full bg-paper p-1">
+        {[['all', '모두'], ['move', '도착·출발'], ['talk', '한마디']].map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={kind === id} onClick={() => { setKind(id); setCount(FEW); }} className={`h-10 rounded-full text-sm font-bold ${kind === id ? 'bg-deep text-white' : ''}`}>{label}</button>
+        ))}
+      </div>
+      {events && !list.length && <p className="pt-3 text-muted">이 날은 남은 기록이 없습니다.</p>}
+      <ul>
+        {list.slice(0, count).map((e) => (
+          <li key={e.id} className="flex items-center gap-2.5 border-b border-line py-2.5 last:border-0">
+            <span className={`size-2 shrink-0 rounded-full ${DOT[e.type]}`} />
+            <span className={`min-w-0 flex-1 ${e.type === 'sos' ? 'font-bold text-danger' : ''}`}><EmojiText>{eventText({ ...e, nickname: e.names.join(', ') })}</EmojiText></span>
+            <time className="shrink-0 text-[13px] font-semibold text-muted">{clock(e.at)}</time>
+          </li>
+        ))}
+      </ul>
+      {left > 0 && <Button tone="soft" className="mt-2 w-full" onClick={() => setCount(count + 20)}>{left}개 더 보기</Button>}
+      {left <= 0 && count > FEW && <Button tone="soft" className="mt-2 w-full" onClick={() => { setCount(FEW); top.current.scrollIntoView({ block: 'start' }); }}>접기</Button>}
+    </section>
+  );
+}
+
 export default function HistoryScreen({ store, group, uid, members, places, onAddPlace }) {
   const [day, setDay] = useState(() => dayStart(Date.now()));
   const [who, setWho] = useState('all');
@@ -92,9 +127,10 @@ export default function HistoryScreen({ store, group, uid, members, places, onAd
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [who, day, loaded]);
 
-  const shown = (events || []).filter((e) => who === 'all' || e.uid === who || e.to === who);
+  const box = useRef(null);
   return (
-    <div className="h-full overflow-y-auto pb-[calc(120px+env(safe-area-inset-bottom))]">
+    <div className="relative h-full">
+    <div ref={box} className="h-full overflow-y-auto pb-[calc(120px+env(safe-area-inset-bottom))]">
       <TopBar className="!pr-2">
         <h1 className="mr-auto text-xl font-bold">이력</h1>
         <IconButton label="이전 날" onClick={() => setDay(addDays(day, -1))}><ChevronLeft size={22} /></IconButton>
@@ -141,20 +177,10 @@ export default function HistoryScreen({ store, group, uid, members, places, onAd
       )}
       <DriveCard key={member.id} store={store} gid={group.id} member={member} places={places} today={dayStart(Date.now())} />
       </>)}
-      <Card className="mt-2">
-        <h2 className="text-sm font-bold">알림 기록</h2>
-        {events && !shown.length && <p className="pt-2 text-muted">이 날은 남은 기록이 없습니다.</p>}
-        <ul>
-          {shown.map((e) => (
-            <li key={e.id} className="flex items-center gap-2.5 border-b border-line py-2.5 last:border-0">
-              <span className={`size-2 shrink-0 rounded-full ${DOT[e.type]}`} />
-              <span className={`min-w-0 flex-1 ${e.type === 'sos' ? 'font-bold text-danger' : ''}`}><EmojiText>{eventText(e)}</EmojiText></span>
-              <time className="shrink-0 text-[13px] font-semibold text-muted">{clock(e.at)}</time>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <EventLog key={`${who}${day}`} events={events} who={who} />
       </div>
+    </div>
+    <ToTop box={box} />
     </div>
   );
 }

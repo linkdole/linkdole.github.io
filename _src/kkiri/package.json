@@ -1,7 +1,7 @@
 {
   "name": "kkiri",
   "private": true,
-  "version": "7.8.0",
+  "version": "7.9.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
@@ -19,6 +19,7 @@
     "@capacitor/share": "^9.0.3",
     "@fontsource/black-han-sans": "^5.3.1",
     "@fontsource/ibm-plex-sans-kr": "^5.3.1",
+    "@fontsource/nanum-pen-script": "^6.0.0",
     "@maplibre/maplibre-gl-leaflet": "^0.1.4",
     "firebase": "^13.5.1",
     "kkiri-tracker": "file:native/tracker",

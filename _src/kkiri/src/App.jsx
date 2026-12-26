@@ -488,16 +488,16 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
           <PlacesScreen alerts={group.alerts} uid={uid} onSuggest={(p) => { setTab('map'); setDraft(p); }} store={store} groupId={gid} places={places} members={members} locations={locations} now={now} onSearch={() => setSearching(true)}
             onOpenPlace={(p) => setOpenPlaceId(p.id)} onOpenMemory={setMemory}
             onHere={here && (() => { setTab('map'); setDraft({ lat: here.lat, lng: here.lng, step: 'spot' }); })}
-            onPickOnMap={() => { const at = here || Object.values(locations)[0] || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }; setTab('map'); setDraft({ lat: at.lat, lng: at.lng, step: 'spot' }); }} />
+            onAddMemory={addMemory} here={here} onPickOnMap={() => { const at = here || Object.values(locations)[0] || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }; setTab('map'); setDraft({ lat: at.lat, lng: at.lng, step: 'spot' }); }} />
         )}
         {tab === 'history' && <HistoryScreen onAddPlace={(p) => { setTab('map'); setDraft(p); }} store={store} group={group} uid={uid} members={members} places={places} />}
         {tab === 'settings' && (
-          <SettingsScreen onInvite={() => setInviting(true)} onMeet={onMeet} onCity={onCity} push={push} map={{ sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
+          <SettingsScreen onInvite={() => setInviting(true)} onMeet={onMeet} onCity={onCity} push={push} map={{ at: locations[uid] || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }, sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
             wake={wake} setWake={(v) => { setWakeState(v); write('kkiri.wake', v ? '1' : '0'); }} />
         )}
       </main>
       {guide && always.step && always.step !== 'done' && <AlwaysGuide {...always} onClose={closeGuide} />}
-      {inviting && <InviteSheet demo={store.isDemo} group={group} code={info?.inviteCode || ''} toast={toast} onClose={() => { setInviting(false); onInvited(); }} />}
+      {inviting && <InviteSheet members={members} demo={store.isDemo} group={group} code={info?.inviteCode || ''} toast={toast} onClose={() => { setInviting(false); onInvited(); }} />}
       {arrival && <CityCard key={arrival.id} member={members.find((m) => m.id === arrival.uid)} {...arrival} />}
       <BottomNav tab={tab} onTab={setTab} onFamily={() => setFamily(true)} />
       {family && (

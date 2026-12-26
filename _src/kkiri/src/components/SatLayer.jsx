@@ -12,6 +12,9 @@ const VWORLD = {
   options: { minZoom: 7, maxNativeZoom: 19, attribution: '<a href="https://www.vworld.kr">브이월드</a> 국토교통부' },
 };
 
+/** 위성 사진 한 장의 주소 */
+export const satTile = (z, x, y) => VWORLD.url.replace('{z}', z).replace('{x}', x).replace('{y}', y);
+
 /** 위성 사진. 이름표(BaseMap)보다 아래에 깐다. 브이월드는 국내만 있으므로 세계 사진 위에 겹친다 */
 export default function SatLayer({ onFail }) {
   const map = useMap();
