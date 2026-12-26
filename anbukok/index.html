@@ -20,7 +20,7 @@ const FIREBASE_CONFIG = {
   appId: ''
 };
 
-const APP_VERSION  = 'v10';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
+const APP_VERSION  = 'v11';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
 const COOLDOWN_SEC = 10;        // 보낸 뒤 버튼이 쉬는 시간(초)
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -42,6 +42,7 @@ const COOLDOWN_SEC = 10;        // 보낸 뒤 버튼이 쉬는 시간(초)
 /* ---------- 글꼴·색 ---------- */
 @font-face{font-family:Switch;src:url(fonts/do-hyeon-ko.woff2) format('woff2');font-display:swap}
 @font-face{font-family:SwitchJa;src:url(fonts/zen-maru-ja.woff2) format('woff2');font-weight:900;font-display:swap}
+@font-face{font-family:Logo;src:url(fonts/logo-ko.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Round;src:url(fonts/round-ko.woff2) format('woff2');font-weight:800;font-display:swap}
 :root{
   color-scheme:light;
@@ -71,9 +72,12 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .main{max-width:520px;height:100vh;height:100dvh;min-height:540px;margin:0 auto;display:flex;flex-direction:column;
   padding:calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 .top{display:flex;align-items:center;justify-content:space-between;flex:none;height:62px;margin:0 -16px 16px;padding:0 20px 6px;border-bottom:1.5px solid #E6DACB}
-.top h1{display:flex;align-items:center;gap:9px;font:800 33px/1 var(--round);letter-spacing:-.03em;color:#46352B}
+.top h1{display:flex;align-items:center;gap:9px;font:400 37px/1 Logo,var(--round);letter-spacing:-.01em;color:#46352B}
+.top h1 span,:root:lang(ko) .logo{-webkit-text-stroke:.042em currentColor;paint-order:stroke fill}
+.top h1 span{position:relative;top:3px}:root:lang(ja) .top h1 span{top:0}
+:root:lang(ko) .bar h2.logo{font:400 28px/1 Logo,var(--round);color:#46352B}
 .top h1 svg{width:35px;color:#B59E8B}
-:root:lang(ja) .top h1{font-size:28px;font-weight:900}
+:root:lang(ja) .top h1{font:900 28px/1 var(--round);letter-spacing:-.03em}
 .gear{width:48px;height:48px;margin-right:-10px;display:grid;place-items:center;color:var(--soft);border-radius:50%}
 
 .demo{flex:none;display:flex;gap:6px;align-items:center;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}
@@ -222,7 +226,7 @@ dialog.alarm[open]{display:flex;flex-direction:column;align-items:center;justify
 .alarm .who{font-size:clamp(48px,16vw,76px)}.alarm .what{font-size:clamp(28px,8.4vw,38px)}
 .alarm button{width:100%;max-width:420px;min-height:76px;border-radius:20px;background:#fff;color:var(--red);font-size:28px;margin-top:22px}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:13px 20px;font-size:17px;z-index:20;width:max-content;max-width:88vw;text-align:center}
-@media (max-height:700px){.top{height:48px;margin-bottom:10px;padding-bottom:2px}.top h1{font-size:27px}.top h1 svg{width:30px}:root:lang(ja) .top h1{font-size:24px}.badge{padding:6px 16px}.log{padding:1px 16px}.log p{min-height:38px;padding:4px 0}.log .list{max-height:80px}.foot{margin-top:10px;padding-top:10px}.well{margin:6px 0}}
+@media (max-height:700px){.top{height:48px;margin-bottom:10px;padding-bottom:2px}.top h1{font-size:30px}.top h1 svg{width:30px}:root:lang(ja) .top h1{font-size:24px}.badge{padding:6px 16px}.log{padding:1px 16px}.log p{min-height:38px;padding:4px 0}.log .list{max-height:80px}.foot{margin-top:10px;padding-top:10px}.well{margin:6px 0}}
 @media (max-height:640px){.slide{--k:46px}.hint{display:none}.log button{font-size:15px}.log p{min-height:32px;font-size:14px;padding:2px 0}.log p:nth-of-type(n){column-gap:6px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -877,7 +881,7 @@ function setup(role = null, useCode = false, given = params.get('code') || ''){
   const p = $('vSetup'), inRoom = !!S; show('vSetup');
   const again = () => setup(role, useCode, given);
   const goBack = role ? () => setup() : inRoom ? () => show('vMain') : null;
-  p.replaceChildren(el('div', { className:'bar' }, el('h2', { textContent:t.app }), goBack && btn('txt', t.back, goBack)));
+  p.replaceChildren(el('div', { className:'bar' }, el('h2', { className:'logo', textContent:t.app }), goBack && btn('txt', t.back, goBack)));
   if (LIVE && isIOS && !installed) p.append(el('p', { className:'tip', textContent:t.ios }));
   if (!role) {
     const pick = (cls, a, b, r) => el('button', { className:'pick ' + cls, onclick:() => setup(r, !!given || (r === 'family' && !store.links && !store.demo), given) }, el('span', { className:'t', textContent:a }), el('span', { textContent:b }));
@@ -911,14 +915,14 @@ function setup(role = null, useCode = false, given = params.get('code') || ''){
   };
 }
 function roomMade(code, name){
-  $('vSetup').replaceChildren(el('div', { className:'bar' }, el('h2', { textContent:t.app })), el('h1', { textContent:t.made }), el('p', { textContent:t.madeSub }),
+  $('vSetup').replaceChildren(el('div', { className:'bar' }, el('h2', { className:'logo', textContent:t.app })), el('h1', { textContent:t.made }), el('p', { textContent:t.madeSub }),
     el('div', { className:'sec', style:'margin-top:16px' }, el('p', { className:'big', textContent:codeText(code) }), btn('sub', t.invite, () => invite(code, name)), btn('sub', t.copy, () => copy(code))), btn('go t', t.start, askPush));
 }
 /* 방에 들어온 직후 알림 켜기 안내 (알림 서버를 쓸 때만) */
 function askPush(){
   if (!store.push || !store.canPush() || Notification.permission === 'denied') return begin();
   if (Notification.permission === 'granted') { store.subscribe().catch(console.warn); return begin(); }
-  show('vSetup'); $('vSetup').replaceChildren(el('div', { className:'bar' }, el('h2', { textContent:t.app })), el('h1', { textContent:t.pushT }), el('p', { textContent:t.pushP }),
+  show('vSetup'); $('vSetup').replaceChildren(el('div', { className:'bar' }, el('h2', { className:'logo', textContent:t.app })), el('h1', { textContent:t.pushT }), el('p', { textContent:t.pushP }),
     btn('go t', t.pushY, async e => { e.target.disabled = true; await turnOn(); begin(); }), btn('sub', t.pushLater, begin));
 }
 const fine = () => el('div', { className:'small' }, t.notRescue, el('br'), el('a', { href:`privacy.html${opt.lang === 'ja' ? '#ja' : ''}`, textContent:t.policy }));
@@ -926,7 +930,7 @@ const fine = () => el('div', { className:'small' }, t.notRescue, el('br'), el('a
 /* 가족 초대 링크 만들기 · 새 휴대폰 연결 링크 만들기 (who 가 있으면 옮기기) */
 function inviteView({ next, kind = 'parent', from, code, made = false, who = null }){
   const p = $('vInvite'), again = o => inviteView({ next, kind, from, code, ...o }); show('vInvite');
-  const bar = el('div', { className:'bar' }, el('h2', { textContent:t.app }), made ? null : btn('txt', t.back, next));
+  const bar = el('div', { className:'bar' }, el('h2', { className:'logo', textContent:t.app }), made ? null : btn('txt', t.back, next));
   const name = el('input', { type:'text', id:'iName', maxLength:12, placeholder:kind === 'parent' ? t.namePh : t.namePhF, autocomplete:'off' });
   const err = el('p', { className:'err', role:'alert', hidden:true }), go = btn('go t', t.invMake);
   go.onclick = async () => {
@@ -949,7 +953,7 @@ function inviteView({ next, kind = 'parent', from, code, made = false, who = nul
 
 /* 초대 링크를 누르고 들어온 화면 — 어르신은 큰 단추 하나만 누르면 된다 */
 async function invited(){
-  const p = $('vSetup'), prof = LS.get('profile'), room = INVITE.split('.')[0], page = (h, s, ...k) => { p.replaceChildren(el('div', { className:'bar' }, el('h2', { textContent:t.app })), el('h1', { textContent:h }), el('p', { textContent:s }), ...k); scrollTo(0, 0); };
+  const p = $('vSetup'), prof = LS.get('profile'), room = INVITE.split('.')[0], page = (h, s, ...k) => { p.replaceChildren(el('div', { className:'bar' }, el('h2', { className:'logo', textContent:t.app })), el('h1', { textContent:h }), el('p', { textContent:s }), ...k); scrollTo(0, 0); };
   const clean = () => history.replaceState(null, '', location.pathname);
   const home = () => { clean(); prof ? begin() : setup(); };
   const here = () => page(t.here, t.hereS, btn('go t', t.toMain, home));
@@ -974,7 +978,7 @@ async function invited(){
 /* 카카오톡 안에서 열렸으면 휴대폰 인터넷 화면으로 옮긴다 (안에서는 알림도, 홈 화면 추가도 안 된다) */
 function leaveInApp(then){
   const go = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); };
-  show('vSetup'); $('vSetup').replaceChildren(el('div', { className:'bar' }, el('h2', { textContent:t.app })), el('h1', { textContent:t.outT }), el('p', { textContent:t.outP }), btn('go t', t.outY, go), btn('sub', t.stay, then));
+  show('vSetup'); $('vSetup').replaceChildren(el('div', { className:'bar' }, el('h2', { className:'logo', textContent:t.app })), el('h1', { textContent:t.outT }), el('p', { textContent:t.outP }), btn('go t', t.outY, go), btn('sub', t.stay, then));
   setTimeout(go, 400); // 화면이 먼저 그려진 뒤에
 }
 async function copy(text){
