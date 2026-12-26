@@ -32,12 +32,7 @@ jobs:
         working-directory: /tmp/twa
         run: |
           sed -i -E 's/(compileSdkVersion|compileSdk)( *=? *)[0-9]+/\1\236/; s/(targetSdkVersion|targetSdk)( *=? *)[0-9]+/\1\236/' app/build.gradle
-          python3 - <<'P'
-          import re
-          p='app/src/main/AndroidManifest.xml'; s=open(p).read()
-          n=re.subn(r'(android:host="@string/hostName")', r'\1\n                    android:pathPrefix="/anbukok"', s); print('주소 제한', n[1]); assert n[1]>=1
-          open(p,'w').write(n[0])
-          P
+          grep -q 'android:pathPrefix="/anbukok/"' app/src/main/AndroidManifest.xml   # 안부 콕 주소만 앱으로 열리는지
           grep -nE "compileSdk|targetSdk|minSdk|versionCode|versionName|androidbrowserhelper|billing" app/build.gradle; cat app/src/main/AndroidManifest.xml
       - name: 만들기
         working-directory: /tmp/twa
