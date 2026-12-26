@@ -1,7 +1,7 @@
 import { X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Emoji } from './Emoji.jsx';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 export function Button({ tone = 'brand', className = '', ...props }) {
   const tones = {
@@ -71,8 +71,24 @@ export function Toggle({ label, hint, checked, onChange, disabled }) {
   );
 }
 
+/** 지금 눈에 보이는 영역. 아이폰은 키보드가 올라와도 화면 크기가 그대로라, 아래에 붙은 창이 키보드에 가려진다 */
+function useSeen() {
+  const read = () => { const v = window.visualViewport; return v && v.scale < 1.05 ? { top: v.offsetTop, height: v.height } : null; };
+  const [seen, setSeen] = useState(read);
+  useEffect(() => {
+    const v = window.visualViewport;
+    if (!v) return undefined;
+    const on = () => setSeen(read());
+    v.addEventListener('resize', on);
+    v.addEventListener('scroll', on);
+    return () => { v.removeEventListener('resize', on); v.removeEventListener('scroll', on); };
+  }, []);
+  return seen;
+}
+
 /** 하단 시트 */
-export function Sheet({ title, onClose, children }) {
+export function Sheet({ title, onClose, children, tall }) {
+  const seen = useSeen();
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -80,13 +96,14 @@ export function Sheet({ title, onClose, children }) {
   }, [onClose]);
   // 화면 맨 바깥에 그려야 아래 메뉴에 가려지지 않는다
   return createPortal(
-    <div className="fixed inset-0 z-[2000] flex items-end justify-center bg-deep/50" onClick={onClose}>
+    <div className="fixed inset-0 z-[2000] bg-deep/50" onClick={onClose}>
+      <div className="absolute inset-x-0 flex items-end justify-center" style={seen || { top: 0, height: '100%' }}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="sheet-in max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-t-sheet bg-card text-ink px-4 pt-2 pb-[calc(16px+env(safe-area-inset-bottom))]"
+        className={`sheet-in max-h-[92%] ${tall ? 'h-[92%]' : ''} w-full max-w-lg overflow-y-auto rounded-t-sheet bg-card text-ink px-4 pt-2 pb-[calc(16px+env(safe-area-inset-bottom))]`}
       >
         <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-line" />
         <div className="mb-3 flex items-center justify-between">
@@ -94,6 +111,7 @@ export function Sheet({ title, onClose, children }) {
           <IconButton label="닫기" onClick={onClose} className="-mr-2"><X size={22} /></IconButton>
         </div>
         {children}
+      </div>
       </div>
     </div>,
     document.body,

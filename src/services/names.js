@@ -30,7 +30,14 @@ export function findSpots(list, q, near, max = 6) {
   return list
     .filter((s) => flat(s.name).includes(want))
     .map((s) => ({ ...s, d: near ? distanceM(near, s) : 0, same: flat(s.name) === want }))
+    .filter((s) => !near || s.d < 80_000 || flat(s.name).startsWith(want))   // 먼 고장의 비슷한 이름은 뺀다
     .sort((a, b) => b.same - a.same || a.d - b.d)
     .slice(0, max);
 }
 export const searchSpots = async (q, near) => { await ready(); return findSpots(spots, q, near); };
+/** 지금 자리에서 가까운 곳 */
+export const nearSpots = async (near, max = 8) => {
+  await ready();
+  if (!near) return own.map((s) => ({ ...s, d: 0 }));
+  return spots.map((s) => ({ ...s, d: distanceM(near, s) })).filter((s) => s.d < 15_000).sort((a, b) => a.d - b.d).slice(0, max);
+};

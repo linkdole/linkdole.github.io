@@ -1,3 +1,4 @@
+import { satTile } from '../components/SatLayer.jsx';
 import { Check, KeyRound, Plus, RefreshCw, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { EditProfile } from '../components/ProfileFields.jsx';
@@ -9,15 +10,28 @@ import { locationService } from '../services/locationService.js';
 import { notifyService } from '../services/notifyService.js';
 
 /** 지도 종류 고르기: 작은 그림과 이름 */
+/** 우리 동네의 실제 위성 사진 두 장(가로로 이어 붙인다) */
+function satTiles(at) {
+  const z = 17;
+  const n = 2 ** z;
+  const r = (at.lat * Math.PI) / 180;
+  const x = Math.floor(((at.lng + 180) / 360) * n);
+  const y = Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n);
+  return [x, x + 1].map((c) => satTile(z, c, y));
+}
 function MapChoice({ name, on, onClick, art: [land, road, park, water], photo }) {
+  const [real, setReal] = useState(Boolean(photo));
   return (
     <button type="button" aria-pressed={on} onClick={onClick} className={`overflow-hidden rounded-card text-left ${on ? 'ring-3 ring-accent' : 'ring-1 ring-line'}`}>
+      <span className="relative block">
       <svg viewBox="0 0 160 76" className="block w-full" aria-hidden="true">
         <rect width="160" height="76" fill={land} />
         <path d="M0 0h52L34 32 0 40Z" fill={park} /><path d="M160 76H96l22-26 42-8Z" fill={water} />
-        {photo && [[60, 8], [78, 10], [98, 6], [118, 12], [138, 8], [62, 46], [44, 52], [22, 54], [80, 50], [128, 30], [146, 26]].map(([x, y], i) => <rect key={x} x={x} y={y} width="12" height="9" fill={['#B4654A', '#4F7F96', '#E4DFD2', '#8C8F88'][i % 4]} />)}
+        {photo && !real && [[60, 8], [78, 10], [98, 6], [118, 12], [138, 8], [62, 46], [44, 52], [22, 54], [80, 50], [128, 30], [146, 26]].map(([x, y], i) => <rect key={x} x={x} y={y} width="12" height="9" fill={['#B4654A', '#4F7F96', '#E4DFD2', '#8C8F88'][i % 4]} />)}
         <path d="M-4 62 60 34 164 22M66 -4 92 80" stroke={road} strokeWidth="6" fill="none" />
       </svg>
+      {real && <span aria-hidden="true" className="absolute inset-0 flex">{satTiles(photo).map((src) => <img key={src} src={src} alt="" onError={() => setReal(false)} className="h-full w-1/2 object-cover" />)}</span>}
+      </span>
       <span className="flex h-11 items-center justify-between bg-card px-3 font-bold">{name}{on && <Check size={19} className="text-brand" />}</span>
     </button>
   );
@@ -97,7 +111,7 @@ export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, st
         <section className="rounded-sheet bg-brand p-4 text-white">
           <div className="flex items-center gap-2">
             <p className="min-w-0 flex-1 text-[19px] leading-7 font-bold">가족에게 초대장을 보내세요<span className="block text-[13px] leading-5 font-semibold text-white/80">받은 사람은 눌러서 바로 들어옵니다</span></p>
-            <img src="./invite-cat.webp" alt="" className="-my-3 size-[88px] shrink-0 object-contain" />
+            <span aria-hidden="true" className="postcard mini"><span className="postcard-in"><span className="postcard-stamp"><img src="./invite-cat.webp" alt="" /></span></span></span>
           </div>
           <Button className="mt-2 h-14 w-full !bg-accent text-[17px] !text-ink" onClick={onInvite}><UserPlus size={20} /> 초대하기</Button>
         </section>
@@ -106,7 +120,7 @@ export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, st
           <h2 className="mb-2 text-sm font-bold">지도 모양</h2>
           <div role="group" aria-label="지도 종류" className="grid grid-cols-2 gap-2">
             <MapChoice name="일반 지도" on={!map.sat} onClick={() => map.setSat(false)} art={map.mode === 'night' ? ['#0F2D31', '#3C6F70', '#15403A', '#071B1F'] : ['#F3EEE3', '#FBDDBB', '#D9E5C6', '#B9DAD9']} />
-            <MapChoice name="위성 지도" on={map.sat} onClick={() => map.setSat(true)} photo art={['#5C6B4A', '#D8D3C4', '#34502F', '#2F5A6B']} />
+            <MapChoice name="위성 지도" on={map.sat} onClick={() => map.setSat(true)} photo={map.at} art={['#5C6B4A', '#D8D3C4', '#34502F', '#2F5A6B']} />
           </div>
           {!map.sat && <Toggle label="밤 지도" hint="저녁 7시부터 아침 6시까지는 저절로 켜집니다" checked={map.mode === 'night'} onChange={(v) => map.setMode(v ? 'night' : 'day')} />}
           <div className={map.sat ? '' : 'border-t border-line'}><Toggle label="오늘 발자취" hint="가족을 누르면 오늘 다닌 길을 그립니다" checked={map.path} onChange={map.setPath} /></div>
