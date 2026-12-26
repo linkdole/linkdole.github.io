@@ -253,7 +253,7 @@ export default function LeafletMap({
   return (
     // 낮·밤이 바뀔 때 따라 바뀌도록 색은 바깥 상자에 둔다 (MapContainer 는 처음 값만 쓴다)
     <div className={`${className} map-${mode} ${sat ? 'map-sat' : ''} ${compact ? 'map-compact' : ''}`} style={{ background: landColor(mode) }}>
-    <MapContainer center={DEFAULT_CENTER} zoom={14} zoomSnap={0.25} zoomControl={false} className="h-full w-full" style={{ background: 'none' }}>
+    <MapContainer center={DEFAULT_CENTER} zoom={14} minZoom={3} zoomSnap={0.25} zoomControl={false} className="h-full w-full" style={{ background: 'none' }}>
       {sat && <SatLayer onFail={onSatFail} />}
       <BaseMap mode={light} sat={sat} offsetY={offsetY} anchor={locations[meId] || Object.values(locations)[0]} onPlaceName={onPlaceName} glRef={glRef} />
       {setAim && <Compass aim={aim} me={locations[meId]} offsetY={offsetY} setAim={setAim} toast={toast} glRef={glRef} />}

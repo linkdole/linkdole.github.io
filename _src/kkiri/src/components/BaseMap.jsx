@@ -13,7 +13,7 @@ function nearestPlace(gl, map, offsetY, anchor) {
   const size = map.getSize();
   const c = map.getContainer().parentElement.classList.contains('spinning') ? map.getCenter() : map.containerPointToLatLng([size.x / 2, (size.y - offsetY) / 2]);
   const z = map.getZoom();
-  const want = z >= 13.5 ? ['suburb', 'quarter', 'neighbourhood', 'village', 'hamlet'] : z >= 10.5 ? ['city', 'town'] : z >= 8.5 ? ['state', 'province', 'island'] : ['country'];
+  const want = z >= 13.5 ? ['suburb', 'quarter', 'neighbourhood', 'village', 'hamlet'] : z >= 10.5 ? ['city', 'town'] : z >= 8.5 ? ['state', 'province'] : ['country'];
   // 나라 전체를 볼 때는 화면 가운데가 바다나 옆 나라이기 쉬워, 보이는 가족이 있는 나라로 정한다
   const from = z < 8.5 && anchor && map.getBounds().contains(anchor) ? anchor : c;
   let best = null;
@@ -24,7 +24,7 @@ function nearestPlace(gl, map, offsetY, anchor) {
     const d = map.distance(from, [lat, lng]);
     if (!best || d < best.d) best = { name, d };
   }
-  return best?.name === '조선민주주의인민공화국' ? '북한' : best?.name;
+  return { 조선민주주의인민공화국: '북한', 제주특별자치도: '제주도', 강원특별자치도: '강원도', 전북특별자치도: '전라북도' }[best?.name] || best?.name;
 }
 
 /** 우리 색 벡터 지도. WebGL 을 못 쓰거나 서버가 응답하지 않으면 기본 그림 지도로 바꾼다 */
