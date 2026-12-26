@@ -253,7 +253,16 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .savebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}.savebtn svg{width:21px;height:21px}
 .saved{min-height:22px;margin-top:8px!important;font-size:14px;text-align:center}
 
-/* ── ④ 여권 ── */
+/* ── ④ 여권 (고양이마다 한 권) ── */
+.whos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}
+.whos button{position:relative;border-radius:20px;background:var(--paper);border:2px solid var(--line);padding:0 0 7px;font:16px/1.2 var(--fd);color:var(--ink);overflow:hidden}
+.whos .im{display:block;height:58px;background:var(--ks);margin-bottom:6px;overflow:hidden}.whos img{height:92px;display:block;margin:5px auto 0;position:relative;left:50%;transform:translateX(-50%);max-width:none}
+.whos small{display:block;font:14px/1.3 var(--fb);color:var(--sub)}
+.whos [aria-pressed=true]{background:var(--kc);border-color:var(--kc);color:var(--ko)}.whos [aria-pressed=true] small{color:inherit}
+.whos i{position:absolute;right:5px;top:5px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#fffdf8;color:#4a3426;font:400 13px/22px var(--fd);text-align:center;box-shadow:0 1px 4px #0003}
+.alls{text-align:center;font-size:15px;color:var(--sub);margin:0 0 14px}.alls b{font:400 16px var(--fd);color:var(--ink)}
+.jump{display:block;margin:-4px auto 14px;padding:0 18px;height:44px;border-radius:22px;background:var(--soft);font:16px/44px var(--fd);color:var(--ink)}
+.total.solo{padding-bottom:18px}
 #pass .top{background:var(--bg);justify-content:flex-start;gap:6px;padding-left:10px}
 .back{width:44px;height:44px;display:grid;place-items:center}.back svg{width:24px;height:24px}
 #pass .scroll{padding:4px 20px calc(var(--b) + 120px)}
@@ -295,9 +304,9 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .slot i{display:grid;place-items:center;width:14.500cqw;height:14.500cqw;margin:0 auto .8cqw;border-radius:50%;border:.7cqw solid var(--ks);font:4.400cqw/1 MNum,sans-serif;rotate:var(--r);box-shadow:inset 0 0 0 .9cqw #fffaf0,inset 0 0 0 1.200cqw var(--ks)}
 .slot.no,.slot.wait{color:#8d7a69}.slot.no i,.slot.wait i{border:.5cqw dashed #b5a08a;box-shadow:none;rotate:none;color:#a8937e}
 .slot.hit i{animation:hit .42s cubic-bezier(.3,1.5,.5,1)}
-.facers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
-.facers button{border-radius:22px;background:var(--paper);border:2px solid var(--line);padding:0 6px 10px;font:18px/1.2 var(--fd);overflow:hidden}.facers small{display:block;font:14px/1.4 var(--fb);color:var(--sub)}
-.facers .im{display:block;height:96px;background:var(--kf);margin:0 -6px 8px;overflow:hidden}.facers .im img{height:134px;margin:4px 0 0}
+
+
+
 .facers button[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
 #faceA[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 1.5px var(--c)}
 .face{padding:0;left:6cqw;top:14cqw;width:29cqw;height:36cqw;border-radius:3cqw;background:var(--soft);overflow:hidden}
@@ -384,7 +393,6 @@ dialog[open]{animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
   <button class="cta" id="askNo">계속 비행하기</button><button class="ghost" id="askYes">여기서 내리기</button></div></dialog>
 <dialog id="fromD"><div class="box" style="padding-top:22px"><h2>어디에서 출발할까요?</h2><div class="pickers" id="fromL"></div><button class="ghost" id="fromX">닫기</button></div></dialog>
 <dialog id="sndD"><div class="box" style="padding-top:22px"><h2>어떤 소리를 들을까요?</h2><div class="seg" id="seg" aria-label="배경 소리"></div><p id="sndN" aria-live="polite"></p><button class="lang" id="sndW" style="margin:0 auto 6px">소리가 안 들리나요?</button><button class="cta" id="sndX">닫기</button></div></dialog>
-<dialog id="faceD"><div class="box" style="padding-top:22px"><h2>여권 대표 고양이</h2><div class="facers" id="facers"></div><button class="ghost" id="faceA">가장 많이 함께한 고양이로</button></div></dialog>
 <dialog id="view"><div id="viewT"></div><button class="ghost savebtn" id="viewS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19.500h14"/></svg><span>티켓 이미지 저장하기</span></button><p class="saved" id="viewM" aria-live="polite"></p><button class="ghost" id="viewX">닫기</button></dialog>
 </div>
 
@@ -533,7 +541,7 @@ const WORDS = {
   jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
 };
 
-const VERSION = 'v36';
+const VERSION = 'v37';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -732,6 +740,17 @@ const JA = {
   "첫 비행을 완료하고": "はじめてのフライトを終えて",
   "고양이 도장을 모아보세요": "ねこスタンプを集めましょう",
   "야옹 여권": "にゃんこ旅券",
+  "{0} 여권": "{0}の旅券",
+  "고양이별 여권": "ねこごとの旅券",
+  "네 마리가 함께 다녀온 곳": "みんなで訪れた",
+  "{0}곳": "{0}都市",
+  "모두 {0}": "合計{0}",
+  "이어서 탈 비행 {0}장": "続きから乗れるフライト{0}枚",
+  "{0}와 함께한 시간": "{0}といっしょの時間",
+  "{0}와 첫 비행을 떠나고": "{0}と初フライトに出て",
+  "{0} 도장을 모아보세요": "{0}のスタンプを集めよう",
+  "{0}와 떠나기": "{0}と出かける",
+  "{0} 여권에 새 장이 생겼어요": "{0}の旅券に新しいページができました",
   "이 여권은 고양이가 곁에 있는 동안": "この旅券は、ねこがそばにいるあいだ",
   "모든 하늘에서 쓸 수 있습니다.": "すべての空で使えます。",
   "진짜 공항에서는 간식만 받습니다.": "本物の空港では使えません。",
@@ -938,16 +957,16 @@ const pick = {
   sound:SOUNDS[DB.last.sound] ? DB.last.sound : 'off',
 };
 if (!DB.last.city && LANG === 'ja'){ pick.city = 'FUK'; pick.min = 45; DB.last.from = 'TYO' } // 일본어 첫 화면은 도쿄 → 후쿠오카
-if (CATS[DB.last.face]) pick.face = DB.last.face; // 직접 고른 여권 대표 고양이 (없으면 가장 많이 함께한 고양이)
+
 pick.from = PLACES[DB.last.from] && DB.last.from !== pick.city ? DB.last.from : CITIES[pick.city].from;
-// 도착 전에 내린 비행: 여기까지 온 만큼만 색칠된 항공권으로 남겨 두고, 이어서 타면 완성 (최근 5개)
+// 도착 전에 내린 비행: 여기까지 온 만큼만 색칠된 항공권으로 남겨 두고, 이어서 타면 완성 (고양이마다 최근 5개)
 const HOLD = 'yaong-flight-hold';
 const okHold = h => h && CATS[h.cat] && CITIES[h.city] && PLACES[h.from] && h.min > 0 && h.ms > 0 && h.left > 0 && h.left < h.ms;
 let holds = read(HOLD, []); holds = (Array.isArray(holds) ? holds : []).filter(okHold);
 const saveHolds = () => write(HOLD, holds);
 function hold(q, left){ // 15초도 안 탄 비행과 시험 비행은 남기지 않음
   if (q.test || q.ms-left < 15000 || left <= 0) return false;
-  holds = [{cat:q.cat, city:q.city, from:q.from, min:q.min, mode:q.mode, ms:q.ms, start:q.start, left:Math.round(left), at:Date.now(), ...(q.words && {words:q.words})}, ...holds.filter(h => h.start !== q.start)].slice(0,5); saveHolds(); return true;
+  holds = [{cat:q.cat, city:q.city, from:q.from, min:q.min, mode:q.mode, ms:q.ms, start:q.start, left:Math.round(left), at:Date.now(), ...(q.words && {words:q.words})}, ...holds.filter(h => h.start !== q.start)].filter((h,i,a) => a.slice(0,i).filter(x => x.cat === h.cat).length < 5); saveHolds(); return true;
 }
 const persist = () => write(KEY, {logs:DB.logs, last:pick});
 
@@ -1933,13 +1952,11 @@ function goHome(){ bookRun++; fresh = null; show('home'); drawHome(); seeCity() 
 let nTick = 10, spread = 0, bookRun = 0, flipping = false, BP = [];
 const book = () => $('book');
 const flown = k => DB.logs.filter(r => r.cat === k).length;
-// 여권 주인: 직접 고른 고양이 → 가장 많이 함께한 고양이(같으면 최근) → 홈에서 고른 고양이
-const topCat = () => DB.logs.length ? Object.keys(CATS).sort((a,b) => flown(b)-flown(a) || DB.logs.findIndex(r => r.cat===a)-DB.logs.findIndex(r => r.cat===b)).find(flown) : pick.cat;
-const owner = () => pick.face || topCat();
+let who = pick.cat; // 펼쳐 놓은 여권의 주인: 홈에서 고른 고양이로 열리고, 위쪽 얼굴을 누르면 바뀜
 const GRID = 7; // GRID: '다녀온 도시' 장 수
 function buildBook(){
-  const L = [...(fresh && freshTest ? [fresh] : []), ...DB.logs].reverse(), who = owner(), k = CATS[who], order = [...new Set(L.map(r => r.city))];
-  const mine = DB.logs.filter(r => r.cat === who).reverse(), pg = (h,c='') => `<div class="pg ${c}">${h}</div>`;
+  const L = [...(fresh && freshTest ? [fresh] : []), ...DB.logs].filter(r => r.cat === who).reverse(), k = CATS[who], order = [...new Set(L.map(r => r.city))];
+  const mine = L.filter(r => r !== fresh || !freshTest), pg = (h,c='') => `<div class="pg ${c}">${h}</div>`;
   const all = Object.keys(CITIES);
   const wordsIn = (c, R) => { const w = learned(c, R.flatMap(r => r.words || [])); return w.length ? `<div class="pgw">${tr('배운 말 {0}개', w.length)} <b>${w.slice(-3).map(x => `<bdi>${x.o}</bdi>`).join(' · ')}</b></div>` : '' };
   const cityPage = c => {
@@ -1953,9 +1970,9 @@ function buildBook(){
   const E = REGIONS[5].list, gridPages = [pg(`<div class="got"><span>${tr('다녀온 도시')}</span><b>${order.length} / ${all.length}</b></div><div class="gbar"><i style="width:${order.length/all.length*100}%"></i></div>${slots(REGIONS[0].list)}`), more(rg(1), REGIONS[1].list), more(rg(2), REGIONS[2].list), more(rg(3), REGIONS[3].list), more(rg(4), REGIONS[4].list), more(rg(5), E.slice(0,7), E), more(rg(5), E.slice(7), E)];
 
   BP = [
-    pg(`${PAW}<b>${tr('야옹 여권')}</b><span>${tr('YAONG PASSPORT')}</span><em>${tr('눌러서 펼치기')}</em>`,'cover'),
+    pg(`${PAW}<b>${tr('{0} 여권',k.name)}</b><span>${tr('YAONG PASSPORT')}</span><em>${tr('눌러서 펼치기')}</em>`,'cover'),
     pg(`<div class="note">${tr('이 여권은 고양이가 곁에 있는 동안')}<br>${tr('모든 하늘에서 쓸 수 있습니다.')}<br>${tr('진짜 공항에서는 간식만 받습니다.')}</div><div class="sign"><small>${tr('고양이 서명')}</small>${PAW}</div>`),
-    pg(`<div class="idh"><span>${tr('야옹 여권')}</span><span>${tr('YAONG AIR')}</span></div><button class="face" data-a="face"><img src="${CAT_IMAGES[who]}" alt="${k.name}"><span>${tr('바꾸기')}</span></button>
+    pg(`<div class="idh"><span>${tr('야옹 여권')}</span><span>${tr('YAONG AIR')}</span></div><div class="face"><img src="${CAT_IMAGES[who]}" alt="${k.name}"></div>
       <div class="idf"><div><small>${tr('이름')}</small><b>${k.name}</b></div><div><small>${tr('국적')}</small><b>${tr('구름나라')}</b></div><div><small>${tr('생년월일')}</small><b>${k.born}</b></div><div><small>${tr('취미')}</small><b>${k.hobby}</b></div><div><small>${tr('첫 비행')}</small><b>${mine.length ? ymd(mine[0].end) : tr('준비 중')}</b></div><div><small>${tr('함께한 비행')}</small><b>${tr('{0}번',mine.length)}</b></div></div>
       <div class="mrz">${tr('YAONG')}<<${k.en.padEnd(24,'<')}\n${'MEOW<<FLY<WITH<ME'.padEnd(31,'<')}</div>`.replace(/(<div class="mrz">)([\s\S]*)(<\/div>)$/, (_,a,t,z) => a+t.replace(/</g,'&lt;')+z)),
     ...gridPages,
@@ -1983,7 +2000,7 @@ async function flip(t){
 }
 const wait = ms => new Promise(f => setTimeout(f, ms));
 async function stampIn(){ // 도착 → 여권이 열리고 → 그 도시 장으로 넘어가 → 도장
-  const my = ++bookRun, r = fresh; flipping = false; theme(owner());
+  const my = ++bookRun, r = fresh; flipping = false; who = r.cat; theme(who);
   const page = 3+GRID + buildBook().indexOf(r.city), target = Math.ceil(page/2), ok = () => my === bookRun;
   $('passBody').innerHTML = `<section class="book" id="book"></section><p class="said" id="said" aria-live="polite">${tr('여권을 펼치고 있어요')}</p>`;
   $('passFoot').hidden = false; show('pass'); $('passBody').scrollTop = 0; setSpread(0);
@@ -1991,8 +2008,8 @@ async function stampIn(){ // 도착 → 여권이 열리고 → 그 도시 장�
   await wait(550); if (!ok()) return; await flip(target);
   await wait(450); if (!ok()) return;
   const v = book().querySelector('.visa.wait'); v.classList.replace('wait','hit'); book().querySelector('.slot.wait')?.classList.replace('wait','hit'); BP = BP.map(h => h.replace('class="slot wait"','class="slot "')); book().classList.add('shake'); thud(); navigator.vibrate?.(40);
-  const n = [...DB.logs, ...(freshTest ? [r] : [])].filter(x => x.city === r.city).length;
-  $('said').innerHTML = `${tr('{0} 도장을 찍었어요',CITIES[r.city].name)}<small>${freshTest ? tr('시험 비행 도장은 저장되지 않아요') : n === 1 ? tr('처음 온 도시라 새 장이 생겼어요') : tr('{0}에 {1}번째 왔어요',CITIES[r.city].name,n)}</small>`;
+  const n = [...DB.logs, ...(freshTest ? [r] : [])].filter(x => x.city === r.city && x.cat === r.cat).length;
+  $('said').innerHTML = `${tr('{0} 도장을 찍었어요',CITIES[r.city].name)}<small>${freshTest ? tr('시험 비행 도장은 저장되지 않아요') : n === 1 ? tr('{0} 여권에 새 장이 생겼어요',CATS[r.cat].name) : tr('{0}에 {1}번째 왔어요',CITIES[r.city].name,n)}</small>`;
   const ws = learned(r.city, r.words || []); if (ws.length) $('said').insertAdjacentHTML('beforeend', `<p class="got-w">${tr('오늘 배운 말')}<span>${ws.slice(-3).map(w => `<b dir="auto">${w.o}</b>`).join(' · ')}</span></p>`);
   fresh = null;
 }
@@ -2021,49 +2038,47 @@ async function drop(e){
   if (my === bookRun && book()) setSpread(go ? m.t : spread);
 }
 for (const n of ['pointerup','pointercancel']) $('passBody').addEventListener(n, drop);
-/* 여권 대표 고양이 고르기 */
-function pickFace(){
-  $('facers').innerHTML = Object.entries(CATS).map(([k,c]) => `<button data-v="${k}" aria-pressed="${pick.face === k}" style="--kf:${c.soft}"><span class="im"><img src="${CAT_IMAGES[k]}" alt=""></span>${c.name}<small>${tr('함께한 비행')} ${tr('{0}번',flown(k))}</small></button>`).join('');
-  $('faceA').setAttribute('aria-pressed', !pick.face); openD($('faceD'));
-}
-const setFace = k => { if (k) pick.face = k; else delete pick.face; persist(); theme(owner()); $('faceD').close(); buildBook(); setSpread(spread) };
-onPick('facers', setFace); $('faceA').onclick = () => setFace(null);
 function drawPass(){
-  const L = DB.logs, body = $('passBody'), sum = L.reduce((a,r) => a+r.min, 0), rest = L.reduce((a,r) => a+(r.mode === 'rest' ? r.min : 0), 0), keep = spread;
+  const k = CATS[who], A = DB.logs, L = A.filter(r => r.cat === who), H = holds.filter(h => h.cat === who), body = $('passBody'), mins = l => l.reduce((a,r) => a+r.min, 0), rest = mins(L.filter(r => r.mode === 'rest')), keep = spread;
   $('passFoot').hidden = true; buildBook();
-  body.innerHTML = `<section class="book" id="book" aria-label="${tr('야옹 여권')}"></section>
+  body.innerHTML = `<div class="whos" role="group" aria-label="${tr('고양이별 여권')}">${Object.entries(CATS).map(([v,c]) => { const n = holds.filter(h => h.cat === v).length; return `<button data-w="${v}" aria-pressed="${v === who}" style="--ks:${c.soft};--kc:${c.c};--ko:${c.on}"><span class="im"><img src="${CAT_IMAGES[v]}" alt=""></span>${c.name}<small>${tr('{0}번',flown(v))}</small>${n ? `<i aria-label="${tr('이어서 탈 비행 {0}장',n)}">${n}</i>` : ''}</button>` }).join('')}</div>
+  ${A.length ? `<p class="alls">${tr('네 마리가 함께 다녀온 곳')} <b>${tr('{0}곳',new Set(A.map(r => r.city)).size)}</b> · ${tr('모두 {0}',dur(mins(A)))}</p>` : ''}
+  ${H.length ? `<button class="jump" data-a="holds">${tr('이어서 탈 비행 {0}장',H.length)}</button>` : ''}
+  <section class="book" id="book" aria-label="${tr('{0} 여권',k.name)}"></section>
   <div class="turn"><button class="ghost" id="prevP" data-a="prev">${tr('이전 장')}</button><span id="pgno"></span><button class="ghost" id="nextP" data-a="next">${tr('다음 장')}</button></div><p class="tipb">${tr('여권을 옆으로 밀어도 넘어가요')}</p>
-  ${holds.length ? `<h2>${tr('이어서 탈 비행')} <small>${tr('{0}장',holds.length)}</small></h2>${holds.map((h,i) => `<button class="mini" data-h="${i}"></button><div class="holdr"><div style="flex:1"><p>${flownText(h)}</p><button data-x="${i}">${tr('지우기')}</button></div><button class="cta" data-h="${i}">${tr('이어서 비행하기')}</button></div>`).join('')}` : ''}
-  ${L.length ? `<section class="total"><p>${rest ? tr('지금까지 함께한 시간') : tr('지금까지 집중한 시간')}</p><p class="big">${dur(sum)}</p>${rest ? `<p class="split">${tr('집중 {0}, 멍때리기 {1}',dur(sum-rest),dur(rest))}</p>` : ''}<div class="tally">${Object.entries(CATS).map(([k,c]) => { const n = L.filter(r => r.cat===k).length; return `<div>${c.name}<b>${tr('{0}번',n)}</b><img class="${n?'':'z'}" src="${CAT_IMAGES[k]}" alt="" style="margin-bottom:-22px"></div>` }).join('')}</div></section>
+  ${H.length ? `<h2 id="holdH">${tr('이어서 탈 비행')} <small>${tr('{0}장',H.length)}</small></h2>${H.map(h => { const i = holds.indexOf(h); return `<button class="mini" data-h="${i}"></button><div class="holdr"><div style="flex:1"><p>${flownText(h)}</p><button data-x="${i}">${tr('지우기')}</button></div><button class="cta" data-h="${i}">${tr('이어서 비행하기')}</button></div>` }).join('')}` : ''}
+  ${L.length ? `<section class="total solo"><p>${tr('{0}와 함께한 시간',k.name)}</p><p class="big">${dur(mins(L))}</p>${rest ? `<p class="split" style="margin-bottom:0">${tr('집중 {0}, 멍때리기 {1}',dur(mins(L)-rest),dur(rest))}</p>` : ''}</section>
   <h2>${tr('지난 탑승권')} <small>${tr('{0}장',L.length)}</small></h2>
-  ${L.slice(0,nTick).map((r,i) => `<button class="mini" data-i="${i}" style="aspect-ratio:${MW}/${MH}" aria-label="${label(r)}"></button>`).join('')}
-  ${L.length>nTick ? '<button class="ghost more" data-a="tickets">'+tr('탑승권 더 보기')+'</button>' : ''}` : `<div class="empty"><h3>${tr('첫 비행을 완료하고')}<br>${tr('고양이 도장을 모아보세요')}</h3><button class="cta" data-a="home">${tr('첫 비행 떠나기')}</button></div>`}`;
+  ${L.slice(0,nTick).map(r => `<button class="mini" data-i="${A.indexOf(r)}" style="aspect-ratio:${MW}/${MH}" aria-label="${label(r)}"></button>`).join('')}
+  ${L.length>nTick ? '<button class="ghost more" data-a="tickets">'+tr('탑승권 더 보기')+'</button>' : ''}` : `<div class="empty"><h3>${tr('{0}와 첫 비행을 떠나고',k.name)}<br>${tr('{0} 도장을 모아보세요',k.name)}</h3><button class="cta" data-a="home">${tr('{0}와 떠나기',k.name)}</button></div>`}`;
   setSpread(Math.min(keep, lastSpread())); drawMinis(); body.querySelectorAll('.mini[data-h]').forEach(b => paintHold(b, holds[b.dataset.h]));
 }
 $('passBody').onclick = e => {
   const b = e.target.closest('button'); if (!b || Date.now()-slid < 300) return;
-  if (b.dataset.a==='face') return $('passFoot').hidden && pickFace();
+  if (b.dataset.w) return b.dataset.w !== who && openCat(b.dataset.w);
+  if (b.dataset.a==='holds') return $('holdH').scrollIntoView({behavior:CALM.matches ? 'auto' : 'smooth'});
   if (b.dataset.x){ // 두 번 눌러야 지워짐
     if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = tr('정말 지울까요?'); setTimeout(() => { delete b.dataset.sure; b.textContent = tr('지우기') }, 3000); return }
     holds.splice(b.dataset.x,1); saveHolds(); return drawPass();
   }
   if (b.dataset.h){ const h = holds[b.dataset.h]; bookRun++; if (location.hash === '#passport') history.replaceState(null, '', location.pathname+location.search); return again(h) }
   if (b.dataset.i){ shown = DB.logs[b.dataset.i]; $('viewM').textContent = ''; putTicket($('viewT'), shown); openD($('view')); return }
-  if (b.dataset.a==='home') return leavePass();
+  if (b.dataset.a==='home'){ pick.cat = who; persist(); return leavePass() } // 이 고양이와 떠나기
   if (b.dataset.a==='prev') return flip(spread-1);
   if (b.dataset.a==='next') return flip(spread+1);
   nTick += 30;
   drawPass();
 };
 $('viewX').onclick = () => $('view').close();
-for (const d of ['ask','keepD','view','fromD','sndD','faceD']) $(d).addEventListener('click', e => { if (e.target === $(d)) $(d).close() });
+for (const d of ['ask','keepD','view','fromD','sndD']) $(d).addEventListener('click', e => { if (e.target === $(d)) $(d).close() });
 // 휴대폰 '뒤로' 버튼으로도 여권에서 홈으로 돌아가도록 주소의 # 사용
-const openPass = () => { untaste(); bookRun++; flipping = false; fresh = null; spread = 0; nTick = 10; theme(owner()); drawPass(); show('pass'); $('passBody').scrollTop = 0;
+const openPass = () => { untaste(); openCat(pick.cat); show('pass') };
+const openCat = k => { bookRun++; flipping = false; sw = null; fresh = null; spread = 0; nTick = 10; who = k; theme(k); drawPass(); $('passBody').scrollTop = 0;
   const my = bookRun; setTimeout(() => { if (my === bookRun && !spread && !flipping && !sw && !$('pass').hidden) flip(1) }, 1000) }; // 표지를 잠깐 보여 주고 저절로 펼침
 const leavePass = () => { if (location.hash === '#passport') location.hash = ''; goHome() };
 $('toPass').onclick = () => { openPass(); if (location.hash !== '#passport') location.hash = 'passport' };
 $('back').onclick = leavePass;
-addEventListener('hashchange', () => { if (run || !$('arrive').hidden) return; if (location.hash === '#passport') openPass(); else if (!$('pass').hidden){ for (const d of ['view','faceD']) if ($(d).open) $(d).close(); goHome() } });
+addEventListener('hashchange', () => { if (run || !$('arrive').hidden) return; if (location.hash === '#passport') openPass(); else if (!$('pass').hidden){ if ($('view').open) $('view').close(); goHome() } });
 
 /* ═══════════ 시작 ═══════════ */
 // 홈의 '야옹 비행' 제목을 5번 누르면 10초 시험 비행 (기록 안 됨, 도착 화면에 버전이 보임)
