@@ -15,7 +15,10 @@ const VWORLD = {
 /** 위성 사진 한 장의 주소 */
 export const satTile = (z, x, y) => VWORLD.url.replace('{z}', z).replace('{x}', x).replace('{y}', y);
 
-/** 위성 사진. 이름표(BaseMap)보다 아래에 깐다. 브이월드는 국내만 있으므로 세계 사진 위에 겹친다 */
+/** 국내 사진이 있는 곳인가 (대마도·규슈는 뺀다) */
+export const inKorea = (lat, lng) => (lat > 32.9 && lat < 38.8 && lng > 124.4 && lng < (lat < 34.95 ? 129.05 : 129.75)) || (lat > 37 && lat < 37.8 && lng > 130.6 && lng < 132.1);
+
+/** 위성 사진. 이름표(BaseMap)보다 아래에 깐다. 브이월드는 국내만, 국내에서 볼 때만 되므로 세계 사진 위에 겹치고, 안 되면 조용히 빼고 세계 사진만 쓴다 */
 export default function SatLayer({ onFail }) {
   const map = useMap();
   const fail = useRef(onFail);
@@ -23,18 +26,25 @@ export default function SatLayer({ onFail }) {
   useEffect(() => {
     const pane = map.getPane('sat') || map.createPane('sat');
     pane.style.zIndex = 150;
-    const shade = () => pane.classList.toggle('near-sat', map.getZoom() >= 7);
-    shade();
-    map.on('zoomend', shade);
-    let loaded = false;
-    let errors = 0;
-    const layers = (VWORLD_KEY ? [EOX, VWORLD] : [EOX]).map(({ url, options }) => {
-      const layer = L.tileLayer(url, { pane: 'sat', maxZoom: 20, ...options });
+    /** 한 장도 못 받고 네 번 실패하면 안 되는 것으로 본다 */
+    const watch = (layer, onDead) => {
+      let loaded = false;
+      let errors = 0;
       layer.on('tileload', () => { loaded = true; });
-      layer.on('tileerror', () => { if (++errors >= 4 && !loaded) { errors = -Infinity; fail.current?.(); } });
-      return layer.addTo(map);
-    });
-    return () => { map.off('zoomend', shade); layers.forEach((l) => l.remove()); };
+      layer.on('tileerror', () => { if (++errors >= 4 && !loaded) { errors = -Infinity; onDead(); } });
+      return layer;
+    };
+    const far = watch(L.tileLayer(EOX.url, { pane: 'sat', maxZoom: 20, ...EOX.options }), () => fail.current?.()).addTo(map);
+    let near = VWORLD_KEY ? watch(L.tileLayer(VWORLD.url, { pane: 'sat', maxZoom: 20, ...VWORLD.options }), () => { near?.remove(); near = null; shade(); }) : null;
+    const shade = () => {
+      const { lat, lng } = map.getCenter();
+      const here = Boolean(near) && map.getZoom() >= 7 && (map.getZoom() < 10 || inKorea(lat, lng));
+      pane.classList.toggle('near-sat', here);
+      if (near && here !== map.hasLayer(near)) { if (here) near.addTo(map); else near.remove(); }
+    };
+    shade();
+    map.on('moveend', shade);
+    return () => { map.off('moveend', shade); near?.remove(); far.remove(); };
   }, [map]);
   return null;
 }
