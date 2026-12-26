@@ -26,7 +26,7 @@ import PlacesScreen, { peopleAt } from './screens/PlacesScreen.jsx';
 import SettingsScreen from './screens/SettingsScreen.jsx';
 import Welcome from './screens/Welcome.jsx';
 import { eventText, shouldToast } from './services/eventText.js';
-import { together } from './services/insights.js';
+import { gatherAtPlaces, together } from './services/insights.js';
 import { readInvite } from './services/invite.js';
 import { locationService } from './services/locationService.js';
 import { notifyService } from './services/notifyService.js';
@@ -279,11 +279,11 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const openPlace = places.find((p) => p.id === openPlaceId);
 
   // SOS 위치가 평소 위치보다 새것이면(공유를 꺼 둔 경우 포함) 그 위치를 지도에 보여 준다
-  const locations = { ...liveLocations };
+  const locations = gatherAtPlaces(liveLocations, places);
   for (const x of sosList) {
     const loc = locations[x.id];
     if (x.lat != null && (!loc || (x.locAt || x.at) > loc.updatedAt)) {
-      locations[x.id] = { battery: null, place: null, ...loc, lat: x.lat, lng: x.lng, status: 'still', speedKmh: 0, updatedAt: x.locAt || x.at };
+      locations[x.id] = { battery: null, place: null, ...loc, lat: x.lat, lng: x.lng, status: 'still', settled: false, speedKmh: 0, updatedAt: x.locAt || x.at };
     }
   }
 

@@ -25,8 +25,9 @@ const building = (kind) => `<img class="building" src="${placeSrc(kind)}" alt=""
 const em = (e) => (emojiSrc(e) ? `<img class="em${isPicture(e) ? ' pic' : ''}" src="${emojiSrc(e)}" alt="">` : esc(e));
 
 const FACE = 58;
+const LIFT = 54;
 
-function MemberMarker({ me, member, loc, stale, selected, sos, bubble, mood, shift, stay, snap, onSelect }) {
+function MemberMarker({ me, crowd, member, loc, stale, selected, sos, bubble, mood, shift, stay, snap, onSelect }) {
   const moving = !stale && loc.status !== 'still';
   const side = moving ? `<b>${Math.round(loc.speedKmh)}</b>km/h` : stay ? `<b>${esc(stay)}</b>` : '';
   const low = loc.battery != null && loc.battery <= 20 && !loc.charging;
@@ -37,8 +38,10 @@ function MemberMarker({ me, member, loc, stale, selected, sos, bubble, mood, shi
   const sticker = readSticker(bubble);
   const big = Boolean(sticker);
   const said = sticker ? `${em(sticker.emoji)}${sticker.count > 1 ? `<b>×${sticker.count}</b>` : ''}` : bubble ? esc(bubble) : mood ? `${em(mood.emoji)} ${esc(mood.label)}` : '';
-  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''}" style="--c:${safeColor(member.color)};--ax:${FACE / 2 - shift}px">${me ? '<div class="pin-look"></div>' : ''}${beam}${said ? `<div class="pin-bubble ${big ? `big${isPicture(sticker.emoji) ? ' pic-big' : ''}` : bubble ? '' : 'mood'}">${said}</div>` : ''}<div class="pin-body"><div class="pin-face">${face}</div></div>${battery}<div class="pin-tag"><span>${esc(member.nickname)}</span>${side ? `<i>${side}</i>` : ''}</div></div>`;
-  const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [FACE, FACE], iconAnchor: [FACE / 2 - shift, FACE + 8] }), [html, shift]);
+  // 장소에 모인 얼굴은 건물 그림 위로 올려 서로 가리지 않게 한다
+  const lift = loc.settled ? LIFT : 0;
+  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''} ${crowd ? 'crowd' : ''}" style="--c:${safeColor(member.color)};--ax:${FACE / 2 - shift}px;--ay:${FACE + 8 + lift}px">${me ? '<div class="pin-look"></div>' : ''}${beam}${said ? `<div class="pin-bubble ${big ? `big${isPicture(sticker.emoji) ? ' pic-big' : ''}` : bubble ? '' : 'mood'}">${said}</div>` : ''}<div class="pin-body"><div class="pin-face">${face}</div></div>${battery}<div class="pin-tag"><span>${esc(member.nickname)}</span>${side ? `<i>${side}</i>` : ''}</div></div>`;
+  const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [FACE, FACE], iconAnchor: [FACE / 2 - shift, FACE + 8 + lift] }), [html, shift, lift]);
 
   // 위치가 바뀌면 순간 이동하지 않고 미끄러지듯 따라간다
   const ref = useRef(null);
@@ -68,20 +71,24 @@ function useFan(members, locations) {
       else groups.push({ p, ids: [m.id] });
     }
     const shift = {};
-    for (const g of groups) g.ids.forEach((id, i) => { shift[id] = Math.round((i - (g.ids.length - 1) / 2) * 62); });
-    return shift;
+    const crowd = {};
+    for (const g of groups) {
+      const step = Math.min(82, 330 / g.ids.length);   // 이름표가 겹치지 않는 간격. 많이 모이면 화면 폭에 맞춰 좁힌다
+      g.ids.forEach((id, i) => { shift[id] = Math.round((i - (g.ids.length - 1) / 2) * step); crowd[id] = g.ids.length > 1; });
+    }
+    return { shift, crowd };
   }, [map, zoom, members, locations]);
 }
 
 function Members({ meId, members, locations, places, now, selectedId, sosIds, bubbles, onSelect }) {
   const shown = members.filter((m) => locations[m.id]);
-  const shift = useFan(shown, locations);
+  const { shift, crowd } = useFan(shown, locations);
   return shown.map((m) => {
     const loc = locations[m.id];
     const stale = isStale(loc, now);
     const stay = loc.place && places.some((p) => p.id === loc.place.id) ? stayShort((stale ? loc.updatedAt : now) - loc.place.since) : '';
     return (
-      <MemberMarker key={m.id} me={m.id === meId} member={m} loc={loc} stale={stale} stay={stay} shift={shift[m.id] || 0} selected={selectedId === m.id}
+      <MemberMarker key={m.id} me={m.id === meId} crowd={crowd[m.id]} member={m} loc={loc} stale={stale} stay={stay} shift={shift[m.id] || 0} selected={selectedId === m.id}
         sos={sosIds.includes(m.id)} bubble={bubbles[m.id]} mood={activeMood(m, now)} onSelect={() => onSelect?.(m.id)} />
     );
   });
@@ -154,8 +161,9 @@ function Track({ points, color, items = [] }) {
 /** 같이 있는 가족 위에 붙는 이름표: 🏠 함께 3 */
 function Gather({ group, places }) {
   const place = places.find((p) => p.id === group.placeId);
-  const html = `<div class="gather">${place ? building(place.kind) : ''}끼리 <b>${group.ids.length}</b></div>`;
-  const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [0, 0], iconAnchor: [0, 98] }), [html]);
+  const lift = group.settled ? LIFT : 0;
+  const html = `<div class="gather" style="--ay:${98 + lift}px">${place ? building(place.kind) : ''}끼리 <b>${group.ids.length}</b></div>`;
+  const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [0, 0], iconAnchor: [0, 98 + lift] }), [html, lift]);
   return <Marker position={[group.lat, group.lng]} icon={icon} interactive={false} keyboard={false} zIndexOffset={1200} />;
 }
 
