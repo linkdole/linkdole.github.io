@@ -13,8 +13,8 @@
   "backgroundColor": "#F6F2EB",
   "enableNotifications": true,
   "startUrl": "/anbukok/",
-  "iconUrl": "https://linkdole.github.io/anbukok/icons/icon-512.png",
-  "maskableIconUrl": "https://linkdole.github.io/anbukok/icons/maskable-512.png",
+  "iconUrl": "https://linkdole.github.io/anbukok/icons/icon-512.png?v=13",
+  "maskableIconUrl": "https://linkdole.github.io/anbukok/icons/maskable-512.png?v=13",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./android.keystore",
