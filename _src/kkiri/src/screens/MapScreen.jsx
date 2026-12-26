@@ -1,4 +1,4 @@
-import { ChevronDown, Hexagon, Search, Settings, Users } from 'lucide-react';
+import { ChevronDown, Compass, Crosshair, Hexagon, Search, Settings, Users } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import LeafletMap from '../components/LeafletMap.jsx';
 import PersonPanel from '../components/PersonPanel.jsx';
@@ -61,6 +61,22 @@ export default function MapScreen({
     }
   });
 
+  // 내 위치 단추: 한 번 누르면 내 자리, 한 번 더 누르면 나침반, 또 누르면 북쪽이 위로
+  const [aim, setAim] = useState('off');
+  const aimKey = useRef(null);
+  const onAim = () => {
+    const me = locations[uid];
+    if (!me) { toast('내 위치를 아직 찾지 못했습니다'); return; }
+    if (aim === 'me') { setAim('compass'); return; }
+    if (aim === 'off') { aimKey.current = 'next'; setFocus({ lat: me.lat, lng: me.lng }); }
+    setAim('me');
+  };
+  // 사람을 고르거나 다른 곳으로 옮겨 가면 따라가기를 멈춘다
+  useEffect(() => {
+    if (aimKey.current === 'next') aimKey.current = null;
+    else setAim('off');
+  }, [focus?.key, selected, Boolean(draft), view.scratch]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const toggleScratch = () => {
     setWho(null);
     if (!view.scratch) goAll();
@@ -81,6 +97,7 @@ export default function MapScreen({
         onLongPress={(p) => onDraft(draft ? { ...draft, ...p } : p)}
         onDraftMove={(p) => onDraft({ ...draft, ...p })}
         onPlaceName={setTown}
+        meId={uid} aim={aim} setAim={setAim} toast={toast}
       />
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] px-3 pt-[calc(12px+env(safe-area-inset-top))]">
@@ -123,11 +140,8 @@ export default function MapScreen({
                   </div>
                 )}
                 {!places.length && <p className="rounded-md bg-deep px-3 py-1.5 text-[13px] font-semibold text-white">길게 누르면 장소 등록</p>}
-                <button type="button" onClick={() => onPerson(uid)} aria-label="내 위치로" title="내 위치로" className="pointer-events-auto grid size-12 place-items-center transition-transform active:scale-90">
-                  {/* 바탕 없이 떠 있는 조준 표시. 흰 테두리로 사진 위에서도 보인다 */}
-                  <svg viewBox="0 0 48 48" className="size-11 text-deep" fill="none" strokeLinecap="round" aria-hidden="true">
-                    {[['#fff', 11], ['currentColor', 5.5]].map(([c, w]) => <g key={c} stroke={c} strokeWidth={w}><circle cx="24" cy="24" r="11" /><path d="M24 6v7M24 35v7M6 24h7M35 24h7" /></g>)}
-                  </svg>
+                <button type="button" onClick={onAim} aria-label={{ off: '내 위치로', me: '나침반 켜기', compass: '나침반 끄기' }[aim]} className={`pointer-events-auto mr-3 grid size-[52px] place-items-center self-end rounded-full bg-card transition-transform active:scale-90 ${aim === 'off' ? 'text-ink' : 'text-[#C2560F]'} ${shadow}`}>
+                  {aim === 'compass' ? <Compass size={29} strokeWidth={2.2} /> : <Crosshair size={29} strokeWidth={2.2} />}
                 </button>
               </div>
             )}

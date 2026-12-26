@@ -11,6 +11,7 @@ import { STATUS } from '../services/motion.js';
 import { readSticker } from '../services/sticker.js';
 import { stayShort } from '../services/time.js';
 import BaseMap from './BaseMap.jsx';
+import Compass from './Compass.jsx';
 import { activeMood } from './Mood.jsx';
 import SatLayer from './SatLayer.jsx';
 import { isPhoto } from './ui.jsx';
@@ -25,18 +26,18 @@ const em = (e) => (emojiSrc(e) ? `<img class="em${isPicture(e) ? ' pic' : ''}" s
 
 const FACE = 58;
 
-function MemberMarker({ member, loc, stale, selected, sos, bubble, mood, shift, stay, snap, onSelect }) {
+function MemberMarker({ me, member, loc, stale, selected, sos, bubble, mood, shift, stay, snap, onSelect }) {
   const moving = !stale && loc.status !== 'still';
   const side = moving ? `<b>${Math.round(loc.speedKmh)}</b>km/h` : stay ? `<b>${esc(stay)}</b>` : '';
   const low = loc.battery != null && loc.battery <= 20 && !loc.charging;
   const battery = loc.battery == null ? '' : `<div class="pin-battery ${low ? 'low' : ''}">${loc.charging ? em('⚡') : ''}${Number(loc.battery)}%</div>`;
   const label = `${member.nickname}, ${sos ? 'SOS, ' : ''}${stale ? '연결 끊김' : STATUS[loc.status]?.label}`;
   const face = isPhoto(member.photo) ? `<img src="${member.photo}" alt="">` : em(member.emoji);
-  const beam = moving && Number.isFinite(loc.heading) ? `<div class="pin-beam" style="transform:rotate(${Number(loc.heading)}deg)"></div>` : '';
+  const beam = moving && Number.isFinite(loc.heading) ? `<div class="pin-beam" style="transform:rotate(calc(${Number(loc.heading)}deg - var(--spin, 0deg)))"></div>` : '';
   const sticker = readSticker(bubble);
   const big = Boolean(sticker);
   const said = sticker ? `${em(sticker.emoji)}${sticker.count > 1 ? `<b>×${sticker.count}</b>` : ''}` : bubble ? esc(bubble) : mood ? `${em(mood.emoji)} ${esc(mood.label)}` : '';
-  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''}" style="--c:${safeColor(member.color)}">${beam}${said ? `<div class="pin-bubble ${big ? `big${isPicture(sticker.emoji) ? ' pic-big' : ''}` : bubble ? '' : 'mood'}">${said}</div>` : ''}<div class="pin-body"><div class="pin-face">${face}</div></div>${battery}<div class="pin-tag"><span>${esc(member.nickname)}</span>${side ? `<i>${side}</i>` : ''}</div></div>`;
+  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''}" style="--c:${safeColor(member.color)};--ax:${FACE / 2 - shift}px">${me ? '<div class="pin-look"></div>' : ''}${beam}${said ? `<div class="pin-bubble ${big ? `big${isPicture(sticker.emoji) ? ' pic-big' : ''}` : bubble ? '' : 'mood'}">${said}</div>` : ''}<div class="pin-body"><div class="pin-face">${face}</div></div>${battery}<div class="pin-tag"><span>${esc(member.nickname)}</span>${side ? `<i>${side}</i>` : ''}</div></div>`;
   const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [FACE, FACE], iconAnchor: [FACE / 2 - shift, FACE + 8] }), [html, shift]);
 
   // 위치가 바뀌면 순간 이동하지 않고 미끄러지듯 따라간다
@@ -72,7 +73,7 @@ function useFan(members, locations) {
   }, [map, zoom, members, locations]);
 }
 
-function Members({ members, locations, places, now, selectedId, sosIds, bubbles, onSelect }) {
+function Members({ meId, members, locations, places, now, selectedId, sosIds, bubbles, onSelect }) {
   const shown = members.filter((m) => locations[m.id]);
   const shift = useFan(shown, locations);
   return shown.map((m) => {
@@ -80,7 +81,7 @@ function Members({ members, locations, places, now, selectedId, sosIds, bubbles,
     const stale = isStale(loc, now);
     const stay = loc.place && places.some((p) => p.id === loc.place.id) ? stayShort((stale ? loc.updatedAt : now) - loc.place.since) : '';
     return (
-      <MemberMarker key={m.id} member={m} loc={loc} stale={stale} stay={stay} shift={shift[m.id] || 0} selected={selectedId === m.id}
+      <MemberMarker key={m.id} me={m.id === meId} member={m} loc={loc} stale={stale} stay={stay} shift={shift[m.id] || 0} selected={selectedId === m.id}
         sos={sosIds.includes(m.id)} bubble={bubbles[m.id]} mood={activeMood(m, now)} onSelect={() => onSelect?.(m.id)} />
     );
   });
@@ -223,16 +224,18 @@ function Camera({ focus, offsetY, compact }) {
 
 export default function LeafletMap({
   members = [], locations = {}, places = [], groups = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), mode: light = 'day', sat = false, onSatFail,
-  offsetY = 0, compact = false, onSelectMember, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, className = 'h-full w-full',
+  offsetY = 0, compact = false, onSelectMember, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, meId, aim = 'off', setAim, toast, className = 'h-full w-full',
 }) {
   // 사진 위에서는 밤 지도처럼 밝은 글씨를 쓴다
   const mode = sat ? 'night' : light;
+  const glRef = useRef(null);
   return (
     // 낮·밤이 바뀔 때 따라 바뀌도록 색은 바깥 상자에 둔다 (MapContainer 는 처음 값만 쓴다)
     <div className={`${className} map-${mode} ${sat ? 'map-sat' : ''} ${compact ? 'map-compact' : ''}`} style={{ background: landColor(mode) }}>
     <MapContainer center={DEFAULT_CENTER} zoom={14} zoomSnap={0.25} zoomControl={false} className="h-full w-full" style={{ background: 'none' }}>
       {sat && <SatLayer onFail={onSatFail} />}
-      <BaseMap mode={light} sat={sat} offsetY={offsetY} onPlaceName={onPlaceName} />
+      <BaseMap mode={light} sat={sat} offsetY={offsetY} onPlaceName={onPlaceName} glRef={glRef} />
+      {setAim && <Compass aim={aim} me={locations[meId]} offsetY={offsetY} setAim={setAim} toast={toast} glRef={glRef} />}
       <Events onLongPress={onLongPress} onTap={onTap} />
       <Camera focus={focus} offsetY={offsetY} compact={compact} />
       {scratch && <Scratch cells={scratch.cells} color={scratch.color} night={mode === 'night'} />}
@@ -240,7 +243,7 @@ export default function LeafletMap({
       {track && <Track points={track.points} color={track.color} items={track.items} />}
       {trips.map((t) => <TripLine key={t.member.id} from={locations[t.member.id]} to={t.goal} color={t.member.color} night={mode === 'night'} />)}
       {groups.map((g) => <Gather key={g.ids.join()} group={g} places={places} />)}
-      <Members members={members} locations={locations} places={places} now={now} selectedId={selectedId} sosIds={sosIds} bubbles={bubbles} onSelect={onSelectMember} />
+      <Members meId={meId} members={members} locations={locations} places={places} now={now} selectedId={selectedId} sosIds={sosIds} bubbles={bubbles} onSelect={onSelectMember} />
       {runner && <Runner {...runner} />}
       {draft && <DraftMarker draft={draft} onMove={onDraftMove} />}
     </MapContainer>

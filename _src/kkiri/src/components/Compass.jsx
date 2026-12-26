@@ -1,0 +1,131 @@
+import L from 'leaflet';
+import { useEffect, useRef } from 'react';
+import { useMap, useMapEvents } from 'react-leaflet';
+import { startCompass, turn } from '../services/compass.js';
+
+/**
+ * 내 위치 단추의 동작.  aim: 'off' | 'me'(따라가기) | 'compass'(보는 방향이 위로 오게 지도를 돌린다)
+ * 지도 상자를 내 자리를 가운데 둔 큰 정사각형으로 바꿔 통째로 돌리고, 얼굴·글씨는 CSS 의 --spin 으로 되돌려 바로 세운다.
+ */
+export default function Compass({ aim, me, offsetY, setAim, toast, glRef }) {
+  const map = useMap();
+  const live = useRef({});
+  live.current = { me, offsetY, setAim, toast };
+  const on = aim === 'compass';
+
+  useMapEvents({ dragstart: () => aim === 'me' && setAim('off') });
+
+  // 따라가기: 내가 움직이면 지도도 따라온다
+  const last = useRef(null);
+  useEffect(() => {
+    const was = last.current;
+    last.current = me && aim !== 'off' ? [me.lat, me.lng] : null;
+    if (!was || !me || (was[0] === me.lat && was[1] === me.lng)) return;
+    if (on) map.panTo([me.lat, me.lng], { animate: false });
+    else map.panBy(map.latLngToContainerPoint([me.lat, me.lng]).subtract(map.latLngToContainerPoint(was)), { animate: true, duration: 0.8 });
+  }, [me?.lat, me?.lng, aim, on, map, me]);
+
+  useEffect(() => {
+    if (!on) return undefined;
+    const box = map.getContainer();
+    const frame = box.parentElement;
+    const gl = () => glRef.current;
+    let gone = false;
+    let sensor = null;
+    let want = null;
+    let now = 0;
+    let raf = 0;
+    let ready = false;
+    let mid = { x: 0, y: 0 };
+
+    const place = () => {
+      const [w, h] = [frame.clientWidth, frame.clientHeight];
+      mid = { x: w / 2, y: (h - live.current.offsetY) / 2 + 40 };
+      const r = Math.ceil(Math.hypot(w / 2, Math.max(mid.y, h - mid.y)));
+      Object.assign(box.style, { position: 'absolute', width: `${2 * r}px`, height: `${2 * r}px`, left: `${mid.x - r}px`, top: `${mid.y - r}px` });
+      map.invalidateSize({ animate: false, pan: false });
+      const p = live.current.me;
+      if (p) map.setView([p.lat, p.lng], map.getZoom(), { animate: false });
+    };
+    const paint = () => {
+      frame.style.setProperty('--spin', `${now.toFixed(2)}deg`);
+      gl()?.setBearing(now);
+    };
+    let at = 0;
+    const tick = (t) => {
+      raf = requestAnimationFrame(tick);
+      if (want == null || t - at < 30) return;   // 초당 30번이면 충분하다
+      at = t;
+      const d = turn(now, want);
+      if (Math.abs(d) < 0.4) return;
+      now += d * 0.22;
+      paint();
+    };
+
+    // 돌아간 지도에서도 누른 자리를 맞게 찾는다
+    const point = map.mouseEventToContainerPoint;
+    const spun = (e) => {
+      const f = frame.getBoundingClientRect();
+      const [dx, dy, a] = [e.clientX - f.left - mid.x, e.clientY - f.top - mid.y, now * Math.PI / 180];
+      const s = map.getSize();
+      return L.point(s.x / 2 + dx * Math.cos(a) - dy * Math.sin(a), s.y / 2 + dx * Math.sin(a) + dy * Math.cos(a));
+    };
+    const kept = {};
+    // 한 손가락으로 지도를 밀면 나침반을 끈다 (두 손가락 확대는 그대로)
+    let from = null;
+    const down = (e) => { from = e.isPrimary ? [e.clientX, e.clientY] : null; };
+    const move = (e) => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 14) { from = null; live.current.setAim('off'); } };
+    const up = () => { from = null; };
+    const ro = new ResizeObserver(() => ready && place());
+
+    const begin = () => {
+      ready = true;
+      frame.classList.add('spinning');
+      map.mouseEventToContainerPoint = spun;
+      for (const k of ['touchZoom', 'doubleClickZoom', 'scrollWheelZoom']) { kept[k] = map.options[k]; map.options[k] = 'center'; }
+      map.dragging.disable();
+      gl()?.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));   // 넓게 그리는 동안만 조금 낮춘다
+      place();
+      now = want ?? 0;
+      paint();
+      raf = requestAnimationFrame(tick);
+      ro.observe(frame);
+      frame.addEventListener('pointerdown', down, true);
+      frame.addEventListener('pointermove', move, true);
+      window.addEventListener('pointerup', up);
+    };
+
+    startCompass((h) => { want = h; }, live.current.me).then((s) => {
+      if (gone) { s.stop(); return; }
+      sensor = s;
+      if (s.state === 'ok') { begin(); return; }
+      live.current.setAim('me');
+      live.current.toast?.(s.state === 'denied' ? '나침반을 쓰려면 동작 및 방향 접근을 허용해 주세요' : '이 기기에는 나침반이 없습니다');
+    });
+
+    return () => {
+      gone = true;
+      sensor?.stop();
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      if (!ready) return;
+      frame.removeEventListener('pointerdown', down, true);
+      frame.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', up);
+      map.mouseEventToContainerPoint = point;
+      Object.assign(map.options, kept);
+      map.dragging.enable();
+      frame.classList.remove('spinning');
+      frame.style.removeProperty('--spin');
+      const c = map.getCenter();
+      Object.assign(box.style, { position: 'relative', width: '', height: '', left: '', top: '' });
+      map.invalidateSize({ animate: false, pan: false });
+      const g = gl();
+      g?.setBearing(0);
+      g?.setPixelRatio(window.devicePixelRatio || 1);
+      const s = map.getSize();
+      map.setView(map.unproject(map.project(c).add([s.x / 2 - mid.x, s.y / 2 - mid.y])), map.getZoom(), { animate: false });
+    };
+  }, [on, map, glRef]);
+  return null;
+}

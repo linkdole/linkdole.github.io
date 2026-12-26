@@ -16,7 +16,14 @@ def call(url, body=None, token=None, method=None):
     if token:
         req.add_header('Authorization', f'Bearer {token}')
     try:
-        return json.load(urllib.request.urlopen(req, timeout=30))
+        for left in range(8, -1, -1):   # 시험용 맥은 인터넷이 잠깐씩 끊긴다
+            try:
+                return json.load(urllib.request.urlopen(req, timeout=20))
+            except urllib.error.HTTPError:
+                raise
+            except OSError as e:
+                if not left: raise
+                print('연결이 끊겨 다시 시도:', e, flush=True); time.sleep(8)
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return {}

@@ -10,7 +10,7 @@ const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreet
 function nearestPlace(gl, map, offsetY) {
   if (!gl.getSource('omt') || !gl.isSourceLoaded('omt')) return undefined;
   const size = map.getSize();
-  const c = map.containerPointToLatLng([size.x / 2, (size.y - offsetY) / 2]);
+  const c = map.getContainer().parentElement.classList.contains('spinning') ? map.getCenter() : map.containerPointToLatLng([size.x / 2, (size.y - offsetY) / 2]);
   const z = map.getZoom();
   const want = z >= 13.5 ? ['suburb', 'quarter', 'neighbourhood', 'village', 'hamlet'] : z >= 10.5 ? ['city', 'town'] : ['state', 'province', 'island'];
   let best = null;
@@ -25,9 +25,10 @@ function nearestPlace(gl, map, offsetY) {
 }
 
 /** 우리 색 벡터 지도. WebGL 을 못 쓰거나 서버가 응답하지 않으면 기본 그림 지도로 바꾼다 */
-export default function BaseMap({ mode, sat = false, offsetY, onPlaceName }) {
+export default function BaseMap({ mode, sat = false, offsetY, onPlaceName, glRef }) {
   const map = useMap();
-  const gl = useRef(null);
+  const own = useRef(null);
+  const gl = glRef || own;
   const live = useRef({});
   live.current = { offsetY, onPlaceName, mode, sat };
   const raster = useRef(null);
