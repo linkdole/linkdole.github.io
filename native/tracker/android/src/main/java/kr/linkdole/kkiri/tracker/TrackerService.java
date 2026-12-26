@@ -50,6 +50,9 @@ public class TrackerService extends Service {
     private static final int NOTE = 4711;
     static volatile boolean foreground = false;
     static volatile String mode = "";
+    /** 화면을 보고 있는 동안 GPS 가 주는 대로 화면에 넘긴다. 내 얼굴이 끊기지 않고 움직이게 */
+    interface Watcher { void fix(JSONObject f); }
+    static volatile Watcher watcher;
     private static volatile TrackerService live;
 
     private HandlerThread thread;
@@ -64,6 +67,7 @@ public class TrackerService extends Service {
     private String applied = "";
     private long lastWake = 0;
     private long lastPeek = 0;
+    private long lastFix = 0;
 
     static boolean canLocate(Context c) {
         return ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -272,9 +276,20 @@ public class TrackerService extends Service {
         @Override
         public void onLocationResult(LocationResult r) {
             Location l = r.getLastLocation();
-            if (l != null && ageMs(l) < 60_000) {
-                process(l, false);
+            if (l == null || ageMs(l) >= 60_000) return;
+            Watcher w = watcher;
+            if (foreground && w != null) {
+                try {
+                    w.fix(fix(l));
+                } catch (JSONException e) {
+                    Log.w(TAG, "화면에 넘기지 못함", e);
+                }
             }
+            // 화면에는 1초마다 보이되, 판단과 올리기는 몇 초에 한 번이면 된다
+            long now = SystemClock.elapsedRealtime();
+            if (foreground && !"rest".equals(mode) && now - lastFix < 1_900) return;
+            lastFix = now;
+            process(l, false);
         }
     };
 
@@ -334,10 +349,10 @@ public class TrackerService extends Service {
         applied = key;
         Log.i(TAG, "상태 " + key);
         boolean rest = "rest".equals(next);
-        long every = rest ? 120_000 : foreground ? 5_000 : 10_000;
+        long every = rest ? 120_000 : foreground ? 1_000 : 10_000;
         LocationRequest req = new LocationRequest.Builder(rest ? Priority.PRIORITY_BALANCED_POWER_ACCURACY : Priority.PRIORITY_HIGH_ACCURACY, every)
             .setMinUpdateIntervalMillis(every / 2)
-            .setMinUpdateDistanceMeters(rest ? 0 : foreground ? 5 : 10)
+            .setMinUpdateDistanceMeters(rest ? 0 : foreground ? 0 : 10)
             .build();
         fused.removeLocationUpdates(callback);
         fused.requestLocationUpdates(req, callback, thread.getLooper());

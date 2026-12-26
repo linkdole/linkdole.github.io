@@ -51,6 +51,9 @@ var kkiriBrainModule = (function (exports) {
     ({}).VITE_VWORLD_KEY;
     var UPLOAD = {
         minIntervalMs: 1e4,
+        vehicleMs: 4e3,
+        vehicleBackMs: 12e3,
+        trailMs: 9e3,
         minMoveM: 15,
         movingMaxMs: 6e4,
         stillMaxMs: 18e4
@@ -660,10 +663,11 @@ var kkiriBrainModule = (function (exports) {
             var moved = sent ? distanceM(sent, current) : 1e400;
             var elapsed = sent ? now - sent.at : 1e400;
             var changed = !sent || sent.status !== current.status || sent.rest !== rest;
-            var gap = input.foreground ? UPLOAD.minIntervalMs : BACK_MIN_MS;
+            var drive = current.status === "vehicle";
+            var gap = input.foreground ? drive ? UPLOAD.vehicleMs : UPLOAD.minIntervalMs : drive ? UPLOAD.vehicleBackMs : BACK_MIN_MS;
             var maxWait = rest ? REST_BEAT_MS : current.status === "still" ? UPLOAD.stillMaxMs : UPLOAD.movingMaxMs;
             if (fresh || input.force || placeChanged || changed || moved >= UPLOAD.minMoveM && elapsed >= gap || elapsed >= maxWait) {
-                var walked = !sent || sent.status !== current.status || moved >= UPLOAD.minMoveM;
+                var walked = !sent || sent.status !== current.status || moved >= UPLOAD.minMoveM && (!lastPoint || now - lastPoint.t >= UPLOAD.trailMs);
                 var point_1 = null;
                 var passed_1 = [];
                 if (walked) {

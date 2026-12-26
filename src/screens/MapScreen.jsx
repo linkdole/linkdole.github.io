@@ -11,7 +11,7 @@ import WeatherChip from '../components/WeatherChip.jsx';
 import { IconButton } from '../components/ui.jsx';
 import { useLive } from '../hooks/useLive.js';
 import { statusBar } from '../native/bridge.js';
-import { cellsAround, exploredPercent, together } from '../services/insights.js';
+import { cellsAround, exploredPercent } from '../services/insights.js';
 import { dayKey } from '../services/time.js';
 
 const shadow = 'shadow-lg shadow-deep/20';
@@ -34,7 +34,6 @@ export default function MapScreen({
     return { color: one?.color || '#D9691F', cells };
   }, [who, members, visited]);
 
-  const groups = useMemo(() => together(members, locations, now), [members, locations, now]);
   const trips = activeTrips(members, locations, now);
   // 집 둘레 3km 를 얼마나 다녔는지
   const home = places.find((p) => p.kind === 'home');
@@ -49,6 +48,8 @@ export default function MapScreen({
     return () => ro.disconnect();
   }, []);
 
+  const [aim, setAim] = useState('off');
+  const aimKey = useRef(null);
   const live = members.filter((m) => locations[m.id]);
   const goAll = () => {
     setSelected(null);
@@ -59,13 +60,14 @@ export default function MapScreen({
   useEffect(() => {
     if (!fitted.current && live.length && !draft) {
       fitted.current = true;
-      if (!focus) goAll();
+      // 차로 이동하는 중에 열었으면 나를 따라가는 화면으로 시작한다
+      const me = locations[uid];
+      if (!focus && me?.status === 'vehicle' && now - me.updatedAt < 60_000) { aimKey.current = 'next'; setAim('me'); setFocus({ lat: me.lat, lng: me.lng, zoom: 16 }); }
+      else if (!focus) goAll();
     }
   });
 
   // 내 위치 단추: 한 번 누르면 내 자리, 한 번 더 누르면 나침반, 또 누르면 북쪽이 위로
-  const [aim, setAim] = useState('off');
-  const aimKey = useRef(null);
   const onAim = () => {
     const me = locations[uid];
     if (!me) { toast('내 위치를 아직 찾지 못했습니다'); return; }
@@ -93,7 +95,7 @@ export default function MapScreen({
       <LeafletMap
         members={members} locations={locations} places={places} now={now} mode={mode} sat={sat}
         onSatFail={() => { setSat(false); toast('위성 사진을 불러오지 못해 지도로 바꿨습니다'); }}
-        groups={view.scratch ? [] : groups} trips={view.scratch ? [] : trips}
+        trips={view.scratch ? [] : trips}
         track={view.path && member && points.length > 1 ? { points, color: member.color } : null}
         scratch={view.scratch ? scratch : null} sosIds={sosIds} bubbles={bubbles}
         draft={draft} focus={focus} selectedId={selected} offsetY={offsetY}

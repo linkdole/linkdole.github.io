@@ -49,6 +49,19 @@ public class KkiriTrackerPlugin extends Plugin {
     @Override
     public void load() {
         keep(getActivity().getIntent());
+        TrackerService.watcher = (f) -> {
+            try {
+                notifyListeners("fix", JSObject.fromJSONObject(f));
+            } catch (JSONException e) {
+                // 다음 것을 기다린다
+            }
+        };
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        TrackerService.watcher = null;
+        super.handleOnDestroy();
     }
 
     @Override

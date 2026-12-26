@@ -58,12 +58,12 @@ describe('앱이 닫혀 있을 때의 위치 판단', () => {
     expect(trail.updateTransforms[0].fieldPath).toBe('points');
   });
 
-  it('차로 움직이는 동안은 쉬지 않고, 화면이 꺼져 있으면 20초보다 자주 올리지 않는다', () => {
+  it('차로 움직이는 동안은 쉬지 않고, 화면이 꺼져 있으면 12초보다 자주 올리지 않는다', () => {
     let t = T0;
     step(t, 0);
     for (let m = 0; m <= 12_000; m += 75) expect(step(t += 5000, m).mode).toBe('active');
     const times = of('location').map((c) => c.t).slice(4);
-    times.slice(1).forEach((x, i) => expect(x - times[i]).toBeGreaterThanOrEqual(20_000));
+    times.slice(1).forEach((x, i) => expect(x - times[i]).toBeGreaterThanOrEqual(12_000));
   });
 
   it('앱 화면이 열려 있으면 제자리여도 쉬지 않는다', () => {

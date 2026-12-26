@@ -134,10 +134,11 @@ export function brain(input) {
     const moved = sent ? distanceM(sent, current) : Infinity;
     const elapsed = sent ? now - sent.at : Infinity;
     const changed = !sent || sent.status !== current.status || sent.rest !== rest;
-    const gap = input.foreground ? UPLOAD.minIntervalMs : BACK_MIN_MS;
+    const drive = current.status === 'vehicle';
+    const gap = input.foreground ? (drive ? UPLOAD.vehicleMs : UPLOAD.minIntervalMs) : drive ? UPLOAD.vehicleBackMs : BACK_MIN_MS;
     const maxWait = rest ? REST_BEAT_MS : current.status === 'still' ? UPLOAD.stillMaxMs : UPLOAD.movingMaxMs;
     if (fresh || input.force || placeChanged || changed || (moved >= UPLOAD.minMoveM && elapsed >= gap) || elapsed >= maxWait) {
-      const walked = !sent || sent.status !== current.status || moved >= UPLOAD.minMoveM;
+      const walked = !sent || sent.status !== current.status || (moved >= UPLOAD.minMoveM && (!lastPoint || now - lastPoint.t >= UPLOAD.trailMs));
       let point = null;
       let passed = [];
       if (walked) {
