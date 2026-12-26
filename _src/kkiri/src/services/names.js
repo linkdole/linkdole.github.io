@@ -1,4 +1,5 @@
 import { loadSpots } from '../mapStyle.js';
+import { SHOPS } from '../shops.js';
 import { distanceM } from './geo.js';
 
 /** '(가게) ((Shop))' 처럼 괄호로 싸였거나 뒤에 붙은 풀이를 뗀다 */
@@ -9,12 +10,13 @@ export function cleanName(name) {
   return (wrapped ? wrapped[1] : n.replace(/\s*\(.*$/, '')).trim();
 }
 
-let spots = [];
+const own = SHOPS.map(({ name, lat, lng }) => ({ name, lat, lng }));
+let spots = own;
 let job;
 async function fill() {
   try {
     const d = await loadSpots();
-    spots = d.features.map((f) => ({ name: f.properties.name, lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] }));
+    spots = own.concat(d.features.map((f) => ({ name: f.properties.name, lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] })));
   } catch { /* 없으면 인터넷 검색만 쓴다 */ }
 }
 const ready = () => { job ??= fill(); return job; };

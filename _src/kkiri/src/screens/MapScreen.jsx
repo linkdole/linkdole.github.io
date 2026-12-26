@@ -4,6 +4,7 @@ import LeafletMap from '../components/LeafletMap.jsx';
 import PersonPanel from '../components/PersonPanel.jsx';
 import PlaceForm from '../components/PlaceForm.jsx';
 import SpotPanel from '../components/SpotPanel.jsx';
+import ShopSheet from '../components/ShopSheet.jsx';
 import ScratchPanel from '../components/ScratchPanel.jsx';
 import { SosButton } from '../components/Sos.jsx';
 import { TripCard, activeTrips } from '../components/Trip.jsx';
@@ -26,6 +27,7 @@ export default function MapScreen({
   const visited = useLive((cb) => (view.scratch ? store.subscribeVisited(group.id, cb) : () => {}), {}, [group.id, view.scratch]);
   const member = members.find((m) => m.id === selected);
   const [town, setTown] = useState('');
+  const [shop, setShop] = useState(null);
   const [who, setWho] = useState(null);
 
   // 한 사람을 고르면 그 사람 색, 아니면 가족 전체를 한 가지 색으로 합친다
@@ -129,7 +131,7 @@ export default function MapScreen({
         onSpot={({ name, ...p }) => onDraft({ ...draft, ...p, ...(!draft.id && { name: name ?? (draft.autoName ? '' : draft.name), autoName: Boolean(name) }) })}
         chase={member && !draft && chasing && locations[member.id]?.status !== 'still' ? member.id : null} onDrag={onDrag}
         onDraftMove={(p) => onDraft({ ...draft, ...p })}
-        onPlaceName={setTown}
+        onPlaceName={setTown} onShop={(s) => !draft && setShop(s)}
         meId={uid} aim={aim} setAim={setAim} toast={toast}
       />
 
@@ -159,6 +161,7 @@ export default function MapScreen({
         </div>
       </div>
 
+      {shop && <ShopSheet shop={shop} onClose={() => setShop(null)} />}
       <div ref={bottom} className={`absolute inset-x-0 bottom-0 z-[1000] pb-[calc(104px+env(safe-area-inset-bottom))] ${draft ? '' : 'pointer-events-none'}`}>
         {draft ? (
           <div className={`sheet-in mx-2 overflow-hidden rounded-[28px] ${shadow}`}>
