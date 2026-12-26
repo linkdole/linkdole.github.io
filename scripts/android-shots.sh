@@ -25,11 +25,13 @@ press 'Wait'; sleep 2; press 'Wi-Fi 확인'; sleep 3; press '주변 이름 읽�
 # 권한 창이 뜨는 것까지 봤으면, 시험용으로 권한을 허용하고 다시 켠다
 adb shell am force-stop $P
 for A in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION BLUETOOTH_SCAN CAMERA; do adb shell pm grant $P android.permission.$A; done
+sleep 5
 adb shell am start -W -n $P/.MainActivity; sleep 8; press 'Wi-Fi 확인'; sleep 3; press '주변 이름 읽어'
 sleep 10; shot 3-scan
-press '주변 이름 읽어'; sleep 11; shot 4-scan2
+press '주변 이름 읽어'; sleep 11; shot 4-scan2; adb shell dumpsys activity exit-info $P > shots/exit.txt
 press '렌즈 찾기'; sleep 3; press '카메라 켜기'; sleep 4; press 'While using|앱 사용 중|허용'; sleep 6; shot 5-camera
 press '플래시'; sleep 2; shot 6-torch
 adb shell input keyevent BACK; sleep 2; shot 7-back
 adb shell cmd locale set-app-locales $P --locales ja; adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; sleep 8; shot 8-ja
+adb shell dumpsys activity exit-info $P >> shots/exit.txt; adb logcat -b crash -d > shots/crash.txt; adb logcat -d | grep -E 'ansimcheck' | tail -150 > shots/app.txt
 adb logcat -d | grep -E "AndroidRuntime|Capacitor|chromium|NearbyNames" | grep -vE "D AndroidRuntime|I AndroidRuntime|nativeloader|Loading app|Handling local|Registering" | tail -60 > shots/log.txt; cat shots/log.txt | tail -30; rm -f shots/u.xml
