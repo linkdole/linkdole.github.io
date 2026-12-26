@@ -1,10 +1,10 @@
 // 파일을 바꿔 올릴 때마다 숫자를 올려 주세요 (v1 → v2)
-const CACHE = 'yaong-flight-v30';
+const CACHE = 'yaong-flight-v31';
 const FILES = ['./', 'index.html', 'manifest.json', 'manifest.ja.json', 'privacy.html', 'ja/privacy.html',
   'assets/black.webp', 'assets/tabby.webp', 'assets/cheese.webp', 'assets/white.webp',
   'assets/lid-black.webp', 'assets/lid-tabby.webp', 'assets/lid-cheese.webp', 'assets/lid-white.webp',
   ...['black', 'tabby', 'cheese', 'white'].flatMap(k => ['w1', 'w2', 'yawn', 'sleep'].map(p => `assets/${k}-${p}.webp`)),
-  'assets/cloud.webp', 'assets/cloud-gold.webp', 'assets/cloud-dusk.webp', 'assets/cloud-night.webp', 'assets/cloud-dawn.webp', ...['jeju', 'seoul', 'fukuoka', 'osaka', 'kyoto', 'tokyo', 'sapporo', 'paris', 'london', 'newyork'].map(n => `assets/views/${n}-s.jpg`),
+  'assets/cloud.webp', 'assets/cloud-gold.webp', 'assets/cloud-dusk.webp', 'assets/cloud-night.webp', 'assets/cloud-dawn.webp', ...['jeju', 'seoul', 'fukuoka', 'osaka', 'kyoto', 'tokyo', 'sapporo', 'paris', 'london', 'newyork'].map(n => `assets/views/${n}-s.jpg`), ...['rome', 'venice', 'barcelona', 'zurich', 'sydney', 'bangkok', 'singapore', 'taipei', 'losangeles', 'reykjavik'].map(n => `assets/cities/${n}-s.jpg`),
   'assets/icon-192.png', 'assets/icon-512.png',
   'fonts/Jua-Regular.woff2', 'fonts/GowunDodum-Regular.woff2', 'fonts/MPlusRounded-Num2.woff2',
   'fonts/MPlusRounded-Ja.woff2', 'fonts/MPlusRounded-JaBold.woff2'];
@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
     }).catch(() => caches.open(CACHE).then(c => c.match(/privacy\.html$/.test(new URL(r.url).pathname) ? r : 'index.html', {ignoreSearch:true}))));
     return;
   }
-  const later = /\/(sounds|views)\//.test(r.url); // 소리와 창밖 사진은 처음 쓸 때 저장해 두고, 다음부터는 인터넷 없이도 나옴
+  const later = /\/(sounds|views|cities|audio)\//.test(r.url); // 소리와 창밖 사진은 처음 쓸 때 저장해 두고, 다음부터는 인터넷 없이도 나옴
   e.respondWith(caches.open(CACHE).then(c => c.match(r, {ignoreSearch:true}).then(hit => hit || fetch(r).then(res => {
     if (later && res.status === 200) e.waitUntil(c.put(r, res.clone()));
     return res;

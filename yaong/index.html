@@ -102,6 +102,7 @@ h1,h2,h3,.j{font-family:var(--fd)}
 .deck.all .go{display:none}.deck.all .cities{flex-wrap:wrap;overflow:visible;margin:-6px 0 0;padding:6px 0 0;gap:16px 10px}.deck.all .city{flex:0 0 calc((100% - 20px)/3)}
 .toph{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.sec .toph h2{margin:0}.toph button{min-height:44px;font:16px/1 var(--fd);text-decoration:underline;text-underline-offset:4px;padding-left:12px}
 #sndT.long{font-size:13px;letter-spacing:-.05em}html[lang=ja] #sndT.long{font-size:11px;letter-spacing:-.08em}html[lang=ja] .seg [data-v=brown]{font-size:12px!important}.sounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sounds .chip{display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;white-space:nowrap}html[lang=ja] .sounds .chip{font-size:14px}html[lang=ja] :is(.sounds,.seg) [data-v=singingbowl]{font-size:12.5px;letter-spacing:-.06em;padding-inline:2px}:is(.sounds,.seg) [data-v=brown]{font-size:14px;letter-spacing:-.04em;padding-inline:2px}html[lang=ja] :is(.sounds,.seg) [data-v=brown]{font-size:13px;letter-spacing:-.05em}html[lang=ja] .sounds .play[data-v=singingbowl]::before,.sounds .play[data-v=brown]::before{display:none}
+.cls{grid-column:1/-1;margin:8px 0 0!important;font:16px/1.3 var(--fd);color:var(--sub);text-align:left}.seg .cls{margin:8px 6px 2px!important;color:#5f4d3f}:is(.sounds,.seg) [data-v=air]{font-size:14px;letter-spacing:-.05em;padding-inline:2px}html[lang=ja] :is(.sounds,.seg) :is([data-v=air],[data-v=traumerei],[data-v=gymnopedie],[data-v=goldberg]){font-size:12.5px;letter-spacing:-.06em;padding-inline:2px}.sounds .play:is([data-v=air],[data-v=traumerei])::before{display:none}
 .sounds .chip.play::before{content:"";width:12px;height:12px;border-radius:50%;background:currentColor;animation:blinkw .6s ease-in-out infinite alternate}
 .city{flex:0 0 33%;text-align:center;line-height:1.3;scroll-snap-align:start;display:flex;flex-direction:column}
 .pane{position:relative;display:block;aspect-ratio:.86;border-radius:40%/33%;overflow:hidden;border:6px solid var(--paper);background-size:cover;box-shadow:0 0 0 1.5px var(--line),0 6px 14px #8a654022;transition:box-shadow .2s}
@@ -109,7 +110,7 @@ h1,h2,h3,.j{font-family:var(--fd)}
 .pane::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 5px 10px #3b2a1c55}
 .city[aria-pressed=true] .pane{box-shadow:0 0 0 4px var(--c),0 8px 16px #8a654030}
 .city .j{display:block;font-size:18px;margin-top:8px}.city .j b{font:400 13px MNum,sans-serif;color:var(--sub);margin-left:5px}
-.city small{display:block;font-size:13px;color:var(--sub)}.city .m{color:var(--ink)}
+.city .j.ln{font-size:14px!important;line-height:23.4px;letter-spacing:-.06em;white-space:nowrap}.city .j.ln b{font-size:11px;margin-left:3px;letter-spacing:0}.city small{display:block;font-size:13px;color:var(--sub)}.city .m{color:var(--ink)}
 .minh{display:flex;justify-content:space-between;align-items:baseline}.minh b{font:400 26px/1 var(--fd);color:var(--stamp)}
 .fine{display:flex;align-items:center;gap:10px;margin-top:12px}
 .fine button{flex:none;width:44px;height:44px;border-radius:50%;background:var(--paper);border:1.5px solid var(--line);font:24px/1 var(--fd)}
@@ -272,7 +273,7 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .got{left:6cqw;right:6cqw;top:4.500cqw;display:flex;justify-content:space-between;align-items:baseline;font:5.600cqw/1.2 var(--fd)}.got b{font:400 6.500cqw/1 MNum,var(--fd);color:var(--stamp)}
 .gbar{left:6cqw;right:6cqw;top:14cqw;height:2cqw;border-radius:2cqw;background:#eadcc7;overflow:hidden}.gbar i{display:block;height:100%;border-radius:2cqw;background:var(--stamp)}
 .slots{left:4cqw;right:4cqw;top:20cqw;display:grid;grid-template-columns:repeat(5,1fr);gap:2.500cqw 1.500cqw}
-.slot{text-align:center;font:3.700cqw/1.25 var(--fd);color:var(--ks)}
+.pg.more .slots{top:11cqw}.slot em{font-style:normal;font-size:2.900cqw;letter-spacing:-.07em;white-space:nowrap}.slot{text-align:center;font:3.700cqw/1.25 var(--fd);color:var(--ks)}
 .slot i{display:grid;place-items:center;width:14.500cqw;height:14.500cqw;margin:0 auto .8cqw;border-radius:50%;border:.7cqw solid var(--ks);font:4.400cqw/1 MNum,sans-serif;rotate:var(--r);box-shadow:inset 0 0 0 .9cqw #fffaf0,inset 0 0 0 1.200cqw var(--ks)}
 .slot.no,.slot.wait{color:#8d7a69}.slot.no i,.slot.wait i{border:.5cqw dashed #b5a08a;box-shadow:none;rotate:none;color:#a8937e}
 .slot.hit i{animation:hit .42s cubic-bezier(.3,1.5,.5,1)}
@@ -295,7 +296,7 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .book.shake{animation:shk .28s .1s}@keyframes shk{25%{transform:translateY(5px)}60%{transform:translateY(-2px)}}
 .turn{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:14px 0 22px}
 .turn span{font:15px var(--fb);color:var(--sub);white-space:nowrap}.turn .ghost{min-height:46px;padding:0 10px;font-size:16px}.turn .ghost:disabled{opacity:.35}
-.said{text-align:center;font:21px/1.35 var(--fd);min-height:58px;margin:18px 0 0}.said small{display:block;font:15px/1.4 var(--fb);color:var(--sub)}
+.said{word-break:keep-all;text-wrap:balance;text-align:center;font:21px/1.35 var(--fd);min-height:58px;margin:18px 0 0}.said small{display:block;font:15px/1.4 var(--fb);color:var(--sub)}
 .mini{display:block;width:100%;margin-bottom:12px;filter:drop-shadow(0 6px 10px #7c593626)}
 .mini canvas{display:block;width:100%;height:auto}
 .empty{text-align:center;padding:4px 10px 0}
@@ -392,6 +393,16 @@ const CITY_BACKGROUNDS = {
   CDG: {file:'assets/views/paris.jpg',   spot:28},
   LHR: {file:'assets/views/london.jpg',  spot:55},
   JFK: {file:'assets/views/newyork.jpg', spot:42},
+  FCO: {file:'assets/cities/rome.jpg',       spot:67},
+  VCE: {file:'assets/cities/venice.jpg',     spot:55},
+  BCN: {file:'assets/cities/barcelona.jpg',  spot:58},
+  ZRH: {file:'assets/cities/zurich.jpg',     spot:50},
+  SYD: {file:'assets/cities/sydney.jpg',     spot:33},
+  BKK: {file:'assets/cities/bangkok.jpg',    spot:62},
+  SIN: {file:'assets/cities/singapore.jpg',  spot:20},
+  TPE: {file:'assets/cities/taipei.jpg',     spot:68},
+  LAX: {file:'assets/cities/losangeles.jpg', spot:33},
+  KEF: {file:'assets/cities/reykjavik.jpg',  spot:60},
 };
 // 도시 고르는 화면의 작은 사진은 같은 이름에 -s (jeju.jpg → jeju-s.jpg)
 const small = k => CITY_BACKGROUNDS[k].file.replace(/\.(\w+)$/, '-s.$1');
@@ -410,7 +421,7 @@ if (!window.claude) for (const k in CAT_IMAGES) CAT_IMAGES[k] += '?' + 30; // �
 
 // 배경 소리: 파일을 바꾸려면 SOUND_DIR 폴더의 같은 이름 파일을 바꾸면 됨
 // VOLUME은 전체 크기(0~1), loud는 소리마다 맞춘 크기(클수록 큼). 파일마다 녹음 크기가 달라도 비슷하게 들리게 함
-const SOUND_DIR = 'assets/sounds/', VOLUME = .6;
+const SOUND_DIR = 'assets/sounds/', MUSIC_DIR = 'assets/audio/', VOLUME = .6;
 const SOUNDS = {
   cabin:       {name:'기내 소리', file:SOUND_DIR+'cabin.mp3',       loud:.083},
   rain:        {name:'빗소리',   file:SOUND_DIR+'rain.mp3',        loud:.043},
@@ -423,6 +434,13 @@ const SOUNDS = {
   birds:       {name:'새소리',   file:SOUND_DIR+'birds.mp3',       loud:.023},
   crickets:    {name:'풀벌레',   file:SOUND_DIR+'crickets.mp3',    loud:.025},
   brown:       {name:'브라운 노이즈', file:SOUND_DIR+'brown.mp3',   loud:.079}, // 낮고 고른 소리
+  // 클래식 음악: 곡 전체를 처음부터 끝까지 반복 재생. MUSIC_DIR 폴더에 아래 이름으로 mp3를 넣으면 바로 나옴. 파일이 없으면 고른 채로 조용히 기다림
+  gymnopedie:  {name:'짐노페디',     file:MUSIC_DIR+'gymnopedie.mp3',  music:true}, // 사티
+  moonlight:   {name:'달빛',        file:MUSIC_DIR+'clairdelune.mp3', music:true}, // 드뷔시
+  goldberg:    {name:'골드베르크',   file:MUSIC_DIR+'goldberg.mp3',    music:true}, // 바흐
+  nocturne:    {name:'녹턴',        file:MUSIC_DIR+'nocturne.mp3',    music:true}, // 쇼팽
+  air:         {name:'G선상의 아리아', file:MUSIC_DIR+'air.mp3',       music:true}, // 바흐
+  traumerei:   {name:'트로이메라이', file:MUSIC_DIR+'traumerei.mp3',   music:true}, // 슈만
 };
 
 // 비행 중에 고양이를 누르면 하는 말. up: 이륙 직후, fly: 순항, down: 도착 직전, rest: 일시정지, 고양이 이름: 그 고양이만 하는 말 ({0}은 도착 도시)
@@ -445,7 +463,7 @@ const TALK = {
   },
 };
 
-const VERSION = 'v30';
+const VERSION = 'v31';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -468,6 +486,16 @@ const CITIES = {
   CDG: {name:'파리', en:'PARIS', from:'SEL', sight:'에펠탑과 센강', min:90, light:'dusk', glow:'#ffb676', sky:'linear-gradient(#74739b,#dca57e 45%,#6a5238)', land:['#b08fae','#775f86']},
   LHR: {name:'런던', en:'LONDON', from:'SEL', sight:'빅벤과 템스강', min:90, light:'dusk', glow:'#ffc07d', sky:'linear-gradient(#c3aeb0,#f2b880 38%,#6b5546)', land:['#b58f7c','#7a5c50']},
   JFK: {name:'뉴욕', en:'NEW YORK', from:'SEL', sight:'자유의 여신상', min:90, light:'night', glow:'#c98f86', sky:'linear-gradient(#4a66a0,#a98a96 50%,#1c1d28)', land:['#3b4374','#1b2347']},
+  FCO: {name:'로마', en:'ROME', from:'SEL', sight:'콜로세움과 노을빛 지붕', min:90, light:'dusk', glow:'#ffc08a', sky:'linear-gradient(#cfd0df,#f6cfa0 35%,#a8683f)', land:['#d3a07c','#9a6246']},
+  VCE: {name:'베네치아', en:'VENICE', from:'SEL', sight:'대운하와 석양의 석호', min:90, light:'dusk', glow:'#f7b9a0', sky:'linear-gradient(#cbb9d2,#f0b48e 30%,#7a4d48)', land:['#b893a6','#8d5a55']},
+  BCN: {name:'바르셀로나', en:'BARCELONA', from:'SEL', sight:'사그라다 파밀리아', min:90, light:'day', glow:'#fff0cf', sky:'linear-gradient(#a9c8e6,#f3ead6 25%,#a88768)', land:['#b7a184','#8f6d4f']},
+  ZRH: {name:'취리히', en:'ZURICH', from:'SEL', sight:'알프스와 에메랄드 호수', min:90, light:'day', glow:'#f2f7ff', sky:'linear-gradient(#a5c4ea,#eaf1f8 38%,#4e8a92)', land:['#9db4cc','#56808a']},
+  SYD: {name:'시드니', en:'SYDNEY', from:'SEL', sight:'오페라하우스와 하버브릿지', min:90, light:'dusk', glow:'#ffc797', sky:'linear-gradient(#d9c2cf,#f7c68c 42%,#46707c)', land:['#a895ab','#5d7185']},
+  BKK: {name:'방콕', en:'BANGKOK', from:'SEL', sight:'짜오프라야강 황금 야경', min:60, light:'night', glow:'#d9a07c', sky:'linear-gradient(#5f7fb8,#d99b7c 46%,#2a2520)', land:['#5d5a86','#33304f']},
+  SIN: {name:'싱가포르', en:'SINGAPORE', from:'SEL', sight:'마리나베이와 정원 야경', min:60, light:'night', glow:'#c79aa0', sky:'linear-gradient(#2f6ab5,#c7a0a8 42%,#1f2a3a)', land:['#48608f','#24375c']},
+  TPE: {name:'타이베이', en:'TAIPEI', from:'SEL', sight:'타이베이 101과 노을', min:45, light:'dusk', glow:'#ffbf7a', sky:'linear-gradient(#e3c3a8,#f8bf74 40%,#6a5647)', land:['#c39a7c','#7c6552']},
+  LAX: {name:'로스앤젤레스', en:'LOS ANGELES', from:'SEL', sight:'태평양 해안과 해질녘', min:90, light:'dusk', glow:'#ffb79a', sky:'linear-gradient(#b9bfe0,#f7b48c 44%,#5c4a50)', land:['#b98b9c','#74576a']},
+  KEF: {name:'레이캬비크', en:'REYKJAVIK', from:'SEL', sight:'오로라와 눈 덮인 설원', min:90, light:'night', glow:'#9fc7a8', sky:'linear-gradient(#1f3357,#3f7a66 40%,#1a2434)', land:['#5f7f8f','#2b4257']},
 };
 
 // 출발지로만 고를 수 있는 곳 (여기에 한 줄 더하면 목록에 늘어남)
@@ -575,6 +603,13 @@ const JA = {
   "새소리": "鳥の声",
   "풀벌레": "虫の音",
   "브라운 노이즈": "ブラウンノイズ",
+  "클래식 음악": "クラシック音楽",
+  "짐노페디": "ジムノペディ",
+  "달빛": "月の光",
+  "골드베르크": "ゴルトベルク",
+  "녹턴": "ノクターン",
+  "G선상의 아리아": "G線上のアリア",
+  "트로이메라이": "トロイメライ",
   "{0}: 아직 준비 중이에요": "{0}はまだ準備中です",
   "야옹 비행 탑승권": "にゃんこフライト搭乗券",
   "탑승자 {0}": "搭乗者 {0}",
@@ -609,7 +644,7 @@ const JA = {
   "{0} / {1} 장": "{0} / {1} ページ",
   "눌러서 펼치기": "タップで開く",
   "여권을 펼치고 있어요": "パスポートを開いています",
-  "{0} 도장을 찍었어요": "{0}のスタンプを押しました",
+  "{0} 도장을 찍었어요": "{0}の<wbr>スタンプを<wbr>押しました",
   "시험 비행 도장은 저장되지 않아요": "テスト飛行のスタンプは保存されません",
   "처음 온 도시라 새 장이 생겼어요": "はじめての街なので新しいページができました",
   "{0}에 {1}번째 왔어요": "{0}は{1}回目です",
@@ -633,8 +668,8 @@ const JA_CATS = {
   cheese: {name:'プク', en:'PUKU', hobby:'のんびり', say:'ゆっくり、のんびりで大丈夫ですよ。', rest:'じっとしているだけでいいんですよ。'},
   white: {name:'シロ', en:'SHIRO', hobby:'雲かぞえ', say:'目的地まで、いっしょに集中しませんか？', rest:'雲を数えるだけでもいいですよ。'},
 };
-const JA_CITIES = {"CJU": "済州", "SEL": "ソウル", "FUK": "福岡", "TYO": "東京", "CDG": "パリ", "JFK": "ニューヨーク", "PUS": "釜山", "OSA": "大阪", "CTS": "札幌", "UKY": "京都", "LHR": "ロンドン"};
-const JA_SIGHT = {CJU:"漢拏山と青い海", SEL:"漢江とタワー", FUK:"夕焼けの浜とタワー", OSA:"大阪城と通天閣", UKY:"五重塔と鴨川", TYO:"タワーと富士山", CTS:"テレビ塔と雪山", CDG:"エッフェル塔", LHR:"ビッグ・ベン", JFK:"自由の女神"};
+const JA_CITIES = {"CJU": "済州", "SEL": "ソウル", "FUK": "福岡", "TYO": "東京", "CDG": "パリ", "JFK": "ニューヨーク", "PUS": "釜山", "OSA": "大阪", "CTS": "札幌", "UKY": "京都", "LHR": "ロンドン", "FCO": "ローマ", "VCE": "ベネチア", "BCN": "バルセロナ", "ZRH": "チューリッヒ", "SYD": "シドニー", "BKK": "バンコク", "SIN": "シンガポール", "TPE": "台北", "LAX": "ロサンゼルス", "KEF": "レイキャビク"};
+const JA_SIGHT = {CJU:"漢拏山と青い海", SEL:"漢江とタワー", FUK:"夕焼けの浜とタワー", OSA:"大阪城と通天閣", UKY:"五重塔と鴨川", TYO:"タワーと富士山", CTS:"テレビ塔と雪山", CDG:"エッフェル塔", LHR:"ビッグ・ベン", JFK:"自由の女神", FCO:"コロッセオと夕空", VCE:"大運河と夕暮れ", BCN:"サグラダと街並み", ZRH:"アルプスと湖", SYD:"オペラハウスと橋", BKK:"川と黄金の夜景", SIN:"湾と庭園の夜景", TPE:"台北101と夕空", LAX:"太平洋の夕暮れ", KEF:"オーロラと雪原"};
 let LANG = new URLSearchParams(location.search).get('lang'); // 주소 끝에 ?lang=ja 로도 고를 수 있음
 try { if (LANG) localStorage.setItem('yaong-lang', LANG); LANG = localStorage.getItem('yaong-lang') } catch {}
 if (LANG !== 'ja' && LANG !== 'ko') LANG = /^ja/i.test(navigator.language) ? 'ja' : 'ko';
@@ -673,8 +708,28 @@ const LAND = {
        'M0 100h16V88h20v12h18V84h22v14h22V36l9-14 9 14v62h12V88l4-6 4 6h10l4-6 4 6h10l4-6 4 6h12V76l4-7 4 7v22h40V88h22v10h46v22H0ZM103 44a4 4 0 1 0 8 0a4 4 0 1 0-8 0Z'],
   JFK:['M0 70h24V50h20v20h16V40h18v34h22V56h20v16h24V46h22v24h18V34h16v38h24V54h22v20h20V62h34v58H0Z',
        'M0 92h16V66h22v24h12V54h20v36h14V74h18V44h6V30h5V8h3v22h5v14h6v46h16V60h24v30h14V48l10-12 10 12v44h16V70h22v20h16V58h20v28h30v34H0Z'],
+  FCO:['M0 86Q50 74 100 80Q170 66 230 76Q270 72 300 80V120H0ZM55 90V72A11 11 0 0 1 65 61V52H67V61A11 11 0 0 1 77 72V90Z',
+       'M0 100V86H22V100ZM24 100V78H42V100ZM44 100V88H66V100ZM226 100V82H246V100ZM248 100V74H272V100ZM274 100V86H300V100ZM0 100H300V120H0ZM24 100V78A9 9 0 0 1 32 69V60H34V69A9 9 0 0 1 42 78V100ZM84 100V52Q84 44 150 44Q176 44 176 52L190 60Q216 62 216 68V100ZM92.0 68V60.5A4.5 4.5 0 0 1 101.0 60.5V68ZM109.5 68V60.5A4.5 4.5 0 0 1 118.5 60.5V68ZM127.0 68V60.5A4.5 4.5 0 0 1 136.0 60.5V68ZM144.5 68V60.5A4.5 4.5 0 0 1 153.5 60.5V68ZM162.0 68V60.5A4.5 4.5 0 0 1 171.0 60.5V68ZM92.0 85V77.5A4.5 4.5 0 0 1 101.0 77.5V85ZM109.5 85V77.5A4.5 4.5 0 0 1 118.5 77.5V85ZM127.0 85V77.5A4.5 4.5 0 0 1 136.0 77.5V85ZM144.5 85V77.5A4.5 4.5 0 0 1 153.5 77.5V85ZM162.0 85V77.5A4.5 4.5 0 0 1 171.0 77.5V85ZM179.5 85V77.5A4.5 4.5 0 0 1 188.5 77.5V85ZM197.0 85V77.5A4.5 4.5 0 0 1 206.0 77.5V85ZM92.0 100V93.5A4.5 4.5 0 0 1 101.0 93.5V100ZM109.5 100V93.5A4.5 4.5 0 0 1 118.5 93.5V100ZM127.0 100V93.5A4.5 4.5 0 0 1 136.0 93.5V100ZM144.5 100V93.5A4.5 4.5 0 0 1 153.5 93.5V100ZM162.0 100V93.5A4.5 4.5 0 0 1 171.0 93.5V100ZM179.5 100V93.5A4.5 4.5 0 0 1 188.5 93.5V100ZM197.0 100V93.5A4.5 4.5 0 0 1 206.0 93.5V100Z'],
+  VCE:['M0 90Q80 84 150 88Q230 82 300 90V120H0ZM214 92V44H224V92ZM212 44L219 26 226 44Z',
+       'M0 102V82H24V102ZM26 102V74H46V102ZM48 102V84H72V102ZM150 102V80H172V102ZM174 102V72H194V102ZM196 102V84H226V102ZM268 102V78H300V102ZM0 102H300V120H0ZM88 102V74A17 17 0 0 1 104 57V48H106V57A17 17 0 0 1 122 74V102ZM86 102V82H124V102ZM222 104Q246 110 262 104L268 92 270 93 265 108Q246 117 220 108Z'],
+  BCN:['M0 80Q40 76 90 80Q180 60 230 62Q266 66 300 80V120H0Z',
+       'M0 100V84H30V100ZM34 100V80H64V100ZM68 100V86H96V100ZM206 100V82H234V100ZM238 100V78H266V100ZM270 100V86H300V100ZM0 100H300V120H0ZM108 100L111 56Q113.5 44 116 56L119 100ZM121 100L124 42Q126.5 30 129 42L132 100ZM134 100L137 50Q139.5 38 142 50L145 100ZM147 100L150 28Q152.5 16 155 28L158 100ZM160 100L163 50Q165.5 38 168 50L171 100ZM173 100L176 42Q178.5 30 181 42L184 100ZM186 100L189 56Q191.5 44 194 56L197 100ZM108 100V80H197V100Z'],
+  ZRH:['M0 84L30 52 48 64 78 36 104 58 128 42 156 62 190 30 222 60 246 46 300 78V120H0ZM78 36l-13 12 8 1 5 5 6-5 9 0ZM190 30l-14 13 9 1 6 5 6-5 9 1Z',
+       'M0 100V84H26V100ZM28 100V76H48V100ZM50 100V86H74V100ZM188 100V84H212V100ZM214 100V76H236V100ZM238 100V86H266V100ZM268 100V80H300V100ZM0 100H300V120H0ZM96 100V66L103 40 110 66V100ZM114 100V66L121 40 128 66V100ZM96 100V80H128V100ZM150 100V72L156 46 162 72V100Z'],
+  SYD:['M0 86Q70 78 150 84Q230 78 300 86V120H0ZM20 88V58H32V88ZM36 88V46H50V88ZM54 88V62H66V88ZM70 88V50H84V88ZM88 88V64H98V88ZM0 88H300V120H0Z',
+       'M0 102H300V120H0ZM40 102Q44 76 70 66Q66 86 74 102ZM62 102Q68 66 98 52Q92 82 100 102ZM88 102Q96 74 122 64Q116 86 122 102ZM30 98H130V104H30ZM160 102V78H172V84Q220 30 270 84V78H282V102H272V92H170V102ZM174 88H268Q220 42 174 88Z'],
+  BKK:['M0 82H22V62H36V82H70V50H84V82H120V66H132V82H190V56H202V82H236V44H250V82H300V120H0Z',
+       'M0 100V86H20V100ZM24 100V74H42V100ZM232 100V78H250V100ZM254 100V68H274V100ZM278 100V86H300V100ZM0 100H300V120H0ZM150 14L153 40Q158 62 176 78L190 100H110L124 78Q142 62 147 40ZM58 100V86L52 88 66 76 80 66 94 76 108 88 102 86V100ZM196 100V88L190 90 204 78 212 72 220 78 230 88 226 88V100Z'],
+  SIN:['M0 86H20V60H34V86H52V70H64V86H190V54H204V44H216V86H232V62H246V86H262V50H276V86H300V120H0ZM148 62a22 22 0 1 0 44 0a22 22 0 1 0-44 0ZM151 62a19 19 0 1 0 38 0a19 19 0 1 0-38 0Z',
+       'M0 100H300V120H0ZM46 42Q100 32 156 40L160 45H42ZM56 100L62 45H78L74 100ZM88 100L92 45H108L106 100ZM120 100L122 45H138L140 100ZM196 100L200 72Q190 66 184 58Q202 62 216 58Q210 66 204 72L208 100ZM228 100L231 82Q224 78 219 72Q232 75 245 72Q240 78 235 82L238 100ZM252 100Q276 62 296 100Z'],
+  TPE:['M0 78Q40 50 84 62Q130 74 170 58Q220 42 260 60Q284 68 300 66V120H0Z',
+       'M0 100V84H22V100ZM24 100V76H44V100ZM46 100V86H70V100ZM74 100V72H94V100ZM98 100V82H120V100ZM186 100V78H208V100ZM210 100V86H230V100ZM234 100V72H258V100ZM262 100V84H300V100ZM0 100H300V120H0ZM151 4H153V16H156V24H160L158 32H146L144 24H148V16H151ZM142 32H162L165 40H139ZM142 40H162L165 48H139ZM142 48H162L165 56H139ZM142 56H162L165 64H139ZM142 64H162L165 72H139ZM142 72H162L165 80H139ZM136 80H168L172 100H132Z'],
+  LAX:['M0 84Q60 82 110 84Q180 60 230 64Q270 68 300 78V120H0Z',
+       'M0 100V94H30V100ZM150 100V72H164V100ZM166 100V58H178V100ZM180 100V48H196V100ZM198 100V64H210V100ZM212 100V76H228V100ZM232 100V88H256V100ZM260 100V92H300V100ZM0 100H300V120H0ZM46 100Q49 76 48 56Q36 54 31 63Q34 48 48 52Q42 42 34 43Q46 36 50 50Q54 38 64 42Q56 44 52 52Q64 48 68 62Q60 54 51 56Q53 78 51 100ZM88 100Q91 76 90 56Q78 54 73 63Q76 48 90 52Q84 42 76 43Q88 36 92 50Q96 38 106 42Q98 44 94 52Q106 48 110 62Q102 54 93 56Q95 78 93 100Z'],
+  KEF:['M0 80L40 60 74 66 120 48 168 62 210 50 252 64 300 56V120H0ZM120 48l-16 8 10 1 7 5 6-5 12 0Z',
+       'M0 100V90H24V100ZM30 100V86H46V100ZM52 100V90H72V100ZM78 100V84H94V100ZM186 100V88H204V100ZM210 100V84H230V100ZM236 100V90H254V100ZM262 100V86H280V100ZM284 100V90H300V100ZM0 100H300V120H0ZM140 100V34L147 14 154 34V100ZM132 100V52L139 40V100ZM124 100V64L131 54V100ZM116 100V76L123 67V100ZM155 100V40L162 52V100ZM163 100V54L170 64V100ZM171 100V67L178 76V100Z'],
 };
-const LIGHTS = {JFK:1, TYO:1};
+const LIGHTS = {JFK:1, TYO:1, BKK:1, SIN:1, KEF:1};
 const land = (k, look = k, cls = '') => { // look: 하늘색에 맞춘 풍경색을 빌려 올 도시
   const [a,b] = CITIES[look].land;
   let w = '';
@@ -689,6 +744,7 @@ function skyHTML(k, from){
   return `<div class="sway"><div class="photo" id="photo"><img src="${CITY_BACKGROUNDS[k].file}" alt=""></div></div>${dep ? `<img class="dep" src="${dep.file}" alt="">` : ''}<div class="sway" id="clipBox"></div><div class="bank" id="bank"></div>
   <div class="fog b" style="animation-duration:170s;--fog:${fog}"></div><div class="fog" style="animation-duration:62s;--fog:${fog*.8}"></div>${DROPS}<div class="shade"></div>`;
 }
+const long = n => n.length > 4 ? `<em>${n}</em>` : n; // 긴 도시 이름은 조금 작게
 let uid = 0;
 const PAW = '<svg viewBox="28 28 65 58" aria-hidden="true"><g fill="currentColor"><ellipse cx="42" cy="55" rx="6" ry="8" transform="rotate(-24 42 55)"/><ellipse cx="53" cy="43" rx="6.3" ry="8.6" transform="rotate(-7 53 43)"/><ellipse cx="68" cy="43" rx="6.3" ry="8.6" transform="rotate(7 68 43)"/><ellipse cx="79" cy="55" rx="6" ry="8" transform="rotate(24 79 55)"/><path d="M60.5 56c8 0 11 8 15.5 13.5 5 6 1 14-6.5 13-4-.6-6-1.5-9-1.5s-5 .9-9 1.5c-7.500 1-11.500-7-6.500-13C49.500 64 52.500 56 60.500 56Z"/></g></svg>';
 // 도시마다 다른 모양의 입국 도장 [바깥선, 안쪽선]
@@ -703,6 +759,16 @@ const SHAPE = {
   CTS:['M80 3L120 9 152 32 157 57 152 82 120 105 80 111 40 105 8 82 3 57 8 32 40 9Z','M80 10L117 16 146 36 150 57 146 78 117 98 80 104 43 98 14 78 10 57 14 36 43 16Z'],
   LHR:['M56 5H104A52 52 0 0 1 104 109H56A52 52 0 0 1 56 5Z','M57 12H103A45 45 0 0 1 103 102H57A45 45 0 0 1 57 12Z'],
   JFK:['M28 5H132L155 28V86L132 109H28L5 86V28Z','M31 12H129L148 31V83L129 102H31L12 83V31Z'],
+  FCO:['M5 109V56Q5 5 80 5Q155 5 155 56V109Z','M10.62 103.3V56.11Q10.62 10.72 80 10.72Q149.4 10.72 149.4 56.11V103.3Z'],
+  VCE:['M14 5H146Q160 57 146 109H14Q0 57 14 5Z','M18.95 10.72H141.1Q154 57 141.1 103.3H18.95Q6 57 18.95 10.72Z'],
+  BCN:['M18 5H142V18H155V96H142V109H18V96H5V18H18Z','M22.65 10.72H137.3V22.29H149.4V91.71H137.3V103.3H22.65V91.71H10.62V22.29H22.65Z'],
+  ZRH:['M35 5H125Q155 5 155 35V79Q155 109 125 109H35Q5 109 5 79V35Q5 5 35 5Z','M38.38 10.72H121.6Q149.4 10.72 149.4 37.42V76.58Q149.4 103.3 121.6 103.3H38.38Q10.62 103.3 10.62 76.58V37.42Q10.62 10.72 38.38 10.72Z'],
+  SYD:['M5 5H155V72Q155 98 80 110Q5 98 5 72Z','M10.62 10.72H149.4V70.35Q149.4 93.49 80 104.2Q10.62 93.49 10.62 70.35Z'],
+  BKK:['M80 3L112 12H155V102H112L80 111 48 102H5V12H48Z','M80 8.94L109.6 16.95H149.4V97.05H109.6L80 105.1 50.4 97.05H10.62V16.95H50.4Z'],
+  SIN:['M22 5H138L156 40V74L138 109H22L4 74V40Z','M26.35 10.72H133.7L150.3 41.87V72.13L133.7 103.3H26.35L9.7 72.13V41.87Z'],
+  TPE:['M12 5H148L143 57 155 109H5L17 57Z','M17.1 10.72H142.9L138.3 57 149.4 103.3H10.62L21.72 57Z'],
+  LAX:['M4 5H156L141 109H19Z','M9.7 10.72H150.3L136.4 103.3H23.57Z'],
+  KEF:['M4 57Q4 5 80 5Q156 5 156 57Q156 109 80 109Q4 109 4 57Z','M9.7 57Q9.7 10.72 80 10.72Q150.3 10.72 150.3 57Q150.3 103.3 80 103.3Q9.7 103.3 9.7 57Z'],
 };
 const visaSVG = r => `<svg viewBox="0 0 160 114" role="img" aria-label="${tr('{0} 도착 도장 {1}',CITIES[r.city].name,ymd(r.end))}"><g fill="none" stroke="currentColor"><path d="${SHAPE[r.city][0]}" stroke-width="3.5"/><path d="${SHAPE[r.city][1]}" stroke-width="1.3"/></g>
   <g fill="currentColor" text-anchor="middle" font-family="MNum,sans-serif"><text x="80" y="33" font-size="17">${CITIES[r.city].en}</text><path d="M20 41H140V42.500H20ZM20 65H140V66.500H20Z"/><text x="80" y="60" font-size="18">${ymd(r.end)}</text><text x="100" y="87" font-size="15" style="font-family:var(--fd)">${CATS[r.cat].name}</text></g><g transform="translate(45 69) scale(.42)">${PAW.replace('<svg','<svg width="65" height="58"')}</g></svg>`;
@@ -1010,7 +1076,7 @@ const openD = d => { d.tabIndex = -1; d.showModal(); d.focus() }; // 첫 단추 
 
 /* ═══════════ ① 홈 ═══════════ */
 $('cats').innerHTML = Object.keys(CATS).map(k => `<button class="cat" data-v="${k}"><span class="fig"><img src="${CAT_IMAGES[k]}" alt=""></span><span class="nm">${CATS[k].name}</span></button>`).join('');
-$('cities').innerHTML = Object.entries(CITIES).map(([k,c]) => `<button class="city" data-v="${k}"><span class="pane" style="background:${c.sky}"><img src="${small(k)}" alt=""></span><span class="j">${c.name}<b>${k}</b></span><small>${c.sight}</small><small class="m"></small></button>`).join('');
+$('cities').innerHTML = Object.entries(CITIES).map(([k,c]) => `<button class="city" data-v="${k}"><span class="pane" style="background:${c.sky}"><img src="${small(k)}" alt=""></span><span class="j${c.name.length > 4 ? ' ln' : ''}">${c.name}<b>${k}</b></span><small>${c.sight}</small><small class="m"></small></button>`).join('');
 $('lang').textContent = LANG === 'ja' ? '한국어로 보기' : '日本語で見る';
 $('pv').href = LANG === 'ja' ? 'ja/privacy.html' : 'privacy.html';
 $('lang').onclick = () => { persist(); try { localStorage.setItem('yaong-lang', LANG === 'ja' ? 'ko' : 'ja') } catch {} location.search ? location.replace(location.pathname) : location.reload() };
@@ -1075,8 +1141,8 @@ function audio(){
 }
 // 아이폰은 손가락으로 누른 순간에만 소리를 켤 수 있어, 누를 때마다 꺼져 있으면 다시 깨움
 for (const n of ['touchend','click']) addEventListener(n, () => {
-  touched = true; if (TAG) unlockTag(); else if (AC && AC.state !== 'running' && (bed || pick.sound !== 'off')) audio();
-  if (n === 'click' && (needTap || (TAG && bed && T.bed.paused))){ needTap = false; noteEnd = 0; if (TAG && bed) T.bed.play().catch(() => {}); else playBed() }
+  touched = true; if (TAG || (isIOS && SOUNDS[pick.sound]?.music)) unlockTag(); else if (AC && AC.state !== 'running' && (bed || pick.sound !== 'off')) audio();
+  if (n === 'click' && (needTap || (bed?.tag && T.bed.paused))){ needTap = false; noteEnd = 0; if (bed?.tag) T.bed.play().catch(() => {}); else playBed() }
 }, true);
 const tapFirst = () => { needTap = true; say(tr('화면을 한 번 누르면 소리가 나와요'), 15000) };
 
@@ -1116,6 +1182,7 @@ async function tagFile(k){
   return T.url;
 }
 const bedVol = (k,b) => VOLUME*Math.min(10, SOUNDS[k].loud/(b.rms || 1), 1/(b.peak || 1));
+const nowPlaying = k => { try { navigator.mediaSession.metadata = new MediaMetadata({title:tr(SOUNDS[k].name), artist:tr('야옹 비행'), artwork:[{src:new URL('assets/icon-512.png', location.href).href, sizes:'512x512', type:'image/png'}]}) } catch {} };
 async function playTag(k){
   if (bed?.k === k && !T.bed.paused) return;
   const my = ++want, btn = $('seg').querySelector(`[data-v=${k}]`); btn?.classList.add('wait');
@@ -1123,8 +1190,28 @@ async function playTag(k){
   btn?.classList.remove('wait'); if (my !== want) return;
   if (!url){ say(tr('{0}: 아직 준비 중이에요', tr(SOUNDS[k].name))); pick.sound = 'off'; drawSound(); persist(); return }
   T.bed.src = url; bed = {k, tag:true};
-  try { await T.bed.play(); try { navigator.mediaSession.metadata = new MediaMetadata({title:tr(SOUNDS[k].name), artist:tr('야옹 비행'), artwork:[{src:new URL('assets/icon-512.png', location.href).href, sizes:'512x512', type:'image/png'}]}) } catch {} }
+  try { await T.bed.play(); nowPlaying(k) }
   catch (e){ if (my === want && e.name === 'NotAllowedError') tapFirst() }
+}
+
+// 클래식 음악: 파일을 통째로 받아 <audio loop>로 재생. 잠시 멈췄다 켜면 듣던 곳부터 이어짐
+const M = {k:null, url:null};
+async function musicFile(k){
+  if (M.k === k && M.url) return M.url;
+  const res = await fetch(SOUNDS[k].file); if (!res.ok) throw new Error(res.status);
+  const b = await res.blob(); if (b.size < 1000 || /html|json/.test(b.type)) throw new Error('음악 파일이 아님');
+  const old = M.url; M.url = URL.createObjectURL(b); M.k = k; if (old) setTimeout(() => URL.revokeObjectURL(old), 4000);
+  return M.url;
+}
+async function playMusic(k){
+  if (bed?.k === k && !T.bed.paused) return;
+  hush(); const my = want, btn = $('seg').querySelector(`[data-v=${k}]`); btn?.classList.add('wait');
+  let url; try { url = await musicFile(k) } catch { url = null }
+  btn?.classList.remove('wait'); if (my !== want) return;
+  if (!url) return say(tr('{0}: 아직 준비 중이에요', tr(SOUNDS[k].name))); // 음원이 아직 없음: 고른 채로 조용히 기다림
+  T.open = true; if (T.bed.src !== url) T.bed.src = url; bed = {k, tag:true};
+  try { await T.bed.play(); nowPlaying(k) }
+  catch (e){ if (my !== want) return; if (e.name === 'NotAllowedError') tapFirst(); else if (e.name !== 'AbortError'){ bed = null; M.k = null; say(tr('{0}: 아직 준비 중이에요', tr(SOUNDS[k].name))) } }
 }
 
 const FADE = .5, clips = new Map(); // clips: 최근에 쓴 소리 2개까지 기억(메모리 절약)
@@ -1159,6 +1246,8 @@ async function clip(k){
 function hush(){ want++; needTap = false; if (!bed) return; if (bed.tag){ bed = null; T.bed.pause(); return } const {g,s} = bed; bed = null; const t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value,t); g.gain.linearRampToValueAtTime(0,t+FADE); s.stop(t+FADE+.05) }
 async function playBed(){
   const k = pick.sound; if (k==='off' || (!run && !taste) || run?.left != null){ hush(); try { if (navigator.audioSession) navigator.audioSession.type = 'auto' } catch {} return }
+  $('sndN').textContent = '';
+  if (SOUNDS[k].music){ try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch {} return playMusic(k) }
   if (TAG) return playTag(k);
   if (!touched && !navigator.userActivation?.hasBeenActive) return tapFirst(); // 새로고침 직후: 누르기 전에 미리 만들어 둔 소리 장치는 무음이 되기도 함
   if (bed?.k === k) return;
@@ -1232,7 +1321,7 @@ function board(){
   $('marks').innerHTML = Array.from({length:Math.ceil(run.min/5)-1}, (_,i) => `<i style="left:${(i+1)*500/run.min}%"></i>`).join(''); // 5분마다 눈금
   $('askCat').src = CAT_IMAGES[run.cat];
   $('fromC').textContent = run.from; $('toC').textContent = run.city;
-  $('dest').textContent = `${run.city} · ${C.en}`; $('post1').textContent = tr('{0}행',C.name); $('post2').textContent = LANG === 'ja' ? 'にゃんこ便' : '야옹 비행';
+  $('dest').textContent = `${run.city} · ${C.en}`; $('post1').textContent = tr('{0}행',C.name); $('post1').style.fontSize = C.name.length > 4 ? (C.name.length > 5 ? '9.5px' : '11px') : ''; $('post2').textContent = LANG === 'ja' ? 'にゃんこ便' : '야옹 비행';
   drawSound(); lastSec = -1;
   show('fly'); film(); startClip(); setTimeout(() => sky.classList.remove('shut'), 250); walkers(); drawPause(); tick(); clearInterval(timer); timer = setInterval(tick, 250);
   wake(true); playBed();
@@ -1435,7 +1524,7 @@ $('pause').onclick = () => {
 $('stop').onclick = () => { if (!run || run.done) return; $('askP').textContent = run.test || goneMs() < 15000 ? tr('지금 내리면 탑승권은 남지 않아요.') : tr('탑승권은 아직이에요. 여기까지 온 만큼 내 여권에 남겨 둘 테니, 이어서 비행하면 받을 수 있어요.'); openD($('ask')) };
 $('askNo').onclick = () => $('ask').close();
 $('askYes').onclick = () => { if (run?.done) return $('ask').close(); if (run) hold(run, run.left ?? run.end-Date.now()); endRun(); goHome(); document.querySelector('#home .scroll').scrollTop = 0 };
-$('sounds').innerHTML = $('seg').innerHTML = [['off','조용히'], ...Object.entries(SOUNDS).map(([k,c]) => [k,c.name])].map(([v,n]) => `<button data-v="${v}">${tr(n)}</button>`).join('');
+$('sounds').innerHTML = $('seg').innerHTML = [['off','조용히'], ...Object.entries(SOUNDS).map(([k,c]) => [k,c.name])].map(([v,n]) => `${v === 'gymnopedie' ? `<p class="cls">${tr('클래식 음악')}</p>` : ''}<button data-v="${v}">${tr(n)}</button>`).join('');
 document.querySelectorAll('#sounds button').forEach(b => b.className = 'chip'); press($('sounds'), pick.sound);
 // 홈에서 소리를 누르면 5초 동안 미리 들려줌 (이륙하면 끊기지 않고 이어짐)
 let tasteT; const untaste = () => { clearTimeout(tasteT); taste = false; $('sounds').querySelector('.play')?.classList.remove('play'); if (!run) hush() };
@@ -1522,7 +1611,7 @@ function drawMini(x, r, cat, half){ // 지난 탑승권 목록의 작은 표 (70
   x.fillStyle = k.soft; x.fillRect(0,50,148,MH); x.fillStyle = INK; x.fillRect(0,0,MW,52);
   const bx = half && half < 235 ? Math.max(30, half+28) : 30; word(x,'BOARDING PASS',bx,38,30,{c:PAPER,sx:.86,max:462-bx}); icon(x,PLANE_P,470,8,1.5,PAPER); word(x,tr('{0}분',r.min),(P+MW-4)/2,38,30,{c:PAPER,f:FD,a:'center'});
   for (const [l,c,X] of [['FROM',r.from,172],['TO',r.city,348]]){ word(x,l,X,75,18); word(x,c,X-1,118,48,{sx:.94}); word(x,PLACES[c].en,X,142,21,{max:142}) } icon(x,PLANE_P,287,82,1.6,INK);
-  rough(x,[[172,155],[500,155]],3.5,R); word(x,`${ymd(r.end)} ${tr('{0} 출발',hm(r.start))}`,172,189,26,{f:FD,max:268}); word(x,tr('탑승자 {0}',k.name) + (r.mode === 'rest' ? ` / ${tr('멍때리기')}` : ''),172,218,23,{f:FD,max:262});
+  rough(x,[[172,155],[500,155]],3.5,R); word(x,`${ymd(r.start)} ${tr('{0} 출발',hm(r.start))}`,172,189,26,{f:FD,max:268}); word(x,tr('탑승자 {0}',k.name) + (r.mode === 'rest' ? ` / ${tr('멍때리기')}` : ''),172,218,23,{f:FD,max:262});
   word(x,'SEAT',P+26,80,20); word(x,seatOf(r),P+25,128,48,{max:120}); bars(x,P+26,152,104,58,r.start % 99991);
   wear(x,MW,MH,230,R,11); perf(x,P,14,MH-10,18,4,52);
   if (cat) x.drawImage(cat, 0, 56, 150, 190); x.restore(); rough(x,e,6,R);
@@ -1605,13 +1694,15 @@ function buildBook(){
     return pg(`${land(c)}<div class="pgt">${CITIES[c].name}<small>${tr('{0}번 도착',R.length)}</small></div>` + S.map((r,i) => `<div class="visa${r===fresh?' wait':''}" style="--ks:${CATS[r.cat].stamp};left:${at[i][0]}cqw;top:${at[i][1]}cqw;width:${at[i][2]}cqw;rotate:${(r.start/1000|0)%19-9}deg">${visaSVG(r)}</div>`).join(''));
   };
   const blank = first => pg(`<div class="vac">${first ? (order.length ? `${tr('다음 도시의 도장이')}<br>${tr('찍힐 자리예요')}` : `${tr('첫 비행을 완료하고')}<br>${tr('고양이 도장을 모아보세요')}`) : ''}</div>`);
+  const slots = (from,to) => `<div class="slots">${all.slice(from,to).map((c,i) => { const R = L.filter(r => r.city === c), a = R.at(-1); return `<div class="slot ${!a ? 'no' : fresh && fresh.city === c && R.length === 1 ? 'wait' : ''}" style="--ks:${a ? CATS[a.cat].stamp : ''};--r:${(i*37)%21-10}deg"><i>${c}</i>${long(CITIES[c].name)}</div>` }).join('')}</div>`;
+  const gridPages = [pg(`<div class="got"><span>${tr('다녀온 도시')}</span><b>${order.length} / ${all.length}</b></div><div class="gbar"><i style="width:${order.length/all.length*100}%"></i></div>${slots(0,10)}`), pg(slots(10),'more')];
   BP = [
     pg(`${PAW}<b>${tr('야옹 여권')}</b><span>${tr('YAONG PASSPORT')}</span><em>${tr('눌러서 펼치기')}</em>`,'cover'),
     pg(`<div class="note">${tr('이 여권은 고양이가 곁에 있는 동안')}<br>${tr('모든 하늘에서 쓸 수 있습니다.')}<br>${tr('진짜 공항에서는 간식만 받습니다.')}</div><div class="sign"><small>${tr('고양이 서명')}</small>${PAW}</div>`),
     pg(`<div class="idh"><span>${tr('야옹 여권')}</span><span>${tr('YAONG AIR')}</span></div><button class="face" data-a="face"><img src="${CAT_IMAGES[who]}" alt="${k.name}"><span>${tr('바꾸기')}</span></button>
       <div class="idf"><div><small>${tr('이름')}</small><b>${k.name}</b></div><div><small>${tr('국적')}</small><b>${tr('구름나라')}</b></div><div><small>${tr('생년월일')}</small><b>${k.born}</b></div><div><small>${tr('취미')}</small><b>${k.hobby}</b></div><div><small>${tr('첫 비행')}</small><b>${mine.length ? ymd(mine[0].end) : tr('준비 중')}</b></div><div><small>${tr('함께한 비행')}</small><b>${tr('{0}번',mine.length)}</b></div></div>
       <div class="mrz">${tr('YAONG')}<<${k.en.padEnd(24,'<')}\n${'MEOW<<FLY<WITH<ME'.padEnd(31,'<')}</div>`.replace(/(<div class="mrz">)([\s\S]*)(<\/div>)$/, (_,a,t,z) => a+t.replace(/</g,'&lt;')+z)),
-    pg(`<div class="got"><span>${tr('다녀온 도시')}</span><b>${order.length} / ${all.length}</b></div><div class="gbar"><i style="width:${order.length/all.length*100}%"></i></div><div class="slots">${all.map((c,i) => { const R = L.filter(r => r.city === c), a = R.at(-1); return `<div class="slot ${!a ? 'no' : fresh && fresh.city === c && R.length === 1 ? 'wait' : ''}" style="--ks:${a ? CATS[a.cat].stamp : ''};--r:${(i*37)%21-10}deg"><i>${c}</i>${CITIES[c].name}</div>` }).join('')}</div>`),
+    ...gridPages,
     ...order.map(cityPage),
   ];
   if (order.length < all.length) BP.push(blank(true)); if (BP.length % 2 === 0) BP.push(blank(false));
@@ -1637,13 +1728,13 @@ async function flip(t){
 const wait = ms => new Promise(f => setTimeout(f, ms));
 async function stampIn(){ // 도착 → 여권이 열리고 → 그 도시 장으로 넘어가 → 도장
   const my = ++bookRun, r = fresh; flipping = false; theme(owner());
-  const page = 4 + buildBook().indexOf(r.city), target = Math.ceil(page/2), ok = () => my === bookRun;
+  const page = 5 + buildBook().indexOf(r.city), target = Math.ceil(page/2), ok = () => my === bookRun;
   $('passBody').innerHTML = `<section class="book" id="book"></section><p class="said" id="said" aria-live="polite">${tr('여권을 펼치고 있어요')}</p>`;
   $('passFoot').hidden = false; show('pass'); $('passBody').scrollTop = 0; setSpread(0);
   await wait(650); if (!ok()) return; await flip(1);
   await wait(550); if (!ok()) return; await flip(target);
   await wait(450); if (!ok()) return;
-  const v = book().querySelector('.visa.wait'); v.classList.replace('wait','hit'); book().querySelector('.slot.wait')?.classList.replace('wait','hit'); book().classList.add('shake'); thud(); navigator.vibrate?.(40);
+  const v = book().querySelector('.visa.wait'); v.classList.replace('wait','hit'); book().querySelector('.slot.wait')?.classList.replace('wait','hit'); BP = BP.map(h => h.replace('class="slot wait"','class="slot "')); book().classList.add('shake'); thud(); navigator.vibrate?.(40);
   const n = [...DB.logs, ...(freshTest ? [r] : [])].filter(x => x.city === r.city).length;
   $('said').innerHTML = `${tr('{0} 도장을 찍었어요',CITIES[r.city].name)}<small>${freshTest ? tr('시험 비행 도장은 저장되지 않아요') : n === 1 ? tr('처음 온 도시라 새 장이 생겼어요') : tr('{0}에 {1}번째 왔어요',CITIES[r.city].name,n)}</small>`;
   fresh = null;
