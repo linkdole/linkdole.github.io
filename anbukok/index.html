@@ -20,7 +20,7 @@ const FIREBASE_CONFIG = {
   appId: ''
 };
 
-const APP_VERSION  = 'v6';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
+const APP_VERSION  = 'v7';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
 const COOLDOWN_SEC = 10;        // 보낸 뒤 버튼이 쉬는 시간(초)
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -130,8 +130,22 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .log p:first-child{font-size:clamp(16.5px,5.2vw,22px);font-weight:700;line-height:1.35}
 .log p+p{font-size:16px;color:var(--soft);margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
 .foot{flex:none;margin-top:10px}
-.sos{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;line-height:1.25;padding:6px 16px;border-radius:18px;background:var(--red);color:#fff;font-size:19px;font-weight:700}
-.sos small{font-size:14px;font-weight:600;padding-left:10px;border-left:1px solid rgba(255,255,255,.55)}
+/* 밀어서 도움 요청: 손잡이를 끝까지 밀어야 안내 창이 열린다 */
+.slide{--k:54px;--x:0px;position:relative;height:calc(var(--k) + 12px);border-radius:99px;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;
+  background:linear-gradient(90deg,#4A2320,#332725 38%,#2B2725);box-shadow:inset 0 0 0 2px rgba(255,255,255,.13),inset 0 3px 8px rgba(0,0,0,.45)}
+.slide .fill{position:absolute;inset:0 auto 0 0;width:calc(var(--x) + var(--k) + 12px);border-radius:99px;background:linear-gradient(90deg,#7E1D14,#B62A1B);opacity:var(--o,0)}
+.slide .lab{position:absolute;inset:0 44px 0 calc(var(--k) + 14px);display:grid;place-items:center;text-align:center;color:#fff;font:800 clamp(16px,4.7vw,20px)/1.2 var(--round);opacity:calc(1 - var(--o,0)*1.3)}
+.slide .chev{position:absolute;right:16px;top:50%;width:34px;margin-top:-10px;opacity:calc(1 - var(--o,0)*1.5)}
+.chev path{opacity:.3;animation:chev 1.800s infinite}.chev path:nth-child(2){animation-delay:.2s}.chev path:nth-child(3){animation-delay:.4s}
+@keyframes chev{0%,60%,100%{opacity:.3}25%{opacity:1}}
+.knob{position:absolute;left:6px;top:6px;width:var(--k);height:var(--k);border-radius:50%;display:grid;place-items:center;color:#fff;cursor:grab;touch-action:none;transform:translateX(var(--x));
+  background:radial-gradient(circle at 38% 26%,#FF7A66,#E5352A 48%,#C41F17);box-shadow:0 3px 9px rgba(0,0,0,.45),inset 0 1px 2px rgba(255,255,255,.55)}
+.knob svg{width:56%}
+.slide:not(.drag) :is(.knob,.fill,.lab,.chev){transition:transform .38s cubic-bezier(.25,1.1,.4,1),width .38s cubic-bezier(.25,1.1,.4,1),opacity .3s}
+.slide.nudge .knob{animation:nudge .55s ease-in-out}
+@keyframes nudge{35%{transform:translateX(26px)}70%{transform:translateX(0)}85%{transform:translateX(8px)}}
+.hint{font-size:14.500px;line-height:1.35;color:var(--soft);text-align:center;margin-top:7px}
+:root:lang(ja) .slide .lab{font-size:clamp(13.500px,4vw,17px);font-weight:900}
 
 /* ---------- 처음 설정·설정 화면 ---------- */
 .page{max-width:520px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 18px calc(32px + env(safe-area-inset-bottom))}
@@ -192,7 +206,7 @@ dialog.alarm[open]{display:flex;flex-direction:column;align-items:center;justify
 .alarm .who{font-size:clamp(48px,16vw,76px)}.alarm .what{font-size:clamp(28px,8.4vw,38px)}
 .alarm button{width:100%;max-width:420px;min-height:76px;border-radius:20px;background:#fff;color:var(--red);font-size:28px;margin-top:22px}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:13px 20px;font-size:17px;z-index:20;width:max-content;max-width:88vw;text-align:center}
-@media (max-height:640px){.badge{padding:8px 14px}.badge p:not(.t){font-size:15px}.log{padding:9px 14px}.log p+p{font-size:15px;margin-top:6px;padding-top:6px}.foot{margin-top:8px}.sos{min-height:50px}.well{margin:6px 0}}
+@media (max-height:640px){.badge{padding:8px 14px}.badge p:not(.t){font-size:15px}.log{padding:9px 14px}.log p+p{font-size:15px;margin-top:6px;padding-top:6px}.foot{margin-top:8px}.slide{--k:46px}.hint{display:none}.well{margin:6px 0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -215,7 +229,11 @@ dialog.alarm[open]{display:flex;flex-direction:column;align-items:center;justify
   </div>
   <div class="well"><button class="sw" id="sw"><span class="dome"><b id="swT"></b><small id="swS"></small></span></button></div>
   <div class="log" id="log" aria-live="polite" hidden></div>
-  <div class="foot"><button class="sos" id="bSos"><span data-i="sos"></span><small data-i="sosTiny"></small></button></div>
+  <div class="foot">
+    <div class="slide" id="slide"><i class="fill"></i><span class="lab" data-i="slide" aria-hidden="true"></span>
+      <svg class="chev" viewBox="0 0 40 24" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l7 7-7 7"/><path d="M16 5l7 7-7 7"/><path d="M27 5l7 7-7 7"/></svg>
+      <button class="knob" id="bSos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 16.300v2.500a1.700 1.700 0 0 1-1.850 1.700A16.800 16.800 0 0 1 3.500 5.350 1.700 1.700 0 0 1 5.200 3.500h2.500a1.700 1.700 0 0 1 1.700 1.460c.1.800.3 1.580.58 2.330a1.700 1.700 0 0 1-.38 1.790L8.500 10.200a13.600 13.600 0 0 0 5.300 5.300l1.100-1.100a1.700 1.700 0 0 1 1.800-.38c.75.28 1.530.48 2.330.59a1.700 1.700 0 0 1 1.470 1.690z"/><path d="M14 6.500h7M18.200 3.500l3 3-3 3"/></svg></button></div>
+    <p class="hint" data-i="slideHint"></p></div>
 </main>
 
 <!-- 처음 설정 -->
@@ -259,7 +277,7 @@ const T = {
     noParent:'부모님이 아직 방에 없어요', noParentSub:'방 코드를 부모님께 알려 주세요', loading:'소식을 확인하는 중…',
     offline:'인터넷이 끊겼어요. 마지막으로 받은 소식이에요.',
     log:n=>`${n} 안부 확인 완료`, logSos:n=>`${n} 도움 요청`, logNone:'아직 주고받은 안부가 없어요',
-    sos:'도움이 필요해요', sosTiny:'가족 알림 · 119', sosAsk:'가족에게 도움을 요청할까요?', sosNote:'앱을 켜 둔 가족에게만 바로 울려요. 119 신고를 대신하지 않으니, 위급하면 119에 먼저 전화하세요.',
+    slide:'밀어서 가족알림 · 119', slideHint:'위급할 때 오른쪽으로 끝까지 밀어 주세요', slideAria:'도움 요청. 가족 알림과 119', sosAsk:'가족에게 도움을 요청할까요?', sosNote:'앱을 켜 둔 가족에게만 바로 울려요. 119 신고를 대신하지 않으니, 위급하면 119에 먼저 전화하세요.',
     sosYes:'네, 알려 주세요', call119:'119에 전화하기', no:'아니요', sosSent:'가족에게 도움 요청을 보냈어요', sosGot:'도움이 필요해요!', alarmOk:'확인했어요',
     who:'누가 쓰는 전화기인가요?', parent:'부모님', parentSub:'어머니, 아버지, 할머니, 할아버지', family:'가족', familySub:'자녀, 손주, 형제자매',
     name:'뭐라고 부를까요?', namePh:'예: 어머니', namePhF:'예: 첫째 아들', namesP:['어머니','아버지','할머니','할아버지'], namesF:['첫째 아들','둘째 딸','막내','며느리','사위'],
@@ -307,7 +325,7 @@ const T = {
     noParent:'親御さんがまだ参加していません', noParentSub:'ルーム番号を親御さんに伝えてください', loading:'確認しています…',
     offline:'ネットにつながっていません。最後に届いた内容です。',
     log:n=>`${san(n)} 確認ずみ`, logSos:n=>`${san(n)} たすけて`, logNone:'まだ合図はありません',
-    sos:'たすけて', sosTiny:'家族に通知・119', sosAsk:'家族に助けを求めますか？', sosNote:'アプリを開いている家族にだけ、すぐ鳴ります。119番通報の代わりにはなりません。緊急のときは先に119番へ電話してください。',
+    slide:'スライドで家族通知・119', slideHint:'緊急のときは右端までスライドしてください', slideAria:'助けを求める。家族に通知と119番', sosAsk:'家族に助けを求めますか？', sosNote:'アプリを開いている家族にだけ、すぐ鳴ります。119番通報の代わりにはなりません。緊急のときは先に119番へ電話してください。',
     sosYes:'はい、知らせます', call119:'119番に電話する', no:'いいえ', sosSent:'家族に知らせました', sosGot:'たすけて！', alarmOk:'確認しました',
     who:'どなたが使うスマホですか？', parent:'親', parentSub:'お母さん、お父さん、おばあちゃん、おじいちゃん', family:'家族', familySub:'子ども、孫、きょうだい',
     name:'呼び名を決めてください', namePh:'例：お母さん', namePhF:'例：長男', namesP:['お母さん','お父さん','おばあちゃん','おじいちゃん'], namesF:['長男','長女','次男','次女','末っ子'],
@@ -671,6 +689,7 @@ function applyLang(){
   $('appleTitle').content = t.app; $('manifest').href = INVITE && isIOS && !installed ? `${SERVER_URL}/m/${opt.lang}/${INVITE}.json` : opt.lang === 'ja' ? 'manifest.ja.json' : 'manifest.json'; // 아이폰: 새 아이콘이 초대를 기억하게
   document.querySelectorAll('[data-i]').forEach(e => e.textContent = t[e.dataset.i]);
   if (store.push) document.querySelector('[data-i=sosNote]').textContent = t.sosPush;
+  $('bSos').ariaLabel = t.slideAria;
   document.querySelectorAll('[data-a]').forEach(e => e.ariaLabel = t.set);
   drawMain();
 }
@@ -784,7 +803,33 @@ async function turnOn(){
   return false;
 }
 $('bPush').onclick = turnOn;
-$('bSos').onclick = () => $('dSos').showModal();
+/* 밀어서 도움 요청: 끝까지 밀면 안내 창, 중간에 놓으면 제자리로 */
+{
+  const track = $('slide'), knob = $('bSos'); let from = null, x = 0, taps = [];
+  const room = () => track.clientWidth - knob.offsetWidth - 12;
+  const put = v => { x = v; track.style.setProperty('--x', v + 'px'); track.style.setProperty('--o', (v / room()).toFixed(3)); };
+  const home = () => { from = null; track.classList.remove('drag'); put(0); };
+  const open = () => { taps = []; buzz(80); if (!$('dSos').open) $('dSos').showModal(); };
+  knob.onpointerdown = e => { if (e.button) return; from = e.clientX; track.classList.add('drag'); try { knob.setPointerCapture(e.pointerId); } catch {} };
+  knob.onpointermove = e => {
+    if (from === null) return;
+    put(Math.max(0, Math.min(room(), e.clientX - from)));
+    if (x >= room() - 2) { from = null; track.classList.remove('drag'); open(); }   // 손잡이는 창이 닫히면 돌아온다
+  };
+  knob.onpointerup = () => {
+    if (from === null) return;
+    const tapped = x < 6; home();
+    if (!tapped) return;
+    // 밀지 않고 눌렀을 때는 미는 방법을 보여 준다. 밀기 어려운 분을 위해 잇달아 세 번 누르면 안내 창을 연다
+    const now = Date.now(); taps = [...taps.filter(at => now - at < 3000), now];
+    if (taps.length >= 3) return open();
+    track.classList.remove('nudge'); void track.offsetWidth; track.classList.add('nudge'); toast(t.slideHint);
+  };
+  knob.onpointercancel = () => from !== null && home();
+  knob.addEventListener('touchstart', e => e.preventDefault(), { passive:false }); // 아이폰에서 밀 때 화면이 뒤로 넘어가지 않게
+  knob.onclick = e => { if (e.detail === 0) open(); };                             // 키보드·화면 읽기 기능
+  $('dSos').addEventListener('close', home);
+}
 $('sosNo').onclick = () => $('dSos').close();
 $('sosYes').onclick = async () => {
   if (!S) return;
