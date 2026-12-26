@@ -51,7 +51,7 @@ const isClass = (...c) => ['match', ['get', 'class'], c, true, false];
 
 // 위성 사진 위에 얹는 색: 길은 옅게, 글씨는 밝게
 const ON_PHOTO = { ...PALETTE.night, road: '#FFFFFF', major: '#FBDDBB', highway: '#F3BE8B', text: '#F4F1EA', border: '#FFFFFF', state: '#FBDDBB', strong: '#FFFFFF', halo: '#0B2529', waterText: '#CFE6E5' };
-const SEA = '#17343F';
+const SEA = '#21495F';
 const PHOTO_ROADS = { small: 0.35, mid: 0.5, big: 0.6, highway: 0.65 };
 
 export function mapStyle(mode, sat = false) {
