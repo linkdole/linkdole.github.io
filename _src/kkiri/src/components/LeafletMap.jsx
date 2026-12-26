@@ -255,7 +255,7 @@ export default function LeafletMap({
     <div className={`${className} map-${mode} ${sat ? 'map-sat' : ''} ${compact ? 'map-compact' : ''}`} style={{ background: landColor(mode) }}>
     <MapContainer center={DEFAULT_CENTER} zoom={14} zoomSnap={0.25} zoomControl={false} className="h-full w-full" style={{ background: 'none' }}>
       {sat && <SatLayer onFail={onSatFail} />}
-      <BaseMap mode={light} sat={sat} offsetY={offsetY} onPlaceName={onPlaceName} glRef={glRef} />
+      <BaseMap mode={light} sat={sat} offsetY={offsetY} anchor={locations[meId] || Object.values(locations)[0]} onPlaceName={onPlaceName} glRef={glRef} />
       {setAim && <Compass aim={aim} me={locations[meId]} offsetY={offsetY} setAim={setAim} toast={toast} glRef={glRef} />}
       <Events onLongPress={onLongPress} onTap={onTap} />
       <Camera focus={focus} offsetY={offsetY} compact={compact} />
