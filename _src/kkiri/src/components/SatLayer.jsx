@@ -20,6 +20,9 @@ export default function SatLayer({ onFail }) {
   useEffect(() => {
     const pane = map.getPane('sat') || map.createPane('sat');
     pane.style.zIndex = 150;
+    const shade = () => pane.classList.toggle('near-sat', map.getZoom() >= 7);
+    shade();
+    map.on('zoomend', shade);
     let loaded = false;
     let errors = 0;
     const layers = (VWORLD_KEY ? [EOX, VWORLD] : [EOX]).map(({ url, options }) => {
@@ -28,7 +31,7 @@ export default function SatLayer({ onFail }) {
       layer.on('tileerror', () => { if (++errors >= 4 && !loaded) { errors = -Infinity; fail.current?.(); } });
       return layer.addTo(map);
     });
-    return () => layers.forEach((l) => l.remove());
+    return () => { map.off('zoomend', shade); layers.forEach((l) => l.remove()); };
   }, [map]);
   return null;
 }
