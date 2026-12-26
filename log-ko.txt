@@ -1,0 +1,40 @@
+2026-12-26 07:59:59.292 Df App[9581:87d1] [com.apple.WebKit:RemoteLayerBuffers] WebContent[9818] [renderingBackend=11] RemoteRenderingBackendProxy::connection() - waitForAndDispatchImmediately returned error: Timeout
+2026-12-26 07:59:59.292 E  App[9581:86d6] [com.apple.WebKit:Process] 0x11d1283c0 - GPUProcessProxy::didBecomeUnresponsive: GPUProcess with PID 0 became unresponsive, terminating it
+2026-12-26 07:59:59.292 Df App[9581:86d6] [com.apple.WebKit:Process] AuxiliaryProcessProxy::terminate: PID=0
+2026-12-26 08:00:14.295 Df App[9581:87d1] [com.apple.WebKit:RemoteLayerBuffers] WebContent[9818] [renderingBackend=11] RemoteRenderingBackendProxy::connection() - waitForAndDispatchImmediately returned error: Timeout
+2026-12-26 08:00:14.296 E  App[9581:86d6] [com.apple.WebKit:Process] 0x11d1281e0 - GPUProcessProxy::didBecomeUnresponsive: GPUProcess with PID 0 became unresponsive, terminating it
+2026-12-26 08:00:14.296 Df App[9581:86d6] [com.apple.WebKit:Process] AuxiliaryProcessProxy::terminate: PID=0
+2026-12-26 08:00:29.300 Df App[9581:87d1] [com.apple.WebKit:RemoteLayerBuffers] WebContent[9818] [renderingBackend=11] RemoteRenderingBackendProxy::connection() - waitForAndDispatchImmediately returned error: Timeout
+2026-12-26 08:00:29.300 E  App[9581:86d6] [com.apple.WebKit:Process] 0x11d1283c0 - GPUProcessProxy::didBecomeUnresponsive: GPUProcess with PID 0 became unresponsive, terminating it
+2026-12-26 08:00:29.300 Df App[9581:86d6] [com.apple.WebKit:Process] AuxiliaryProcessProxy::terminate: PID=0
+2026-12-26 08:00:44.303 Df App[9581:87d1] [com.apple.WebKit:RemoteLayerBuffers] WebContent[9818] [renderingBackend=11] RemoteRenderingBackendProxy::connection() - waitForAndDispatchImmediately returned error: Timeout
+2026-12-26 08:00:44.303 E  App[9581:86d6] [com.apple.WebKit:Process] 0x11d1281e0 - GPUProcessProxy::didBecomeUnresponsive: GPUProcess with PID 0 became unresponsive, terminating it
+2026-12-26 08:00:44.303 Df App[9581:86d6] [com.apple.WebKit:Process] AuxiliaryProcessProxy::terminate: PID=0
+2026-12-26 08:00:59.306 Df App[9581:87d1] [com.apple.WebKit:RemoteLayerBuffers] WebContent[9818] [renderingBackend=11] RemoteRenderingBackendProxy::connection() - waitForAndDispatchImmediately returned error: Timeout
+2026-12-26 08:00:59.307 E  App[9581:86d6] [com.apple.WebKit:Process] 0x11d1283c0 - GPUProcessProxy::didBecomeUnresponsive: GPUProcess with PID 0 became unresponsive, terminating it
+2026-12-26 08:00:59.307 Df App[9581:86d6] [com.apple.WebKit:Process] AuxiliaryProcessProxy::terminate: PID=0
+2026-12-26 08:01:14.333 Df App[9581:87d1] [com.apple.WebKit:RemoteLayerBuffers] WebContent[9818] [renderingBackend=11] RemoteRenderingBackendProxy::connection() - waitForAndDispatchImmediately returned error: Timeout
+2026-12-26 08:01:14.333 E  App[9581:86d6] [com.apple.WebKit:Process] 0x11d1281e0 - GPUProcessProxy::didBecomeUnresponsive: GPUProcess with PID 0 became unresponsive, terminating it
+2026-12-26 08:01:14.333 Df App[9581:86d6] [com.apple.WebKit:Process] AuxiliaryProcessProxy::terminate: PID=0
+2026-12-26 08:01:29.327 Df App[9581:86d6] [com.apple.WebKit:Process] 0x11d1283c0 - GPUProcessProxy::didFinishLaunching:
+2026-12-26 08:01:29.337 Df App[9581:87d1] [com.apple.WebKit:RemoteLayerBuffers] WebContent[9818] [renderingBackend=11] RemoteRenderingBackendProxy::connection() - waitForAndDispatchImmediately returned error: Timeout
+2026-12-26 08:01:29.342 E  App[9581:86d6] [com.apple.WebKit:Process] 0x11d1283c0 - GPUProcessProxy::didBecomeUnresponsive: GPUProcess with PID 13646 became unresponsive, terminating it
+2026-12-26 08:01:29.343 Df App[9581:86d6] [com.apple.WebKit:Process] AuxiliaryProcessProxy::terminate: PID=13646
+2026-12-26 08:01:29.360 Df App[9581:88a4] [com.apple.xpc:connection] [0x10ec25390] Re-initialization successful; calling out to event handler with XPC_ERROR_CONNECTION_INTERRUPTED
+2026-12-26 08:01:29.365 Df App[9581:8fe1] [com.apple.WebKit:ProcessSuspension] 0x11d178240 - ProcessAssertion::acquireSync Trying to take RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=13646
+2026-12-26 08:01:29.377 E  App[9581:8fe1] [com.apple.runningboard:assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 13646 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 136
+2026-12-26 08:01:29.377 Df App[9581:8fe1] [com.apple.WebKit:ProcessSuspension] 0x11d178240 - ProcessAssertion() Failed to grant capability Background
+2026-12-26 08:01:29.377 E  App[9581:8fe1] [com.apple.WebKit:ProcessSuspension] 0x11d178240 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=13646, error: (null)
+2026-12-26 08:01:44.363 Df App[9581:87d1] [com.apple.WebKit:RemoteLayerBuffers] WebContent[9818] [renderingBackend=11] RemoteRenderingBackendProxy::connection() - waitForAndDispatchImmediately returned error: Timeout
+2026-12-26 08:01:44.364 E  App[9581:86d6] [com.apple.WebKit:Process] 0x11d1281e0 - GPUProcessProxy::didBecomeUnresponsive: GPUProcess with PID 0 became unresponsive, terminating it
+2026-12-26 08:01:44.364 Df App[9581:86d6] [com.apple.WebKit:Process] AuxiliaryProcessProxy::terminate: PID=0
+2026-12-26 08:01:52.385 Df App[9581:86d6] [com.apple.WebKit:Process] 0x11d1283c0 - GPUProcessProxy::didFinishLaunching:
+2026-12-26 08:01:52.493 Df App[9581:8729] [com.apple.AppSSO:SOClient] configurationWithCompletion: success = YES, error = (null)
+2026-12-26 08:01:52.505 Df App[9581:86d6] [com.apple.WebKit:Process] 0x11d0e80c0 - [PID=9818] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingSco
+2026-12-26 08:01:53.346 E  App[9581:86d6] [com.apple.WebKit:ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-26 08:01:53.596 Df App[9581:87d1] [com.apple.WebKit:ResourceLoading] WebContent[9818]: [pageID=8, frameID=8589934593, resourceID=51 SubResourceLoader::didFinishLoading
+2026-12-26 08:01:53.626 Df App[9581:87d1] [com.apple.WebKit:ResourceLoading] WebContent[9818]: [pageID=8, frameID=8589934593, resourceID=56 SubResourceLoader::didFinishLoading
+2026-12-26 08:01:53.704 Df App[9581:87d1] [com.apple.WebKit:ResourceLoading] WebContent[9818]: [pageID=8, frameID=8589934593, resourceID=57 SubResourceLoader::didFinishLoading
+2026-12-26 08:01:53.772 Df App[9581:87d1] [com.apple.WebKit:ResourceLoading] WebContent[9818]: [pageID=8, frameID=8589934593, resourceID=58 SubResourceLoader::didFinishLoading
+2026-12-26 08:01:53.783 Df App[9581:86d6] [com.apple.WebKit:Loading] 0x111012020 - [pageProxyID=7, webPageID=8, PID=9818] WebPageProxy::didFinishLoadForFrame: frameID=8589934593, isMainFrame=1
+2026-12-26 08:01:53.798 E  App[9581:86d6] [com.apple.WebKit:ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
