@@ -27,6 +27,7 @@ import SettingsScreen from './screens/SettingsScreen.jsx';
 import Welcome from './screens/Welcome.jsx';
 import { eventText, shouldToast } from './services/eventText.js';
 import { gatherAtPlaces, together } from './services/insights.js';
+import { setSelfFix, useSelfFix, withSelf } from './services/selfFix.js';
 import { readInvite } from './services/invite.js';
 import { locationService } from './services/locationService.js';
 import { notifyService } from './services/notifyService.js';
@@ -108,7 +109,7 @@ function Main({ store, uid }) {
   const tracker = useRef(null);
   useEffect(() => {
     const make = isNative && !store.isDemo ? createNativeTracker : createTracker;
-    tracker.current = make({ store, uid, onSelf: () => setGpsError(null), onError: setGpsError });
+    tracker.current = make({ store, uid, onSelf: (at) => { setGpsError(null); if (at) setSelfFix({ ...at, updatedAt: Date.now() }); }, onError: setGpsError });
     return () => tracker.current.destroy();
   }, [store, uid]);
   useEffect(() => { if (groups) tracker.current.setGroups(groups); }, [groups]);
@@ -252,6 +253,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const info = useLive((cb, err) => store.subscribeGroup(gid, cb, err), null, [gid], lost);
   const members = useLive((cb, err) => store.subscribeMembers(gid, cb, err), [], [gid], lost);
   const liveLocations = useLive((cb, err) => store.subscribeLocations(gid, cb, err), {}, [gid]);
+  const selfFix = useSelfFix();
   const places = useLive((cb, err) => store.subscribePlaces(gid, cb, err), [], [gid]);
 
   useEffect(() => { store.pruneTracks(uid, gid).catch(() => {}); }, [store, uid, gid]);
@@ -279,7 +281,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const openPlace = places.find((p) => p.id === openPlaceId);
 
   // SOS 위치가 평소 위치보다 새것이면(공유를 꺼 둔 경우 포함) 그 위치를 지도에 보여 준다
-  const locations = gatherAtPlaces(liveLocations, places);
+  const locations = gatherAtPlaces(group.sharing ? withSelf(liveLocations, uid, selfFix) : liveLocations, places);
   for (const x of sosList) {
     const loc = locations[x.id];
     if (x.lat != null && (!loc || (x.locAt || x.at) > loc.updatedAt)) {

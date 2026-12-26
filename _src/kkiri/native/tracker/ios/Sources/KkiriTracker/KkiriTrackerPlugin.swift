@@ -23,6 +23,7 @@ public class KkiriTrackerPlugin: CAPPlugin, CAPBridgedPlugin {
         NotificationCenter.default.addObserver(forName: Notification.Name("kkiri.link"), object: nil, queue: .main) { [weak self] _ in self?.notifyListeners("link", data: [:]) }
         DispatchQueue.main.async {
             TrackerCore.resume()
+            TrackerCore.shared.onFix = { [weak self] fix in self?.notifyListeners("fix", data: fix) }
             TrackerCore.shared.onStatus = { [weak self] in self?.notifyListeners("status", data: TrackerCore.shared.status()) }
         }
     }

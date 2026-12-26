@@ -1,4 +1,5 @@
 /** 아이폰·안드로이드 앱 안의 위치 추적기(native/tracker)와 이야기하는 곳. 웹에서는 쓰지 않는다. */
+import { fromNative, setSelfFix } from '../services/selfFix.js';
 import { Capacitor, SystemBars, SystemBarsStyle, registerPlugin } from '@capacitor/core';
 
 export const isNative = Capacitor.isNativePlatform();
@@ -26,6 +27,8 @@ export function createNativeTracker({ store, uid, onSelf, onError }) {
   let last = '';
   let timer = null;
   let off = null;
+  let offFix = null;
+  tracker.addListener('fix', (f) => setSelfFix(fromNative(f))).then((h) => { offFix = h; });
 
   const check = (s) => (s.permission === 'denied' ? onError({ code: 'denied' }) : onSelf());
   tracker.addListener('status', check).then((h) => { off = h; });
@@ -65,6 +68,8 @@ export function createNativeTracker({ store, uid, onSelf, onError }) {
       rooms.clear();
       clearTimeout(timer);
       off?.remove();
+      offFix?.remove();
+      setSelfFix(null);
     },
   };
 }

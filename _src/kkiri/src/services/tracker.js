@@ -66,8 +66,8 @@ export function createTracker({ store, uid, onSelf, onError }) {
     const moved = distanceM(sent, current);
     const changed = sent.status !== current.status;
     const maxWait = current.status === 'still' ? UPLOAD.stillMaxMs : UPLOAD.movingMaxMs;
-    if (changed || (moved >= UPLOAD.minMoveM && elapsed >= UPLOAD.minIntervalMs) || elapsed >= maxWait) {
-      if (changed || moved >= UPLOAD.minMoveM) addTrackPoint(now);
+    if (changed || (moved >= UPLOAD.minMoveM && elapsed >= (current.status === 'vehicle' ? UPLOAD.vehicleMs : UPLOAD.minIntervalMs)) || elapsed >= maxWait) {
+      if (changed || (moved >= UPLOAD.minMoveM && (!lastPoint || now - lastPoint.t >= UPLOAD.trailMs))) addTrackPoint(now);
       upload(now);
     }
   }

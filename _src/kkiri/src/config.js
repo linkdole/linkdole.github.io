@@ -1,7 +1,7 @@
 export const APP_NAME = '끼리';
 export const APP_NAME_EN = 'Kkiri';
 export const APP_TAGLINE = '우리끼리 실시간 위치·추억 지도';
-export const APP_VERSION = 'v7.3';
+export const APP_VERSION = 'v7.4';
 export const WEB_URL = 'https://linkdole.github.io/kkiri/'; // 앱에서 초대를 보낼 때 쓰는 주소
 
 export const SERVER_URL = 'https://kkiri-server.han0829.workers.dev'; // 아이폰에서 앱을 닫아도 알림을 보내 주는 서버 (server/README.md)
@@ -16,6 +16,9 @@ export const VEHICLE_FROM_KMH = 15;
 // 위치 업로드 간격. 짧게 하면 더 실시간이지만 Firestore 무료 한도를 빨리 쓴다.
 export const UPLOAD = {
   minIntervalMs: 10_000, // 움직일 때 최소 간격
+  vehicleMs: 4_000, // 차로 이동하며 화면을 켜 두었을 때. 지도에서 끊기지 않고 이어져 보이게
+  vehicleBackMs: 12_000, // 차로 이동하며 화면이 꺼져 있을 때
+  trailMs: 9_000, // 이동 경로 점은 이보다 자주 남기지 않는다(무료 한도 아끼기)
   minMoveM: 15, // 이만큼 움직이면 업로드
   movingMaxMs: 60_000, // 움직이는 중이면 늦어도 이 간격마다
   stillMaxMs: 180_000, // 멈춰 있어도 이 간격마다 생존 신호

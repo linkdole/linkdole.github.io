@@ -7,6 +7,7 @@ import { landColor } from '../mapStyle.js';
 import { splitByGap } from '../services/geo.js';
 import { cellRing, outline } from '../services/hexGrid.js';
 import { fastParts } from '../services/insights.js';
+import { rideGroups } from '../services/rides.js';
 import { STATUS } from '../services/motion.js';
 import { readSticker } from '../services/sticker.js';
 import { stayShort } from '../services/time.js';
@@ -30,15 +31,15 @@ const LIFT = 54;
 const faceOf = (m) => (isPhoto(m.photo) ? `<img src="${m.photo}" alt="">` : em(m.emoji));
 
 /** stack: 멀리서 볼 때 이 얼굴 뒤에 겹쳐 둔 사람들 */
-function MemberMarker({ me, crowd, stack, far, member, loc, stale, selected, sos, bubble, mood, shift, stay, snap, onSelect }) {
+function MemberMarker({ me, crowd, stack, ride, far, member, loc, stale, selected, sos, bubble, mood, shift, stay, snap, onSelect }) {
   const moving = !stale && loc.status !== 'still';
   const side = far ? '' : moving ? `<b>${Math.round(loc.speedKmh)}</b>km/h` : stay ? `<b>${esc(stay)}</b>` : '';
   const low = loc.battery != null && loc.battery <= 20 && !loc.charging;
   const battery = loc.battery == null || stack ? '' : `<div class="pin-battery ${low ? 'low' : ''}">${loc.charging ? em('⚡') : ''}${Number(loc.battery)}%</div>`;
-  const label = stack ? `${member.nickname} 외 ${stack.length}명. 누르면 가까이 봅니다` : `${member.nickname}, ${sos ? 'SOS, ' : ''}${stale ? '연결 끊김' : STATUS[loc.status]?.label}`;
+  const label = stack ? `${member.nickname} 외 ${stack.length}명${ride ? ', 함께 이동 중' : '. 누르면 가까이 봅니다'}` : `${member.nickname}, ${sos ? 'SOS, ' : ''}${stale ? '연결 끊김' : STATUS[loc.status]?.label}`;
   const face = faceOf(member);
   const behind = stack ? stack.slice(0, 2).map((m, i) => `<div class="pin-face behind" style="--c:${safeColor(m.color)};--i:${i + 1}">${faceOf(m)}</div>`).reverse().join('') : '';
-  const beam = moving && !stack && Number.isFinite(loc.heading) ? `<div class="pin-beam" style="transform:rotate(calc(${Number(loc.heading)}deg - var(--spin, 0deg)))"></div>` : '';
+  const beam = moving && (!stack || ride) && Number.isFinite(loc.heading) ? `<div class="pin-beam" style="transform:rotate(calc(${Number(loc.heading)}deg - var(--spin, 0deg)))"></div>` : '';
   const sticker = readSticker(bubble);
   const big = Boolean(sticker);
   const said = sticker ? `${em(sticker.emoji)}${sticker.count > 1 ? `<b>×${sticker.count}</b>` : ''}` : bubble ? esc(bubble) : mood ? `${em(mood.emoji)} ${esc(mood.label)}` : '';
@@ -51,40 +52,53 @@ function MemberMarker({ me, crowd, stack, far, member, loc, stale, selected, sos
   const ref = useRef(null);
   const [initial] = useState([loc.lat, loc.lng]);
   const last = useRef(initial);
+  const at = useRef(0);
   useLayoutEffect(() => {
     const el = ref.current?.getElement();
     if (!ref.current || (last.current[0] === loc.lat && last.current[1] === loc.lng)) return;
     last.current = [loc.lat, loc.lng];
-    if (!snap) el?.classList.add('glide');
+    // 다음 위치가 올 때쯤 도착하도록 미끄러진다. 그래야 멈췄다 뛰지 않고 이어서 간다
+    const t = performance.now();
+    const gap = (t - at.current) / 1000;
+    at.current = t;
+    const far0 = ref.current.getLatLng().distanceTo([loc.lat, loc.lng]);
+    if (el) el.style.transition = snap || far0 > 3000 ? 'none' : `transform ${Math.min(14, Math.max(1.1, loc.status === 'still' ? Math.min(gap, 2.5) : gap * 1.08)).toFixed(2)}s linear`;
     ref.current.setLatLng([loc.lat, loc.lng]);
-  }, [loc.lat, loc.lng, snap]);
+  }, [loc.lat, loc.lng, loc.status, snap]);
   return <Marker ref={ref} position={initial} icon={icon} title={label} alt={label} zIndexOffset={sos ? 1500 : selected ? 1000 : 500} eventHandlers={{ click: onSelect }} />;
 }
 
 const FAR = 12.5; // 이보다 멀리서 보면 옆으로 펼치지 않는다. 1cm 가 수십 km 라 엉뚱한 곳에 있는 것처럼 보인다
 
 /** 가까이서는 같은 곳에 모인 가족을 옆으로 펼치고, 멀리서는 한 점에 겹쳐 인원수를 보여 준다 */
-function useLayout(members, locations, rank) {
+function useLayout(members, locations, rides, rank) {
   const map = useMap();
   const [zoom, setZoom] = useState(map.getZoom());
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
   const far = zoom < FAR;
   useEffect(() => { map.getContainer().parentElement.classList.toggle('map-far', far); }, [map, far]);
   return useMemo(() => {
+    // 한 차에 탄 사람들은 배율과 상관없이 한 얼굴로 묶는다. 자리는 그중 가장 새것(대개 내 폰)
+    const riding = new Set(rides.flat());
+    const cars = rides.map((ids) => {
+      const list = members.filter((m) => ids.includes(m.id)).sort((a, b) => rank(b) - rank(a));
+      const best = list.map((m) => locations[m.id]).sort((a, b) => b.updatedAt - a.updatedAt)[0];
+      return { m: list[0], far, shift: 0, stack: list.slice(1), ride: best };
+    });
     const groups = [];
-    for (const m of [...members].sort((a, b) => (far ? rank(b) - rank(a) : 0))) {
+    for (const m of members.filter((x) => !riding.has(x.id)).sort((a, b) => (far ? rank(b) - rank(a) : 0))) {
       const p = map.project([locations[m.id].lat, locations[m.id].lng], zoom);
       const near = groups.find((g) => g.p.distanceTo(p) < (far ? 52 : 40));
       if (near) near.list.push(m);
       else groups.push({ p, list: [m] });
     }
-    if (far) return groups.map(({ list: [m, ...rest] }) => ({ m, far, shift: 0, stack: rest.length ? rest : null }));
-    return groups.flatMap(({ list }) => {
+    if (far) return cars.concat(groups.map(({ list: [m, ...rest] }) => ({ m, far, shift: 0, stack: rest.length ? rest : null })));
+    return cars.concat(groups.flatMap(({ list }) => {
       const step = Math.min(82, 330 / list.length);   // 이름표가 겹치지 않는 간격. 많이 모이면 화면 폭에 맞춰 좁힌다
       return list.map((m, i) => ({ m, far, shift: Math.round((i - (list.length - 1) / 2) * step), crowd: list.length > 1, stack: null }));
-    });
+    }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, zoom, far, members, locations, rank]);
+  }, [map, zoom, far, members, locations, rides, rank]);
 }
 
 function Members({ meId, members, locations, places, now, selectedId, sosIds, bubbles, offsetY, onSelect }) {
@@ -92,17 +106,20 @@ function Members({ meId, members, locations, places, now, selectedId, sosIds, bu
   const shown = members.filter((m) => locations[m.id]);
   // 겹칠 때 맨 앞에 올 사람: SOS, 방금 말한 사람, 고른 사람, 나, 연결된 사람 순서
   const rank = (m) => (sosIds.includes(m.id) ? 16 : 0) + (bubbles[m.id] ? 8 : 0) + (selectedId === m.id ? 4 : 0) + (m.id === meId ? 2 : 0) + (isStale(locations[m.id], now) ? 0 : 1);
+  const before = useRef([]);
+  const rides = useMemo(() => rideGroups(locations, now, before.current), [locations, now]);
+  useEffect(() => { before.current = rides; }, [rides]);
   const open = (list) => {
     const at = list.map((m) => [locations[m.id].lat, locations[m.id].lng]);
     map.fitBounds(at, { paddingTopLeft: [56, 170], paddingBottomRight: [84, offsetY + 24], maxZoom: 16 });
   };
-  return useLayout(shown, locations, rank).map(({ m, far, shift, crowd, stack }) => {
-    const loc = locations[m.id];
+  return useLayout(shown, locations, rides, rank).map(({ m, far, shift, crowd, stack, ride }) => {
+    const loc = ride || locations[m.id];
     const stale = isStale(loc, now);
     const stay = loc.place && places.some((p) => p.id === loc.place.id) ? stayShort((stale ? loc.updatedAt : now) - loc.place.since) : '';
     return (
-      <MemberMarker key={m.id} me={m.id === meId} far={far} crowd={crowd} stack={stack} member={m} loc={loc} stale={stale} stay={stay} shift={shift} selected={selectedId === m.id}
-        sos={sosIds.includes(m.id)} bubble={bubbles[m.id]} mood={far ? null : activeMood(m, now)} onSelect={() => (stack ? open([m, ...stack]) : onSelect?.(m.id))} />
+      <MemberMarker key={m.id} me={m.id === meId} far={far} crowd={crowd} stack={stack} ride={Boolean(ride)} member={m} loc={loc} stale={stale} stay={stay} shift={shift} selected={selectedId === m.id}
+        sos={sosIds.includes(m.id)} bubble={bubbles[m.id]} mood={far ? null : activeMood(m, now)} onSelect={() => (stack && !ride ? open([m, ...stack]) : onSelect?.(m.id))} />
     );
   });
 }
@@ -171,15 +188,6 @@ function Track({ points, color, items = [] }) {
   );
 }
 
-/** 같이 있는 가족 위에 붙는 이름표: 🏠 함께 3 */
-function Gather({ group, places }) {
-  const place = places.find((p) => p.id === group.placeId);
-  const lift = group.settled ? LIFT : 0;
-  const html = `<div class="gather" style="--ay:${98 + lift}px">${place ? building(place.kind) : ''}끼리 <b>${group.ids.length}</b></div>`;
-  const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [0, 0], iconAnchor: [0, 98 + lift] }), [html, lift]);
-  return <Marker position={[group.lat, group.lng]} icon={icon} interactive={false} keyboard={false} zIndexOffset={1200} />;
-}
-
 /** 가는 중인 사람과 목적지를 잇는 점선 */
 function TripLine({ from, to, color, night }) {
   const line = [[from.lat, from.lng], [to.lat, to.lng]];
@@ -204,6 +212,8 @@ function Scratch({ cells, color, night }) {
   );
 }
 
+const still = (map) => map.getPane('markerPane').childNodes.forEach((el) => { el.style.transition = ''; });
+
 function Events({ onLongPress, onTap }) {
   const map = useMap();
   // contextmenu = 모바일 길게 누르기 / PC 오른쪽 클릭
@@ -211,7 +221,8 @@ function Events({ onLongPress, onTap }) {
     contextmenu: (e) => onLongPress?.({ lat: e.latlng.lat, lng: e.latlng.lng }),
     click: () => onTap?.(),
     // 확대·축소 중에는 미끄러짐을 꺼야 마커가 지도에서 떨어져 보이지 않는다
-    zoomstart: () => map.getPane('markerPane').querySelectorAll('.glide').forEach((el) => el.classList.remove('glide')),
+    zoomstart: () => still(map),
+    viewreset: () => still(map),
   });
   return null;
 }
@@ -244,7 +255,7 @@ function Camera({ focus, offsetY, compact }) {
 }
 
 export default function LeafletMap({
-  members = [], locations = {}, places = [], groups = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), mode: light = 'day', sat = false, onSatFail,
+  members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), mode: light = 'day', sat = false, onSatFail,
   offsetY = 0, compact = false, onSelectMember, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, meId, aim = 'off', setAim, toast, className = 'h-full w-full',
 }) {
   // 사진 위에서는 밤 지도처럼 밝은 글씨를 쓴다
@@ -263,7 +274,6 @@ export default function LeafletMap({
       {places.filter((p) => p.id !== draft?.id).map((p) => <PlaceMarker key={p.id} place={p} faint={Boolean(scratch)} onSelect={() => onSelectPlace?.(p)} />)}
       {track && <Track points={track.points} color={track.color} items={track.items} />}
       {trips.map((t) => <TripLine key={t.member.id} from={locations[t.member.id]} to={t.goal} color={t.member.color} night={mode === 'night'} />)}
-      {groups.map((g) => <Gather key={g.ids.join()} group={g} places={places} />)}
       <Members offsetY={offsetY} meId={meId} members={members} locations={locations} places={places} now={now} selectedId={selectedId} sosIds={sosIds} bubbles={bubbles} onSelect={onSelectMember} />
       {runner && <Runner {...runner} />}
       {draft && <DraftMarker draft={draft} onMove={onDraftMove} />}

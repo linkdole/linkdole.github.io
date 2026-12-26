@@ -1,0 +1,25 @@
+import { useSyncExternalStore } from 'react';
+import { statusFromSpeed } from './motion.js';
+
+/**
+ * 내 폰이 방금 잡은 위치. 서버를 거치지 않아 1초마다 바뀐다.
+ * 가족에게 보이는 위치(Firestore)는 몇 초에 한 번 올라가므로, 내 화면의 내 얼굴만 이것으로 그린다.
+ */
+let now = null;
+const heard = new Set();
+export function setSelfFix(f) { now = f; heard.forEach((x) => x()); }
+export const useSelfFix = () => useSyncExternalStore((x) => { heard.add(x); return () => heard.delete(x); }, () => now);
+
+/** 네이티브가 준 값({ lat, lng, accuracy, speed(m/s), heading, time })을 화면 값으로 */
+export function fromNative(f) {
+  const speedKmh = Math.max(0, Math.round((f.speed ?? 0) * 36) / 10);
+  const status = statusFromSpeed(speedKmh);
+  return { lat: f.lat, lng: f.lng, accuracy: f.accuracy, speedKmh: status === 'still' ? 0 : speedKmh, status, heading: status === 'still' || f.heading == null ? null : Math.round(f.heading), updatedAt: f.time };
+}
+
+/** 올라간 내 위치 위에 방금 잡은 위치를 덮는다. 공유를 꺼 두었거나 서버 것이 더 새것이면 그대로 둔다 */
+export function withSelf(locations, uid, fix) {
+  const mine = locations[uid];
+  if (!mine || !fix || fix.updatedAt <= mine.updatedAt || (fix.accuracy || 0) > 100) return locations;
+  return { ...locations, [uid]: { ...mine, ...fix, rest: false } };
+}

@@ -27,6 +27,8 @@ public final class TrackerCore: NSObject, CLLocationManagerDelegate {
     private var testing = false
 
     var onStatus: (() -> Void)?
+    /// 화면을 보고 있는 동안 GPS 가 주는 대로(1초마다) 화면에 넘긴다. 내 얼굴이 끊기지 않고 움직이게
+    var onFix: (([String: Any]) -> Void)?
 
     private let manager = CLLocationManager()
     private let oneShot = CLLocationManager()
@@ -293,8 +295,9 @@ public final class TrackerCore: NSObject, CLLocationManagerDelegate {
         guard -l.timestamp.timeIntervalSinceNow < 60 else { return }
         lastLocation = l
         if !oneShotWaiting.isEmpty { answer(l) }
+        if foreground { onFix?(Self.fix(l)) }
         // GPS 는 1초마다 오지만 판단은 몇 초에 한 번이면 된다
-        if mode != "rest", -lastProcessed.timeIntervalSinceNow < (foreground ? 3 : 6) { return }
+        if mode != "rest", -lastProcessed.timeIntervalSinceNow < (foreground ? 1.9 : 6) { return }
         var wake = false
         if mode == "rest", let c = (state as? [String: Any])?["current"] as? [String: Any], let lat = c["lat"] as? Double, let lng = c["lng"] as? Double {
             wake = l.distance(from: CLLocation(latitude: lat, longitude: lng)) > max(120, l.horizontalAccuracy)

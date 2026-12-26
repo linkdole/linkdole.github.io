@@ -72,12 +72,17 @@ export function mapStyle(mode, sat = false) {
   // 동네 의원·편의점은 바짝 다가갔을 때만
   const small3 = ['any', ['all', isClass('hospital'), ['any', has('의원'), has('내과'), has('외과'), has('이비인후'), has('산부인'), has('비뇨'), has('소아'), has('안과'), has('치과'), has('클리닉'), has('관리실'), has('활력원')]],
     ['match', ['get', 'subclass'], ['convenience', 'bus_stop', 'guest_house'], true, false]];
+  // '(가게) ((Shop))' 처럼 괄호로 싸인 이름과 뒤에 붙은 영어 풀이를 뗀다
+  const CLEAN = ['let', 'n', NAME, ['case',
+    ['==', ['index-of', '(', ['var', 'n']], 0], ['slice', ['var', 'n'], 1, ['max', 1, ['index-of', ')', ['var', 'n']]]],
+    ['>', ['index-of', '(', ['var', 'n']], 1], ['slice', ['var', 'n'], 0, ['index-of', '(', ['var', 'n']]],
+    ['var', 'n']]];
   const kind = ['match', ['get', 'class'], ...Object.entries(KIND).flatMap(([k, v]) => [k, `poi-${v}`]), 'poi-shop'];
   /** 그림 + 이름. 이름은 자리가 있는 쪽(오른쪽·왼쪽·아래)에 붙는다 */
   const place = (id, layer, filter, extra = {}) => ({
     id, type: 'symbol', source: 'omt', ...(layer && { 'source-layer': layer }), filter, ...extra,
     layout: {
-      'icon-image': kind, 'icon-size': 0.92, 'text-field': NAME, 'text-font': ['Noto Sans Bold'], 'text-size': 11.5, 'text-max-width': 8, 'text-line-height': 1.1,
+      'icon-image': kind, 'icon-size': 0.92, 'text-field': CLEAN, 'text-font': ['Noto Sans Bold'], 'text-size': 11.5, 'text-max-width': 8, 'text-line-height': 1.1,
       'text-variable-anchor': ['left', 'right', 'top'], 'text-radial-offset': 1.15, 'text-justify': 'auto', 'text-optional': false, 'icon-padding': 3, 'text-padding': 3,
       'symbol-sort-key': ['coalesce', ['get', 'z'], ['get', 'rank'], 50], ...extra.layout,
     },

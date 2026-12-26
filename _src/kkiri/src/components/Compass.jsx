@@ -15,15 +15,22 @@ export default function Compass({ aim, me, offsetY, setAim, toast, glRef }) {
 
   useMapEvents({ dragstart: () => aim === 'me' && setAim('off') });
 
-  // 따라가기: 내가 움직이면 지도도 따라온다
-  const last = useRef(null);
+  // 따라가기: 내 얼굴이 늘 같은 자리에 있도록 지도를 얼굴과 같은 빠르기로 민다
+  const go = useRef({ at: 0, key: '' });
   useEffect(() => {
-    const was = last.current;
-    last.current = me && aim !== 'off' ? [me.lat, me.lng] : null;
-    if (!was || !me || (was[0] === me.lat && was[1] === me.lng)) return;
-    if (on) map.panTo([me.lat, me.lng], { animate: false });
-    else map.panBy(map.latLngToContainerPoint([me.lat, me.lng]).subtract(map.latLngToContainerPoint(was)), { animate: true, duration: 0.8 });
-  }, [me?.lat, me?.lng, aim, on, map, me]);
+    const key = me && aim !== 'off' ? `${me.lat},${me.lng}` : '';
+    const was = go.current;
+    const t = performance.now();
+    if (!key || key === was.key) { if (!key) was.key = ''; return; }
+    go.current = { at: t, key };
+    if (!was.key) return;   // 막 켰을 때는 화면이 이미 그리로 가고 있다
+    const size = map.getSize();
+    const mid = on ? size.divideBy(2) : L.point(size.x / 2, (size.y - offsetY) / 2 + 40);
+    const off = map.latLngToContainerPoint([me.lat, me.lng]).subtract(mid);
+    if (off.distanceTo([0, 0]) < 1) return;
+    if (off.distanceTo([0, 0]) > size.x) { map.panBy(off, { animate: false }); return; }
+    map.panBy(off, { animate: true, duration: Math.min(5, Math.max(1.1, ((t - was.at) / 1000) * 1.08)), easeLinearity: 1, noMoveStart: true });
+  }, [me?.lat, me?.lng, aim, on, map, me, offsetY]);
 
   useEffect(() => {
     if (!on) return undefined;
