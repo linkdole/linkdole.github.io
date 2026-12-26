@@ -136,6 +136,21 @@
 
 .map-compact .spot { transform: scale(0.62); }
 
+/* 나침반: 지도 상자를 통째로 돌리고, 얼굴·이름·지도 글씨는 같은 만큼 되돌려 바로 세운다 */
+.spinning { position: relative; overflow: hidden; }
+.spinning > .leaflet-container { transform: rotate(calc(var(--spin, 0deg) * -1)); }
+.spinning .maplibregl-canvas-container { position: absolute; inset: 0; transform: rotate(var(--spin, 0deg)); }
+.spinning .leaflet-control-container { display: none; }
+.spinning .pin { rotate: var(--spin, 0deg); transform-origin: var(--ax, 29px) 66px; }
+.spinning .spot { rotate: var(--spin, 0deg); }
+.spinning .gather { rotate: var(--spin, 0deg); transform-origin: 0 98px; }
+.pin-look { display: none; }
+.spinning .pin-look {
+  display: block; position: absolute; left: -61px; top: -61px; width: 180px; height: 180px; border-radius: 50%;
+  background: conic-gradient(from -32deg, #4aa3ff, #4aa3ff 64deg, transparent 64deg); opacity: 0.75;
+  -webkit-mask: radial-gradient(circle, #000 30px, transparent 90px); mask: radial-gradient(circle, #000 30px, transparent 90px);
+}
+
 /* 큰 동네 이름 */
 .town {
   font-family: var(--font-number); font-size: 40px; line-height: 44px; letter-spacing: -0.01em; color: var(--color-deep);
