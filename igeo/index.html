@@ -20,7 +20,7 @@ const FIREBASE_CONFIG = {
   projectId: "",
   appId: ""
 };
-const APP_VERSION = "v2";
+const APP_VERSION = "v3";
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F6F2EB">
@@ -76,8 +76,8 @@ main:focus{outline:none;box-shadow:none}
 main{flex:1;display:flex;flex-direction:column;gap:18px;
   padding:4px max(18px,env(safe-area-inset-right)) calc(104px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 
-/* 체험 모드 전환 바 */
-#demo{background:var(--ink);color:#fff;margin-top:var(--top);padding:8px 14px;display:flex;align-items:center;gap:12px}
+/* 체험 모드 전환 바: 화면을 내려도 상태바 바로 아래에 고정 */
+#demo{background:var(--ink);color:#fff;position:sticky;top:var(--top);z-index:9;margin-top:var(--top);padding:8px 14px;display:flex;align-items:center;gap:12px}
 #demo p{font-size:16px;line-height:1.2;flex:none}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:#EAE2D5;flex:1}
 .seg button{min-height:46px;border-radius:11px;text-align:center;font-weight:700;padding:4px 6px;line-height:1.2;color:var(--ink)}
