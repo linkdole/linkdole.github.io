@@ -1,0 +1,8 @@
+{
+  "name": "igeo-server",
+  "private": true,
+  "description": "이거 뭐야? 서버 (Cloudflare Workers 무료 요금제)",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "^4.0.0" },
+  "cloudflare": { "bindings": { "GEMINI_API_KEY": { "description": "Gemini API 키를 여기에 붙여 넣으세요. (aistudio.google.com 에서 만든 키)" } } }
+}
