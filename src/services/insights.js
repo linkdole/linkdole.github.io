@@ -100,6 +100,32 @@ export function gatherAtPlaces(locations, places) {
   return out;
 }
 
+/**
+ * 등록하지 않은 곳(식당, 카페)에 같이 앉아 있을 때도 폰마다 어긋나 길 건너에 있는 것처럼 보인다.
+ * 오차 안에서 붙어 있는 사람끼리, 오차가 작은 폰을 더 믿어 한자리에 모은다.
+ * @param skip 실제 자리를 그대로 보여야 하는 사람(SOS)
+ */
+export function gatherNear(locations, now, skip = []) {
+  const left = Object.keys(locations).filter((id) => {
+    const l = locations[id];
+    return l && !l.settled && !skip.includes(id) && l.status !== 'vehicle' && (l.speedKmh || 0) < 3 && !isStale(l, now);
+  });
+  const out = { ...locations };
+  while (left.length) {
+    const g = [left.shift()];
+    const near = (a, b) => distanceM(locations[a], locations[b]) <= Math.min(60, Math.max(25, (locations[a].accuracy || 0) + (locations[b].accuracy || 0)));
+    // 줄줄이 이어 붙지 않게 모두와 가까운 사람만 넣는다
+    for (let i = 0; i < left.length; i++) if (g.every((x) => near(x, left[i]))) g.push(left.splice(i--, 1)[0]);
+    if (g.length < 2) continue;
+    const w = g.map((id) => 1 / Math.max(5, locations[id].accuracy || 50) ** 2);
+    const sum = w.reduce((a, b) => a + b, 0);
+    const mid = (k) => g.reduce((n, id, i) => n + locations[id][k] * w[i], 0) / sum;
+    const at = { lat: mid('lat'), lng: mid('lng') };
+    for (const id of g) out[id] = { ...locations[id], ...at };
+  }
+  return out;
+}
+
 /** 지금 같이 있는 사람들: [{ ids, lat, lng, placeId }] */
 export function together(members, locations, now) {
   const left = members.filter((m) => m.sharing && locations[m.id] && !isStale(locations[m.id], now) && (locations[m.id].accuracy || 0) <= 80);

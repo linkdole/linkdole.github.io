@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { statusFromSpeed } from './motion.js';
+import { steady } from './steady.js';
 
 /**
  * 내 폰이 방금 잡은 위치. 서버를 거치지 않아 1초마다 바뀐다.
@@ -7,7 +8,13 @@ import { statusFromSpeed } from './motion.js';
  */
 let now = null;
 const heard = new Set();
-export function setSelfFix(f) { now = f; heard.forEach((x) => x()); }
+let calm = null;
+export function setSelfFix(f) {
+  const spot = f && steady(calm, f, f.speedKmh);
+  calm = spot ? spot.state : null;
+  now = f && { ...f, lat: spot.lat, lng: spot.lng, accuracy: spot.accuracy };
+  heard.forEach((x) => x());
+}
 export const useSelfFix = () => useSyncExternalStore((x) => { heard.add(x); return () => heard.delete(x); }, () => now);
 
 /** 네이티브가 준 값({ lat, lng, accuracy, speed(m/s), heading, time })을 화면 값으로 */

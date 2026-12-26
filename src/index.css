@@ -85,26 +85,36 @@
 .leaflet-control-attribution.folded::before { content: 'i'; display: grid; place-items: center; width: 16px; height: 16px; margin: 8px; border-radius: 50%; border: 1.3px solid currentColor; font: 700 10px/1 var(--font-sans); opacity: 0.6; }
 .hero-map .leaflet-bottom { bottom: var(--dock); }
 
-.pin { position: relative; width: 58px; height: 66px; }
+.pin { position: relative; width: 58px; height: 58px; }
 .pin-body { position: absolute; inset: 0 0 auto; filter: drop-shadow(0 4px 6px rgb(11 40 44 / 0.32)); }
-.pin-body::after { content: ''; position: absolute; top: 53px; left: 50%; margin-left: -8px; border: 8px solid transparent; border-bottom: 0; border-top: 11px solid var(--c); }
+.pin.lifted .pin-body::after { content: ''; position: absolute; top: 53px; left: 50%; margin-left: -8px; border: 8px solid transparent; border-bottom: 0; border-top: 11px solid var(--c); }
 .pin-face {
   position: relative; z-index: 1; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
   border: 4px solid var(--c); box-shadow: inset 0 0 0 2.5px #fff; background: color-mix(in srgb, var(--c) 24%, #fff); font-size: 33px; line-height: 1;
 }
 .pin-face img:not(.em) { width: 100%; height: 100%; object-fit: cover; }
-.pin.selected .pin-body { transform: scale(1.14); transform-origin: 50% 100%; }
+.pin.selected .pin-body { transform: scale(1.14); }
 .pin.stale .pin-body { filter: grayscale(1) opacity(0.75); }
 .pin-beam {
-  position: absolute; left: -36px; top: -36px; width: 130px; height: 130px; border-radius: 50%;
+  position: absolute; left: -36px; top: -36px; width: 130px; height: 130px; border-radius: 50%; transform: rotate(calc(var(--h, 0deg) - var(--spin, 0deg)));
   background: conic-gradient(from -26deg, color-mix(in srgb, var(--c) 75%, transparent), color-mix(in srgb, var(--c) 75%, transparent) 52deg, transparent 52deg);
   -webkit-mask: radial-gradient(circle, #000 28px, transparent 65px); mask: radial-gradient(circle, #000 28px, transparent 65px);
 }
-.pin-tag {
-  position: absolute; top: 67px; left: 50%; transform: translateX(-50%); display: flex; align-items: baseline; gap: 2px; white-space: nowrap;
-  border-radius: 99px; padding: 2px 9px; background: var(--color-ink); color: #fff; font-size: 12px; line-height: 18px; font-weight: 700;
+/* 속도: 얼굴 위에 큼직하게 기울여 쓴다. 숫자는 services/speedRoll.js 가 굴린다 */
+.pin-speed {
+  position: absolute; z-index: 3; left: 50%; bottom: 52px; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 0.1em; white-space: nowrap; pointer-events: none;
+  font-family: var(--font-number); font-size: 24px; line-height: 0.95; color: #0b7f86; -webkit-text-stroke: 0.2em #fff; paint-order: stroke fill; filter: drop-shadow(0 2px 3px rgb(11 40 44 / 0.35));
 }
-.pin-tag b { font-family: var(--font-number); font-weight: 400; font-size: 14px; }
+.pin-speed b { font-weight: 400; font-style: normal; letter-spacing: -0.02em; transform: skewX(-12deg); font-variant-numeric: tabular-nums; }
+.pin-speed i { font: 800 0.27em/1 var(--font-sans); font-style: normal; writing-mode: vertical-rl; letter-spacing: 0.02em; padding-bottom: 0.25em; -webkit-text-stroke-width: 0.5em; }
+.pin-speed[data-tone="drive"] { color: #0e5a60; }
+.pin-speed[data-tone="fast"] { color: #d9691f; }
+.pin-speed[data-tone="hot"] { color: #c0392b; }
+/* 차로 달릴 때 뒤로 남는 꼬리 */
+.pin-tail {
+  position: absolute; left: 9px; top: 29px; width: 40px; height: 92px; transform-origin: 50% 0; transform: rotate(calc(var(--h, 0deg) - var(--spin, 0deg)));
+  background: linear-gradient(to bottom, #f0954b, #d9691fcc 30%, #0e8f8a88 65%, transparent); clip-path: polygon(0 0, 100% 0, 62% 100%, 38% 100%); filter: blur(3px);
+}
 /* 세계 위성사진은 바다가 어두워 조금 밝힌다 */
 .far-photo { filter: brightness(1.4) saturate(1.1); }
 
@@ -113,7 +123,6 @@
 .pin-count { position: absolute; z-index: 3; top: 34px; left: 38px; min-width: 26px; height: 26px; border-radius: 99px; padding: 0 7px; display: grid; place-items: center; background: var(--color-ink); color: #fff; border: 2px solid #fff; font: 400 14px/1 var(--font-number); }
 .map-far .spot:not(.draft) { display: none; }
 
-.map-night .pin-tag { background: #fff; color: var(--color-ink); }
 .pin-battery { position: absolute; z-index: 2; top: -5px; left: 39px; border-radius: 99px; padding: 0 6px; white-space: nowrap; background: #fff; color: var(--color-ink); font-size: 11px; line-height: 18px; font-weight: 700; box-shadow: 0 1px 3px rgb(11 40 44 / 0.3); }
 .pin-battery.low { background: var(--color-danger); color: #fff; }
 .pin-bubble {
@@ -173,6 +182,15 @@
 .pin-bubble.big b { font-family: var(--font-number); font-weight: 400; font-size: 0.7em; margin-left: 1px; }
 .pin-bubble.mood { background: var(--color-tint); font-size: 12px; line-height: 16px; padding: 3px 9px; bottom: 72px; }
 .pin-bubble.mood::after { border-top-color: var(--color-tint); }
+
+/* 움직일 때는 말풍선을 속도 숫자 위로 올린다 */
+.pin.moving .pin-bubble { bottom: 100px; }
+
+/* 장소 등록: 화면 가운데에 멈춰 있는 핀 */
+.spot-aim { position: absolute; z-index: 700; left: 50%; width: 0; height: 0; pointer-events: none; }
+.spot-aim img { position: absolute; left: -38px; top: -92px; width: 76px; height: 76px; max-width: none; filter: drop-shadow(0 6px 6px rgb(11 40 44 / 0.35)); }
+.spot-aim::before { content: ''; position: absolute; left: -2px; top: -22px; width: 4px; height: 22px; border-radius: 2px; background: #d9691f; box-shadow: 0 0 0 2px #fff; }
+.spot-aim i { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #d9691f; border: 3px solid #fff; box-shadow: 0 1px 4px rgb(11 40 44 / 0.5); }
 
 /* 만났을 때 */
 .meet { animation: meet-out 0.5s ease-in 3.6s both; }

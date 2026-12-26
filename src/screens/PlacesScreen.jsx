@@ -1,4 +1,4 @@
-import { Bell, BellOff, ChevronRight, MapPin, Search } from 'lucide-react';
+import { Bell, BellOff, ChevronRight, Crosshair, MapPin, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { whereText } from '../components/MemberCard.jsx';
 import { MemoryTile, PlaceCover } from '../components/Memories.jsx';
@@ -48,7 +48,7 @@ function Suggest({ store, groupId, uid, places, now, onSuggest }) {
   );
 }
 
-export default function PlacesScreen({ alerts, store, uid, groupId, places, members, locations, now, onSuggest, onSearch, onPickOnMap, onOpenPlace, onOpenMemory }) {
+export default function PlacesScreen({ alerts, store, uid, groupId, places, members, locations, now, onSuggest, onSearch, onHere, onPickOnMap, onOpenPlace, onOpenMemory }) {
   const [tab, setTab] = useState('list');
   const [visits, setVisits] = useState({});
   const ids = places.map((p) => p.id).join();
@@ -77,8 +77,9 @@ export default function PlacesScreen({ alerts, store, uid, groupId, places, memb
               <div className="font-number text-5xl leading-[52px]">{places.length}<span className="ml-1 font-sans text-[13px] font-semibold">곳</span></div>
               <p className="mt-1 truncate text-[13px]">{best ? `요즘 우리끼리 단골은 ${best.name}, ${visits[best.id]}번 갔습니다` : '개수 제한이 없습니다'}</p>
             </section>
-            <Button tone="plain" className="!px-2" onClick={onSearch}><Search size={18} /> 검색해서 추가</Button>
-            <Button tone="plain" className="!px-2" onClick={onPickOnMap}><MapPin size={18} /> 지도에서 추가</Button>
+            {onHere && <Button className="col-span-2 !h-14" onClick={onHere}><Crosshair size={20} /> 지금 여기를 장소로 추가</Button>}
+            <Button tone="plain" className="!px-2" onClick={onPickOnMap}><MapPin size={18} /> 지도에서 고르기</Button>
+            <Button tone="plain" className="!px-2" onClick={onSearch}><Search size={18} /> 이름으로 검색</Button>
           </div>
           <Suggest store={store} groupId={groupId} uid={uid} places={places} now={now} onSuggest={onSuggest} />
           {places.length === 0 ? (

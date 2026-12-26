@@ -15,6 +15,7 @@ import { bearing, distanceM } from '../services/geo.js';
 import { currentStay, evaluateGeofences } from '../services/geofence.js';
 import { cellsBetween } from '../services/hexGrid.js';
 import { createMotion } from '../services/motion.js';
+import { steady } from '../services/steady.js';
 import { packNear } from '../services/packNear.js';
 import { watchCity } from './regions.js';
 import { dayKey, hourStart } from '../services/time.js';
@@ -51,6 +52,7 @@ export function brain(input) {
   let sent = st.sent || null;
   let lastPoint = st.lastPoint || null;
   let city = st.city || null;
+  let calm = st.calm || null; // 멈춰 있는 동안의 평균 자리
   const rooms = {};
   config.rooms.forEach((r) => { rooms[r.gid] = (st.rooms && st.rooms[r.gid]) || { fences: {}, stay: null, cells: [], isNew: true }; });
 
@@ -78,7 +80,9 @@ export function brain(input) {
         if (typeof fix.heading === 'number' && fix.heading >= 0) heading = Math.round(fix.heading);
         else if (current && distanceM(current, fix) > 4) heading = bearing(current, fix);
       }
-      current = { lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy, heading, speedKmh: m.speedKmh, status: m.status };
+      const spot = steady(calm, fix, m.speedKmh);
+      calm = spot.state;
+      current = { lat: spot.lat, lng: spot.lng, accuracy: spot.accuracy, heading, speedKmh: m.speedKmh, status: m.status };
     } else usable = false;
   } else if (current && current.status !== 'still' && now - lastFixAt > 60_000) {
     const m = motion.settle();
@@ -174,7 +178,7 @@ export function brain(input) {
     }
   }
 
-  return { state: { motion: motion.save(), current, lastFixAt, anchor, sent, lastPoint, city, rooms }, mode: rest ? 'rest' : 'active', commits };
+  return { state: { motion: motion.save(), current, lastFixAt, anchor, sent, lastPoint, city, calm, rooms }, mode: rest ? 'rest' : 'active', commits };
 }
 
 /** 네이티브가 부르는 입구: 글자(JSON)로 주고받는다 */

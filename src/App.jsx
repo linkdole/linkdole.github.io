@@ -13,7 +13,7 @@ import Meet from './components/Meet.jsx';
 import { MoodSheet, activeMood } from './components/Mood.jsx';
 import { MySosPanel, SosAlert } from './components/Sos.jsx';
 import { Button } from './components/ui.jsx';
-import { BUBBLE_MS, LOW_BATTERY, RADIUS, isStale } from './config.js';
+import { BUBBLE_MS, DEFAULT_CENTER, LOW_BATTERY, RADIUS, isStale } from './config.js';
 import { plainText } from './emoji.js';
 import { useLive, useNow } from './hooks/useLive.js';
 import { createPush } from './native/push.js';
@@ -26,7 +26,7 @@ import PlacesScreen, { peopleAt } from './screens/PlacesScreen.jsx';
 import SettingsScreen from './screens/SettingsScreen.jsx';
 import Welcome from './screens/Welcome.jsx';
 import { eventText, shouldToast } from './services/eventText.js';
-import { gatherAtPlaces, together } from './services/insights.js';
+import { gatherAtPlaces, gatherNear, together } from './services/insights.js';
 import { setSelfFix, useSelfFix, withSelf } from './services/selfFix.js';
 import { readInvite } from './services/invite.js';
 import { locationService } from './services/locationService.js';
@@ -281,7 +281,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const openPlace = places.find((p) => p.id === openPlaceId);
 
   // SOS 위치가 평소 위치보다 새것이면(공유를 꺼 둔 경우 포함) 그 위치를 지도에 보여 준다
-  const locations = gatherAtPlaces(group.sharing ? withSelf(liveLocations, uid, selfFix) : liveLocations, places);
+  const locations = gatherNear(gatherAtPlaces(group.sharing ? withSelf(liveLocations, uid, selfFix) : liveLocations, places), now, sosList.map((x) => x.id));
   for (const x of sosList) {
     const loc = locations[x.id];
     if (x.lat != null && (!loc || (x.locAt || x.at) > loc.updatedAt)) {
@@ -427,7 +427,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
 
   const setDraft = (d) => {
     const next = d && { name: '', kind: 'etc', radius: RADIUS.initial, notify: true, ...d };
-    if (next && !draft) setFocus({ lat: next.lat, lng: next.lng, zoom: 16 });
+    if (next && !draft && next.step !== 'spot') setFocus({ lat: next.lat, lng: next.lng, zoom: 16 });
     setDraftState(next);
   };
   const editPlace = (p) => { setTab('map'); setDraft(p); };
@@ -487,7 +487,8 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
         {tab === 'places' && (
           <PlacesScreen alerts={group.alerts} uid={uid} onSuggest={(p) => { setTab('map'); setDraft(p); }} store={store} groupId={gid} places={places} members={members} locations={locations} now={now} onSearch={() => setSearching(true)}
             onOpenPlace={(p) => setOpenPlaceId(p.id)} onOpenMemory={setMemory}
-            onPickOnMap={() => { setTab('map'); toast('등록할 곳을 길게 누르세요'); }} />
+            onHere={here && (() => { setTab('map'); setDraft({ lat: here.lat, lng: here.lng, step: 'spot' }); })}
+            onPickOnMap={() => { const at = here || Object.values(locations)[0] || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }; setTab('map'); setDraft({ lat: at.lat, lng: at.lng, step: 'spot' }); }} />
         )}
         {tab === 'history' && <HistoryScreen onAddPlace={(p) => { setTab('map'); setDraft(p); }} store={store} group={group} uid={uid} members={members} places={places} />}
         {tab === 'settings' && (
@@ -517,7 +518,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       {mooding && <MoodSheet current={activeMood(myself, now)} onPick={pickMood} onClose={() => setMooding(false)} />}
       {tripping && <TripSheet uid={uid} me={locations[uid]} places={places} members={members} locations={locations} onStart={startTrip} onClose={() => setTripping(false)} />}
       {searching && (
-        <SearchSheet near={here} onClose={() => setSearching(false)}
+        <SearchSheet near={here} onClose={() => setSearching(false)} onPickOnMap={() => { const at = here || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }; setSearching(false); setTab('map'); setDraft({ lat: at.lat, lng: at.lng, step: 'spot' }); }}
           onPick={(r) => { setSearching(false); setTab('map'); setDraft({ name: r.name.slice(0, 20), lat: r.lat, lng: r.lng }); }} />
       )}
     </div>

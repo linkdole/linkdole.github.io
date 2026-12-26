@@ -26,7 +26,7 @@ export default function PlaceForm({ draft, onChange, onSave, onCancel, onDelete 
     <div className="bg-card px-4 pt-4 pb-4">
       <div className="mb-2 flex items-baseline justify-between">
         <h2 className="text-xl font-bold">{draft.id ? '장소 수정' : '장소 추가'}</h2>
-        <span className="text-[13px] text-muted">핀을 끌어 위치 조정</span>
+        <button type="button" onClick={() => onChange({ step: 'spot', near: [], jump: null })} className="-my-2 min-h-11 text-[15px] font-bold text-brand underline">위치 바꾸기</button>
       </div>
       <div className="no-scrollbar -mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4">
         {PLACE_KINDS.map((k) => (
