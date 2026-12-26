@@ -20,7 +20,7 @@ const FIREBASE_CONFIG = {
   projectId: "",
   appId: ""
 };
-const APP_VERSION = "v1";
+const APP_VERSION = "v2";
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F6F2EB">
@@ -47,6 +47,8 @@ const APP_VERSION = "v1";
   --bg:#F6F2EB; --ink:#2C241E; --sub:#665A4F; --card:#FFFDF9; --line:#D9CDBB;
   --navy:#1F3F6E; --navy-d:#152D50; --navy-l:#E3EAF4; --mark:#FFD977;
   --safe:#1C7442; --check:#AD5300; --danger:#BC241C;      /* 신호등 색은 배지·답변에만 씁니다 */
+  /* 상태바 높이: 아이폰이 0으로 잘못 알려 주면 아래 fixTop() 이 --top-min 을 채웁니다 */
+  --top:max(env(safe-area-inset-top,0px),var(--top-min,0px));
   --title:TitleKo,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   --body:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
 }
@@ -72,10 +74,10 @@ main:focus{outline:none;box-shadow:none}
 /* ---------- 뼈대: 아이폰 노치·하단 주소창 여백 포함 ---------- */
 #app{max-width:520px;min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column}
 main{flex:1;display:flex;flex-direction:column;gap:18px;
-  padding:4px max(18px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+  padding:4px max(18px,env(safe-area-inset-right)) calc(104px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 
 /* 체험 모드 전환 바 */
-#demo{background:var(--ink);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:12px}
+#demo{background:var(--ink);color:#fff;margin-top:var(--top);padding:8px 14px;display:flex;align-items:center;gap:12px}
 #demo p{font-size:16px;line-height:1.2;flex:none}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:#EAE2D5;flex:1}
 .seg button{min-height:46px;border-radius:11px;text-align:center;font-weight:700;padding:4px 6px;line-height:1.2;color:var(--ink)}
@@ -87,7 +89,9 @@ main{flex:1;display:flex;flex-direction:column;gap:18px;
 
 /* 상단: 앱 이름 + 톱니바퀴 */
 header{display:flex;align-items:center;gap:8px;padding:12px 18px 10px}
-.live header{padding-top:calc(12px + env(safe-area-inset-top))}
+.live header{padding-top:calc(12px + var(--top))}
+/* 화면을 내려도 글씨가 시계·배터리 밑으로 비치지 않게 상태바 자리를 덮어 둡니다 */
+body::before{content:"";position:fixed;z-index:10;top:0;left:0;right:0;height:var(--top);background:var(--bg)}
 header h1{flex:1;font-size:1.9rem}
 .round{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;flex:none}
 .back{display:flex;align-items:center;gap:6px;min-height:54px;font-weight:700;padding-right:12px;flex:1}
@@ -115,9 +119,11 @@ header h1{flex:1;font-size:1.9rem}
 .samples button{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;font-weight:700;font-size:.95rem;line-height:1.25;
   display:flex;flex-direction:column;align-items:center;gap:8px}
 .samples img{width:100%;height:78px;object-fit:cover;object-position:top;border-radius:8px}
+.samples span{flex:1;display:grid;place-items:center}      /* 제목 자리를 세 카드 모두 똑같이 */
 .big .samples{grid-template-columns:1fr}
 .big .samples button{flex-direction:row;text-align:left;padding:10px}
 .big .samples img{width:84px}
+.big .samples span{justify-items:start}
 
 /* 최근 기록 */
 .empty{border:3px dashed #BFAF98;border-radius:20px;padding:24px 18px;text-align:center;color:var(--sub)}
@@ -180,7 +186,7 @@ input::placeholder{font-size:1rem;letter-spacing:0;font-weight:400;color:#7A6D61
 
 /* ---------- 겹쳐 뜨는 창 ---------- */
 .over{position:fixed;inset:0;z-index:20;background:rgba(44,36,30,.72);display:grid;place-items:center;overflow:auto;
-  padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+  padding:calc(16px + var(--top)) 16px calc(16px + env(safe-area-inset-bottom))}
 .box{width:100%;max-width:460px;background:var(--bg);border-radius:26px;padding:20px;display:grid;gap:14px}
 .box h2{font-size:1.5rem;text-align:center}
 .box p{text-align:center}
@@ -213,7 +219,7 @@ const TEXT = {
   ko: {
     app:"이거 뭐야?", shoot:"사진 찍어 물어보기", shootSub:"모르는 종이나 문자를 찍어 주세요", gallery:"사진첩에서 고르기",
     recent:"최근 물어본 기록", empty:"아직 물어본 것이 없어요.\n위의 큰 버튼을 눌러 보세요.",
-    tryIt:"연습해 보기", s_bill:"전기요금 고지서", s_med:"약봉투", s_scam:"수상한 문자", sample:"연습용 예시예요",
+    tryIt:"연습해 보기", s_bill:"전기요금", s_med:"약봉투", s_scam:"수상한 문자", sample:"연습용 예시예요",
     demo:"체험 중", elder:"어르신", child:"자녀", settings:"설정", home:"처음으로",
     safe:"안심", check:"확인 필요", danger:"사기 주의",
     q:["무슨 종이예요?","언제까지, 얼마예요?","어떻게 하면 돼요?"],
@@ -240,7 +246,7 @@ const TEXT = {
   ja: {
     app:"これなに？", shoot:"写真で聞く", shootSub:"わからない紙やメールをとってください", gallery:"写真からえらぶ",
     recent:"さいきん聞いたもの", empty:"まだ何も聞いていません。\n上の大きなボタンを押してみてください。",
-    tryIt:"ためしてみる", s_bill:"電気料金のお知らせ", s_med:"薬のふくろ", s_scam:"あやしいメール", sample:"練習用の見本です",
+    tryIt:"ためしてみる", s_bill:"電気料金", s_med:"薬のふくろ", s_scam:"あやしいメール", sample:"練習用の見本です",
     demo:"おためし中", elder:"親", child:"子ども", settings:"設定", home:"はじめに戻る",
     safe:"あんしん", check:"かくにん", danger:"さぎ注意",
     q:["何の紙？","いつまで、いくら？","どうすればいい？"],
@@ -560,7 +566,7 @@ const SCREENS = {
   home: () => `
     <button class="shoot" data-act="cam">${FINDER}<b>${esc(T("shoot"))}</b><span>${esc(T("shootSub"))}</span></button>
     <button class="btn" data-act="gal">${icon("photo")}${esc(T("gallery"))}</button>
-    ${AI_ON ? "" : `<section class="try"><h2>${esc(T("tryIt"))}</h2><div class="samples">${["bill","med","scam"].map(k => `<button data-act="sample" data-k="${k}"><img src="${sampleImage(k, S.lang, Date.now())}" alt="">${esc(T("s_" + k))}</button>`).join("")}</div></section>`}
+    ${AI_ON ? "" : `<section class="try"><h2>${esc(T("tryIt"))}</h2><div class="samples">${["bill","med","scam"].map(k => `<button data-act="sample" data-k="${k}"><img src="${sampleImage(k, S.lang, Date.now())}" alt=""><span>${esc(T("s_" + k))}</span></button>`).join("")}</div></section>`}
     <section class="recent"><h2>${esc(T("recent"))}</h2>${S.items.length ? `<div class="rows">${S.items.map(it => `
       <button class="row" data-act="open" data-id="${esc(it.id)}"><img src="${esc(imageOf(it))}" alt=""><span>${tag(it.level)}<b lang="${langOf(it)}">${esc(linesOf(it)[0])}</b><small>${it.reply ? `${esc(T("answer"))}: ${esc(T("r_" + it.reply.key))}` : esc(when(it.at))}</small></span></button>`).join("")}</div>` : `<p class="empty">${br(T("empty"))}</p>`}</section>`,
 
@@ -642,6 +648,13 @@ addEventListener("popstate", e => {
   job++; const v = e.state?.view || { name: "home" };
   view = v.name === "busy" ? { name: "home" } : v; render(true);
 });
+
+/* 홈 화면 앱이 상태바 밑까지 화면을 쓰는데도 여백이 0으로 오는 아이폰을 위한 보정 */
+function fixTop() {
+  const full = navigator.standalone === true && innerHeight > innerWidth && innerHeight >= screen.height - 1;
+  document.documentElement.style.setProperty("--top-min", !full ? "0px" : screen.height >= 852 ? "59px" : screen.height >= 812 ? "50px" : "20px");
+}
+fixTop(); addEventListener("resize", fixTop);
 
 let toastTimer;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 4200); }
@@ -774,7 +787,7 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigat
        함께 드린 server/firestore.rules 내용을 그대로 붙여 넣고 게시합니다.
 
    [3단계] 올리고 연결하기
-     - service-worker.js 의 버전(CACHE)을 v2 로 올리고 GitHub Pages 에 다시 올립니다.
+     - service-worker.js 의 버전(CACHE) 숫자를 하나 올리고 GitHub Pages 에 다시 올립니다.
      - 어르신과 자녀 휴대폰 모두 먼저 '홈 화면에 추가'한 뒤, 그 아이콘으로 엽니다.
        (아이폰은 사파리와 홈 화면 앱의 저장 공간이 따로라서 이 순서가 중요해요)
      - 어르신 휴대폰: 설정에 있는 가족 방 코드 6자리를 확인합니다.
