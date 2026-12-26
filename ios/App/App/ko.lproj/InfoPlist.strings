@@ -1,0 +1,3 @@
+CFBundleDisplayName = "안심체크 3분";
+NSCameraUsageDescription = "렌즈에 반사된 빛을 화면으로 살펴보기 위해 카메라를 사용해요. 영상은 저장하지 않아요.";
+NSBluetoothAlwaysUsageDescription = "주변 블루투스 기기의 이름을 읽어, 카메라에 자주 붙는 이름이 있는지 보여 드려요. 저장하거나 보내지 않아요.";

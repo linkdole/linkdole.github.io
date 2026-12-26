@@ -1,0 +1,7 @@
+/* Pretendard JP (SIL Open Font License 1.1, OFL.txt)에서 이 앱에 쓰는 글자만 뽑은 파일. 만들기: python3 native/make_font.py */
+@font-face {
+  font-family: 'Ansim Sans';
+  font-weight: 45 920;
+  font-display: block;
+  src: url('./ansim-sans.woff2') format('woff2');
+}

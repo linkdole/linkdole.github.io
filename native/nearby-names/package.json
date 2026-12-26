@@ -1,0 +1,8 @@
+{
+  "name": "nearby-names",
+  "version": "1.0.0",
+  "private": true,
+  "description": "주변 Wi-Fi·블루투스 기기의 이름과 신호 세기만 읽는 작은 플러그인 (연결·저장·전송 없음)",
+  "peerDependencies": { "@capacitor/core": ">=9.0.0" },
+  "capacitor": { "ios": { "src": "ios" }, "android": { "src": "android" } }
+}

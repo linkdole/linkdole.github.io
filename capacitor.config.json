@@ -1,0 +1,8 @@
+{
+  "appId": "com.linkdole.ansimcheck",
+  "appName": "안심체크 3분",
+  "webDir": "dist",
+  "backgroundColor": "#0B1120",
+  "ios": { "contentInset": "never", "scheme": "App" },
+  "plugins": { "SystemBars": { "style": "DARK" } }
+}

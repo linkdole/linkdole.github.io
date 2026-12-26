@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-web/
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+.DS_Store

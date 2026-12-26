@@ -1,0 +1,12 @@
+.DS_Store
+/.build
+/Packages
+/Package.resolved
+/*.xcodeproj
+xcuserdata/
+DerivedData/
+.swiftpm/config/registries.json
+.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+.netrc
+# cap sync 가 다시 만드는 바로가기. 올리면 GitHub Pages 공개가 실패합니다.
+/symlinks
