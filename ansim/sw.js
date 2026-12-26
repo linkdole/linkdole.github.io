@@ -1,6 +1,6 @@
 // 화면(HTML)은 항상 새 버전을 먼저 받고, 연결이 없을 때만 저장본을 쓴다.
 // 그 외 파일은 저장본을 먼저 쓰되, 이름에 해시가 붙으므로 새 버전과 섞이지 않는다.
-const CACHE = 'ansim-check-v2';
+const CACHE = 'ansim-check-v3';
 const SHELL = ['./', './manifest.webmanifest', './icon.svg', './icon-192.png'];
 
 self.addEventListener('install', (e) => {
@@ -28,7 +28,7 @@ self.addEventListener('fetch', (e) => {
     return res;
   };
   if (request.mode === 'navigate') {
-    e.respondWith(fetch(request).then(save).catch(async () => (await caches.match(request)) || caches.match('./')));
+    e.respondWith(fetch(request).then(save).catch(async () => (await caches.match(request, { ignoreSearch: true })) || caches.match('./')));
     return;
   }
   e.respondWith(caches.match(request).then((hit) => hit || fetch(request).then(save)));
