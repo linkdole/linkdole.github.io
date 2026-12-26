@@ -107,6 +107,11 @@
 }
 .pin-tag i { font-style: normal; font-size: 10px; color: #f6c79c; }
 .pin-tag b { font-family: var(--font-number); font-weight: 400; font-size: 14px; }
+/* 멀리서 볼 때: 얼굴을 한 점에 겹치고 인원수만 붙인다. 장소 그림은 지도를 가리므로 숨긴다 */
+.pin-face.behind { position: absolute; top: 0; left: 0; z-index: 0; transform: translateX(calc(var(--i) * -11px)) scale(calc(1 - var(--i) * 0.07)); }
+.pin-count { position: absolute; z-index: 3; top: 34px; left: 38px; min-width: 26px; height: 26px; border-radius: 99px; padding: 0 7px; display: grid; place-items: center; background: var(--color-ink); color: #fff; border: 2px solid #fff; font: 400 14px/1 var(--font-number); }
+.map-far .spot:not(.draft), .map-far .gather { display: none; }
+
 /* 여럿이 나란히 설 때: 이름표를 두 줄로 좁혀 옆 사람과 겹치지 않게 */
 .pin.crowd .pin-tag { flex-direction: column; gap: 0; max-width: 80px; padding: 2px 8px; border-radius: 12px; font-size: 11px; line-height: 14px; }
 .pin.crowd .pin-tag span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }

@@ -5,6 +5,7 @@ FAME = {'노무현대통령묘역': 5, '한국성비오10세회 김제공소': 0
 out, seen = [], set()
 for n, x, y, k, f in json.load(open(sys.argv[1])):
     n = re.sub(r'\s*[\(\[（].*?[\)\]）]\s*', '', n).strip(); f = FAME.get(n, f)
+    n = n.replace('제주 4 3 평화공원', '제주 4·3 평화공원')
     if DROP.search(n) or not re.search('[가-힣]', n) or len(n) < 2 or len(n) > 15: continue
     if k == 'air' and '공항' not in n: continue
     key = (n, round(x, 2), round(y, 2))

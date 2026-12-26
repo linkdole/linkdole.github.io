@@ -27,20 +27,24 @@ const em = (e) => (emojiSrc(e) ? `<img class="em${isPicture(e) ? ' pic' : ''}" s
 const FACE = 58;
 const LIFT = 54;
 
-function MemberMarker({ me, crowd, member, loc, stale, selected, sos, bubble, mood, shift, stay, snap, onSelect }) {
+const faceOf = (m) => (isPhoto(m.photo) ? `<img src="${m.photo}" alt="">` : em(m.emoji));
+
+/** stack: 멀리서 볼 때 이 얼굴 뒤에 겹쳐 둔 사람들 */
+function MemberMarker({ me, crowd, stack, far, member, loc, stale, selected, sos, bubble, mood, shift, stay, snap, onSelect }) {
   const moving = !stale && loc.status !== 'still';
-  const side = moving ? `<b>${Math.round(loc.speedKmh)}</b>km/h` : stay ? `<b>${esc(stay)}</b>` : '';
+  const side = far ? '' : moving ? `<b>${Math.round(loc.speedKmh)}</b>km/h` : stay ? `<b>${esc(stay)}</b>` : '';
   const low = loc.battery != null && loc.battery <= 20 && !loc.charging;
-  const battery = loc.battery == null ? '' : `<div class="pin-battery ${low ? 'low' : ''}">${loc.charging ? em('⚡') : ''}${Number(loc.battery)}%</div>`;
-  const label = `${member.nickname}, ${sos ? 'SOS, ' : ''}${stale ? '연결 끊김' : STATUS[loc.status]?.label}`;
-  const face = isPhoto(member.photo) ? `<img src="${member.photo}" alt="">` : em(member.emoji);
-  const beam = moving && Number.isFinite(loc.heading) ? `<div class="pin-beam" style="transform:rotate(calc(${Number(loc.heading)}deg - var(--spin, 0deg)))"></div>` : '';
+  const battery = loc.battery == null || stack ? '' : `<div class="pin-battery ${low ? 'low' : ''}">${loc.charging ? em('⚡') : ''}${Number(loc.battery)}%</div>`;
+  const label = stack ? `${member.nickname} 외 ${stack.length}명. 누르면 가까이 봅니다` : `${member.nickname}, ${sos ? 'SOS, ' : ''}${stale ? '연결 끊김' : STATUS[loc.status]?.label}`;
+  const face = faceOf(member);
+  const behind = stack ? stack.slice(0, 2).map((m, i) => `<div class="pin-face behind" style="--c:${safeColor(m.color)};--i:${i + 1}">${faceOf(m)}</div>`).reverse().join('') : '';
+  const beam = moving && !stack && Number.isFinite(loc.heading) ? `<div class="pin-beam" style="transform:rotate(calc(${Number(loc.heading)}deg - var(--spin, 0deg)))"></div>` : '';
   const sticker = readSticker(bubble);
   const big = Boolean(sticker);
   const said = sticker ? `${em(sticker.emoji)}${sticker.count > 1 ? `<b>×${sticker.count}</b>` : ''}` : bubble ? esc(bubble) : mood ? `${em(mood.emoji)} ${esc(mood.label)}` : '';
   // 장소에 모인 얼굴은 건물 그림 위로 올려 서로 가리지 않게 한다
-  const lift = loc.settled ? LIFT : 0;
-  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''} ${crowd ? 'crowd' : ''}" style="--c:${safeColor(member.color)};--ax:${FACE / 2 - shift}px;--ay:${FACE + 8 + lift}px">${me ? '<div class="pin-look"></div>' : ''}${beam}${said ? `<div class="pin-bubble ${big ? `big${isPicture(sticker.emoji) ? ' pic-big' : ''}` : bubble ? '' : 'mood'}">${said}</div>` : ''}<div class="pin-body"><div class="pin-face">${face}</div></div>${battery}<div class="pin-tag"><span>${esc(member.nickname)}</span>${side ? `<i>${side}</i>` : ''}</div></div>`;
+  const lift = loc.settled && !far ? LIFT : 0;
+  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''} ${crowd ? 'crowd' : ''}" style="--c:${safeColor(member.color)};--ax:${FACE / 2 - shift}px;--ay:${FACE + 8 + lift}px">${me ? '<div class="pin-look"></div>' : ''}${beam}${said ? `<div class="pin-bubble ${big ? `big${isPicture(sticker.emoji) ? ' pic-big' : ''}` : bubble ? '' : 'mood'}">${said}</div>` : ''}<div class="pin-body">${behind}<div class="pin-face">${face}</div></div>${stack ? `<b class="pin-count">${stack.length + 1}</b>` : ''}${battery}<div class="pin-tag"><span>${esc(member.nickname)}${stack ? ` 외 ${stack.length}명` : ''}</span>${side ? `<i>${side}</i>` : ''}</div></div>`;
   const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [FACE, FACE], iconAnchor: [FACE / 2 - shift, FACE + 8 + lift] }), [html, shift, lift]);
 
   // 위치가 바뀌면 순간 이동하지 않고 미끄러지듯 따라간다
@@ -57,39 +61,48 @@ function MemberMarker({ me, crowd, member, loc, stale, selected, sos, bubble, mo
   return <Marker ref={ref} position={initial} icon={icon} title={label} alt={label} zIndexOffset={sos ? 1500 : selected ? 1000 : 500} eventHandlers={{ click: onSelect }} />;
 }
 
-/** 같은 곳에 모인 가족이 겹치지 않게 옆으로 펼친다 */
-function useFan(members, locations) {
+const FAR = 12.5; // 이보다 멀리서 보면 옆으로 펼치지 않는다. 1cm 가 수십 km 라 엉뚱한 곳에 있는 것처럼 보인다
+
+/** 가까이서는 같은 곳에 모인 가족을 옆으로 펼치고, 멀리서는 한 점에 겹쳐 인원수를 보여 준다 */
+function useLayout(members, locations, rank) {
   const map = useMap();
   const [zoom, setZoom] = useState(map.getZoom());
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
+  const far = zoom < FAR;
+  useEffect(() => { map.getContainer().parentElement.classList.toggle('map-far', far); }, [map, far]);
   return useMemo(() => {
     const groups = [];
-    for (const m of members) {
+    for (const m of [...members].sort((a, b) => (far ? rank(b) - rank(a) : 0))) {
       const p = map.project([locations[m.id].lat, locations[m.id].lng], zoom);
-      const near = groups.find((g) => g.p.distanceTo(p) < 40);
-      if (near) near.ids.push(m.id);
-      else groups.push({ p, ids: [m.id] });
+      const near = groups.find((g) => g.p.distanceTo(p) < (far ? 52 : 40));
+      if (near) near.list.push(m);
+      else groups.push({ p, list: [m] });
     }
-    const shift = {};
-    const crowd = {};
-    for (const g of groups) {
-      const step = Math.min(82, 330 / g.ids.length);   // 이름표가 겹치지 않는 간격. 많이 모이면 화면 폭에 맞춰 좁힌다
-      g.ids.forEach((id, i) => { shift[id] = Math.round((i - (g.ids.length - 1) / 2) * step); crowd[id] = g.ids.length > 1; });
-    }
-    return { shift, crowd };
-  }, [map, zoom, members, locations]);
+    if (far) return groups.map(({ list: [m, ...rest] }) => ({ m, far, shift: 0, stack: rest.length ? rest : null }));
+    return groups.flatMap(({ list }) => {
+      const step = Math.min(82, 330 / list.length);   // 이름표가 겹치지 않는 간격. 많이 모이면 화면 폭에 맞춰 좁힌다
+      return list.map((m, i) => ({ m, far, shift: Math.round((i - (list.length - 1) / 2) * step), crowd: list.length > 1, stack: null }));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, zoom, far, members, locations, rank]);
 }
 
-function Members({ meId, members, locations, places, now, selectedId, sosIds, bubbles, onSelect }) {
+function Members({ meId, members, locations, places, now, selectedId, sosIds, bubbles, offsetY, onSelect }) {
+  const map = useMap();
   const shown = members.filter((m) => locations[m.id]);
-  const { shift, crowd } = useFan(shown, locations);
-  return shown.map((m) => {
+  // 겹칠 때 맨 앞에 올 사람: SOS, 방금 말한 사람, 고른 사람, 나, 연결된 사람 순서
+  const rank = (m) => (sosIds.includes(m.id) ? 16 : 0) + (bubbles[m.id] ? 8 : 0) + (selectedId === m.id ? 4 : 0) + (m.id === meId ? 2 : 0) + (isStale(locations[m.id], now) ? 0 : 1);
+  const open = (list) => {
+    const at = list.map((m) => [locations[m.id].lat, locations[m.id].lng]);
+    map.fitBounds(at, { paddingTopLeft: [56, 170], paddingBottomRight: [84, offsetY + 24], maxZoom: 16 });
+  };
+  return useLayout(shown, locations, rank).map(({ m, far, shift, crowd, stack }) => {
     const loc = locations[m.id];
     const stale = isStale(loc, now);
     const stay = loc.place && places.some((p) => p.id === loc.place.id) ? stayShort((stale ? loc.updatedAt : now) - loc.place.since) : '';
     return (
-      <MemberMarker key={m.id} me={m.id === meId} crowd={crowd[m.id]} member={m} loc={loc} stale={stale} stay={stay} shift={shift[m.id] || 0} selected={selectedId === m.id}
-        sos={sosIds.includes(m.id)} bubble={bubbles[m.id]} mood={activeMood(m, now)} onSelect={() => onSelect?.(m.id)} />
+      <MemberMarker key={m.id} me={m.id === meId} far={far} crowd={crowd} stack={stack} member={m} loc={loc} stale={stale} stay={stay} shift={shift} selected={selectedId === m.id}
+        sos={sosIds.includes(m.id)} bubble={bubbles[m.id]} mood={far ? null : activeMood(m, now)} onSelect={() => (stack ? open([m, ...stack]) : onSelect?.(m.id))} />
     );
   });
 }
@@ -251,7 +264,7 @@ export default function LeafletMap({
       {track && <Track points={track.points} color={track.color} items={track.items} />}
       {trips.map((t) => <TripLine key={t.member.id} from={locations[t.member.id]} to={t.goal} color={t.member.color} night={mode === 'night'} />)}
       {groups.map((g) => <Gather key={g.ids.join()} group={g} places={places} />)}
-      <Members meId={meId} members={members} locations={locations} places={places} now={now} selectedId={selectedId} sosIds={sosIds} bubbles={bubbles} onSelect={onSelectMember} />
+      <Members offsetY={offsetY} meId={meId} members={members} locations={locations} places={places} now={now} selectedId={selectedId} sosIds={sosIds} bubbles={bubbles} onSelect={onSelectMember} />
       {runner && <Runner {...runner} />}
       {draft && <DraftMarker draft={draft} onMove={onDraftMove} />}
     </MapContainer>

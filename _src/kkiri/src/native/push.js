@@ -22,7 +22,7 @@ export function createPush(store) {
     const key = JSON.stringify([token, rooms]);
     if (!token || !rooms.length || key === sent) return;
     const r = await store.callServer('/register', { token, rooms });
-    sent = key;
+    if (r.ready) sent = key; // 서버가 준비되기 전이면 다음에 다시 맡긴다
     say(r.ready ? 'on' : 'wait');
   }
   async function start() {

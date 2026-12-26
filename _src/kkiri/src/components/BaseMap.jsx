@@ -13,7 +13,7 @@ function nearestPlace(gl, map, offsetY) {
   const size = map.getSize();
   const c = map.getContainer().parentElement.classList.contains('spinning') ? map.getCenter() : map.containerPointToLatLng([size.x / 2, (size.y - offsetY) / 2]);
   const z = map.getZoom();
-  const want = z >= 13.5 ? ['suburb', 'quarter', 'neighbourhood', 'village', 'hamlet'] : z >= 10.5 ? ['city', 'town'] : ['state', 'province', 'island'];
+  const want = z >= 13.5 ? ['suburb', 'quarter', 'neighbourhood', 'village', 'hamlet'] : z >= 10.5 ? ['city', 'town'] : z >= 8.5 ? ['state', 'province', 'island'] : ['country'];
   let best = null;
   for (const f of gl.querySourceFeatures('omt', { sourceLayer: 'place' })) {
     const name = f.properties['name:ko'] || f.properties.name;
