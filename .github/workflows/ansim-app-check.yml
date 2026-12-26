@@ -4,7 +4,7 @@ name: 안심체크 3분 앱 빌드 검사
 on:
   push:
     branches: [ansim-app]
-    paths-ignore: ['store/**', '**.md']
+    paths-ignore: ['store/**', 'README.md']
 
 permissions: { contents: write }
 concurrency: { group: ansim-app-check, cancel-in-progress: true }
@@ -52,8 +52,8 @@ jobs:
         run: bash scripts/push-shots.sh ansim-check-android "${{ github.token }}"
 
   ios:
-    runs-on: macos-26
-    timeout-minutes: 60
+    runs-on: macos-15-intel # 맥 최신형은 차례가 오래 걸려 끼리 앱과 같은 것을 쓴다
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
