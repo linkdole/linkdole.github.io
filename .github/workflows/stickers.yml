@@ -1,0 +1,19 @@
+name: 찍어찍어 이모티콘 가져오기
+# scripts/stickers/api.txt 를 바꿔 올리면 찍어찍어 서버의 그림을 받아 kkiri-stickers 가지에 둔다
+on:
+  push:
+    branches: [kkiri-app]
+    paths: ['scripts/stickers/api.txt']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p /tmp/out && cd /tmp/out
+          while read -r k; do [ -z "$k" ] && continue; curl -sSf -o "$(echo "$k" | tr / -).img" "https://ai-emoji-maker.han0829.workers.dev/api/samples/$k.img" || echo "$k" >> missing.txt; done < "$GITHUB_WORKSPACE/scripts/stickers/api.txt"
+          ls | wc -l
+          git init -q -b kkiri-stickers; git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add -A; git commit -qm "찍어찍어 이모티콘 원본"; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" kkiri-stickers
