@@ -524,7 +524,7 @@ const WORDS = {
   jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
 };
 
-const VERSION = 'v34';
+const VERSION = 'v35';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -1254,7 +1254,7 @@ for (const n of ['pointerup','pointercancel']) addEventListener(n, () => drag = 
 const onPick = (box,fn) => $(box).addEventListener('click', e => { const b = e.target.closest('button'); if (b){ fn(b.dataset.v); persist() } });
 onPick('cats', v => { pick.cat = v; drawHome(true) });
 onPick('cities', v => { if (!v) return; pick.city = v; showRegion(regionOf(v)); drawHome() }); // 시간은 그대로 두고 추천만 보여 줌
-$('regs').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ showRegion(+b.dataset.v); $('cities').scrollLeft = 0; drawDeck() } });
+$('regs').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ $('deck').classList.remove('all'); showRegion(+b.dataset.v); $('cities').scrollLeft = 0; drawDeck() } });
 onPick('mode', v => { if (v === pick.mode) return; pick.mode = v; pick.min = v === 'rest' ? 10 : CITIES[pick.city].min; drawHome(true) });
 const fromBtn = k => `<button data-v="${k}"${PLACES[k].name.length > 5 ? ' class="ln"' : ''}>${PLACES[k].name}<small>${k}</small></button>`;
 $('fromL').innerHTML = REGIONS.map((g,i) => `<p class="rh">${tr2(g.name)}</p>`+[...g.list, ...(i ? [] : Object.keys(DEPARTS))].map(fromBtn).join('')).join('');
