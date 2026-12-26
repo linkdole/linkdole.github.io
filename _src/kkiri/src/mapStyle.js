@@ -135,6 +135,8 @@ export function mapStyle(mode, sat = false) {
       label('dong', 'place', isClass('suburb', 'quarter', 'neighbourhood', 'village', 'hamlet'), by(11, 11, 16, 16), c.strong, 'Noto Sans Bold', { minzoom: 11, layout: { 'text-padding': 10 } }),
       label('city', 'place', isClass('city', 'town', 'island'), by(5, 11.5, 13, 18), c.strong, 'Noto Sans Bold', { maxzoom: 14, layout: { 'text-field': SHORT, 'symbol-sort-key': ['coalesce', ['get', 'rank'], 20] } }),
       label('state', 'place', ['all', isClass('state', 'province'), ['!', ['in', '시', ['slice', NAME, -1]]]], by(5, 12, 9, 17), c.state, 'Noto Sans Bold', { minzoom: 4.8, maxzoom: 10, layout: { 'text-field': SHORT, 'text-padding': 6 } }),
+      // 큰 도시는 도 이름보다 먼저 자리를 잡는다
+      label('metro', 'place', ['all', isClass('city'), ['match', tail(3), ['특별시', '광역시'], true, false]], by(5, 12.5, 13, 19), c.strong, 'Noto Sans Bold', { minzoom: 4.8, maxzoom: 14, layout: { 'text-field': SHORT, 'text-padding': 1 } }),
       label('country', 'place', isClass('country'), by(2, 12, 6, 20), c.strong, 'Noto Sans Bold', { maxzoom: 5.2 }),
     ],
   };

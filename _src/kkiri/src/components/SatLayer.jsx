@@ -5,7 +5,7 @@ import { VWORLD_KEY } from '../config.js';
 
 const EOX = {
   url: 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg',
-  options: { maxNativeZoom: 14, attribution: '<a href="https://cloudless.eox.at">EOxCloudless</a> by <a href="https://eox.at">EOX</a> (Contains modified Copernicus Sentinel data 2024)' },
+  options: { maxNativeZoom: 14, className: 'far-photo', attribution: '<a href="https://cloudless.eox.at">EOxCloudless</a> by <a href="https://eox.at">EOX</a> (Contains modified Copernicus Sentinel data 2024)' },
 };
 const VWORLD = {
   url: `https://api.vworld.kr/req/wmts/1.0.0/${encodeURIComponent(VWORLD_KEY)}/Satellite/{z}/{y}/{x}.jpeg`,

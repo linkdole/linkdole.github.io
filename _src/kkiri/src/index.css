@@ -107,6 +107,9 @@
 }
 .pin-tag i { font-style: normal; font-size: 10px; color: #f6c79c; }
 .pin-tag b { font-family: var(--font-number); font-weight: 400; font-size: 14px; }
+/* 세계 위성사진은 바다가 어두워 조금 밝힌다 */
+.far-photo { filter: brightness(1.4) saturate(1.1); }
+
 /* 멀리서 볼 때: 얼굴을 한 점에 겹치고 인원수만 붙인다. 장소 그림은 지도를 가리므로 숨긴다 */
 .pin-face.behind { position: absolute; top: 0; left: 0; z-index: 0; transform: translateX(calc(var(--i) * -11px)) scale(calc(1 - var(--i) * 0.07)); }
 .pin-count { position: absolute; z-index: 3; top: 34px; left: 38px; min-width: 26px; height: 26px; border-radius: 99px; padding: 0 7px; display: grid; place-items: center; background: var(--color-ink); color: #fff; border: 2px solid #fff; font: 400 14px/1 var(--font-number); }

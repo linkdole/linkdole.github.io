@@ -10,6 +10,7 @@ import UpdateNote from '../components/UpdateNote.jsx';
 import WeatherChip from '../components/WeatherChip.jsx';
 import { IconButton } from '../components/ui.jsx';
 import { useLive } from '../hooks/useLive.js';
+import { statusBar } from '../native/bridge.js';
 import { cellsAround, exploredPercent, together } from '../services/insights.js';
 import { dayKey } from '../services/time.js';
 
@@ -77,6 +78,10 @@ export default function MapScreen({
     if (aimKey.current === 'next') aimKey.current = null;
     else setAim('off');
   }, [focus?.key, selected, Boolean(draft), view.scratch]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 어두운 지도 위에서는 폰 맨 위 시계·배터리를 흰색으로
+  const dark = sat || mode === 'night';
+  useEffect(() => { statusBar(dark); return () => statusBar(false); }, [dark]);
 
   const toggleScratch = () => {
     setWho(null);

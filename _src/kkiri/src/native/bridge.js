@@ -1,9 +1,12 @@
 /** 아이폰·안드로이드 앱 안의 위치 추적기(native/tracker)와 이야기하는 곳. 웹에서는 쓰지 않는다. */
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor, SystemBars, SystemBarsStyle, registerPlugin } from '@capacitor/core';
 
 export const isNative = Capacitor.isNativePlatform();
 export const isAndroid = Capacitor.getPlatform() === 'android';
 export const tracker = isNative ? registerPlugin('KkiriTracker') : null;
+
+/** 폰 맨 위 시계 글씨: 어두운 화면이면 흰색 */
+export const statusBar = (dark) => { if (isNative) SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {}); };
 
 /** 초대장의 '앱에서 들어가기'(kkiri://join?...)로 열렸을 때. 앱이 꺼져 있었어도 한 번은 받는다 */
 export function onAppLink(cb) {
