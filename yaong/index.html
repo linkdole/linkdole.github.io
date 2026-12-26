@@ -83,6 +83,15 @@ h1,h2,h3,.j{font-family:var(--fd)}
 .cats{touch-action:pan-y}
 .cat[aria-pressed=true]{flex:1.7}
 .cat[aria-pressed=true] img{height:144px;opacity:1}
+/* 첫 화면 하늘: 머리글과 고양이 자리가 그림 한 장을 이어서 씀. --hh: 머리글 높이 */
+#home{--sky:url(assets/home-sky.webp);--hh:78px;--st:300px}
+#home .top,#home .stage{background:#fde9d8 var(--sky) 50% 0/max(100%,calc((var(--hh) + var(--st))*1.12)) auto no-repeat}
+#home .stage{position:relative;border-radius:0;background-position:50% calc(0px - var(--hh))}
+#home .stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:52px;background:linear-gradient(#fbf4e800,var(--bg));pointer-events:none}
+#home .stage+.sec{padding-top:8px}#home .cats{position:relative;z-index:1;height:194px}
+#home .cat img{height:98px;opacity:1}#home .cat[aria-pressed=true] img{height:160px}
+#home .cat .fig::before{content:"";position:absolute;left:12%;right:12%;bottom:-6px;height:13px;border-radius:50%;background:radial-gradient(closest-side,#a8744a66,#a8744a00)}
+.top h1{display:flex;align-items:center;white-space:nowrap}.fly{flex:none;width:min(22vw,92px);margin:-12px 0 -5px 9px;color:#a5745a}html[lang=ja] .fly{display:none}html[lang=ja] #home .regs button{letter-spacing:-.07em}@media(max-width:380px){html[lang=ja] #home .regs button{font-size:11px}}
 .sec{padding:20px 20px 0}
 .sec h2{font-size:19px;margin-bottom:10px}
 .from{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:0 16px;margin-bottom:20px;border-radius:20px;background:var(--paper);border:1.5px solid var(--line);box-shadow:0 4px 12px #8a654012;text-align:left}
@@ -329,7 +338,7 @@ dialog[open]{animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
 
 <!-- ① 출발 전 -->
 <main class="view" id="home">
-  <header class="top"><div><h1>야옹 비행</h1><p class="tag">고양이와 창밖 멍때리기</p></div>
+  <header class="top"><div><h1><span>야옹 비행</span><svg class="fly" viewBox="0 0 200 90" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M35.9 88.8C35.1 88.4 34.8 87.4 35.3 86.7C35.7 86.1 36.0 86.0 38.5 85.9C39.8 85.8 41.6 85.7 42.5 85.6C44.6 85.4 45.0 85.4 45.4 85.6C46.4 86.1 46.3 87.8 45.2 88.2C44.1 88.7 36.6 89.1 35.9 88.8zM25.1 88.3C19.7 87.5 18.5 87.0 18.8 85.6C19.1 84.4 19.7 84.2 22.5 84.8C23.7 85.0 25.5 85.3 26.6 85.4C29.2 85.7 29.8 86.0 29.8 87.2C29.8 88.6 28.8 88.9 25.1 88.3zM51.9 86.5C51.3 86.1 51.1 85.1 51.5 84.4C51.8 83.9 51.8 83.9 54.5 83.0C55.8 82.6 57.5 81.9 58.4 81.5C59.4 81.1 60.1 80.9 60.4 80.9C61.6 80.9 62.2 82.0 61.7 83.1C61.0 84.3 53.0 87.1 51.9 86.5zM10.2 84.6C4.4 82.3 3.5 81.6 4.1 80.2C4.5 79.1 5.3 79.1 7.6 80.1C8.6 80.6 10.2 81.3 11.2 81.7C13.4 82.6 13.8 82.9 13.8 83.8C13.8 85.4 12.7 85.6 10.2 84.6zM87.0 80.6C81.8 80.4 80.1 79.6 81.4 77.8C81.8 77.2 81.9 77.2 86.0 77.5C86.8 77.5 88.2 77.6 89.2 77.6C91.5 77.6 92.2 77.9 92.2 79.1C92.2 80.5 90.9 80.8 87.0 80.6zM67.0 79.7C65.8 79.2 65.8 77.6 67.1 76.8C68.1 76.2 68.1 76.2 66.3 75.2C62.7 73.2 61.9 72.2 63.2 71.1C63.9 70.4 64.3 70.5 66.3 71.7C68.7 73.1 70.4 73.9 70.7 73.8C70.9 73.7 71.7 73.0 72.5 72.1C74.5 70.2 74.8 70.0 75.7 70.4C77.0 71.0 76.9 72.1 75.2 73.8C74.1 75.0 74.1 75.1 74.8 75.4C76.1 76.1 76.4 77.2 75.5 78.0C74.9 78.5 74.4 78.5 72.7 78.0C71.9 77.8 71.3 77.6 71.3 77.6C71.2 77.6 70.7 77.9 70.1 78.4C68.2 79.7 67.7 80.0 67.0 79.7zM98.5 79.6C97.6 79.5 97.2 78.4 97.6 77.5C97.9 77.0 98.3 76.8 100.1 76.4C102.0 76.0 104.4 75.4 105.7 75.0C107.4 74.5 108.3 75.0 108.3 76.4C108.3 77.2 107.8 77.6 106.5 78.0C103.0 79.0 99.3 79.8 98.5 79.6zM114.0 74.7C113.3 74.4 113.0 74.0 113.0 73.3C113.0 72.4 113.2 72.3 116.7 70.5C118.4 69.7 120.2 68.7 120.7 68.5C122.0 67.8 123.1 68.2 123.3 69.3C123.5 70.3 123.1 70.7 120.1 72.3C115.9 74.5 114.6 75.0 114.0 74.7zM56.8 67.4C55.5 66.2 52.8 61.3 52.5 59.5C52.2 58.2 53.7 57.2 54.8 57.9C55.2 58.2 55.3 58.3 56.0 60.2C56.5 61.5 57.8 63.8 58.7 65.0C60.1 66.8 58.5 68.9 56.8 67.4zM79.5 66.7C78.5 66.2 78.4 65.3 79.3 63.7C80.1 62.2 80.9 60.5 81.4 58.9C82.1 56.5 82.4 56.2 83.3 56.2C85.2 56.2 85.2 58.2 83.2 62.8C81.7 66.1 80.7 67.2 79.5 66.7zM128.1 66.7C126.4 66.0 126.9 64.8 129.6 62.9C130.7 62.1 131.9 61.2 132.4 60.9C133.6 59.9 133.7 59.9 134.1 59.9C135.3 59.9 136.0 61.2 135.4 62.1C135.2 62.5 133.7 63.6 131.5 65.2C129.4 66.7 128.8 67.0 128.1 66.7zM169.8 60.6C169.6 60.5 167.6 58.7 165.3 56.6C163.1 54.5 160.7 52.3 160.0 51.7C158.4 50.2 159.8 49.6 149.7 56.1C143.9 59.8 143.6 59.9 142.6 59.0C142.1 58.5 142.2 59.6 141.3 44.1C141.0 37.6 140.9 36.5 140.7 36.3C140.6 36.2 138.6 34.8 136.2 33.2C123.6 24.7 123.9 25.0 124.6 23.5C125.0 22.5 125.0 22.5 134.5 20.4C155.2 15.8 164.4 13.8 170.1 12.5C172.4 12.0 177.2 11.0 180.7 10.2C197.6 6.4 197.6 6.4 198.3 7.2C199.3 8.0 199.2 8.2 197.2 12.3C194.5 17.6 188.9 28.5 185.9 34.1C184.5 37.0 180.9 43.9 178.0 49.5C175.2 55.0 172.7 59.8 172.5 60.0C171.9 60.8 170.6 61.1 169.8 60.6zM170.7 57.3C170.8 57.2 172.8 53.3 175.2 48.6C177.6 44.0 180.8 37.7 182.4 34.7C194.5 11.2 193.9 12.6 192.2 13.8C191.2 14.5 187.8 16.9 180.4 22.2C177.0 24.6 172.0 28.1 169.4 30.0C166.8 31.9 162.3 35.1 159.4 37.1C154.0 41.0 153.2 41.6 153.2 41.7C153.2 41.9 170.2 57.6 170.4 57.6C170.5 57.6 170.6 57.5 170.7 57.3zM151.8 51.6C155.1 49.6 156.4 48.7 156.4 48.6C156.5 48.3 152.0 44.0 151.6 44.0C151.5 44.0 151.4 44.1 149.2 49.1C146.8 54.4 146.8 54.5 147.2 54.5C147.2 54.5 149.3 53.2 151.8 51.6zM145.0 52.3C145.1 51.9 145.8 50.5 146.4 49.1C150.6 39.6 149.6 41.0 155.1 37.1C160.8 33.0 166.2 29.2 172.5 24.7C175.3 22.7 178.4 20.4 179.5 19.7C183.2 17.1 183.2 16.8 179.9 18.4C178.4 19.1 177.0 19.8 167.0 24.8C164.9 25.8 161.5 27.5 159.4 28.5C145.4 35.4 143.6 36.3 143.5 36.5C143.5 36.7 143.5 37.7 144.0 46.5C144.4 53.6 144.4 53.5 145.0 52.3zM52.6 52.1C51.6 51.5 51.9 49.3 53.3 46.3C55.3 42.2 57.2 40.8 58.4 42.5C58.8 43.2 58.8 43.5 57.7 45.0C56.5 46.6 55.6 48.5 55.0 50.5C54.6 52.2 53.7 52.8 52.6 52.1zM82.5 50.7C82.1 50.5 82.0 50.3 81.4 48.6C80.9 47.2 80.1 45.7 78.9 44.1C77.5 42.3 77.7 40.8 79.4 40.8C81.4 40.8 85.5 48.4 84.5 50.2C84.2 50.9 83.2 51.1 82.5 50.7zM21.3 42.2C19.8 41.8 19.0 41.4 16.7 39.7C13.8 37.6 13.1 37.3 8.1 36.8C3.4 36.3 0.8 33.4 1.5 29.7C2.1 26.7 3.6 25.2 7.9 23.0C8.9 22.4 10.6 21.5 11.5 20.9C15.3 18.6 17.5 18.2 20.3 19.1C23.3 20.1 24.9 21.9 26.4 26.1C26.7 27.1 27.4 28.9 27.9 30.1C28.9 32.6 29.2 33.6 29.3 35.1C29.5 39.9 25.6 43.4 21.3 42.2zM63.6 40.1C62.6 39.8 62.2 38.4 63.0 37.6C64.2 36.4 71.3 35.9 73.1 37.0C74.1 37.5 74.0 39.1 73.0 39.6C72.7 39.8 72.6 39.8 70.8 39.5C69.5 39.3 67.1 39.5 65.6 39.8C64.0 40.2 64.0 40.2 63.6 40.1zM150.7 30.0C158.0 26.4 165.6 22.7 178.9 16.1C185.1 13.1 186.8 12.2 186.9 12.0C186.9 11.8 187.1 11.7 181.6 12.9C173.8 14.6 171.6 15.1 164.9 16.6C161.4 17.4 155.6 18.7 152.1 19.4C148.6 20.2 143.0 21.4 139.6 22.2C136.2 22.9 132.4 23.8 131.2 24.0C128.0 24.7 128.0 24.5 131.1 26.6C140.2 32.8 142.1 34.0 142.5 34.0C142.7 34.0 146.4 32.2 150.7 30.0zM32.9 30.5C29.6 29.3 29.4 25.1 32.6 21.8C36.3 18.1 40.9 19.1 40.9 23.6C40.9 27.8 36.4 31.7 32.9 30.5zM4.6 20.1C0.8 18.8 -0.1 12.1 3.3 8.8C5.8 6.2 9.1 7.8 10.0 12.0C11.0 16.9 8.1 21.4 4.6 20.1zM27.9 18.9C25.8 18.3 24.6 16.1 24.9 13.6C26.1 5.6 35.6 3.4 35.6 11.1C35.6 15.8 31.6 19.9 27.9 18.9zM16.8 14.6C11.0 13.4 12.3 2.0 18.4 1.2C23.7 0.5 24.6 11.5 19.4 14.1C18.9 14.4 17.6 14.8 17.4 14.7C17.3 14.7 17.1 14.6 16.8 14.6z"/></svg></h1><p class="tag">고양이와 창밖 멍때리기</p></div>
     <button class="passbtn" id="toPass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="2.5" width="16" height="19" rx="4"/><circle cx="12" cy="10" r="3.6"/><path d="M9 17.5h6"/></svg>내 여권</button>
   </header>
   <div class="scroll">
@@ -524,7 +533,7 @@ const WORDS = {
   jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
 };
 
-const VERSION = 'v35';
+const VERSION = 'v36';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -1223,6 +1232,8 @@ $('lang').textContent = LANG === 'ja' ? '한국어로 보기' : '日本語で見
 $('pv').href = LANG === 'ja' ? 'ja/privacy.html' : 'privacy.html';
 $('lang').onclick = () => { persist(); try { localStorage.setItem('yaong-lang', LANG === 'ja' ? 'ko' : 'ja') } catch {} location.search ? location.replace(location.pathname) : location.reload() };
 
+function skyFit(){ const t = document.querySelector('#home .top').offsetHeight, s = document.querySelector('#home .stage').offsetHeight; if (t && s){ $('home').style.setProperty('--hh', t+'px'); $('home').style.setProperty('--st', s+'px') } }
+addEventListener('resize', skyFit); document.fonts?.ready.then(skyFit);
 function drawHome(pop){
   const c = CATS[pick.cat], to = CITIES[pick.city], rest = pick.mode === 'rest';
   $('chips').innerHTML = TIMES[pick.mode].map(n => `<button class="chip" data-v="${n}">${tr('{0}분',n)}</button>`).join('');
@@ -1241,7 +1252,7 @@ function drawHome(pop){
   $('cities').querySelectorAll('button').forEach(b => { const me = b.dataset.v === pick.from; b.disabled = me; b.querySelector('.m').textContent = me ? tr('출발지') : '' });
   const g = REGIONS[regionOf(pick.city)]; $('rec').textContent = `${to.name} ${tr('추천 {0}~{1}분', ...g.rec)}`; $('rec').hidden = rest;
   $('goSub').textContent = tr(rest ? '{0} → {1}, {2}분 멍때리기 시작' : '{0} → {1}, {2}분 집중 시작',PLACES[pick.from].name,to.name,pick.min);
-  document.querySelector('meta[name=theme-color]').content = c.soft;
+  document.querySelector('meta[name=theme-color]').content = '#fdeedd'; skyFit();
 }
 // 고양이 그림을 못 받았으면 잠시 뒤 다시 받음
 addEventListener('error', e => { const im = e.target; if (im?.tagName !== 'IMG' || !im.closest('.fig,.cat-w') || (im.again = (im.again || 0)+1) > 4) return; const u = im.src.replace(/&r=.*/, ''); setTimeout(() => im.src = u+'&r='+Date.now(), im.again*1200) }, true);
