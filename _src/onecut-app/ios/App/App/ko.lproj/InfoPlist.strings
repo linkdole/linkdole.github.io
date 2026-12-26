@@ -1,3 +1,3 @@
 CFBundleDisplayName = "그대로 한 장";
 NSCameraUsageDescription = "오늘의 사진 한 장을 찍기 위해 카메라를 사용해요.";
-NSPhotoLibraryAddUsageDescription = "폴라로이드 이미지를 사진 앱에 저장하기 위해 필요해요. 사진첩을 읽지는 않아요.";
+NSPhotoLibraryAddUsageDescription = "사진 카드를 사진 앱에 저장하기 위해 필요해요. 사진첩을 읽지는 않아요.";

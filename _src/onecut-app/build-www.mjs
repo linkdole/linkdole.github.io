@@ -16,6 +16,9 @@ if (html.includes('준비 중)</h2>')) throw Error('초대 칸이 남아 있음'
 html = once(html, '정해 둔 시간을 오늘 화면에 문구로 보여 드려요. 알림이 울리지는 않아요.</p>', '정해 둔 시간에 알림으로 알려 드려요. 이미 사진을 남긴 날에는 울리지 않아요.</p>');
 html = once(html, '앱을 지우거나 브라우저 기록을 삭제하면 함께 사라지니 가끔 백업해 주세요.</p>', '앱을 지우면 함께 사라지니 가끔 백업해 주세요.</p>');
 html = once(html, '<p id="installTip" hidden></p>', '<p id="installTip" style="display:none"></p>');
+// '폴라로이드'는 다른 회사의 상표라 앱 화면에서는 쓰지 않는다
+html = html.replaceAll('폴라로이드 보기', '사진 보기').replace('"ポラロイド"', '"写真"').replace('폴라로이드 감성 사진', '사진').replaceAll('폴라로이드', '즉석사진');
+if (/폴라로이드|ポラロイド/.test(html)) throw Error('상표 단어가 남아 있음');
 html = html.replace(/if\('serviceWorker'in navigator.*\n/, '');
 if (html.includes('serviceWorker')) throw Error('서비스 워커가 남아 있음');
 html = html.replace(/const VERSION='v\d+'/, `const VERSION='${version}'`);

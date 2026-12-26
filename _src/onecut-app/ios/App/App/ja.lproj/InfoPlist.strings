@@ -1,3 +1,3 @@
 CFBundleDisplayName = "そのまま一枚";
 NSCameraUsageDescription = "今日の写真を一枚撮るために、カメラを使います。";
-NSPhotoLibraryAddUsageDescription = "ポラロイド画像を写真アプリに保存するために必要です。アルバムの写真は読み取りません。";
+NSPhotoLibraryAddUsageDescription = "フォトカードを写真アプリに保存するために必要です。アルバムの写真は読み取りません。";
