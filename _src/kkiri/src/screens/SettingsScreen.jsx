@@ -192,7 +192,7 @@ export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, st
           <button type="button" onClick={() => setSheet('leave')} className="block min-h-12 w-full py-3 text-left font-semibold text-danger">그룹 나가기</button>
         </Card>
       </div>
-      <p className="mt-3 px-6 text-center text-[10px] leading-4 text-muted">지도 OpenFreeMap, OpenMapTiles, OpenStreetMap, 브이월드(국토교통부), EOxCloudless(Copernicus Sentinel 2024) · 이모티콘 Microsoft Fluent Emoji<br />{APP_VERSION}</p>
+      <p className="mt-3 px-6 text-center text-[10px] leading-4 text-muted">지도 OpenFreeMap, OpenMapTiles, OpenStreetMap, 브이월드(국토교통부), EOxCloudless(Copernicus Sentinel 2024) · 이모티콘 끼리 냥이, 찍어찍어!, Microsoft Fluent Emoji<br />{APP_VERSION}</p>
 
       {sheet === 'profile' && <EditProfile profile={group} onClose={close} onSave={(p) => { act(() => store.updateProfile(uid, group.id, p)); close(); }} />}
       {sheet === 'rename' && <Rename name={group.name} onClose={close} onSave={(n) => { act(() => store.renameGroup(group.id, n)); close(); }} />}

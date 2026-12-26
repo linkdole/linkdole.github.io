@@ -1,0 +1,1094 @@
+[
+ {
+  "style": "3d",
+  "pack": "basic",
+  "name": "기본",
+  "items": [
+   {
+    "id": "ahello",
+    "say": "안녕!",
+    "from": {
+     "file": "public/samples/3d/hello.webp"
+    }
+   },
+   {
+    "id": "alove",
+    "say": "고마워♥",
+    "from": {
+     "file": "public/samples/3d/love.webp"
+    }
+   },
+   {
+    "id": "afighting",
+    "say": "파이팅!",
+    "from": {
+     "file": "public/samples/3d/fighting.webp"
+    }
+   },
+   {
+    "id": "apanic",
+    "say": "멘붕...",
+    "from": {
+     "file": "public/samples/3d/panic.webp"
+    }
+   },
+   {
+    "id": "aangry",
+    "say": "흥!",
+    "from": {
+     "file": "public/samples/3d/angry.webp"
+    }
+   },
+   {
+    "id": "asad",
+    "say": "엉엉",
+    "from": {
+     "file": "public/samples/3d/sad.webp"
+    }
+   },
+   {
+    "id": "atired",
+    "say": "방전...",
+    "from": {
+     "file": "public/samples/3d/tired.webp"
+    }
+   },
+   {
+    "id": "aquestion",
+    "say": "응?",
+    "from": {
+     "file": "public/samples/3d/question.webp"
+    }
+   },
+   {
+    "id": "aparty",
+    "say": "축하해!",
+    "from": {
+     "file": "public/samples/3d/party.webp"
+    }
+   },
+   {
+    "id": "asleep",
+    "say": "쿨쿨",
+    "from": {
+     "file": "public/samples/3d/sleep.webp"
+    }
+   },
+   {
+    "id": "acool",
+    "say": "후훗",
+    "from": {
+     "file": "public/samples/3d/cool.webp"
+    }
+   },
+   {
+    "id": "aok",
+    "say": "OK!",
+    "from": {
+     "file": "public/samples/3d/ok.webp"
+    }
+   }
+  ]
+ },
+ {
+  "style": "3d",
+  "pack": "love",
+  "name": "사랑",
+  "items": [
+   {
+    "id": "almissyou",
+    "say": "보고 싶어",
+    "from": {
+     "file": "public/samples/3d/miss_you.webp"
+    }
+   },
+   {
+    "id": "alkiss",
+    "say": "쪽♥",
+    "from": {
+     "file": "public/samples/3d/kiss.webp"
+    }
+   },
+   {
+    "id": "alfingerheart",
+    "say": "사랑해",
+    "from": {
+     "file": "public/samples/3d/finger_heart.webp"
+    }
+   },
+   {
+    "id": "alshy",
+    "say": "부끄…",
+    "from": {
+     "file": "public/samples/3d/shy.webp"
+    }
+   },
+   {
+    "id": "aljealous",
+    "say": "흥, 질투나",
+    "from": {
+     "file": "public/samples/3d/jealous.webp"
+    }
+   },
+   {
+    "id": "alhugme",
+    "say": "안아줘",
+    "from": {
+     "file": "public/samples/3d/hug_me.webp"
+    }
+   },
+   {
+    "id": "allove",
+    "say": "고마워♥",
+    "from": {
+     "file": "public/samples/3d/love/love.webp"
+    }
+   },
+   {
+    "id": "algoodnight",
+    "say": "잘 자",
+    "from": {
+     "file": "public/samples/3d/good_night.webp"
+    }
+   },
+   {
+    "id": "algoodmorning",
+    "say": "굿모닝!",
+    "from": {
+     "file": "public/samples/3d/good_morning.webp"
+    }
+   },
+   {
+    "id": "alsad",
+    "say": "엉엉",
+    "from": {
+     "file": "public/samples/3d/love/sad.webp"
+    }
+   },
+   {
+    "id": "alangry",
+    "say": "흥!",
+    "from": {
+     "file": "public/samples/3d/love/angry.webp"
+    }
+   },
+   {
+    "id": "alok",
+    "say": "OK!",
+    "from": {
+     "file": "public/samples/3d/love/ok.webp"
+    }
+   }
+  ]
+ },
+ {
+  "style": "3d",
+  "pack": "daily",
+  "name": "일상",
+  "items": [
+   {
+    "id": "adhello",
+    "say": "안녕!",
+    "from": {
+     "api": "3d/daily/hello"
+    }
+   },
+   {
+    "id": "adbye",
+    "say": "안녕~",
+    "from": {
+     "api": "3d/daily/bye"
+    }
+   },
+   {
+    "id": "adflowers",
+    "say": "고마워요",
+    "from": {
+     "api": "3d/daily/flowers"
+    }
+   },
+   {
+    "id": "adsorry",
+    "say": "미안해…",
+    "from": {
+     "api": "3d/daily/sorry"
+    }
+   },
+   {
+    "id": "adhungry",
+    "say": "배고파…",
+    "from": {
+     "api": "3d/daily/hungry"
+    }
+   },
+   {
+    "id": "adyummy",
+    "say": "냠냠",
+    "from": {
+     "api": "3d/daily/yummy"
+    }
+   },
+   {
+    "id": "addance",
+    "say": "신난다~",
+    "from": {
+     "api": "3d/daily/dance"
+    }
+   },
+   {
+    "id": "adsurprised",
+    "say": "헉!",
+    "from": {
+     "api": "3d/daily/surprised"
+    }
+   },
+   {
+    "id": "adbored",
+    "say": "심심해…",
+    "from": {
+     "api": "3d/daily/bored"
+    }
+   },
+   {
+    "id": "adclap",
+    "say": "짝짝짝",
+    "from": {
+     "api": "3d/daily/clap"
+    }
+   },
+   {
+    "id": "adlol",
+    "say": "ㅋㅋㅋ",
+    "from": {
+     "api": "3d/daily/lol"
+    }
+   },
+   {
+    "id": "adthinking",
+    "say": "음…",
+    "from": {
+     "api": "3d/daily/thinking"
+    }
+   }
+  ]
+ },
+ {
+  "style": "3d",
+  "pack": "office",
+  "name": "회사",
+  "items": [
+   {
+    "id": "aocommute",
+    "say": "출근 중…",
+    "from": {
+     "file": "public/samples/3d/commute.webp"
+    }
+   },
+   {
+    "id": "aocoffee",
+    "say": "커피 수혈 중",
+    "from": {
+     "file": "public/samples/3d/coffee.webp"
+    }
+   },
+   {
+    "id": "aoyessir",
+    "say": "넵!",
+    "from": {
+     "file": "public/samples/3d/yes_sir.webp"
+    }
+   },
+   {
+    "id": "aothanksbow",
+    "say": "감사합니다",
+    "from": {
+     "file": "public/samples/3d/thanks_bow.webp"
+    }
+   },
+   {
+    "id": "aosorrybow",
+    "say": "죄송합니다",
+    "from": {
+     "file": "public/samples/3d/sorry_bow.webp"
+    }
+   },
+   {
+    "id": "aoreport",
+    "say": "확인 부탁드려요",
+    "from": {
+     "file": "public/samples/3d/report.webp"
+    }
+   },
+   {
+    "id": "aolunch",
+    "say": "점심 뭐 먹지?",
+    "from": {
+     "file": "public/samples/3d/lunch.webp"
+    }
+   },
+   {
+    "id": "aoovertime",
+    "say": "야근 중…",
+    "from": {
+     "file": "public/samples/3d/overtime.webp"
+    }
+   },
+   {
+    "id": "aopayday",
+    "say": "월급 들어왔다!",
+    "from": {
+     "file": "public/samples/3d/payday.webp"
+    }
+   },
+   {
+    "id": "aoleavework",
+    "say": "퇴근!",
+    "from": {
+     "file": "public/samples/3d/leave_work.webp"
+    }
+   },
+   {
+    "id": "aoheadache",
+    "say": "머리 아파…",
+    "from": {
+     "file": "public/samples/3d/headache.webp"
+    }
+   },
+   {
+    "id": "aofighting",
+    "say": "파이팅!",
+    "from": {
+     "file": "public/samples/3d/office/fighting.webp"
+    }
+   }
+  ]
+ },
+ {
+  "style": "3d",
+  "pack": "pet",
+  "name": "재미",
+  "items": [
+   {
+    "id": "apbox",
+    "say": "여기 내 자리",
+    "from": {
+     "api": "3d/pet/box"
+    }
+   },
+   {
+    "id": "apbackview",
+    "say": "…",
+    "from": {
+     "api": "3d/pet/back_view"
+    }
+   },
+   {
+    "id": "apstretch",
+    "say": "으쌰~",
+    "from": {
+     "api": "3d/pet/stretch"
+    }
+   },
+   {
+    "id": "aproll",
+    "say": "뒹굴~",
+    "from": {
+     "api": "3d/pet/roll"
+    }
+   },
+   {
+    "id": "aptreat",
+    "say": "간식 주세요",
+    "from": {
+     "api": "3d/pet/treat"
+    }
+   },
+   {
+    "id": "aplaptop",
+    "say": "일하는 중",
+    "from": {
+     "api": "3d/pet/laptop"
+    }
+   },
+   {
+    "id": "apknead",
+    "say": "꾹꾹",
+    "from": {
+     "api": "3d/pet/knead"
+    }
+   },
+   {
+    "id": "appeek",
+    "say": "빼꼼",
+    "from": {
+     "api": "3d/pet/peek"
+    }
+   },
+   {
+    "id": "apsubway",
+    "say": "출근…",
+    "from": {
+     "api": "3d/pet/subway"
+    }
+   },
+   {
+    "id": "apimok",
+    "say": "I'm OK!",
+    "from": {
+     "api": "3d/pet/im_ok"
+    }
+   },
+   {
+    "id": "apsleep",
+    "say": "쿨쿨",
+    "from": {
+     "api": "3d/pet/sleep"
+    }
+   },
+   {
+    "id": "apcool",
+    "say": "후훗",
+    "from": {
+     "api": "3d/pet/cool"
+    }
+   }
+  ]
+ },
+ {
+  "style": "3d",
+  "pack": "xmas",
+  "name": "겨울",
+  "items": [
+   {
+    "id": "axxmerry",
+    "say": "Merry Christmas!",
+    "from": {
+     "api": "3d/xmas/x_merry"
+    }
+   },
+   {
+    "id": "axxsanta",
+    "say": "산타 왔어요!",
+    "from": {
+     "api": "3d/xmas/x_santa"
+    }
+   },
+   {
+    "id": "axxrudolph",
+    "say": "루돌프 출동!",
+    "from": {
+     "api": "3d/xmas/x_rudolph"
+    }
+   },
+   {
+    "id": "axxgiftopen",
+    "say": "와! 선물이다",
+    "from": {
+     "api": "3d/xmas/x_gift_open"
+    }
+   },
+   {
+    "id": "axxgiftgive",
+    "say": "선물이야♥",
+    "from": {
+     "api": "3d/xmas/x_gift_give"
+    }
+   },
+   {
+    "id": "axxtree",
+    "say": "반짝반짝 트리",
+    "from": {
+     "api": "3d/xmas/x_tree"
+    }
+   },
+   {
+    "id": "axxsnowman",
+    "say": "눈사람 만들기",
+    "from": {
+     "api": "3d/xmas/x_snowman"
+    }
+   },
+   {
+    "id": "axxsnowball",
+    "say": "받아랏!",
+    "from": {
+     "api": "3d/xmas/x_snowball"
+    }
+   },
+   {
+    "id": "axxcold",
+    "say": "추워…",
+    "from": {
+     "api": "3d/xmas/x_cold"
+    }
+   },
+   {
+    "id": "axxcocoa",
+    "say": "따뜻하다~",
+    "from": {
+     "api": "3d/xmas/x_cocoa"
+    }
+   },
+   {
+    "id": "axxcarol",
+    "say": "징글벨~",
+    "from": {
+     "api": "3d/xmas/x_carol"
+    }
+   },
+   {
+    "id": "axxnewyear",
+    "say": "새해 복 많이 받으세요",
+    "from": {
+     "api": "3d/xmas/x_newyear"
+    }
+   }
+  ]
+ },
+ {
+  "style": "2d",
+  "pack": "basic",
+  "name": "기본",
+  "items": [
+   {
+    "id": "bhello",
+    "say": "안녕!",
+    "from": {
+     "file": "public/samples/2d/hello.webp"
+    }
+   },
+   {
+    "id": "blove",
+    "say": "고마워♥",
+    "from": {
+     "file": "public/samples/2d/love.webp"
+    }
+   },
+   {
+    "id": "bfighting",
+    "say": "파이팅!",
+    "from": {
+     "file": "public/samples/2d/fighting.webp"
+    }
+   },
+   {
+    "id": "bpanic",
+    "say": "멘붕...",
+    "from": {
+     "file": "public/samples/2d/panic.webp"
+    }
+   },
+   {
+    "id": "bangry",
+    "say": "흥!",
+    "from": {
+     "file": "public/samples/2d/angry.webp"
+    }
+   },
+   {
+    "id": "bsad",
+    "say": "엉엉",
+    "from": {
+     "file": "public/samples/2d/sad.webp"
+    }
+   },
+   {
+    "id": "btired",
+    "say": "방전...",
+    "from": {
+     "file": "public/samples/2d/tired.webp"
+    }
+   },
+   {
+    "id": "bquestion",
+    "say": "응?",
+    "from": {
+     "file": "public/samples/2d/question.webp"
+    }
+   },
+   {
+    "id": "bparty",
+    "say": "축하해!",
+    "from": {
+     "file": "public/samples/2d/party.webp"
+    }
+   },
+   {
+    "id": "bsleep",
+    "say": "쿨쿨",
+    "from": {
+     "file": "public/samples/2d/sleep.webp"
+    }
+   },
+   {
+    "id": "bcool",
+    "say": "후훗",
+    "from": {
+     "file": "public/samples/2d/cool.webp"
+    }
+   },
+   {
+    "id": "bok",
+    "say": "OK!",
+    "from": {
+     "file": "public/samples/2d/ok.webp"
+    }
+   }
+  ]
+ },
+ {
+  "style": "2d",
+  "pack": "love",
+  "name": "사랑",
+  "items": [
+   {
+    "id": "blmissyou",
+    "say": "보고 싶어",
+    "from": {
+     "api": "2d/love/miss_you"
+    }
+   },
+   {
+    "id": "blkiss",
+    "say": "쪽♥",
+    "from": {
+     "api": "2d/love/kiss"
+    }
+   },
+   {
+    "id": "blfingerheart",
+    "say": "사랑해",
+    "from": {
+     "api": "2d/love/finger_heart"
+    }
+   },
+   {
+    "id": "blshy",
+    "say": "부끄…",
+    "from": {
+     "api": "2d/love/shy"
+    }
+   },
+   {
+    "id": "bljealous",
+    "say": "흥, 질투나",
+    "from": {
+     "api": "2d/love/jealous"
+    }
+   },
+   {
+    "id": "blhugme",
+    "say": "안아줘",
+    "from": {
+     "api": "2d/love/hug_me"
+    }
+   },
+   {
+    "id": "bllove",
+    "say": "고마워♥",
+    "from": {
+     "file": "public/samples/2d/love.webp"
+    }
+   },
+   {
+    "id": "blgoodnight",
+    "say": "잘 자",
+    "from": {
+     "api": "2d/love/good_night"
+    }
+   },
+   {
+    "id": "blgoodmorning",
+    "say": "굿모닝!",
+    "from": {
+     "api": "2d/love/good_morning"
+    }
+   },
+   {
+    "id": "blsad",
+    "say": "엉엉",
+    "from": {
+     "file": "public/samples/2d/sad.webp"
+    }
+   },
+   {
+    "id": "blangry",
+    "say": "흥!",
+    "from": {
+     "file": "public/samples/2d/angry.webp"
+    }
+   },
+   {
+    "id": "blok",
+    "say": "OK!",
+    "from": {
+     "file": "public/samples/2d/ok.webp"
+    }
+   }
+  ]
+ },
+ {
+  "style": "2d",
+  "pack": "daily",
+  "name": "일상",
+  "items": [
+   {
+    "id": "bdhello",
+    "say": "안녕!",
+    "from": {
+     "api": "2d/daily/hello"
+    }
+   },
+   {
+    "id": "bdbye",
+    "say": "안녕~",
+    "from": {
+     "api": "2d/daily/bye"
+    }
+   },
+   {
+    "id": "bdflowers",
+    "say": "고마워요",
+    "from": {
+     "api": "2d/daily/flowers"
+    }
+   },
+   {
+    "id": "bdsorry",
+    "say": "미안해…",
+    "from": {
+     "api": "2d/daily/sorry"
+    }
+   },
+   {
+    "id": "bdhungry",
+    "say": "배고파…",
+    "from": {
+     "api": "2d/daily/hungry"
+    }
+   },
+   {
+    "id": "bdyummy",
+    "say": "냠냠",
+    "from": {
+     "api": "2d/daily/yummy"
+    }
+   },
+   {
+    "id": "bddance",
+    "say": "신난다~",
+    "from": {
+     "api": "2d/daily/dance"
+    }
+   },
+   {
+    "id": "bdsurprised",
+    "say": "헉!",
+    "from": {
+     "api": "2d/daily/surprised"
+    }
+   },
+   {
+    "id": "bdbored",
+    "say": "심심해…",
+    "from": {
+     "api": "2d/daily/bored"
+    }
+   },
+   {
+    "id": "bdclap",
+    "say": "짝짝짝",
+    "from": {
+     "api": "2d/daily/clap"
+    }
+   },
+   {
+    "id": "bdlol",
+    "say": "ㅋㅋㅋ",
+    "from": {
+     "api": "2d/daily/lol"
+    }
+   },
+   {
+    "id": "bdthinking",
+    "say": "음…",
+    "from": {
+     "api": "2d/daily/thinking"
+    }
+   }
+  ]
+ },
+ {
+  "style": "2d",
+  "pack": "office",
+  "name": "회사",
+  "items": [
+   {
+    "id": "bocommute",
+    "say": "출근 중…",
+    "from": {
+     "api": "2d/office/commute"
+    }
+   },
+   {
+    "id": "bocoffee",
+    "say": "커피 수혈 중",
+    "from": {
+     "api": "2d/office/coffee"
+    }
+   },
+   {
+    "id": "boyessir",
+    "say": "넵!",
+    "from": {
+     "api": "2d/office/yes_sir"
+    }
+   },
+   {
+    "id": "bothanksbow",
+    "say": "감사합니다",
+    "from": {
+     "api": "2d/office/thanks_bow"
+    }
+   },
+   {
+    "id": "bosorrybow",
+    "say": "죄송합니다",
+    "from": {
+     "api": "2d/office/sorry_bow"
+    }
+   },
+   {
+    "id": "boreport",
+    "say": "확인 부탁드려요",
+    "from": {
+     "api": "2d/office/report"
+    }
+   },
+   {
+    "id": "bolunch",
+    "say": "점심 뭐 먹지?",
+    "from": {
+     "api": "2d/office/lunch"
+    }
+   },
+   {
+    "id": "boovertime",
+    "say": "야근 중…",
+    "from": {
+     "api": "2d/office/overtime"
+    }
+   },
+   {
+    "id": "bopayday",
+    "say": "월급 들어왔다!",
+    "from": {
+     "api": "2d/office/payday"
+    }
+   },
+   {
+    "id": "boleavework",
+    "say": "퇴근!",
+    "from": {
+     "api": "2d/office/leave_work"
+    }
+   },
+   {
+    "id": "boheadache",
+    "say": "머리 아파…",
+    "from": {
+     "api": "2d/office/headache"
+    }
+   },
+   {
+    "id": "bofighting",
+    "say": "파이팅!",
+    "from": {
+     "file": "public/samples/2d/fighting.webp"
+    }
+   }
+  ]
+ },
+ {
+  "style": "2d",
+  "pack": "pet",
+  "name": "재미",
+  "items": [
+   {
+    "id": "bpbox",
+    "say": "여기 내 자리",
+    "from": {
+     "api": "2d/pet/box"
+    }
+   },
+   {
+    "id": "bpbackview",
+    "say": "…",
+    "from": {
+     "api": "2d/pet/back_view"
+    }
+   },
+   {
+    "id": "bpstretch",
+    "say": "으쌰~",
+    "from": {
+     "api": "2d/pet/stretch"
+    }
+   },
+   {
+    "id": "bproll",
+    "say": "뒹굴~",
+    "from": {
+     "api": "2d/pet/roll"
+    }
+   },
+   {
+    "id": "bptreat",
+    "say": "간식 주세요",
+    "from": {
+     "api": "2d/pet/treat"
+    }
+   },
+   {
+    "id": "bplaptop",
+    "say": "일하는 중",
+    "from": {
+     "api": "2d/pet/laptop"
+    }
+   },
+   {
+    "id": "bpknead",
+    "say": "꾹꾹",
+    "from": {
+     "api": "2d/pet/knead"
+    }
+   },
+   {
+    "id": "bppeek",
+    "say": "빼꼼",
+    "from": {
+     "api": "2d/pet/peek"
+    }
+   },
+   {
+    "id": "bpsubway",
+    "say": "출근…",
+    "from": {
+     "api": "2d/pet/subway"
+    }
+   },
+   {
+    "id": "bpimok",
+    "say": "I'm OK!",
+    "from": {
+     "api": "2d/pet/im_ok"
+    }
+   },
+   {
+    "id": "bpsleep",
+    "say": "쿨쿨",
+    "from": {
+     "api": "2d/pet/sleep"
+    }
+   },
+   {
+    "id": "bpcool",
+    "say": "후훗",
+    "from": {
+     "api": "2d/pet/cool"
+    }
+   }
+  ]
+ },
+ {
+  "style": "2d",
+  "pack": "xmas",
+  "name": "겨울",
+  "items": [
+   {
+    "id": "bxxmerry",
+    "say": "Merry Christmas!",
+    "from": {
+     "api": "2d/xmas/x_merry"
+    }
+   },
+   {
+    "id": "bxxsanta",
+    "say": "산타 왔어요!",
+    "from": {
+     "api": "2d/xmas/x_santa"
+    }
+   },
+   {
+    "id": "bxxrudolph",
+    "say": "루돌프 출동!",
+    "from": {
+     "api": "2d/xmas/x_rudolph"
+    }
+   },
+   {
+    "id": "bxxgiftopen",
+    "say": "와! 선물이다",
+    "from": {
+     "api": "2d/xmas/x_gift_open"
+    }
+   },
+   {
+    "id": "bxxgiftgive",
+    "say": "선물이야♥",
+    "from": {
+     "api": "2d/xmas/x_gift_give"
+    }
+   },
+   {
+    "id": "bxxtree",
+    "say": "반짝반짝 트리",
+    "from": {
+     "api": "2d/xmas/x_tree"
+    }
+   },
+   {
+    "id": "bxxsnowman",
+    "say": "눈사람 만들기",
+    "from": {
+     "api": "2d/xmas/x_snowman"
+    }
+   },
+   {
+    "id": "bxxsnowball",
+    "say": "받아랏!",
+    "from": {
+     "api": "2d/xmas/x_snowball"
+    }
+   },
+   {
+    "id": "bxxcold",
+    "say": "추워…",
+    "from": {
+     "api": "2d/xmas/x_cold"
+    }
+   },
+   {
+    "id": "bxxcocoa",
+    "say": "따뜻하다~",
+    "from": {
+     "api": "2d/xmas/x_cocoa"
+    }
+   },
+   {
+    "id": "bxxcarol",
+    "say": "징글벨~",
+    "from": {
+     "api": "2d/xmas/x_carol"
+    }
+   },
+   {
+    "id": "bxxnewyear",
+    "say": "새해 복 많이 받으세요",
+    "from": {
+     "api": "2d/xmas/x_newyear"
+    }
+   }
+  ]
+ }
+]
