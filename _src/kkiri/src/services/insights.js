@@ -87,6 +87,19 @@ export function tripProgress(trip, loc, now, target = null) {
   return { km: road / 1000, min: kmh ? Math.max(1, Math.round((road / 1000 / kmh) * 60)) : null, ratio: Math.min(1, Math.max(0, 1 - d / Math.max(trip.startM || d, d))) };
 }
 
+/**
+ * 실내에서는 위성 신호가 막혀 같은 집에 있어도 폰마다 수십 m 씩 어긋나고, 가만히 있어도 1~3km/h 로 잡힌다.
+ * 등록한 장소 안에 머무는 사람은 그 장소 자리에 모아 보여 준다. 걸어 나가거나 차를 타면 바로 실제 자리로 돌아간다.
+ */
+export function gatherAtPlaces(locations, places) {
+  const out = {};
+  for (const [id, loc] of Object.entries(locations)) {
+    const home = loc?.place && loc.status !== 'vehicle' && (loc.speedKmh || 0) < 4 && places.find((p) => p.id === loc.place.id);
+    out[id] = home ? { ...loc, lat: home.lat, lng: home.lng, accuracy: Math.min(loc.accuracy || 0, 30), speedKmh: 0, status: 'still', heading: null, settled: true } : loc;
+  }
+  return out;
+}
+
 /** 지금 같이 있는 사람들: [{ ids, lat, lng, placeId }] */
 export function together(members, locations, now) {
   const left = members.filter((m) => m.sharing && locations[m.id] && !isStale(locations[m.id], now) && (locations[m.id].accuracy || 0) <= 80);
@@ -98,7 +111,7 @@ export function together(members, locations, now) {
     }
     if (g.length < 2) continue;
     const at = g.map((m) => locations[m.id]);
-    out.push({ ids: g.map((m) => m.id), lat: at.reduce((n, p) => n + p.lat, 0) / g.length, lng: at.reduce((n, p) => n + p.lng, 0) / g.length, placeId: at.find((p) => p.place)?.place.id || null });
+    out.push({ ids: g.map((m) => m.id), lat: at.reduce((n, p) => n + p.lat, 0) / g.length, lng: at.reduce((n, p) => n + p.lng, 0) / g.length, placeId: at.find((p) => p.place)?.place.id || null, settled: at.every((p) => p.settled) });
   }
   return out;
 }

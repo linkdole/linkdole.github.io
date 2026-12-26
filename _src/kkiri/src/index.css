@@ -107,6 +107,9 @@
 }
 .pin-tag i { font-style: normal; font-size: 10px; color: #f6c79c; }
 .pin-tag b { font-family: var(--font-number); font-weight: 400; font-size: 14px; }
+/* 여럿이 나란히 설 때: 이름표를 두 줄로 좁혀 옆 사람과 겹치지 않게 */
+.pin.crowd .pin-tag { flex-direction: column; gap: 0; max-width: 80px; padding: 2px 8px; border-radius: 12px; font-size: 11px; line-height: 14px; }
+.pin.crowd .pin-tag span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .map-night .pin-tag { background: #fff; color: var(--color-ink); }
 .map-night .pin-tag i { color: #b04e0f; }
 .pin-battery { position: absolute; z-index: 2; top: -5px; left: 39px; border-radius: 99px; padding: 0 6px; white-space: nowrap; background: #fff; color: var(--color-ink); font-size: 11px; line-height: 18px; font-weight: 700; box-shadow: 0 1px 3px rgb(11 40 44 / 0.3); }
@@ -141,9 +144,9 @@
 .spinning > .leaflet-container { transform: rotate(calc(var(--spin, 0deg) * -1)); }
 .spinning .maplibregl-canvas-container { position: absolute; inset: 0; transform: rotate(var(--spin, 0deg)); }
 .spinning .leaflet-control-container { display: none; }
-.spinning .pin { rotate: var(--spin, 0deg); transform-origin: var(--ax, 29px) 66px; }
+.spinning .pin { rotate: var(--spin, 0deg); transform-origin: var(--ax, 29px) var(--ay, 66px); }
 .spinning .spot { rotate: var(--spin, 0deg); }
-.spinning .gather { rotate: var(--spin, 0deg); transform-origin: 0 98px; }
+.spinning .gather { rotate: var(--spin, 0deg); transform-origin: 0 var(--ay, 98px); }
 .pin-look { display: none; }
 .spinning .pin-look {
   display: block; position: absolute; left: -61px; top: -61px; width: 180px; height: 180px; border-radius: 50%;
