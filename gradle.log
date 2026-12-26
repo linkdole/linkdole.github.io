@@ -1,0 +1,398 @@
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.8.2-all.zip
+.........................10%.........................20%.........................30%.........................40%..........................50%.........................60%.........................70%.........................80%..........................90%.........................100%
+
+Welcome to Gradle 9.8.2!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :capacitor-android:preBuild UP-TO-DATE
+> Task :capacitor-android:preDebugBuild UP-TO-DATE
+> Task :capacitor-android:generateDebugResources
+> Task :capacitor-android:packageDebugResources
+> Task :capacitor-android:processDebugNavigationResources
+> Task :kkiri-tracker:preBuild UP-TO-DATE
+> Task :kkiri-tracker:preDebugBuild UP-TO-DATE
+> Task :kkiri-tracker:generateDebugResources
+> Task :capacitor-android:javaPreCompileDebug
+> Task :kkiri-tracker:packageDebugResources
+> Task :kkiri-tracker:processDebugNavigationResources
+> Task :kkiri-tracker:preDebugUnitTestBuild UP-TO-DATE
+> Task :kkiri-tracker:javaPreCompileDebug
+> Task :app:preBuild UP-TO-DATE
+> Task :kkiri-tracker:javaPreCompileDebugUnitTest
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugResources
+> Task :kkiri-tracker:parseDebugLocalResources
+> Task :capacitor-android:parseDebugLocalResources
+> Task :app:packageDebugResources
+> Task :capacitor-share:preBuild UP-TO-DATE
+> Task :capacitor-share:preDebugBuild UP-TO-DATE
+> Task :capacitor-share:processDebugNavigationResources
+> Task :capacitor-android:generateDebugRFile
+> Task :kkiri-tracker:generateDebugRFile
+> Task :app:processDebugNavigationResources
+> Task :capacitor-android:compileDebugKotlin NO-SOURCE
+
+> Task :capacitor-android:compileDebugJavaWithJavac
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :capacitor-android:processDebugJavaRes
+> Task :capacitor-android:bundleLibRuntimeToJarDebug
+> Task :capacitor-android:bundleLibCompileToJarDebug
+> Task :kkiri-tracker:compileDebugKotlin NO-SOURCE
+> Task :kkiri-tracker:generateDebugUnitTestStubRFile
+> Task :kkiri-tracker:compileDebugJavaWithJavac
+> Task :kkiri-tracker:bundleLibRuntimeToJarDebug
+> Task :kkiri-tracker:bundleLibCompileToJarDebug
+> Task :kkiri-tracker:processDebugJavaRes NO-SOURCE
+> Task :kkiri-tracker:compileDebugUnitTestKotlin NO-SOURCE
+> Task :kkiri-tracker:compileDebugUnitTestJavaWithJavac
+> Task :kkiri-tracker:processDebugUnitTestJavaRes NO-SOURCE
+> Task :kkiri-tracker:testDebugUnitTest
+> Task :capacitor-share:generateDebugResources
+> Task :app:parseDebugLocalResources
+> Task :capacitor-share:packageDebugResources
+> Task :app:generateDebugRFile
+> Task :capacitor-share:javaPreCompileDebug
+> Task :capacitor-share:parseDebugLocalResources
+> Task :app:javaPreCompileDebug
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :capacitor-android:generateDebugAssets UP-TO-DATE
+> Task :capacitor-share:generateDebugRFile
+> Task :capacitor-android:mergeDebugAssets
+> Task :capacitor-share:compileDebugKotlin NO-SOURCE
+> Task :capacitor-share:compileDebugJavaWithJavac
+> Task :capacitor-share:generateDebugAssets UP-TO-DATE
+> Task :capacitor-share:bundleLibCompileToJarDebug
+> Task :capacitor-share:mergeDebugAssets
+> Task :app:compileDebugKotlin NO-SOURCE
+> Task :app:compileDebugJavaWithJavac
+> Task :kkiri-tracker:generateDebugAssets UP-TO-DATE
+> Task :kkiri-tracker:mergeDebugAssets
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:generateDebugGlobalSynthetics
+> Task :app:processDebugJavaRes NO-SOURCE
+> Task :capacitor-share:processDebugJavaRes NO-SOURCE
+> Task :app:desugarDebugFileDependencies
+> Task :app:checkDebugDuplicateClasses
+> Task :capacitor-share:bundleLibRuntimeToDirDebug
+> Task :kkiri-tracker:bundleLibRuntimeToDirDebug
+> Task :app:mergeDebugJavaResource
+> Task :capacitor-android:bundleLibRuntimeToDirDebug
+> Task :capacitor-android:writeDebugAarMetadata
+> Task :capacitor-share:writeDebugAarMetadata
+> Task :kkiri-tracker:writeDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:checkDebugAarMetadata
+> Task :app:compileDebugNavigationResources
+> Task :app:mergeLibDexDebug
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :capacitor-android:extractDeepLinksDebug
+> Task :capacitor-share:extractDeepLinksDebug
+> Task :capacitor-android:processDebugManifest
+> Task :kkiri-tracker:extractDeepLinksDebug
+> Task :capacitor-share:processDebugManifest
+> Task :capacitor-android:mapDebugSourceSetPaths
+> Task :kkiri-tracker:processDebugManifest
+> Task :capacitor-android:compileDebugLibraryResources
+> Task :app:mergeDebugResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :capacitor-share:mapDebugSourceSetPaths
+> Task :capacitor-share:compileDebugLibraryResources
+> Task :app:processDebugManifestForPackage
+> Task :kkiri-tracker:mapDebugSourceSetPaths
+> Task :app:mergeDebugJniLibFolders
+> Task :kkiri-tracker:compileDebugLibraryResources
+> Task :capacitor-android:mergeDebugJniLibFolders
+> Task :capacitor-android:mergeDebugNativeLibs NO-SOURCE
+> Task :capacitor-android:copyDebugJniLibsProjectOnly
+> Task :capacitor-share:mergeDebugJniLibFolders
+> Task :capacitor-share:mergeDebugNativeLibs NO-SOURCE
+> Task :capacitor-share:copyDebugJniLibsProjectOnly
+> Task :kkiri-tracker:mergeDebugJniLibFolders
+> Task :kkiri-tracker:mergeDebugNativeLibs NO-SOURCE
+> Task :kkiri-tracker:copyDebugJniLibsProjectOnly
+> Task :app:mergeExtDexDebug
+> Task :app:processDebugResources
+> Task :app:validateSigningDebug
+> Task :app:dexBuilderDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :capacitor-android:stripDebugDebugSymbols NO-SOURCE
+> Task :capacitor-android:checkDebugAarMetadata
+> Task :capacitor-android:copyDebugJniLibsProjectAndLocalJars
+> Task :capacitor-android:extractDebugAnnotations
+> Task :capacitor-android:extractDeepLinksForAarDebug
+> Task :capacitor-android:mergeDebugGeneratedProguardFiles
+> Task :capacitor-android:mergeDebugConsumerProguardFiles
+> Task :capacitor-android:prepareDebugArtProfile
+> Task :capacitor-android:prepareLintJarForPublish
+> Task :capacitor-android:mergeDebugJavaResource
+> Task :capacitor-share:checkDebugAarMetadata
+> Task :capacitor-android:syncDebugLibJars
+> Task :capacitor-android:bundleDebugAar
+> Task :capacitor-android:assembleDebug
+> Task :capacitor-share:stripDebugDebugSymbols NO-SOURCE
+> Task :capacitor-share:copyDebugJniLibsProjectAndLocalJars
+> Task :capacitor-share:extractDebugAnnotations
+> Task :capacitor-share:extractDeepLinksForAarDebug
+> Task :capacitor-share:mergeDebugGeneratedProguardFiles
+> Task :capacitor-share:mergeDebugConsumerProguardFiles
+> Task :capacitor-share:prepareDebugArtProfile
+> Task :capacitor-share:prepareLintJarForPublish
+> Task :capacitor-share:mergeDebugJavaResource
+> Task :kkiri-tracker:checkDebugAarMetadata
+> Task :capacitor-share:syncDebugLibJars
+> Task :capacitor-share:bundleDebugAar
+> Task :capacitor-share:assembleDebug
+> Task :kkiri-tracker:stripDebugDebugSymbols NO-SOURCE
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :kkiri-tracker:copyDebugJniLibsProjectAndLocalJars
+> Task :kkiri-tracker:extractDebugAnnotations
+> Task :kkiri-tracker:extractDeepLinksForAarDebug
+> Task :kkiri-tracker:mergeDebugGeneratedProguardFiles
+> Task :kkiri-tracker:mergeDebugConsumerProguardFiles
+> Task :kkiri-tracker:prepareDebugArtProfile
+> Task :kkiri-tracker:prepareLintJarForPublish
+> Task :kkiri-tracker:mergeDebugJavaResource
+> Task :kkiri-tracker:syncDebugLibJars
+> Task :kkiri-tracker:bundleDebugAar
+> Task :kkiri-tracker:assembleDebug
+
+[Incubating] Problems report is available at: file:///home/runner/work/linkdole.github.io/linkdole.github.io/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 34s
+124 actionable tasks: 124 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders
+> Task :capacitor-android:preBuild UP-TO-DATE
+> Task :capacitor-android:preReleaseBuild UP-TO-DATE
+> Task :capacitor-android:mergeReleaseJniLibFolders
+> Task :capacitor-android:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-share:preBuild UP-TO-DATE
+> Task :capacitor-share:preReleaseBuild UP-TO-DATE
+> Task :capacitor-android:copyReleaseJniLibsProjectOnly
+> Task :capacitor-share:mergeReleaseJniLibFolders
+> Task :capacitor-share:mergeReleaseNativeLibs NO-SOURCE
+> Task :kkiri-tracker:preBuild UP-TO-DATE
+> Task :kkiri-tracker:preReleaseBuild UP-TO-DATE
+> Task :capacitor-share:copyReleaseJniLibsProjectOnly
+> Task :kkiri-tracker:mergeReleaseJniLibFolders
+> Task :kkiri-tracker:mergeReleaseNativeLibs NO-SOURCE
+> Task :kkiri-tracker:copyReleaseJniLibsProjectOnly
+> Task :capacitor-android:generateReleaseResources
+> Task :app:mergeReleaseNativeLibs NO-SOURCE
+> Task :app:stripReleaseDebugSymbols NO-SOURCE
+> Task :app:extractReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :capacitor-android:packageReleaseResources
+> Task :capacitor-android:processReleaseNavigationResources
+> Task :capacitor-android:javaPreCompileRelease
+> Task :capacitor-share:generateReleaseResources
+> Task :capacitor-share:packageReleaseResources
+> Task :capacitor-share:processReleaseNavigationResources
+> Task :capacitor-share:javaPreCompileRelease
+> Task :kkiri-tracker:generateReleaseResources
+> Task :kkiri-tracker:packageReleaseResources
+> Task :capacitor-share:parseReleaseLocalResources
+> Task :kkiri-tracker:processReleaseNavigationResources
+> Task :capacitor-android:parseReleaseLocalResources
+> Task :kkiri-tracker:javaPreCompileRelease
+> Task :kkiri-tracker:parseReleaseLocalResources
+> Task :capacitor-android:generateReleaseRFile
+> Task :capacitor-share:generateReleaseRFile
+> Task :app:checkReleaseDuplicateClasses
+> Task :capacitor-android:compileReleaseKotlin NO-SOURCE
+
+> Task :capacitor-android:compileReleaseJavaWithJavac
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :capacitor-android:mergeReleaseGeneratedProguardFiles
+> Task :kkiri-tracker:generateReleaseRFile
+> Task :capacitor-android:exportReleaseConsumerProguardFiles
+> Task :capacitor-android:bundleLibCompileToJarRelease
+> Task :app:generateReleaseResources
+> Task :capacitor-share:compileReleaseKotlin NO-SOURCE
+> Task :capacitor-share:compileReleaseJavaWithJavac
+> Task :capacitor-share:mergeReleaseGeneratedProguardFiles
+> Task :capacitor-share:exportReleaseConsumerProguardFiles
+> Task :kkiri-tracker:compileReleaseKotlin NO-SOURCE
+> Task :kkiri-tracker:compileReleaseJavaWithJavac
+> Task :kkiri-tracker:mergeReleaseGeneratedProguardFiles
+> Task :kkiri-tracker:exportReleaseConsumerProguardFiles
+> Task :app:packageReleaseResources
+> Task :app:processReleaseNavigationResources
+> Task :capacitor-share:bundleLibCompileToJarRelease
+> Task :kkiri-tracker:bundleLibCompileToJarRelease
+> Task :app:javaPreCompileRelease
+> Task :capacitor-android:prepareReleaseArtProfile
+> Task :capacitor-share:prepareReleaseArtProfile
+> Task :kkiri-tracker:prepareReleaseArtProfile
+> Task :app:parseReleaseLocalResources
+> Task :app:mergeReleaseArtProfile
+> Task :app:generateReleaseRFile
+> Task :app:compileReleaseKotlin NO-SOURCE
+> Task :capacitor-android:writeReleaseAarMetadata
+> Task :app:compileReleaseJavaWithJavac
+> Task :kkiri-tracker:writeReleaseAarMetadata
+> Task :capacitor-share:writeReleaseAarMetadata
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:checkReleaseAarMetadata
+> Task :app:compileReleaseNavigationResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :capacitor-android:extractDeepLinksRelease
+> Task :capacitor-android:processReleaseManifest
+> Task :capacitor-share:extractDeepLinksRelease
+> Task :kkiri-tracker:extractDeepLinksRelease
+> Task :capacitor-share:processReleaseManifest
+> Task :capacitor-android:mapReleaseSourceSetPaths
+> Task :kkiri-tracker:processReleaseManifest
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :capacitor-share:mapReleaseSourceSetPaths
+> Task :capacitor-android:compileReleaseLibraryResources
+> Task :kkiri-tracker:mapReleaseSourceSetPaths
+> Task :capacitor-share:compileReleaseLibraryResources
+> Task :app:processReleaseManifestForPackage
+> Task :capacitor-android:bundleLibRuntimeToJarRelease
+> Task :capacitor-share:bundleLibRuntimeToJarRelease
+> Task :kkiri-tracker:compileReleaseLibraryResources
+> Task :app:extractProguardFiles
+> Task :app:processReleaseJavaRes NO-SOURCE
+> Task :capacitor-android:processReleaseJavaRes
+> Task :capacitor-share:processReleaseJavaRes NO-SOURCE
+> Task :kkiri-tracker:processReleaseJavaRes NO-SOURCE
+> Task :kkiri-tracker:bundleLibRuntimeToJarRelease
+> Task :app:mergeReleaseStartupProfile
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-android:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-android:mergeReleaseAssets
+> Task :capacitor-share:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-share:mergeReleaseAssets
+> Task :kkiri-tracker:generateReleaseAssets UP-TO-DATE
+> Task :kkiri-tracker:mergeReleaseAssets
+> Task :app:mergeReleaseResources
+> Task :app:mergeReleaseAssets
+> Task :app:mergeReleaseJavaResource
+> Task :app:extractReleaseVersionControlInfo
+> Task :capacitor-android:createFullJarRelease
+> Task :capacitor-android:extractProguardFiles
+> Task :app:processReleaseResources
+> Task :app:compressReleaseAssets
+> Task :capacitor-android:generateReleaseLintModel
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :capacitor-android:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-share:createFullJarRelease
+> Task :capacitor-share:extractProguardFiles
+> Task :app:expandReleaseArtProfileWildcards
+> Task :capacitor-share:generateReleaseLintModel
+> Task :capacitor-share:prepareLintJarForPublish UP-TO-DATE
+> Task :kkiri-tracker:createFullJarRelease
+> Task :kkiri-tracker:extractProguardFiles
+> Task :kkiri-tracker:generateReleaseLintModel
+> Task :kkiri-tracker:prepareLintJarForPublish UP-TO-DATE
+> Task :app:generateReleaseLintVitalReportModel
+> Task :capacitor-share:extractDeepLinksForAarRelease
+> Task :capacitor-share:checkReleaseAarMetadata
+> Task :capacitor-share:extractReleaseAnnotations
+> Task :capacitor-share:mergeReleaseConsumerProguardFiles
+> Task :capacitor-share:mergeReleaseJavaResource
+> Task :kkiri-tracker:checkReleaseAarMetadata
+> Task :capacitor-share:syncReleaseLibJars
+> Task :capacitor-share:bundleReleaseLocalLintAar
+> Task :kkiri-tracker:extractDeepLinksForAarRelease
+> Task :kkiri-tracker:extractReleaseAnnotations
+> Task :kkiri-tracker:mergeReleaseConsumerProguardFiles
+> Task :kkiri-tracker:mergeReleaseJavaResource
+> Task :capacitor-android:checkReleaseAarMetadata
+> Task :kkiri-tracker:syncReleaseLibJars
+> Task :kkiri-tracker:bundleReleaseLocalLintAar
+> Task :capacitor-android:extractDeepLinksForAarRelease
+> Task :capacitor-android:extractReleaseAnnotations
+> Task :capacitor-android:mergeReleaseConsumerProguardFiles
+> Task :capacitor-android:mergeReleaseJavaResource
+> Task :capacitor-android:syncReleaseLibJars
+> Task :capacitor-android:bundleReleaseLocalLintAar
+> Task :capacitor-android:writeReleaseLintModelMetadata
+> Task :capacitor-share:writeReleaseLintModelMetadata
+> Task :kkiri-tracker:writeReleaseLintModelMetadata
+> Task :capacitor-android:generateReleaseLintVitalModel
+> Task :capacitor-share:generateReleaseLintVitalModel
+> Task :kkiri-tracker:generateReleaseLintVitalModel
+> Task :app:optimizeReleaseResources
+> Task :app:collectReleaseDependencies
+> Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :capacitor-android:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-android:copyReleaseJniLibsProjectAndLocalJars
+> Task :capacitor-android:bundleReleaseAar
+> Task :capacitor-android:mergeReleaseResources
+> Task :capacitor-android:verifyReleaseResources
+> Task :capacitor-android:assembleRelease
+> Task :capacitor-share:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-share:copyReleaseJniLibsProjectAndLocalJars
+> Task :capacitor-share:bundleReleaseAar
+> Task :capacitor-share:mergeReleaseResources
+> Task :capacitor-share:verifyReleaseResources
+> Task :capacitor-share:assembleRelease
+> Task :kkiri-tracker:stripReleaseDebugSymbols NO-SOURCE
+> Task :kkiri-tracker:copyReleaseJniLibsProjectAndLocalJars
+> Task :kkiri-tracker:bundleReleaseAar
+> Task :kkiri-tracker:mergeReleaseResources
+> Task :kkiri-tracker:verifyReleaseResources
+> Task :kkiri-tracker:assembleRelease
+> Task :capacitor-share:lintVitalAnalyzeRelease
+> Task :kkiri-tracker:lintVitalAnalyzeRelease
+> Task :capacitor-android:lintVitalAnalyzeRelease
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:minifyReleaseWithR8
+> Task :app:compileReleaseArtProfile
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+
+[Incubating] Problems report is available at: file:///home/runner/work/linkdole.github.io/linkdole.github.io/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 18s
+157 actionable tasks: 154 executed, 3 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
