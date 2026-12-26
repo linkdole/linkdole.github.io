@@ -20,7 +20,7 @@ const FIREBASE_CONFIG = {
   appId: ''
 };
 
-const APP_VERSION  = 'v9';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
+const APP_VERSION  = 'v10';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
 const COOLDOWN_SEC = 10;        // 보낸 뒤 버튼이 쉬는 시간(초)
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -129,17 +129,22 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 :root:lang(ja) .badge .t{font-size:14.500px;font-weight:900}
 
 /* ---------- 최근 기록·도움 요청 ---------- */
-.log{flex:none;background:#fff;border-radius:20px;padding:15px 18px 6px;box-shadow:0 5px 16px rgba(96,72,40,.1)}
-.log h2{display:flex;align-items:center;gap:8px;margin:0 0 3px;font:800 16px/1.3 var(--round);letter-spacing:-.01em;color:#3B3029}
-.log h2 svg{flex:none;width:18px}
+.log{flex:none;background:#fff;border-radius:20px;padding:4px 18px;box-shadow:0 5px 16px rgba(96,72,40,.1)}
+.log h2{margin:0}
+.log .fold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .28s ease,visibility .28s}
+.log.open .fold{grid-template-rows:1fr;visibility:visible}
+.log .list{overflow:hidden auto;max-height:142px;overscroll-behavior:contain}
+.log .arr{margin-left:auto;width:20px;color:var(--soft);transition:transform .28s}.log.open .arr{transform:rotate(180deg)}
+.log button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left;font:800 16px/1.3 var(--round);letter-spacing:-.01em;color:#3B3029}
+.log button svg{flex:none;width:18px}
 .log p{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;min-height:40px;padding:5px 0;font-size:14.500px;line-height:1.35;color:var(--ink)}
 .log p+p{border-top:1px solid #E9E4DD}
 .log i{flex:none;width:7px;height:7px;border-radius:50%;background:#A3A09C}
 .log time{flex:none;color:#77716B}
 .log p:first-of-type:not(.none) :is(time,b){color:#2B7A58}.log p:first-of-type i{background:#2F8F66}
 .log b{padding:3px 8px;border-radius:7px;background:#E6F3EA;font-weight:700}
-.log p.sos :is(time,b),.log p.sos:first-of-type :is(time,b){color:var(--red)}.log p.sos i{background:var(--red)!important}.log p.sos b{background:#FBE7E2}
-.log span::before{content:'·';margin-right:8px;color:#A3A09C}
+.log p.sos :is(time,b,span),.log p.sos:first-of-type :is(time,b){color:var(--red)}.log p.sos i{background:var(--red)!important}.log p.sos b{background:#FBE7E2}
+.log p span::before{content:'·';margin-right:8px;color:#A3A09C}
 .foot{flex:none;margin:15px -16px 0;padding:14px 16px 0;border-top:1.5px solid #E6DACB}
 /* 밀어서 도움 요청: 손잡이를 끝까지 밀어야 안내 창이 열린다 */
 .slide{--k:54px;--x:0px;position:relative;height:calc(var(--k) + 12px);border-radius:99px;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;
@@ -217,8 +222,8 @@ dialog.alarm[open]{display:flex;flex-direction:column;align-items:center;justify
 .alarm .who{font-size:clamp(48px,16vw,76px)}.alarm .what{font-size:clamp(28px,8.4vw,38px)}
 .alarm button{width:100%;max-width:420px;min-height:76px;border-radius:20px;background:#fff;color:var(--red);font-size:28px;margin-top:22px}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:13px 20px;font-size:17px;z-index:20;width:max-content;max-width:88vw;text-align:center}
-@media (max-height:700px){.top{height:48px;margin-bottom:10px;padding-bottom:2px}.top h1{font-size:27px}.top h1 svg{width:30px}:root:lang(ja) .top h1{font-size:24px}.badge{padding:6px 16px}.log{padding:10px 16px 3px}.log p{min-height:38px;padding:4px 0}.foot{margin-top:10px;padding-top:10px}.well{margin:6px 0}}
-@media (max-height:640px){.slide{--k:46px}.hint{display:none}.log h2{font-size:15px}.log p{min-height:32px;font-size:14px;padding:2px 0}.log p:nth-of-type(n){column-gap:6px}}
+@media (max-height:700px){.top{height:48px;margin-bottom:10px;padding-bottom:2px}.top h1{font-size:27px}.top h1 svg{width:30px}:root:lang(ja) .top h1{font-size:24px}.badge{padding:6px 16px}.log{padding:1px 16px}.log p{min-height:38px;padding:4px 0}.log .list{max-height:80px}.foot{margin-top:10px;padding-top:10px}.well{margin:6px 0}}
+@media (max-height:640px){.slide{--k:46px}.hint{display:none}.log button{font-size:15px}.log p{min-height:32px;font-size:14px;padding:2px 0}.log p:nth-of-type(n){column-gap:6px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -743,12 +748,17 @@ function drawSwitch(){
 
 function drawLog(){
   $('log').hidden = !S; if (!S) return;
-  const rows = [...S.signals].sort((a, b) => b.ts - a.ts).slice(0, 2).map((s, i) => [whenText(s.ts), (s.type === 'sos' ? t.logSos : t.log)(signalName(s)), s.type === 'sos', i]);
+  const rows = [...S.signals].sort((a, b) => b.ts - a.ts).slice(0, 20).map((s, i) => [whenText(s.ts), (s.type === 'sos' ? t.logSos : t.log)(signalName(s)), s.type === 'sos', i]);
   const key = t.logT + JSON.stringify(rows), box = $('log'); if (box.dataset.key === key) return;
   box.dataset.key = key;
-  const head = el('h2', { textContent:t.logT });
+  // 평소에는 접혀 있고 누르면 펼쳐진다. 하루 안에 온 도움 요청은 놓치지 않게 저절로 펼친다 (직접 접으면 그대로 접힘)
+  const sos = S.signals.find(s => s.type === 'sos' && s.ts > Date.now() - 864e5)?.id;
+  const head = el('button', { onclick(){ const on = !box.classList.contains('open'); opt.log = on; opt.logSos = on ? null : sos; saveOpt(); fold(on); } }, el('span', { textContent:t.logT }));
+  const fold = on => { box.classList.toggle('open', on); head.setAttribute('aria-expanded', on); };
   head.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><path d="M11.500 20H5a2.500 2.500 0 0 1-2.500-2.500v-11A2.500 2.500 0 0 1 5 4h13a2.500 2.500 0 0 1 2.500 2.500V11"/><path d="M3 5.500h17.500v2.800H3z" fill="currentColor"/><path d="M7 12h.01M11 12h.01M7 15.800h.01M11 15.800h.01M15 12h.01" stroke-width="2"/><circle cx="18" cy="18" r="5" fill="currentColor" stroke="none"/><path d="M18 15.600V18l1.600 1" stroke="#fff" stroke-width="1.400"/></svg>');
-  box.replaceChildren(head, ...rows.length ? rows.map(([at, text, sos, i]) => el('p', { className:sos ? 'sos' : '' }, el('i'), el('time', { textContent:at }), el(i ? 'span' : 'b', { textContent:text }))) : [el('p', { className:'none', textContent:t.logNone })]);
+  head.insertAdjacentHTML('beforeend', '<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>');
+  fold(!!opt.log || !!sos && opt.logSos !== sos);
+  box.replaceChildren(el('h2', {}, head), el('div', { className:'fold' }, el('div', { className:'list' }, ...rows.length ? rows.map(([at, text, sos, i]) => el('p', { className:sos ? 'sos' : '' }, el('i'), el('time', { textContent:at }), el(i ? 'span' : 'b', { textContent:text }))) : [el('p', { className:'none', textContent:t.logNone })])));
 }
 
 function drawDemo(){
