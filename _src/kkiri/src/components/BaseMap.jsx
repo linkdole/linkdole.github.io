@@ -1,7 +1,8 @@
 import L from 'leaflet';
 import { useEffect, useRef } from 'react';
 import { useMap } from 'react-leaflet';
-import { mapStyle } from '../mapStyle.js';
+import { serveIcons } from '../mapIcons.js';
+import { loadSpots, mapStyle } from '../mapStyle.js';
 
 const ATTR = '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://openmaptiles.org">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
@@ -68,6 +69,8 @@ export default function BaseMap({ mode, sat = false, offsetY, onPlaceName, glRef
       layer.addTo(map);
       const m = layer.getMaplibreMap();
       gl.current = m;
+      serveIcons(m);
+      loadSpots().then((d) => !gone && (m.isStyleLoaded() ? m.getSource('spots')?.setData(d) : m.once('idle', () => m.getSource('spots')?.setData(d)))).catch(() => { /* 명소 없이도 지도는 보인다 */ });
       let ok = false;
       m.on('data', (e) => { if (e.sourceId === 'omt' && e.isSourceLoaded) ok = true; });
       m.on('idle', tellName);

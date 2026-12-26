@@ -18,6 +18,27 @@ export const landColor = (mode) => PALETTE[mode].land;
 
 const NAME = ['coalesce', ['get', 'name:ko'], ['get', 'name']];
 const by = (...stops) => ['interpolate', ['exponential', 1.5], ['zoom'], ...stops];
+/** 전국 명소(public/landmarks.json). 가까이 가기 전에는 바탕 지도에 관광지가 없어서 따로 갖고 있는다 */
+let spots = { type: 'FeatureCollection', features: [] };
+export async function loadSpots() {
+  if (!spots.features.length) {
+    const rows = await (await fetch('./landmarks.json')).json();
+    spots = { type: 'FeatureCollection', features: rows.map(([name, x, y, kind, z]) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x, y] }, properties: { name, kind, z } })) };
+  }
+  return spots;
+}
+
+// 바탕 지도의 장소 갈래 → 그림(src/mapIcons.data.js)
+const KIND = {
+  attraction: 'sight', monument: 'sight', information: 'sight', castle: 'old', museum: 'museum', art_gallery: 'museum', theme_park: 'fun', zoo: 'fun', aquarium: 'fun', water_park: 'fun', cinema: 'show', theatre: 'show', music: 'show',
+  park: 'park', garden: 'park', golf: 'sport', stadium: 'sport', sports_centre: 'sport', swimming: 'sport', swimming_pool: 'sport', school: 'school', college: 'school', university: 'school', library: 'book', hospital: 'hospital',
+  doctors: 'clinic', dentist: 'clinic', veterinary: 'clinic', pharmacy: 'pill', town_hall: 'gov', office: 'gov', police: 'police', fire_station: 'fire', post: 'post', bank: 'bank', railway: 'rail', bus: 'bus', ferry_terminal: 'ship',
+  fuel: 'fuel', parking: 'parking', lodging: 'bed', campsite: 'bed', grocery: 'cart', shop: 'shop', clothing_store: 'shop', restaurant: 'food', fast_food: 'food', bar: 'food', beer: 'food', cafe: 'cafe', ice_cream: 'cafe', bakery: 'bread', place_of_worship: 'church',
+};
+const NEAR = ['attraction', 'castle', 'museum', 'theme_park', 'zoo', 'aquarium', 'water_park', 'park', 'golf', 'stadium', 'school', 'college', 'university', 'hospital', 'town_hall', 'railway', 'ferry_terminal'];
+const CLOSER = [...NEAR, 'grocery', 'lodging', 'library', 'police', 'fire_station', 'post', 'cinema', 'theatre', 'art_gallery', 'place_of_worship', 'sports_centre', 'garden', 'campsite', 'monument', 'fuel', 'bank', 'cafe', 'bakery'];
+const has = (t) => ['in', t, NAME];
+
 const isClass = (...c) => ['match', ['get', 'class'], c, true, false];
 
 // 위성 사진 위에 얹는 색: 길은 옅게, 글씨는 밝게
@@ -39,10 +60,33 @@ export function mapStyle(mode, sat = false) {
     layout: { 'text-field': NAME, 'text-font': [font], 'text-size': size, 'text-max-width': 7, ...extra.layout },
     paint: { 'text-color': color, 'text-halo-color': c.halo, 'text-halo-width': 1.6 },
   });
+  const named = ['has', 'name'];
+  // 동네 의원·편의점은 바짝 다가갔을 때만
+  const small3 = ['any', ['all', isClass('hospital'), ['any', has('의원'), has('내과'), has('외과'), has('이비인후'), has('산부인'), has('비뇨'), has('소아'), has('안과'), has('치과'), has('클리닉'), has('관리실'), has('활력원')]],
+    ['match', ['get', 'subclass'], ['convenience', 'bus_stop', 'guest_house'], true, false]];
+  const kind = ['match', ['get', 'class'], ...Object.entries(KIND).flatMap(([k, v]) => [k, `poi-${v}`]), 'poi-shop'];
+  /** 그림 + 이름. 이름은 자리가 있는 쪽(오른쪽·왼쪽·아래)에 붙는다 */
+  const place = (id, layer, filter, extra = {}) => ({
+    id, type: 'symbol', source: 'omt', ...(layer && { 'source-layer': layer }), filter, ...extra,
+    layout: {
+      'icon-image': kind, 'icon-size': 0.92, 'text-field': NAME, 'text-font': ['Noto Sans Bold'], 'text-size': 11.5, 'text-max-width': 8, 'text-line-height': 1.1,
+      'text-variable-anchor': ['left', 'right', 'top'], 'text-radial-offset': 1.15, 'text-justify': 'auto', 'text-optional': false, 'icon-padding': 3, 'text-padding': 3,
+      'symbol-sort-key': ['coalesce', ['get', 'z'], ['get', 'rank'], 50], ...extra.layout,
+    },
+    paint: { 'text-color': c.strong, 'text-halo-color': c.halo, 'text-halo-width': 1.7 },
+  });
+  const far = { source: 'spots', layout: { ...place('x', null, true).layout, 'icon-image': ['concat', 'poi-', ['get', 'kind']] } };
+  const refText = ['case', ['in', ';', ['get', 'ref']], ['slice', ['get', 'ref'], 0, ['index-of', ';', ['get', 'ref']]], ['get', 'ref']];
+  const refLen = ['length', refText];
+  const ref = (id, filter, color) => ({
+    id, type: 'symbol', ...src('transportation_name'), minzoom: 9, filter: ['all', ['has', 'ref'], isClass('motorway', 'trunk', 'primary', 'secondary'), filter],
+    layout: { 'symbol-placement': 'line', 'symbol-spacing': 340, 'icon-image': id, 'icon-text-fit': 'both', 'text-field': refText, 'text-font': ['Noto Sans Bold'], 'text-size': 10.5, 'text-rotation-alignment': 'viewport', 'icon-rotation-alignment': 'viewport', 'icon-padding': 6 },
+    paint: { 'text-color': color },
+  });
   const style = {
     version: 8,
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-    sources: { omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } },
+    sources: { omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, spots: { type: 'geojson', data: spots } },
     layers: [
       { id: 'land', type: 'background', paint: { 'background-color': c.land } },
       fill('home', 'landuse', c.home, isClass('residential', 'commercial', 'retail')),
@@ -63,11 +107,20 @@ export function mapStyle(mode, sat = false) {
       line('big', big, c.major, by(7, 1, 18, 32)),
       line('highway', isClass('motorway', 'trunk'), c.highway, by(7, 1, 18, 32)),
       line('rail', isClass('rail', 'transit'), c.rail, by(10, 0.6, 18, 3)),
-      label('road-name', 'transportation_name', isClass('secondary', 'tertiary', 'primary', 'trunk', 'motorway'), by(13, 10, 18, 13), c.text, 'Noto Sans Regular', { minzoom: 14, layout: { 'symbol-placement': 'line', 'symbol-spacing': 420, 'text-padding': 12 } }),
-      label('alley-name', 'transportation_name', isClass('minor', 'service'), 10.5, c.text, 'Noto Sans Regular', { minzoom: 16.4, layout: { 'symbol-placement': 'line', 'symbol-spacing': 360, 'text-padding': 8 } }),
+      label('road-name', 'transportation_name', isClass('secondary', 'tertiary', 'primary', 'trunk', 'motorway'), by(12, 10, 18, 13.5), c.text, 'Noto Sans Regular', { minzoom: 12.3, layout: { 'symbol-placement': 'line', 'symbol-spacing': 360, 'text-padding': 8 } }),
+      label('alley-name', 'transportation_name', isClass('minor', 'service'), 10.5, c.text, 'Noto Sans Regular', { minzoom: 15.4, layout: { 'symbol-placement': 'line', 'symbol-spacing': 360, 'text-padding': 8 } }),
+      // 번지
+      label('number', 'housenumber', ['has', 'housenumber'], 9.5, c.text, 'Noto Sans Regular', { minzoom: 17, layout: { 'text-field': ['get', 'housenumber'] } }),
       label('water-name', 'water_name', ['has', 'name'], 13, c.waterText, 'Noto Sans Regular'),
-      label('poi', 'poi', ['all', ['has', 'name'], ['<=', ['coalesce', ['get', 'rank'], 99], 12]], 11, c.text, 'Noto Sans Regular', { minzoom: 15.5, layout: { 'text-padding': 14 } }),
-      label('peak', 'mountain_peak', ['has', 'name'], 12, c.text, 'Noto Sans Regular', { minzoom: 11 }),
+      place('poi-3', 'poi', ['all', named, isClass(...Object.keys(KIND)), ['!', isClass('monument', 'information')]], { minzoom: 16 }),
+      place('poi-2', 'poi', ['all', named, isClass(...CLOSER), ['!', small3]], { minzoom: 14.7, maxzoom: 16 }),
+      place('poi-1', 'poi', ['all', named, isClass(...NEAR), ['!', small3]], { minzoom: 13.95, maxzoom: 14.7 }),
+      place('peak', 'mountain_peak', ['all', named, ['!', has('동산')]], { minzoom: 10.8, layout: { 'icon-image': 'poi-peak', 'icon-size': 0.72, 'text-size': 11 } }),
+      // 관광지 이름은 멀리서도 보인다. 폭포·해변은 바탕 지도에 없어 끝까지 남긴다
+      { ...place('spots-far', null, ['>=', ['zoom'], ['get', 'z']], { maxzoom: 13.95 }), ...far },
+      { ...place('spots-near', null, ['match', ['get', 'kind'], ['fall', 'beach'], true, false], { minzoom: 13.95 }), ...far },
+      ref('ref-local', ['>=', refLen, 3], '#4A3806'),
+      ref('ref-nation', ['<', refLen, 3], '#FFFFFF'),
       label('dong', 'place', isClass('suburb', 'quarter', 'neighbourhood', 'village', 'hamlet'), by(11, 11, 16, 16), c.strong, 'Noto Sans Bold', { minzoom: 11, layout: { 'text-padding': 10 } }),
       label('city', 'place', isClass('city', 'town', 'island'), by(6, 12, 13, 18), c.strong, 'Noto Sans Bold', { maxzoom: 14 }),
     ],
