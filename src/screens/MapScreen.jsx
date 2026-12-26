@@ -6,6 +6,7 @@ import PlaceForm from '../components/PlaceForm.jsx';
 import ScratchPanel from '../components/ScratchPanel.jsx';
 import { SosButton } from '../components/Sos.jsx';
 import { TripCard, activeTrips } from '../components/Trip.jsx';
+import UpdateNote from '../components/UpdateNote.jsx';
 import WeatherChip from '../components/WeatherChip.jsx';
 import { IconButton } from '../components/ui.jsx';
 import { useLive } from '../hooks/useLive.js';
@@ -113,6 +114,7 @@ export default function MapScreen({
             <WeatherChip at={locations[uid] || live.map((m) => locations[m.id])[0]} now={now} className={shadow} />
             </div>
             {banner}
+            <UpdateNote />
           </div>
           <div className="pointer-events-auto relative flex shrink-0 flex-col items-center gap-2">
             <IconButton className={shadow} label="설정" onClick={onSettings}><Settings size={21} /></IconButton>
