@@ -1,3 +1,6 @@
+round-ko.woff2: subset of NanumSquareRound ExtraBold, renamed.
+Copyright (c) 2017, NAVER Corp. (https://hangeul.naver.com) with Reserved Font Name Nanum, NanumSquareRound. SIL Open Font License 1.1 (text below).
+
 Copyright 2018 The Do Hyeon Project Authors
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

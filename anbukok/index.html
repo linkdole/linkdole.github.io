@@ -20,7 +20,7 @@ const FIREBASE_CONFIG = {
   appId: ''
 };
 
-const APP_VERSION  = 'v5';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
+const APP_VERSION  = 'v6';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
 const COOLDOWN_SEC = 10;        // 보낸 뒤 버튼이 쉬는 시간(초)
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -42,15 +42,18 @@ const COOLDOWN_SEC = 10;        // 보낸 뒤 버튼이 쉬는 시간(초)
 /* ---------- 글꼴·색 ---------- */
 @font-face{font-family:Switch;src:url(fonts/do-hyeon-ko.woff2) format('woff2');font-display:swap}
 @font-face{font-family:SwitchJa;src:url(fonts/zen-maru-ja.woff2) format('woff2');font-weight:900;font-display:swap}
+@font-face{font-family:Round;src:url(fonts/round-ko.woff2) format('woff2');font-weight:800;font-display:swap}
 :root{
   color-scheme:light;
   --bg:#F6F2EB; --card:#FFFDF9; --line:#DDD3C3; --ink:#33291F; --soft:#6B5D4E;
   --green:#8CC63F; --green-deep:#1E4212; --ok-bg:#DDEFC2;
   --wait-bg:#EADFCF; --late:#FFB65C; --red:#C8321F;
+  --emerald:#177A59; --emerald-deep:#0C4A37; --emerald-side:#073B2B;   /* 큰 스위치와 메인 화면의 초록 */
+  --round:Round,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
   --title:Switch,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
   --body:'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
 }
-:root:lang(ja){--title:SwitchJa,'Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif;--body:'Hiragino Sans','Noto Sans JP',Meiryo,sans-serif}
+:root:lang(ja){--round:SwitchJa,'Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif;--title:SwitchJa,'Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif;--body:'Hiragino Sans','Noto Sans JP',Meiryo,sans-serif}
 :root:lang(ja) :is(h1,h2,.t){font-weight:900}
 
 *{box-sizing:border-box;min-width:0}
@@ -78,16 +81,17 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .demo i{position:absolute;right:4px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--red)}
 
 .stage{position:relative;flex:none}
-.badge{border-radius:20px;padding:12px 18px;background:var(--wait-bg);text-align:center}
-.badge .t{font-size:clamp(22px,6.6vw,28px)}
+.badge{border-radius:20px;padding:12px 16px;background:var(--wait-bg);border:1.5px solid #D9CBB6;text-align:center}
+.badge .t{display:flex;align-items:center;justify-content:center;gap:9px;font:800 clamp(17px,5.6vw,24px)/1.3 var(--round);letter-spacing:-.01em}
+.badge #badgeT{text-wrap:balance}.badge svg{flex:none;width:1.2em;height:1.2em}.badge:not(.ok) svg{display:none}
 .badge p{text-wrap:balance}
 .badge p:not(.t){font-size:17px;color:var(--ink);margin-top:2px}
-.badge.ok{background:var(--ok-bg);color:var(--green-deep)}
+.badge.ok{background:#E6F0E5;border-color:#B4D0BE;color:var(--emerald-deep)}
 .push{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:14px;background:var(--late);font-size:17px;font-weight:700}
 .off{font-size:15px;color:var(--red);text-align:center;margin-top:6px}
 
 /* 받은 안부 카드: 배지 자리를 덮고, 초록 스위치는 그대로 누를 수 있다 */
-.got{position:absolute;left:-6px;right:-6px;top:-4px;z-index:5;width:calc(100% + 12px);display:block;text-align:center;background:var(--card);border:4px solid var(--green);border-radius:26px;padding:16px 16px 14px;box-shadow:0 14px 34px rgba(80,58,30,.28);animation:pop .3s cubic-bezier(.2,1.5,.5,1)}
+.got{position:absolute;left:-6px;right:-6px;top:-4px;z-index:5;width:calc(100% + 12px);display:block;text-align:center;background:var(--card);border:4px solid var(--emerald);border-radius:26px;padding:16px 16px 14px;box-shadow:0 14px 34px rgba(80,58,30,.28);animation:pop .3s cubic-bezier(.2,1.5,.5,1)}
 .demo:not([hidden])+.stage .got{top:-54px} /* 체험 중에는 가족 전환 줄까지 덮는다 */
 .got .who{display:block;font-size:clamp(34px,11vw,48px);line-height:1.1}
 .got .who small{font-size:.55em;margin-left:.12em}
@@ -104,30 +108,30 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
   box-shadow:0 calc(var(--s)*.045) calc(var(--s)*.09) rgba(96,72,40,.28),inset 0 2px 2px #fff,inset 0 -3px 5px rgba(120,95,60,.25)}
 .sw::before{content:'';position:absolute;inset:6%;border-radius:50%;
   /* 안쪽 홈: 보낸 뒤에는 쉬는 시간이 초록 띠로 줄어든다 */
-  background:conic-gradient(var(--green) var(--p),#A79A86 0);box-shadow:inset 0 calc(var(--s)*.02) calc(var(--s)*.04) rgba(50,35,15,.55)}
-.dome{position:absolute;inset:9.5%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 7%;text-align:center;color:var(--green-deep);
-  background:radial-gradient(ellipse 62% 40% at 50% 14%,rgba(255,255,255,.75),rgba(255,255,255,0) 72%),radial-gradient(circle at 50% 36%,#C3E77E,#9AD04A 52%,#74AE2C 92%);
-  box-shadow:0 calc(var(--s)*.05) 0 #56861D,0 calc(var(--s)*.075) calc(var(--s)*.05) rgba(40,40,5,.42),inset 0 -4px 10px rgba(50,90,10,.3),inset 0 3px 3px rgba(255,255,255,.65);
+  background:conic-gradient(#3DB487 var(--p),#A79A86 0);box-shadow:inset 0 calc(var(--s)*.02) calc(var(--s)*.04) rgba(50,35,15,.55)}
+.dome{position:absolute;inset:9.5%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 7%;text-align:center;color:#FFFAEF;text-shadow:0 1px 2px rgba(4,40,28,.45);
+  background:radial-gradient(ellipse 58% 34% at 50% 11%,rgba(255,255,255,.42),rgba(255,255,255,0) 72%),radial-gradient(circle at 50% 30%,#35A67E,#1B8561 46%,#0F6249 86%,#0C553F);
+  box-shadow:0 calc(var(--s)*.05) 0 var(--emerald-side),0 calc(var(--s)*.075) calc(var(--s)*.05) rgba(8,36,26,.4),inset 0 -5px 14px rgba(3,45,32,.4),inset 0 2px 3px rgba(255,255,255,.45);
   transform:translateY(calc(var(--s)*-.026));transition:transform .09s ease-out,box-shadow .09s ease-out,filter .25s}
 .sw:active .dome,.sw.in .dome{transform:translateY(calc(var(--s)*.014)) scale(.972);
-  box-shadow:0 calc(var(--s)*.006) 0 #56861D,0 2px 5px rgba(40,40,5,.4),inset 0 calc(var(--s)*.03) calc(var(--s)*.06) rgba(40,75,5,.5)}
+  box-shadow:0 calc(var(--s)*.006) 0 var(--emerald-side),0 2px 5px rgba(8,36,26,.4),inset 0 calc(var(--s)*.03) calc(var(--s)*.06) rgba(2,40,28,.55)}
 .sw.in{cursor:default}
-.sw.in .dome{filter:saturate(.72) brightness(1.05)}
-.sw.bad .dome{filter:saturate(.25) brightness(1.1)}
-.dome b{font-family:var(--title);font-weight:inherit;line-height:1.12;font-size:calc(var(--s)*.158)}
+.sw.in .dome{filter:saturate(.8)}
+.sw.bad .dome{filter:saturate(.15)}
+.dome b{font-family:var(--round);font-weight:800;line-height:1.15;letter-spacing:-.02em;font-size:calc(var(--s)*.142)}
 .dome small{font-size:calc(var(--s)*.062);line-height:1.3;margin-top:.45em;font-weight:600}
-.sw.in .dome b{font-size:calc(var(--s)*.142)}
+.sw.in .dome b{font-size:calc(var(--s)*.13)}
 :root:lang(ja) .dome b{font-weight:900;font-size:calc(var(--s)*.15)}
 :root:lang(ja) .sw.in .dome b{font-size:calc(var(--s)*.1)}
-:root:lang(ja) .badge .t{font-size:clamp(19px,5.5vw,24px)}
+:root:lang(ja) .badge .t{font-size:clamp(16px,5.2vw,23px);font-weight:900}
 
 /* ---------- 최근 기록·도움 요청 ---------- */
-.log{flex:none;text-align:center;min-height:62px}
-.log p:first-child{font-size:clamp(20px,5.7vw,24px);font-weight:700;line-height:1.35}
-.log p+p{font-size:16px;color:var(--soft);margin-top:2px}
-.foot{flex:none;display:flex;justify-content:flex-end;margin-top:10px}
-.sos small{display:block;font-size:12.5px;font-weight:600;line-height:1.2;margin-top:1px}
-.sos{min-height:50px;line-height:1.25;padding:0 18px;border-radius:14px;background:var(--red);color:#fff;font-size:17px;font-weight:700}
+.log{flex:none;background:var(--card);border-radius:22px;padding:13px 16px;text-align:center}
+.log p:first-child{font-size:clamp(16.5px,5.2vw,22px);font-weight:700;line-height:1.35}
+.log p+p{font-size:16px;color:var(--soft);margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.foot{flex:none;margin-top:10px}
+.sos{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;line-height:1.25;padding:6px 16px;border-radius:18px;background:var(--red);color:#fff;font-size:19px;font-weight:700}
+.sos small{font-size:14px;font-weight:600;padding-left:10px;border-left:1px solid rgba(255,255,255,.55)}
 
 /* ---------- 처음 설정·설정 화면 ---------- */
 .page{max-width:520px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 18px calc(32px + env(safe-area-inset-bottom))}
@@ -188,7 +192,7 @@ dialog.alarm[open]{display:flex;flex-direction:column;align-items:center;justify
 .alarm .who{font-size:clamp(48px,16vw,76px)}.alarm .what{font-size:clamp(28px,8.4vw,38px)}
 .alarm button{width:100%;max-width:420px;min-height:76px;border-radius:20px;background:#fff;color:var(--red);font-size:28px;margin-top:22px}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:13px 20px;font-size:17px;z-index:20;width:max-content;max-width:88vw;text-align:center}
-@media (max-height:640px){.badge{padding:8px 14px}.badge p:not(.t){font-size:15px}.log{min-height:52px}.foot{margin-top:4px}.well{margin:6px 0}}
+@media (max-height:640px){.badge{padding:8px 14px}.badge p:not(.t){font-size:15px}.log{padding:9px 14px}.log p+p{font-size:15px;margin-top:6px;padding-top:6px}.foot{margin-top:8px}.sos{min-height:50px}.well{margin:6px 0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -204,13 +208,13 @@ dialog.alarm[open]{display:flex;flex-direction:column;align-items:center;justify
   </header>
   <div class="demo" id="demoBar" hidden></div>
   <div class="stage">
-    <div class="badge" id="badge" role="status"><p class="t" id="badgeT"></p><p id="badgeS"></p></div>
+    <div class="badge" id="badge" role="status"><p class="t"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#177A59"/><path d="M7 12.400l3.400 3.400L17 9" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="badgeT"></span></p><p id="badgeS"></p></div>
     <p class="off" id="offline" data-i="offline" hidden></p>
     <button class="push" id="bPush" data-i="pushOff" hidden></button>
     <button class="got" id="got" hidden><span class="who t" id="gotWho"></span><span class="what t" id="gotWhat"></span><span class="when" id="gotWhen"></span><span class="ok" data-i="ok"></span></button>
   </div>
   <div class="well"><button class="sw" id="sw"><span class="dome"><b id="swT"></b><small id="swS"></small></span></button></div>
-  <div class="log" id="log" aria-live="polite"></div>
+  <div class="log" id="log" aria-live="polite" hidden></div>
   <div class="foot"><button class="sos" id="bSos"><span data-i="sos"></span><small data-i="sosTiny"></small></button></div>
 </main>
 
@@ -707,7 +711,7 @@ function drawSwitch(){
 }
 
 function drawLog(){
-  if (!S) return $('log').replaceChildren();
+  $('log').hidden = !S; if (!S) return $('log').replaceChildren();
   const rows = [...S.signals].sort((a, b) => b.ts - a.ts).slice(0, 2).map(s => el('p', { textContent:`${whenText(s.ts)} · ${(s.type === 'sos' ? t.logSos : t.log)(signalName(s))}` }));
   const box = $('log'), next = rows.length ? rows : [el('p', { textContent:t.logNone })];
   if (box.innerText !== next.map(r => r.textContent).join('\n')) box.replaceChildren(...next);
@@ -995,8 +999,8 @@ function pictures(){
     f2:phone(text(60, 34, t.invT, 9, undefined, 700, 150) + box(14, 48, 92, 32, '#fff', 8) + text(60, 69, t.mom, 13) + green(100, t.invMake) + ring(11, 97, 98, 33, 11)),
     n1:phone(text(60, 50, t.pushT, 10) + green(74, t.pushY) + ring(11, 71, 98, 33, 11)),
     n2:phone(lines(24) + box(12, 62, 96, 74, '#FFFFFF', 11) + text(60, 84, g.askN, 7.500) + box(18, 102, 40, 24, '#EFE8DC', 7) + text(38, 117, g.deny, 7) + box(62, 102, 40, 24, '#2F6FB3', 7) + text(82, 117.500, g.allow, 9, '#fff') + ring(59, 99, 46, 30, 9)),
-    u1:phone(text(60, 32, t.app, 10) + `<circle cx="60" cy="92" r="43" fill="#E5DCCD"/><circle cx="60" cy="94" r="35" fill="#56861D"/><circle cx="60" cy="90" r="35" fill="#9AD04A"/>` + text(60, 94, t.idle, 11, '#1E4212')),
-    u2:phone(box(11, 26, 98, 38, '#FFFFFF', 9) + `<image href="icons/icon-192.png" x="16" y="32" width="14" height="14"/>` + `<text x="34" y="42" font-size="8" font-weight="700" fill="#33291F">${t.app}</text><text x="17" y="57" font-size="${Math.min(6.3, 84 / g.bell.length)}" fill="#33291F">${g.bell}</text>` + ring(9, 24, 102, 42, 11) + `<circle cx="60" cy="118" r="30" fill="#E5DCCD"/><circle cx="60" cy="119" r="24" fill="#56861D"/><circle cx="60" cy="116" r="24" fill="#9AD04A"/>`)
+    u1:phone(text(60, 32, t.app, 10) + `<circle cx="60" cy="92" r="43" fill="#E5DCCD"/><circle cx="60" cy="94" r="35" fill="#073B2B"/><circle cx="60" cy="90" r="35" fill="#1B8561"/>` + text(60, 94, t.idle, 11, '#FFFAEF')),
+    u2:phone(box(11, 26, 98, 38, '#FFFFFF', 9) + `<image href="icons/icon-192.png" x="16" y="32" width="14" height="14"/>` + `<text x="34" y="42" font-size="8" font-weight="700" fill="#33291F">${t.app}</text><text x="17" y="57" font-size="${Math.min(6.3, 84 / g.bell.length)}" fill="#33291F">${g.bell}</text>` + ring(9, 24, 102, 42, 11) + `<circle cx="60" cy="118" r="30" fill="#E5DCCD"/><circle cx="60" cy="119" r="24" fill="#073B2B"/><circle cx="60" cy="116" r="24" fill="#1B8561"/>`)
   };
 }
 let installer = null; // 안드로이드 크롬이 주는 '한 번에 설치' 기회
