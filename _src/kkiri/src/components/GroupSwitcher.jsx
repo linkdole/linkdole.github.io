@@ -4,10 +4,10 @@ import { CreateGroupForm, JoinGroupForm } from './GroupForms.jsx';
 import { Avatar, Button, Sheet } from './ui.jsx';
 
 /** 그룹 전환 + 다른 그룹 추가 */
-export default function GroupSwitcher({ store, uid, groups, activeId, onPick, onClose, initialForm = null, initialCode = '' }) {
+export default function GroupSwitcher({ store, uid, groups, activeId, onPick, onClose, initialForm = null, initialCode = '', initialName = '' }) {
   const [form, setForm] = useState(initialForm);
   if (form === 'create') return <Sheet title="새 그룹 만들기" onClose={onClose}><CreateGroupForm store={store} uid={uid} onDone={onPick} /></Sheet>;
-  if (form === 'join') return <Sheet title="초대 코드로 입장" onClose={onClose}><JoinGroupForm store={store} uid={uid} initialCode={initialCode} onDone={onPick} /></Sheet>;
+  if (form === 'join') return <Sheet title={initialCode ? '초대장' : '초대 코드로 입장'} onClose={onClose}><JoinGroupForm store={store} uid={uid} initialCode={initialCode} initialName={initialName} onDone={onPick} /></Sheet>;
   return (
     <Sheet title="그룹 전환" onClose={onClose}>
       <div className="mb-3">

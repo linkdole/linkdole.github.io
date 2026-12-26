@@ -1,3 +1,4 @@
+import { UserPlus } from 'lucide-react';
 import MemberCard from './MemberCard.jsx';
 import { QuickButtons } from './QuickSheet.jsx';
 import { Button, Sheet } from './ui.jsx';
@@ -11,8 +12,9 @@ export default function FamilySheet({ members, locations, places, now, uid, onPi
           <li key={m.id}><MemberCard wide member={m} loc={locations[m.id]} places={places} now={now} isMe={m.id === uid} onSelect={() => onPick(m.id)} onQuick={() => onQuick(m)} /></li>
         ))}
       </ul>
+      {members.length > 1 && <Button tone="soft" className="mt-2 w-full" onClick={onInvite}><UserPlus size={18} /> 초대하기</Button>}
       {members.length < 2 ? (
-        <div className="mt-4 text-center"><p className="mb-2 text-muted">아직 혼자입니다</p><Button className="w-full" onClick={onInvite}>가족 초대하기</Button></div>
+        <div className="mt-4 text-center"><p className="mb-2 text-muted">아직 혼자입니다</p><Button className="w-full" onClick={onInvite}>초대하기</Button></div>
       ) : (
         <><h3 className="mt-4 mb-1 text-sm font-bold">모두에게 한마디</h3><QuickButtons onSend={onSendAll} /></>
       )}
