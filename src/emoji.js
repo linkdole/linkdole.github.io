@@ -2,7 +2,7 @@ import { PICTURE_SETS } from './stickers.data.js';
 
 /**
  * 앱에서 쓰는 이모티콘 그림
- *  - 냥이: 대표님이 만든 '끼리 냥이 이모티콘 팩'. 찍어찍어·그림: 찍어찍어! 앱의 팩 (scripts/stickers)
+ *  - 냥이·풍선 글씨: 대표님이 만든 그림. 찍어찍어·그림: 찍어찍어! 앱의 팩 (scripts/stickers)
  *  - 귤이: 직접 만든 3D 캐릭터 (scripts/gyul3d.py). 글에는 '[안녕!|hi]' 로 적어, 그림을 못 보는 옛 버전에서도 뜻이 통한다
  *  - 나머지: Microsoft Fluent Emoji 3D (MIT, 무료. public/emoji/LICENSE.txt). scripts/fetch_emoji.py 로 고른다
  * 목록에 없는 글자는 휴대폰 기본 이모지로 보인다.
@@ -23,7 +23,7 @@ export const STICKER_SETS = [
   { id: 'daily', name: '일상', list: [...'🏡🚗🚌🚕✈🚢🚲🏃🏫🏥🛍🎁💰📱⏰📚💻⚽🏀🎮🎶🎤📷☔🌞🌈☃🎄🏖🏆👑🚀'] },
 ];
 /** 처음에 줄로 보여 줄 것 */
-export const STICKER_ROW = [...PICTURE_SETS[0].list, ...PICTURE_SETS[1].list.slice(0, 12)];
+export const STICKER_ROW = [...PICTURE_SETS[0].list.slice(0, 4), ...PICTURE_SETS[1].list, ...PICTURE_SETS[0].list.slice(4), ...PICTURE_SETS[2].list.slice(0, 12)];
 
 const LIST = [...new Set([...'🧑👨👩👦👧👴👵👶🧔🌅🌊🌸🎒🎵🏠🏢🚏📍⚡📝🍽🛒🎬⭐', ...STICKER_SETS.filter((s) => !s.list[0].startsWith('[')).flatMap((s) => s.list)])];
 const KNOWN = new Set(LIST);
