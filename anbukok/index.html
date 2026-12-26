@@ -20,7 +20,7 @@ const FIREBASE_CONFIG = {
   appId: ''
 };
 
-const APP_VERSION  = 'v8';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
+const APP_VERSION  = 'v9';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
 const COOLDOWN_SEC = 10;        // 보낸 뒤 버튼이 쉬는 시간(초)
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -83,11 +83,11 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .demo i{position:absolute;right:4px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--red)}
 
 .stage{position:relative;flex:none}
-.badge{width:fit-content;max-width:100%;margin:0 auto;border-radius:24px;padding:8px 18px;background:var(--wait-bg);border:1.5px solid #D9CBB6;text-align:center}
-.badge .t{display:flex;align-items:center;justify-content:center;gap:9px;min-height:26px;font:800 17.500px/1.3 var(--round);letter-spacing:-.01em}
-.badge #badgeT{text-wrap:balance}.badge svg{flex:none;width:18px;height:18px}.badge:not(.ok) svg{display:none}
+.badge{width:fit-content;max-width:100%;margin:0 auto;border-radius:24px;padding:7px 15px;background:var(--wait-bg);border:1.5px solid #D9CBB6;text-align:center}
+.badge .t{display:flex;align-items:center;justify-content:center;gap:7px;min-height:22px;font:800 15px/1.3 var(--round);letter-spacing:-.01em}
+.badge #badgeT{text-wrap:balance}.badge svg{flex:none;width:16px;height:16px}.badge:not(.ok) svg{display:none}
 .badge p{text-wrap:balance}
-.badge p:not(.t){font-size:16px;color:var(--ink);margin-top:1px}
+.badge p:not(.t){font-size:14px;color:var(--ink);margin-top:1px}
 .badge.ok{background:#DFEBDD;border-color:#B5D8C1;color:#2F6B4F}
 .push{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:14px;background:var(--late);font-size:17px;font-weight:700}
 .off{font-size:15px;color:var(--red);text-align:center;margin-top:6px}
@@ -126,18 +126,18 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .sw.in .dome b{font-size:calc(var(--s)*.13)}
 :root:lang(ja) .dome b{font-weight:900;font-size:calc(var(--s)*.15)}
 :root:lang(ja) .sw.in .dome b{font-size:calc(var(--s)*.1)}
-:root:lang(ja) .badge .t{font-size:17px;font-weight:900}
+:root:lang(ja) .badge .t{font-size:14.500px;font-weight:900}
 
 /* ---------- 최근 기록·도움 요청 ---------- */
 .log{flex:none;background:#fff;border-radius:20px;padding:15px 18px 6px;box-shadow:0 5px 16px rgba(96,72,40,.1)}
-.log h2{display:flex;align-items:center;gap:8px;margin:0 0 3px;font:800 18.500px/1.3 var(--round);letter-spacing:-.01em;color:#3B3029}
-.log h2 svg{flex:none;width:21px}
-.log p{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;min-height:46px;padding:7px 0;font-size:16.500px;line-height:1.35;color:var(--ink)}
+.log h2{display:flex;align-items:center;gap:8px;margin:0 0 3px;font:800 16px/1.3 var(--round);letter-spacing:-.01em;color:#3B3029}
+.log h2 svg{flex:none;width:18px}
+.log p{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;min-height:40px;padding:5px 0;font-size:14.500px;line-height:1.35;color:var(--ink)}
 .log p+p{border-top:1px solid #E9E4DD}
 .log i{flex:none;width:7px;height:7px;border-radius:50%;background:#A3A09C}
 .log time{flex:none;color:#77716B}
 .log p:first-of-type:not(.none) :is(time,b){color:#2B7A58}.log p:first-of-type i{background:#2F8F66}
-.log b{padding:4px 9px;border-radius:7px;background:#E6F3EA;font-weight:700}
+.log b{padding:3px 8px;border-radius:7px;background:#E6F3EA;font-weight:700}
 .log p.sos :is(time,b),.log p.sos:first-of-type :is(time,b){color:var(--red)}.log p.sos i{background:var(--red)!important}.log p.sos b{background:#FBE7E2}
 .log span::before{content:'·';margin-right:8px;color:#A3A09C}
 .foot{flex:none;margin:15px -16px 0;padding:14px 16px 0;border-top:1.5px solid #E6DACB}
@@ -218,7 +218,7 @@ dialog.alarm[open]{display:flex;flex-direction:column;align-items:center;justify
 .alarm button{width:100%;max-width:420px;min-height:76px;border-radius:20px;background:#fff;color:var(--red);font-size:28px;margin-top:22px}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:13px 20px;font-size:17px;z-index:20;width:max-content;max-width:88vw;text-align:center}
 @media (max-height:700px){.top{height:48px;margin-bottom:10px;padding-bottom:2px}.top h1{font-size:27px}.top h1 svg{width:30px}:root:lang(ja) .top h1{font-size:24px}.badge{padding:6px 16px}.log{padding:10px 16px 3px}.log p{min-height:38px;padding:4px 0}.foot{margin-top:10px;padding-top:10px}.well{margin:6px 0}}
-@media (max-height:640px){.slide{--k:46px}.hint{display:none}.log h2{font-size:16.500px}.log p{min-height:33px;font-size:15px;padding:2px 0}.log p:nth-of-type(n){column-gap:6px}}
+@media (max-height:640px){.slide{--k:46px}.hint{display:none}.log h2{font-size:15px}.log p{min-height:32px;font-size:14px;padding:2px 0}.log p:nth-of-type(n){column-gap:6px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
