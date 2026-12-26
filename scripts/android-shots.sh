@@ -22,7 +22,10 @@ adb shell cmd locale set-app-locales $P --locales ko
 adb logcat -c; adb shell settings put secure location_mode 3; adb shell svc wifi enable; adb shell cmd bluetooth_manager enable
 adb shell am start -W -n $P/.MainActivity; sleep 15; shot 1-home
 press 'Wait'; sleep 2; press 'Wi-Fi 확인'; sleep 3; press '주변 이름 읽어'; sleep 4; shot 2-permission
-for i in 1 2 3; do press 'While using|앱 사용 중|Allow|허용'; sleep 3; done
+# 권한 창이 뜨는 것까지 봤으면, 시험용으로 권한을 허용하고 다시 켠다
+adb shell am force-stop $P
+for A in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION BLUETOOTH_SCAN CAMERA; do adb shell pm grant $P android.permission.$A; done
+adb shell am start -W -n $P/.MainActivity; sleep 8; press 'Wi-Fi 확인'; sleep 3; press '주변 이름 읽어'
 sleep 10; shot 3-scan
 press '주변 이름 읽어'; sleep 11; shot 4-scan2
 press '렌즈 찾기'; sleep 3; press '카메라 켜기'; sleep 4; press 'While using|앱 사용 중|허용'; sleep 6; shot 5-camera
