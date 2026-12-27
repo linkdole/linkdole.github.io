@@ -252,6 +252,10 @@
 @keyframes meet-out { to { opacity: 0; } }
 .meet-card { animation: meet-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 @keyframes meet-in { from { transform: scale(0.5); opacity: 0; } }
+.meet-card { background: linear-gradient(170deg, #fff8e2, #ffe9c9 55%, #ffdcd3); box-shadow: 0 0 0 5px #fff, 0 16px 34px rgb(120 70 20 / 0.35); }
+.meet-word { color: #e8611c; -webkit-text-stroke: 9px #fff; paint-order: stroke fill; }
+.meet-rays { position: absolute; top: 50%; left: 50%; width: 720px; height: 720px; margin: -360px; border-radius: 50%; background: repeating-conic-gradient(#ffd774 0 12deg, #fff3cd 12deg 24deg); -webkit-mask: radial-gradient(closest-side, #000 48%, transparent 96%); mask: radial-gradient(closest-side, #000 48%, transparent 96%); animation: meet-in 0.45s ease-out both, meet-turn 24s linear infinite; }
+@keyframes meet-turn { to { rotate: 360deg; } }
 .meet-face { transform: rotate(var(--tilt)); }
 .meet-bit { position: absolute; top: 50%; left: 50%; margin: -20px; animation: meet-fly 0.8s cubic-bezier(0.15, 0.9, 0.3, 1) var(--d) both; transform: translate(var(--x), var(--y)); }
 @keyframes meet-fly { from { transform: translate(0, 0) scale(0); } }
