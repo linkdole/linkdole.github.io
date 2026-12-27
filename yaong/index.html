@@ -581,7 +581,7 @@ const WORDS = {
   jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
 };
 
-const VERSION = 'v38';
+const VERSION = 'v39';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -1399,12 +1399,12 @@ const restBed = () => setTimeout(() => { if (!bed && T.bed.src === SILENT) T.bed
 const bedVol = (k,b) => VOLUME*Math.min(10, SOUNDS[k].loud/(b.rms || 1), 1/(b.peak || 1));
 const nowPlaying = k => { try { navigator.mediaSession.metadata = new MediaMetadata({title:tr(SOUNDS[k].name), artist:tr('야옹 비행'), artwork:[{src:new URL('assets/icon-512.png', location.href).href, sizes:'512x512', type:'image/png'}]}) } catch {} };
 // 클래식 음악(아이폰은 모든 소리): 파일을 통째로 받아 <audio loop>로 재생. 잠시 멈췄다 켜면 듣던 곳부터 이어짐
-const M = {k:null, url:null};
+const M = {k:null, url:null}, gotFile = r => r.ok || (!!APP && r.status === 0); // 아이폰 앱 안에서는 소리·음악 파일이 상태 번호 없이(0) 옴
 async function musicFile(k){
   if (M.k === k && M.url) return M.url;
-  const res = await fetch(bedFile(k)); if (!res.ok) throw new Error(res.status);
+  const res = await fetch(bedFile(k)); if (!gotFile(res)) throw new Error(res.status);
   const b = await res.blob(); if (b.size < 1000 || /html|json/.test(b.type)) throw new Error('음악 파일이 아님');
-  const old = M.url; M.url = URL.createObjectURL(b); M.k = k; if (old) setTimeout(() => URL.revokeObjectURL(old), 4000);
+  const old = M.url; M.url = URL.createObjectURL(b.type ? b : new Blob([b], {type:'audio/mpeg'})); M.k = k; if (old) setTimeout(() => URL.revokeObjectURL(old), 4000);
   return M.url;
 }
 async function playMusic(k){
@@ -1441,7 +1441,7 @@ async function clip(k){
   if (clips.has(k)){ const b = clips.get(k); clips.delete(k); clips.set(k,b); return b }
   let b;
   try {
-    const res = await fetch(SOUNDS[k].file); if (!res.ok) throw new Error(res.status);
+    const res = await fetch(SOUNDS[k].file); if (!gotFile(res)) throw new Error(res.status);
     const raw = await res.arrayBuffer(); b = loopBuffer(await new Promise((ok,no) => { const p = AC.decodeAudioData(raw, ok, no); p?.catch?.(no) }));
   } catch (err) { if (k !== 'cabin') throw err; b = cabinNoise() }
   clips.set(k,b); if (clips.size > 2) clips.delete(clips.keys().next().value);
@@ -2215,7 +2215,7 @@ function glide(to, after){ // 부드럽게 옮겨 가며 확대
   cancelAnimationFrame(mapA); const a = {...V}, X = to.x+WORLD*Math.round((a.x-to.x)/WORLD), dur = CALM.matches ? 1 : 650; let t0 = 0; mapBusy = true; $('mPins').querySelectorAll('.grp').forEach(e => e.remove());
   const f = t => { t0 ||= t; const p = Math.min(1,(t-t0)/dur), e = p < .5 ? 4*p*p*p : 1-Math.pow(-2*p+2,3)/2; V.z = a.z*Math.pow(to.z/a.z,e); V.x = a.x+(X-a.x)*e; V.y = a.y+(to.y-a.y)*e; mapPaint(); if (p < 1) mapA = requestAnimationFrame(f); else { mapBusy = false; hold2(); pinLay(); mapPaint(); after?.() } }; mapA = requestAnimationFrame(f);
 }
-function fit(P, padX, padT, padB){ // 이 도시들이 다 들어오는 자리와 배율
+function mapFit(P, padX, padT, padB){ // 이 도시들이 다 들어오는 자리와 배율
   const xs = P.map(p => p.x), ys = P.map(p => p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), H = roomH();
   const z = Math.max(zMin(), Math.min(zMax, (V.w-2*padX)/Math.max(1,x1-x0), (H-padT-padB)/Math.max(1,y1-y0))); let y = (y0+y1)/2 + (V.h/2-(padT+(H-padT-padB)/2))/z;
   return {x:(x0+x1)/2, y:mapY(y,z), z};
@@ -2224,14 +2224,14 @@ const worldView = () => { const z = zMin(); return {x:(180-13)*DEG+V.w/2/z, y:(Y
 const side = (k, x) => ({x:AT[k].x+WORLD*Math.round((x-AT[k].x)/WORLD), y:AT[k].y});
 function mapRegion(i){
   mapReg = i; mapSel = null; $('mCard').innerHTML = ''; press($('mRegs'), i); $('mRegs').querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'}); $('mHint').style.opacity = i < 0 ? 1 : 0;
-  if (i < 0) return glide(worldView()); const L = REGIONS[i].list, x0 = AT[L[0]].x; glide(fit(L.map(k => side(k,x0)), 40, 74, 40));
+  if (i < 0) return glide(worldView()); const L = REGIONS[i].list, x0 = AT[L[0]].x; glide(mapFit(L.map(k => side(k,x0)), 40, 74, 40));
 }
 function mapPick(k){
   if (k === pick.from){ press($('fromL'), pick.from); return openD($('fromD')) }
   mapSel = pick.city = k; const g = REGIONS[regionOf(k)]; if (pick.mode === 'focus' && (pick.min < g.rec[0] || pick.min > g.rec[1])) pick.min = g.rec[0]; persist(); mapCard(); $('mHint').style.opacity = 0; mapSee();
 }
 function mapSee(){ // 출발지와 도착지가 한눈에 들어오게
-  const a = AT[pick.from], b = side(mapSel, a.x); glide(fit([a,b], 52, 92, 26), flyArc);
+  const a = AT[pick.from], b = side(mapSel, a.x); glide(mapFit([a,b], 52, 92, 26), flyArc);
 }
 function mapCard(){
   const c = CITIES[mapSel], g = REGIONS[regionOf(mapSel)], rest = pick.mode === 'rest';
