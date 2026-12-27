@@ -1,5 +1,6 @@
 name: 끼리 앱 검사
 # 앱이 닫혀 있어도 위치가 올라오는지 가상 폰으로 시험한다. 서명과 스토어 업로드는 하지 않는다.
+# 커밋 메시지에 "짧은 시험"을 넣으면 저절로 업데이트만 본다.
 on:
   push:
     branches: [ kkiri-app ]
@@ -21,7 +22,7 @@ on:
       only_live: { description: 저절로 업데이트만 짧게 시험, type: boolean, default: false }
 permissions: { contents: write }
 concurrency: { group: kkiri-app, cancel-in-progress: true }
-env: { VITE_APP_VERSION: v0.1, ONLY_LIVE: "${{ inputs.only_live }}", LOGS: "${{ github.workspace }}/_logs" }
+env: { VITE_APP_VERSION: v0.1, ONLY_LIVE: "${{ inputs.only_live || contains(github.event.head_commit.message, '짧은 시험') }}", LOGS: "${{ github.workspace }}/_logs" }
 jobs:
   android:
     runs-on: ubuntu-latest
