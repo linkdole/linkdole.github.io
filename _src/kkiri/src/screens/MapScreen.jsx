@@ -20,7 +20,7 @@ const shadow = 'shadow-lg shadow-deep/20';
 
 export default function MapScreen({
   store, group, uid, members, locations, places, now, draft, onDraft, onSaveDraft, onDeleteDraft, onSearch, onSwitch, banner, focus, setFocus,
-  selected, setSelected, view, setView, mode, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, toast,
+  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, toast,
 }) {
   const today = dayKey(now);
   const points = useLive((cb) => (selected ? store.subscribeDayTrack(group.id, selected, today, cb) : () => {}), [], [group.id, selected, today]);
@@ -59,8 +59,7 @@ export default function MapScreen({
   const [chasing, setChasing] = useState(true);
   useEffect(() => { setChasing(true); }, [selected]);
   const onDrag = () => { restUntil.current = Date.now() + 20_000; setChasing(false); };
-  const goAll = (byHand) => {
-    if (byHand) restUntil.current = Infinity;   // 모두 보기로 두고 싶은 것이므로 다시 부를 때까지 그대로 둔다
+  const goAll = () => {
     setSelected(null);
     if (live.length) setFocus({ bounds: live.map((m) => [locations[m.id].lat, locations[m.id].lng]) });
   };
@@ -95,8 +94,19 @@ export default function MapScreen({
       return;
     }
     if (aimKey.current === 'next') aimKey.current = null;
-    else { setAim('off'); restUntil.current = Math.max(restUntil.current, Date.now() + 20_000); }
+    else { setAim('off'); restUntil.current = focus?.stay ? Infinity : Math.max(restUntil.current, Date.now() + 20_000); }   // stay: 한눈에 보기는 다시 부를 때까지 그대로 둔다
   }, [focus?.key, selected, Boolean(draft), view.scratch]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 아래 [지도] 단추: 내 자리로. (위의 '따라가기를 멈춘다'보다 뒤에 있어야 한다)
+  useEffect(() => {
+    if (!goMe) return;
+    onWentMe();
+    const me = locations[uid];
+    if (!me) { toast('내 위치를 아직 찾지 못했습니다'); return; }
+    restUntil.current = 0;
+    aimKey.current = 'next';
+    setTimeout(() => setFocus({ lat: me.lat, lng: me.lng, zoom: 16 }), 60);   // 열려 있던 창이 닫힌 높이에 맞춘다
+    setAim('me');
+  }, [goMe]); // eslint-disable-line react-hooks/exhaustive-deps
   // 차로 이동하는 동안에는 나침반을 켜지 않아도 지도가 나를 따라온다
   const mine = locations[uid];
   useEffect(() => {
@@ -156,7 +166,7 @@ export default function MapScreen({
             {/* 작은 폰에서 상세 창이 열려도 가려지지 않도록 위쪽에 둔다 */}
             {!sosIds.includes(uid) && !draft && <SosButton onSend={onSos} onTooShort={() => toast('SOS는 2초간 길게 눌러야 보내집니다')} />}
             <IconButton className={shadow} label={view.scratch ? '다녀온 동네 숨기기' : '다녀온 동네 보기'} active={view.scratch} aria-pressed={view.scratch} onClick={toggleScratch}><Hexagon size={21} /></IconButton>
-            <IconButton className={shadow} label="가족 모두 보기" onClick={() => goAll(true)}><Users size={21} /></IconButton>
+            <IconButton className={shadow} label="우리 가족" onClick={onFamily}><Users size={21} /></IconButton>
           </div>
         </div>
       </div>

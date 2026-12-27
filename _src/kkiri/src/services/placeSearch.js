@@ -17,7 +17,7 @@ export async function searchPlaces(query, near) {
   if (!res.ok) throw new Error(`search ${res.status}`);
   return (await res.json()).map((r) => ({
     id: String(r.place_id),
-    name: r.name || r.display_name.split(',')[0],
+    name: (r.name || r.display_name.split(',')[0]).split(';')[0].trim(),
     address: r.display_name,
     lat: Number(r.lat),
     lng: Number(r.lon),
