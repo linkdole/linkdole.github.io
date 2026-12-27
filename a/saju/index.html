@@ -17,7 +17,7 @@ a.alt{background:#f2b84b;color:#fff} small{opacity:.6;font-size:12px}
 </style></head><body><main>
 <h1>사주뽑기 · 오늘의 운세</h1><p>로또 추첨기처럼 뽑는 오늘의 운세</p>
 <a id="ios" href="https://apps.apple.com/kr/app/id6830185828">아이폰 · App Store에서 받기</a>
-<a id="and" class="alt" href="https://ttiring.han0829.workers.dev">안드로이드 · 웹으로 바로 쓰기</a>
+<a id="and" class="alt" href="https://play.google.com/store/apps/details?id=com.linkclean.ttiring">안드로이드 · Google Play에서 받기</a>
 <small id="msg">휴대폰에 맞는 스토어로 이동하고 있어요…</small>
 </main>
 <script>
@@ -27,7 +27,7 @@ a.alt{background:#f2b84b;color:#fff} small{opacity:.6;font-size:12px}
   var and = /Android/i.test(ua);
   var msg = document.getElementById("msg");
   if (ios) { location.replace("https://apps.apple.com/kr/app/id6830185828"); }
-  else if (and) { location.replace("https://ttiring.han0829.workers.dev"); }
+  else if (and) { location.replace("intent://details?id=com.linkclean.ttiring#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.linkclean.ttiring;end"); }
   else { msg.textContent = "휴대폰에서 열면 자동으로 맞는 스토어로 이동해요"; }
   setTimeout(function(){ if (ios||and) msg.textContent = "안 넘어가면 위 버튼을 눌러 주세요"; }, 1800);
 })();
