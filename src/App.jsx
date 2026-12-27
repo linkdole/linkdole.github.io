@@ -13,6 +13,7 @@ import Meet from './components/Meet.jsx';
 import { MoodSheet, activeMood } from './components/Mood.jsx';
 import { MySosPanel, SosAlert } from './components/Sos.jsx';
 import { Button } from './components/ui.jsx';
+import { saveMyNights } from './services/nights.js';
 import { useBubbles } from './services/bubbles.js';
 import { BUBBLE_MS, DEFAULT_CENTER, LOW_BATTERY, RADIUS, isStale } from './config.js';
 import { plainText } from './emoji.js';
@@ -289,6 +290,17 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       locations[x.id] = { battery: null, place: null, ...loc, lat: x.lat, lng: x.lng, status: 'still', settled: false, speedKmh: 0, updatedAt: x.locAt || x.at };
     }
   }
+
+  // 아침에 처음 열면 간밤에 잔 곳을 기록한다 (경로가 저장되는 공유 중일 때만)
+  const spot = useRef(null);
+  spot.current = liveLocations[uid];
+  useEffect(() => {
+    if (!group.sharing) return undefined;
+    const run = () => { if (!document.hidden) saveMyNights(store, gid, uid, spot.current).catch(() => {}); };
+    const t = setTimeout(run, 8000);
+    document.addEventListener('visibilitychange', run);
+    return () => { clearTimeout(t); document.removeEventListener('visibilitychange', run); };
+  }, [store, gid, uid, group.sharing]);
 
   // 최근 한마디를 지도 말풍선으로
   const [mounted] = useState(() => Date.now());

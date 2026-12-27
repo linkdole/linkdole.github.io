@@ -84,11 +84,22 @@ function MemberMarker({ me, stack, ride, far, member, loc, stale, selected, sos,
 
 const FAR = 12.5; // 이보다 멀리서 보면 옆으로 펼치지 않는다. 1cm 가 수십 km 라 엉뚱한 곳에 있는 것처럼 보인다
 
+/** 확대 단계. useMapEvents 는 그릴 때마다 다시 걸려서, 지도가 한 번에 멀리 뛰면 그 틈에 신호를 놓친다 */
+function useZoom(map) {
+  const [zoom, setZoom] = useState(map.getZoom());
+  useEffect(() => {
+    const on = () => setZoom(map.getZoom());
+    on();
+    map.on('zoomend', on);
+    return () => map.off('zoomend', on);
+  }, [map]);
+  return zoom;
+}
+
 /** 같은 곳에 모인 가족은 확대해도 그 자리에 겹쳐 두고 인원수를 붙인다. 누르면(opened) 옆으로 펼쳐 한 사람을 고를 수 있다 */
 function useLayout(members, locations, rides, rank, opened) {
   const map = useMap();
-  const [zoom, setZoom] = useState(map.getZoom());
-  useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
+  const zoom = useZoom(map);
   const far = zoom < FAR;
   useEffect(() => { const box = map.getContainer().parentElement.classList; box.toggle('map-far', far); box.toggle('map-wide', zoom < 9.5); }, [map, far, zoom]);
   return useMemo(() => {
@@ -161,6 +172,31 @@ function PlaceMarker({ place, faint, busy, onSelect }) {
       <Marker position={[place.lat, place.lng]} icon={icon} title={place.name} alt={place.name} eventHandlers={{ click: onSelect }} />
     </>
   );
+}
+
+/** 하룻밤 잔 곳 */
+function NightMarker({ spot, onSelect }) {
+  const html = `<div class="night"><img src="${spot.place ? placeSrc(spot.place.kind) : './places/night.webp'}" alt="">${spot.place ? '<i></i>' : ''}<b>${spot.count}밤</b><div class="spot-name">${esc(spot.name)}</div></div>`;
+  const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [64, 64], iconAnchor: [32, 40] }), [html]);
+  return <Marker position={[spot.lat, spot.lng]} icon={icon} title={`${spot.name}에서 ${spot.count}밤`} alt={`${spot.name}에서 ${spot.count}밤`} zIndexOffset={spot.count} eventHandlers={{ click: onSelect }} />;
+}
+
+/** 멀리서 볼 때 겹치는 자리는 많이 잔 곳 하나로 합치고, 누르면 그 둘레로 다가간다 */
+function Nights({ spots, offsetY, onSelect }) {
+  const map = useMap();
+  const zoom = useZoom(map);
+  const shown = useMemo(() => {
+    const groups = [];
+    for (const g of spots) {
+      const p = map.project([g.lat, g.lng], zoom);
+      const near = groups.find((x) => x.p.distanceTo(p) < 58);
+      if (near) near.list.push(g); else groups.push({ p, list: [g] });
+    }
+    return groups.map(({ list }) => (list.length === 1 ? list[0] : { ...list[0], list, count: list.reduce((n, g) => n + g.count, 0), name: `${list[0].name} 외 ${list.length - 1}곳` }));
+  }, [spots, zoom, map]);
+  return shown.map((g) => (
+    <NightMarker key={g.id} spot={g} onSelect={() => (g.list ? map.fitBounds(g.list.map((x) => [x.lat, x.lng]), { paddingTopLeft: [56, 170], paddingBottomRight: [84, offsetY + 24], maxZoom: 16 }) : onSelect?.(g))} />
+  ));
 }
 
 /** 우리 가게. 얼굴과 등록한 장소보다 아래에 그린다 */
@@ -280,7 +316,7 @@ function Camera({ focus, offsetY, compact, hold }) {
     const animate = !first.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     first.current = false;
     if (focus.bounds) {
-      const pad = compact ? { padding: [36, 36] } : { paddingTopLeft: [56, 170], paddingBottomRight: [84, offsetY + 24] };
+      const pad = compact ? { padding: [36, 36] } : { paddingTopLeft: [56, 170], paddingBottomRight: [84 + (focus.room || 0), offsetY + 24 + (focus.room || 0)] };
       map.fitBounds(focus.bounds, { ...pad, maxZoom: 16, animate });
       return;
     }
@@ -295,7 +331,7 @@ function Camera({ focus, offsetY, compact, hold }) {
 
 export default function LeafletMap({
   members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), mode: light = 'day', sat = false, onSatFail,
-  offsetY = 0, compact = false, onSelectMember, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, onPoi, pick, meId, aim = 'off', setAim, chase, onSpot, onDrag, toast, className = 'h-full w-full',
+  offsetY = 0, compact = false, onSelectMember, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, onPoi, pick, nights, onNight, meId, aim = 'off', setAim, chase, onSpot, onDrag, toast, className = 'h-full w-full',
 }) {
   // 사진 위에서는 밤 지도처럼 밝은 글씨를 쓴다
   const mode = sat ? 'night' : light;
@@ -307,16 +343,17 @@ export default function LeafletMap({
       {sat && <SatLayer onFail={onSatFail} />}
       <BaseMap mode={light} sat={sat} offsetY={offsetY} anchor={locations[meId] || Object.values(locations)[0]} onPlaceName={onPlaceName} glRef={glRef} />
       {setAim && <Compass aim={aim} me={locations[meId]} chase={chase && locations[chase]} chaseId={chase} offsetY={offsetY} setAim={setAim} toast={toast} glRef={glRef} />}
-      <Events onLongPress={onLongPress} onTap={onTap} onDrag={onDrag} onPoi={!draft && !scratch ? onPoi : null} glRef={glRef} />
+      <Events onLongPress={onLongPress} onTap={onTap} onDrag={onDrag} onPoi={!draft && !scratch && !nights ? onPoi : null} glRef={glRef} />
       {pick && !pick.icon && <Marker position={[pick.lat, pick.lng]} icon={PICK} interactive={false} zIndexOffset={-400} />}
       {draft?.step === 'spot' && <SpotPicker draft={draft} offsetY={offsetY} glRef={glRef} onSpot={onSpot} />}
       <Camera hold={draft?.step === 'spot'} focus={focus} offsetY={offsetY} compact={compact} />
       {scratch && <Scratch cells={scratch.cells} color={scratch.color} night={mode === 'night'} />}
-      {!compact && !scratch && draft?.step !== 'spot' && <Shops onSelect={onPoi} />}
-      {places.filter((p) => p.id !== draft?.id).map((p) => <PlaceMarker key={p.id} place={p} faint={Boolean(scratch)} busy={members.some((m) => locations[m.id]?.settled && locations[m.id].place?.id === p.id)} onSelect={() => onSelectPlace?.(p)} />)}
+      {!compact && !scratch && !nights && draft?.step !== 'spot' && <Shops onSelect={onPoi} />}
+      {nights && <Nights spots={nights} offsetY={offsetY} onSelect={onNight} />}
+      {!nights && places.filter((p) => p.id !== draft?.id).map((p) => <PlaceMarker key={p.id} place={p} faint={Boolean(scratch)} busy={members.some((m) => locations[m.id]?.settled && locations[m.id].place?.id === p.id)} onSelect={() => onSelectPlace?.(p)} />)}
       {track && <Track points={track.points} color={track.color} items={track.items} />}
       {trips.map((t) => <TripLine key={t.member.id} from={locations[t.member.id]} to={t.goal} color={t.member.color} night={mode === 'night'} />)}
-      <Members offsetY={offsetY} meId={meId} members={members} locations={locations} now={now} selectedId={selectedId} sosIds={sosIds} bubbles={bubbles} onSelect={onSelectMember} />
+      {!nights && <Members offsetY={offsetY} meId={meId} members={members} locations={locations} now={now} selectedId={selectedId} sosIds={sosIds} bubbles={bubbles} onSelect={onSelectMember} />}
       {runner && <Runner {...runner} />}
       {draft && draft.step !== 'spot' && <DraftMarker draft={draft} onMove={onDraftMove} />}
     </MapContainer>

@@ -33,7 +33,7 @@ import { packNear, unpack } from '../packNear.js';
   groups/{groupId}/places/{id}        등록 장소 (개수 제한 없음)
   groups/{groupId}/events/{id}        도착·출발·한마디·SOS 기록
   groups/{groupId}/memories/{id}      장소 추억 (사진 또는 이모지 + 메모)
-  groups/{groupId}/visited/{uid}      다녀온 동네 칸
+  groups/{groupId}/visited/{uid}      다녀온 동네 칸(cells), 잔 곳(nights)
   groups/{groupId}/sos/{uid}          진행 중인 SOS (해제하면 삭제)
   groups/{groupId}/tracks/{uid_날짜_시}  이동 경로 (1시간에 문서 1개 → 읽기 횟수 절약)
 */
@@ -215,9 +215,19 @@ export function createFirestoreStore() {
     },
 
     addVisited: (gid, uid, cells) => setDoc(sub(gid, 'visited', uid), { cells: arrayUnion(...cells) }, { merge: true }),
+    /** 잔 곳은 다녀온 동네와 같은 문서에 둔다. 보관 기간이 지난 밤은 이때 지운다 */
+    async saveNights(gid, uid, found) {
+      const ref = sub(gid, 'visited', uid);
+      const oldest = dayKey(Date.now() - TRACK_KEEP_DAYS * 86400_000);
+      const all = { ...(await getDoc(ref)).data()?.nights, ...found };
+      await setDoc(ref, { nights: Object.fromEntries(Object.entries(all).filter(([day]) => day >= oldest)) }, { mergeFields: ['nights'] });
+    },
+    /** { uid: { 날짜: { lat, lng } } } */
+    subscribeNights: (gid, cb, onError) =>
+      onSnapshot(sub(gid, 'visited'), (s) => cb(Object.fromEntries(s.docs.map((d) => [d.id, d.data().nights || {}]))), onError),
     /** { uid: [칸...] } */
     subscribeVisited: (gid, cb, onError) =>
-      onSnapshot(sub(gid, 'visited'), (s) => cb(Object.fromEntries(s.docs.map((d) => [d.id, d.data().cells]))), onError),
+      onSnapshot(sub(gid, 'visited'), (s) => cb(Object.fromEntries(s.docs.map((d) => [d.id, d.data().cells || []]))), onError),
 
     sendSos: (gid, uid, data) => setDoc(sub(gid, 'sos', uid), data),
     updateSos: (gid, uid, patch) => updateDoc(sub(gid, 'sos', uid), patch),
