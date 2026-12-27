@@ -12,3 +12,4 @@ xcrun simctl terminate $ID $B; sleep 2; xcrun simctl launch $ID $B; sleep 12; xc
 xcrun simctl terminate $ID $B; D="$(xcrun simctl get_app_container $ID $B data)/Library/NoCloud/ionic_built_snapshots/live-$V"; ls "$D" | head -4; echo "<html></html>" > "$D/index.html"
 SIMCTL_CHILD_KKIRI_LIVE_TRIAL=$V xcrun simctl launch $ID $B; seen "$V 이 열리지 않아 되돌린다" 12 "망가진 화면 되돌리기"; sleep 6; xcrun simctl io $ID screenshot "$OUT/ios-live-back.png"
 xcrun simctl terminate $ID $B; exit $fail
+
