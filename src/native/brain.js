@@ -72,16 +72,17 @@ export function brain(input) {
   if (fix && current && sent && sent.rest && !input.wake && fix.accuracy > 60 && distanceM(current, fix) <= fix.accuracy + HOLD_M) usable = false;
   if (fix && current && fix.accuracy > 200 && fix.accuracy > (current.accuracy || 0) * 2 && now - lastFixAt < 120_000) usable = false;
   if (usable) {
-    const m = motion.update(fix);
+    let m = motion.update(fix);
     if (m) {
       lastFixAt = now;
+      const spot = steady(calm, fix, m.speedKmh);
+      calm = spot.state;
+      if (spot.held) m = { speedKmh: 0, status: 'still' };
       let heading = m.status === 'still' ? null : (current && current.heading !== undefined ? current.heading : null);
       if (m.status !== 'still') {
         if (typeof fix.heading === 'number' && fix.heading >= 0) heading = Math.round(fix.heading);
         else if (current && distanceM(current, fix) > 4) heading = bearing(current, fix);
       }
-      const spot = steady(calm, fix, m.speedKmh);
-      calm = spot.state;
       current = { lat: spot.lat, lng: spot.lng, accuracy: spot.accuracy, heading, speedKmh: m.speedKmh, status: m.status };
     } else usable = false;
   } else if (current && current.status !== 'still' && now - lastFixAt > 60_000) {

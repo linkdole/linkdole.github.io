@@ -132,17 +132,18 @@ export function createTracker({ store, uid, onSelf, onError }) {
   function onFix(fix) {
     // 이미 괜찮은 위치가 있는데 아주 부정확한 값이 들어오면 무시
     if (current && fix.accuracy > 200 && fix.accuracy > (current.accuracy || 0) * 2 && Date.now() - lastFixAt < 120_000) return;
-    const m = motion.update(fix);
+    let m = motion.update(fix);
     if (!m) return;
     lastFixAt = Date.now();
+    const spot = steady(calm, fix, m.speedKmh);
+    calm = spot.state;
+    if (spot.held) m = { speedKmh: 0, status: 'still' };
     // 바라보는 방향: 기기가 주면 그대로, 아니면 움직인 방향으로 계산
     let heading = m.status === 'still' ? null : current?.heading ?? null;
     if (m.status !== 'still') {
       if (Number.isFinite(fix.heading)) heading = Math.round(fix.heading);
       else if (current && distanceM(current, fix) > 4) heading = bearing(current, fix);
     }
-    const spot = steady(calm, fix, m.speedKmh);
-    calm = spot.state;
     current = { lat: spot.lat, lng: spot.lng, accuracy: spot.accuracy, heading, ...m };
     onSelf(current);
     checkCity();

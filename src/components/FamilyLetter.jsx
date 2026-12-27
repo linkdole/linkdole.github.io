@@ -20,7 +20,7 @@ export function LetterButton({ member, onOpen }) {
   return (
     <button type="button" aria-label={`${member.nickname}와 나의 가정통신문 열기`} title="가정통신문" className={`letter-peek ${fresh ? 'fresh' : ''}`}
       onClick={() => { try { localStorage.setItem(seenKey(member.id), String(weekNo(Date.now()))); } catch { /* 다음에 또 흔들릴 뿐이다 */ } setFresh(false); onOpen(); }}>
-      <i /><b /><Paw />
+      <em>가정통신문</em><span><i /><b /><Paw /></span>
     </button>
   );
 }

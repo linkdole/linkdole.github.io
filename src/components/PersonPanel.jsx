@@ -1,4 +1,4 @@
-import { Bike, Camera, Car, Footprints, Navigation, PersonStanding, X } from 'lucide-react';
+import { Bike, Camera, Car, Footprints, MessageCircle, Navigation, PersonStanding, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { isStale } from '../config.js';
 import { useAddress } from '../hooks/useAddress.js';
@@ -14,6 +14,7 @@ import { MoodText, activeMood } from './Mood.jsx';
 import FamilyLetter, { LetterButton } from './FamilyLetter.jsx';
 import { EditProfile } from './ProfileFields.jsx';
 import { QuickButtons } from './QuickSheet.jsx';
+import TalkScreen from './TalkScreen.jsx';
 import { Avatar, IconButton } from './ui.jsx';
 
 function Stat({ value, unit, label }) {
@@ -29,6 +30,7 @@ function Stat({ value, unit, label }) {
 export default function PersonPanel({ store, groupId, member, loc, places, points, now, isMe, self, trip, onTrip, onEndTrip, me, onMood, onSend, onClose, toast }) {
   const [edit, setEdit] = useState(false);
   const [letter, setLetter] = useState(false);
+  const [talk, setTalk] = useState(false);
   const save = async (p) => {
     setEdit(false);
     try {
@@ -65,11 +67,7 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
           {mood && !isMe && <p className="truncate text-[13px] font-bold text-brand"><MoodText mood={mood} /></p>}
           {address && <p className="truncate text-[13px] text-muted">{address} 근처</p>}
         </div>
-        {!isMe && loc && (
-          <a href={`https://map.kakao.com/link/to/${encodeURIComponent(member.nickname)},${loc.lat},${loc.lng}`} target="_blank" rel="noopener noreferrer" aria-label="카카오맵으로 길찾기" title="길찾기"
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-ink"><Navigation size={20} fill="currentColor" /></a>
-        )}
-        {loc && (
+        {isMe && loc && (
           <a href={`https://map.kakao.com/link/roadview/${loc.lat},${loc.lng}`} target="_blank" rel="noopener noreferrer" aria-label="거리뷰 보기" title="거리뷰 보기"
             className="grid size-11 shrink-0 place-items-center rounded-full bg-tint text-ink"><Footprints size={20} /></a>
         )}
@@ -92,7 +90,7 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
       )}
       {last.length > 0 && (
         <ul className="mt-2.5 space-y-0.5 text-[13px]">
-          {last.map((e) => <li key={e.id} className="flex gap-2"><time className="w-[60px] shrink-0 font-semibold text-muted">{clock(e.at)}</time><span className="truncate"><EmojiText>{eventText(e).replace(`${member.nickname} · `, '')}</EmojiText></span></li>)}
+          {last.map((e) => <li key={e.id} className="flex gap-2"><time className="w-[68px] shrink-0 whitespace-nowrap font-semibold text-muted">{clock(e.at)}</time><span className="truncate"><EmojiText>{eventText(e).replace(`${member.nickname} · `, '')}</EmojiText></span></li>)}
         </ul>
       )}
       {isMe && (
@@ -107,9 +105,22 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
           )}
         </div>
       )}
-      <div className="mt-2"><QuickButtons compact onSend={onSend} /></div>
+      {isMe ? <div className="mt-2"><QuickButtons compact onSend={onSend} /></div> : self && (
+        <div className="mt-3 flex gap-1.5">
+          <button type="button" onClick={() => setTalk(true)} className="flex min-h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-card bg-brand text-[17px] font-bold text-white"><MessageCircle size={21} />메시지 보내기</button>
+          {loc && (
+            <a href={`https://map.kakao.com/link/to/${encodeURIComponent(member.nickname)},${loc.lat},${loc.lng}`} target="_blank" rel="noopener noreferrer" aria-label="카카오맵으로 길찾기" title="길찾기"
+              className="grid size-14 shrink-0 place-items-center rounded-card bg-accent text-ink"><Navigation size={20} fill="currentColor" /></a>
+          )}
+          {loc && (
+            <a href={`https://map.kakao.com/link/roadview/${loc.lat},${loc.lng}`} target="_blank" rel="noopener noreferrer" aria-label="거리뷰 보기" title="거리뷰 보기"
+              className="grid size-14 shrink-0 place-items-center rounded-card bg-tint text-ink"><Footprints size={20} /></a>
+          )}
+        </div>
+      )}
       </div>
       {letter && <FamilyLetter store={store} gid={groupId} me={self} you={member} places={places} onSend={(text) => { setLetter(false); onSend(text); }} onClose={() => setLetter(false)} />}
+      {talk && <TalkScreen store={store} groupId={groupId} me={self} you={member} where={!member.sharing ? '위치 공유 꺼 둠' : loc ? whereText(loc, places, now) : ''} onSend={onSend} onClose={() => setTalk(false)} />}
       {edit && <EditProfile profile={member} onSave={save} onClose={() => setEdit(false)} />}
     </section>
   );

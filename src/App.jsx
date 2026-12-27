@@ -28,6 +28,7 @@ import PlacesScreen, { peopleAt } from './screens/PlacesScreen.jsx';
 import SettingsScreen from './screens/SettingsScreen.jsx';
 import Welcome from './screens/Welcome.jsx';
 import { eventText, shouldToast } from './services/eventText.js';
+import { talking } from './services/talk.js';
 import { gatherAtPlaces, gatherNear, together } from './services/insights.js';
 import { setSelfFix, useSelfFix, withSelf } from './services/selfFix.js';
 import { readInvite } from './services/invite.js';
@@ -164,7 +165,7 @@ function Main({ store, uid }) {
           const text = eventText(e);
           const wanted = shouldToast(e, uid, alertsNow.current[g.id]);
           if (e.type === 'city') showCity({ uid: e.uid, name: e.nickname, from: e.from, to: e.to, abroad: e.code !== 'KR' || /[ ]/.test(e.from) });
-          else if (wanted) toast(text);
+          else if (wanted && !(e.type === 'msg' && e.uid === talking.id)) toast(text);
           const sticker = e.type === 'msg' && readSticker(e.text);
           if (sticker && (e.uid === uid || wanted)) showBurst(sticker.emoji, sticker.count);
           if (e.uid !== uid && (e.type === 'sos' || wanted)) notifyService.show(g.name, plainText(text));
@@ -324,7 +325,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     setQuick(null);
     try {
       const r = await settle(store.addEvent(gid, { type: 'msg', uid, nickname: group.nickname, text, at: Date.now(), ...(to && { to: to.id, toName: to.nickname }) }), 6000);
-      toast(r === 'sent' ? `${to ? `${to.nickname}에게` : '모두에게'} ‘${text}’ 보냈습니다` : '인터넷이 연결되면 보냅니다');
+      if (r !== 'sent' || !to || talking.id !== to.id) toast(r === 'sent' ? `${to ? `${to.nickname}에게` : '모두에게'} ‘${text}’ 보냈습니다` : '인터넷이 연결되면 보냅니다');
     } catch {
       toast('보내지 못했습니다. 다시 눌러 주세요.');
     }

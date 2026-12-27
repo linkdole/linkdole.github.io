@@ -1,4 +1,3 @@
-import { Emoji } from '../components/Emoji.jsx';
 import { SosTelRow } from '../components/Sos.jsx';
 import { TRAILS, trailHtml } from '../services/trail.js';
 import { satTile } from '../components/SatLayer.jsx';

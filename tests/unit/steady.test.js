@@ -34,7 +34,7 @@ test('혼자 튄 값은 버리고, 계속되면 따라간다. 멀리 가면 바�
 });
 test('움직이면 실제 값 그대로', () => {
   const s = steady(steady(null, at(0, 0, 8), 0).state, at(6, 0, 8), 4);
-  expect(s).toMatchObject({ state: null, lat: at(6, 0, 8).lat });
+  expect(s).toMatchObject({ held: false, lat: at(6, 0, 8).lat });
 });
 
 const now = 1_800_000_000_000;
@@ -53,4 +53,31 @@ test('막 출발한 차: 한 폰이 느린 값을 올려 둔 상태여도 하나
   const car = (m, over) => ({ ...at(m, 0, 5), status: 'vehicle', speedKmh: 44, heading: 0, updatedAt: now, ...over });
   expect(rideGroups({ a: car(0), b: car(-110, { status: 'walk', speedKmh: 5, heading: 5, updatedAt: now - 8000 }) }, now)).toEqual([['a', 'b']]);
   expect(rideGroups({ a: car(0), b: car(-110, { status: 'still', speedKmh: 0, heading: null }) }, now)).toEqual([]);
+});
+
+/** 실내에서 천천히 떠다니는 신호: 1초마다, 걷는 속도로 잘못 잡힌다 */
+function wander(path, sec, sd = 8, acc = 12) {
+  let seed = 12345; let x = 0; let y = 0;
+  const r = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+  const g = () => Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(6.283 * r());
+  const a = Math.exp(-1 / 40); let st = null; let last = null;
+  const out = { road: 0, held: 0, far: 0, lag: 0 };
+  for (let t = 0; t < sec; t++) {
+    x = a * x + Math.sqrt(1 - a * a) * sd * g(); y = a * y + Math.sqrt(1 - a * a) * sd * g();
+    const [n, v] = path(t);
+    const s = steady(st, { ...at(n + y, x, acc * (0.7 + 0.6 * r())), time: now + t * 1000 }, v * 3.6 + Math.abs(g()) * 2);
+    if (last) out.road += distanceM(last, s);
+    last = s; st = s.state; out.held += s.held ? 1 : 0;
+    out.far = Math.max(out.far, distanceM(at(n, 0), s));
+  }
+  return out;
+}
+test('실내에 30분 앉아 있으면 걷는 속도로 잡혀도 자리를 지킨다', () => {
+  const r = wander(() => [0, 0], 1800);
+  expect(r.held).toBeGreaterThan(1650);
+  expect(r.road).toBeLessThan(400);
+});
+test('앉아 있다가 걷거나 차로 떠나면 곧 따라간다', () => {
+  expect(wander((t) => (t < 300 ? [0, 0] : [(t - 300) * 1.2, 1.2]), 600, 4, 8).far).toBeLessThan(35);
+  expect(wander((t) => (t < 120 ? [0, 0] : [(t - 120) * 12, 12]), 240, 4, 6).far).toBeLessThan(35);
 });
