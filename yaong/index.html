@@ -135,6 +135,8 @@ html[lang=ja] .fids .ln{font-size:14px!important}html[lang=ja] .fids .ct b{font-
 .stk.new{animation:stick .6s cubic-bezier(.3,1.500,.5,1) 1.900s both}@keyframes stick{0%{opacity:0;scale:2.300}55%{opacity:1;scale:.9}100%{opacity:1;scale:1}}
 .stkN{text-align:center;margin-top:18px;font-size:15px;line-height:1.4;color:#6d5444}.stkN>span{display:block}.stkN b,#albH b{font-weight:400;font-family:var(--fd);color:#a4502c}.stkN button{min-height:44px;padding:0 16px;font:16px/1 var(--fb);color:#6d5444;text-decoration:underline;text-decoration-color:#6d544466;text-underline-offset:5px}
 #album .box{padding-top:22px}#albL{max-height:min(62vh,540px);overflow-y:auto;margin:12px -8px 14px;padding:0 8px}#albL h3{margin:14px 0 8px;font-size:17px;text-align:left}#albL h3:first-child{margin-top:0}.alb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px}.alb figure{margin:0;min-width:0}.alb .ai{display:grid;place-items:center;height:66px;filter:drop-shadow(0 1.500px 2px #5a3a2455)}.alb .ai img{height:auto;width:auto;max-width:100%;max-height:66px;margin:0}.alb .ph img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid #fff}.alb figcaption{margin-top:5px;font-size:13px;line-height:1.2;white-space:nowrap;letter-spacing:-.04em}.alb .no .ai{filter:none}.alb .no i{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;border:1.500px dashed #b9a48c;font:normal 13px/1 MNum,sans-serif;color:#8a7561}.alb .no figcaption{color:#8a7561}@media(max-width:374px){.alb{column-gap:3px}.alb figcaption{font-size:11.5px;letter-spacing:-.07em}html[lang=ja] .alb figcaption{font-size:10.5px;letter-spacing:-.1em;margin-inline:-3px;white-space:normal;overflow-wrap:anywhere;text-wrap:balance}}#home:not(.s0) .stkN{display:none}
+.bag{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.bag img{-webkit-user-drag:none}.bag .car{translate:var(--tx,0);rotate:var(--le,0deg)}.bag::after{translate:var(--tx,0)}.bag .say{translate:calc(var(--tx,0px)*.86)}.bag.roll .car{animation-play-state:paused}.ports img{scale:1.140;translate:calc(var(--px,0px)*-1)}
+.tiltB{display:flex;align-items:center;gap:7px;min-height:44px;margin:4px auto 0;padding:0 16px;font:15px/1 var(--fb);color:#6d5444}.tiltB[hidden],#home:not(.s0) .tiltB{display:none!important}.tiltB svg{width:22px;height:22px}
 @keyframes bagN{0%,16%,100%{transform:none}3%{transform:rotate(-2.500deg)}7%{transform:rotate(2.200deg)}11%{transform:rotate(-1.200deg)}}
 .bag .say{position:relative;z-index:1;display:block;width:max-content;margin:0 auto calc(var(--aw)*.035);padding:15px 26px 16px;border-radius:26px;background:#3f281c;color:#fff;font:24px/1 var(--fd);box-shadow:0 8px 18px #6b40262e;transition:opacity .2s}.bag .say::after{content:"";position:absolute;left:50%;bottom:-8px;width:20px;height:20px;margin-left:-10px;background:inherit;border-radius:0 0 5px;transform:rotate(45deg)}
 .bag.away .say{opacity:0}.bag.away .car{animation:roll .85s cubic-bezier(.5,-.25,.8,.7) forwards}.bag.away::after{animation:roll .85s cubic-bezier(.5,-.25,.8,.7) forwards}@keyframes roll{to{transform:translateX(calc(var(--aw)*.95)) rotate(3deg)}}
@@ -222,7 +224,7 @@ html[lang=ja] .regs button{font-size:13.5px}.rh{display:none}.deck.all .rh,.pick
 .info{align-self:center;display:flex;align-items:center;gap:22px;border-radius:22px;padding:10px 12px 10px 20px;position:relative;z-index:10}
 .info p{font-size:14px;line-height:1.3;color:#fff;opacity:.86;white-space:nowrap}
 .info .leg{display:flex;align-items:center;gap:8px;font:24px/1.25 MNum,var(--fd);opacity:1}
-.info .leg svg{width:24px;height:24px}.info .leg i{width:22px;border-top:2.5px dashed #ffffff99}
+.info .leg .jet{width:32px;height:auto;margin:-2px -1px;filter:drop-shadow(0 2px 2px #0005)}#plane.jet{position:absolute;top:50%;width:44px;height:auto;max-width:none;transition:left .3s linear;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px #0007)}.info .leg i{width:22px;border-top:2.5px dashed #ffffff99}
 .post{position:relative;width:70px;height:77px;padding:7px 4px 7px;background:#f7ecd8;color:#9b4b3a;text-align:center;font:13px/1.25 var(--fd);
   -webkit-mask:linear-gradient(#000 0 0) center/calc(100% - 7px) calc(100% - 7px) no-repeat,radial-gradient(circle at 50% 50%,#0000 2.3px,#000 2.8px) -3.5px -3.5px/7px 7px;mask:linear-gradient(#000 0 0) center/calc(100% - 7px) calc(100% - 7px) no-repeat,radial-gradient(circle at 50% 50%,#0000 2.3px,#000 2.8px) -3.5px -3.5px/7px 7px}
 .post>*{position:relative;display:block;white-space:nowrap}.post svg{width:38px;height:32px;margin:0 auto 1px}
@@ -315,7 +317,7 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 @media(max-height:770px){#fly{gap:8px;padding-top:calc(var(--t) + 8px);padding-bottom:calc(var(--b) + 10px)}.win{aspect-ratio:.9;border-radius:38%/34%}.reveal{border-radius:37%/34%}.sky{border-radius:36%/33%}
   .info{padding:6px 10px 6px 18px}.time{padding:7px 24px 9px}.clock{font-size:50px;margin-bottom:9px}#pct{margin-top:10px}.pill{min-height:54px;padding:3px 4px 3px 22px}.ctrl button{min-height:50px}.cabin{margin-top:-20px}}
 @media(max-height:690px){#arrive .scroll{padding-top:calc(var(--t) + 12px);padding-bottom:4px}#arrive h2{font-size:24px}#arrive .in>p{margin:2px 0 10px}#arrive .foot{padding-top:6px;padding-bottom:calc(var(--b) + 10px)}
-  #fly{gap:8px;padding-top:calc(var(--t) + 8px);padding-bottom:calc(var(--b) + 8px)}.info{padding:5px 10px 5px 16px}.info .leg{font-size:20px}.post{height:66px;padding:5px 4px}.post svg{height:22px}.clock{font-size:44px;margin-bottom:8px}.time{padding:6px 24px 8px}#pct{margin-top:9px}.pill{min-height:54px;padding:3px 4px 3px 22px}.ctrl button{min-height:48px}}
+  #fly{gap:8px;padding-top:calc(var(--t) + 8px);padding-bottom:calc(var(--b) + 8px)}.info{padding:5px 10px 5px 16px}.info .leg{font-size:20px}.info .leg .jet{width:28px}.post{height:66px;padding:5px 4px}.post svg{height:22px}.clock{font-size:44px;margin-bottom:8px}.time{padding:6px 24px 8px}#pct{margin-top:9px}.pill{min-height:54px;padding:3px 4px 3px 22px}.ctrl button{min-height:48px}}
 
 /* ── ③ 탑승권 ── */
 #arrive{background:var(--soft)}
@@ -440,7 +442,7 @@ button.post{border:0;cursor:pointer}button.post:active{transform:scale(.95)}.pos
     <section class="stage" aria-label="동행 고양이 선택">
       <div class="intro"><h2>멍때리면서 세계여행</h2><p>집중할 때, 멍때리고 싶을 때 켜는 비행 타이머</p></div>
       <div class="ports" id="ports" aria-hidden="true"><span><i><img src="assets/port-paris.webp" alt=""><u></u></i></span><span><i><img src="assets/port-santorini.webp" alt=""><u></u></i></span><span><i><img src="assets/port-tokyo.webp" alt=""><u></u></i></span></div>
-      <button class="bag" id="bag"><span class="say">공항가기</span><span class="car"><img src="assets/carrier.webp?50" alt=""><span id="stk"></span></span></button><div class="stkN" id="stkN" aria-live="polite"></div>
+      <button class="bag" id="bag"><span class="say">공항가기</span><span class="car"><img src="assets/carrier.webp?50" alt=""><span id="stk"></span></span></button><div class="stkN" id="stkN" aria-live="polite"></div><button class="tiltB" id="tiltB" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2" transform="rotate(14 12 12)"/><path d="M3 9.500 1.500 12 3 14.500M21 9.500 22.500 12 21 14.500"/></svg><span>핸드폰 기울여 굴리기</span></button>
       <h2 class="who">누구와 함께 떠날까요?</h2>
       <div class="bubble" id="bubble" aria-live="polite"><b></b><p></p><i id="tail"></i></div>
       <div class="cats" id="cats"></div>
@@ -458,11 +460,11 @@ button.post{border:0;cursor:pointer}button.post:active{transform:scale(.95)}.pos
 
 <!-- ② 집중 진행 -->
 <main class="view" id="fly" hidden>
-  <div class="info glass"><button class="cnote" id="cnote" aria-live="polite" hidden></button><div><p id="dest"></p><p class="leg"><span id="fromC"></span><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 12c0-1-1.100-1.700-2.300-1.700h-4.600L9.700 3H7.500l2.400 7.300H5.700L4 8H2.300l1.100 4-1.100 4H4l1.700-2.300h4.200L7.500 21h2.200l5.400-7.300h4.600C20.900 13.700 22 13 22 12z"/></svg><span id="toC"></span></p><p id="eta"></p></div>
+  <div class="info glass"><button class="cnote" id="cnote" aria-live="polite" hidden></button><div><p id="dest"></p><p class="leg"><span id="fromC"></span><i></i><img class="jet" src="assets/plane.webp" width="264" height="247" alt=""><span id="toC"></span></p><p id="eta"></p></div>
     <button class="post" id="post"><svg viewBox="0 0 46 38" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="19" cy="19" r="17" stroke-width="1.600"/><circle cx="19" cy="19" r="12.500" stroke-width="1"/><path d="M33 12q4-3 7 0t6 0M35 18q3-2 6 0t5 0M34 24q3-2 6 0t6 0" stroke-width="1.200"/><path transform="translate(9.500 9.500) scale(.8) rotate(-30 12 12)" fill="currentColor" stroke="none" d="M22 12c0-1-1.100-1.700-2.300-1.700h-4.600L9.700 3H7.500l2.400 7.300H5.700L4 8H2.300l1.100 4-1.100 4H4l1.700-2.300h4.200L7.500 21h2.200l5.400-7.300h4.600C20.900 13.700 22 13 22 12z"/></svg><span id="post1"></span><span id="post2"></span></button></div>
   <div class="cabin" id="cabin"><div class="win"><div class="reveal"><div class="sky" id="sky"></div></div></div><div class="ledge"></div><div id="walkers" aria-hidden="true"></div></div>
   <div class="time glass"><div class="clock n" id="clock" role="timer">00:00</div>
-    <div class="bar"><div class="fill" id="fill"></div><div id="marks"></div><svg id="plane" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 12c0-1-1.100-1.700-2.300-1.700h-4.600L9.700 3H7.500l2.400 7.300H5.700L4 8H2.300l1.100 4-1.100 4H4l1.700-2.300h4.200L7.500 21h2.200l5.400-7.300h4.600C20.900 13.700 22 13 22 12z"/></svg></div><p id="pct"></p></div>
+    <div class="bar"><div class="fill" id="fill"></div><div id="marks"></div><img id="plane" class="jet" src="assets/plane.webp" width="264" height="247" alt=""></div><p id="pct"></p></div>
   <div class="pill glass"><p class="phase" id="phase" aria-live="polite"></p><button id="vil"><img src="assets/villain-face.webp" alt=""></button><button id="pause"></button></div>
   <div class="ctrl"><button class="glass" id="snd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg><span class="two"><small>소리 바꾸기</small><span id="sndT"></span></span></button><button class="glass" id="bg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h14l-3.500-3.500M20 15H6l3.500 3.500"/></svg><span class="two"><small>창밖 바꾸기</small><span id="bgT"></span></span></button><button class="glass" id="stop">비행 중단</button></div>
 </main>
@@ -643,7 +645,7 @@ const WORDS = {
   jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
 };
 
-const VERSION = 'v51';
+const VERSION = 'v52';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -900,6 +902,8 @@ const JA = {
   "고양이 악당이 가끔 지나가요": "いたずらねこがときどき通ります",
   "고양이 악당은 이제 안 와요": "いたずらねこはもう来ません",
   "사증": "査証",
+  "핸드폰 기울여 굴리기": "スマホを傾けて転がす",
+  "손가락으로 밀어도 굴러가요": "指で押しても転がります",
   "도착하면 여기에": "到着すると、ここに",
   "도장이 찍혀요": "スタンプが押されます",
   "{0} 여권에 새 도장이 늘었어요": "{0}のパスポートに新しいスタンプが増えました",
@@ -1694,7 +1698,7 @@ function board(){
   $('marks').innerHTML = Array.from({length:Math.ceil(run.min/5)-1}, (_,i) => `<i style="left:${(i+1)*500/run.min}%"></i>`).join(''); // 5분마다 눈금
   $('askCat').src = CAT_IMAGES[run.cat];
   $('fromC').textContent = run.from; $('toC').textContent = run.city;
-  $('dest').textContent = `${run.city} · ${C.en}`; $('post1').textContent = tr('{0}행',C.name); $('post1').style.fontSize = C.name.length > 4 ? (C.name.length > 5 ? '9.5px' : '11px') : ''; $('post2').textContent = LANG === 'ja' ? 'にゃんこ便' : '야옹 비행';
+  $('dest').textContent = `${run.city} · ${C.en}`; $('post1').textContent = tr('{0}행',C.name); $('post1').style.fontSize = C.name.length > 4 ? (LANG === 'ja' ? 65/(C.name.length+2)+'px' : C.name.length > 5 ? '9.5px' : '11px') : ''; $('post2').textContent = LANG === 'ja' ? 'にゃんこ便' : '야옹 비행';
   $('post').classList.toggle('hey', !read('yaong-post', 0)); $('post').setAttribute('aria-label', tr('{0} 이야기 보기', C.name));
   drawSound(); lastSec = -1;
   show('fly'); film(); startClip(); setTimeout(() => sky.classList.remove('shut'), 250); walkers(); drawPause(); tick(); clearInterval(timer); timer = setInterval(tick, 250);
@@ -2090,6 +2094,46 @@ $('vil').onclick = () => {
   if (pick.vil) vilAt = goneMs(); else vilStop(true);
   say(tr(pick.vil ? '고양이 악당이 가끔 지나가요' : '고양이 악당은 이제 안 와요'));
 };
+/* 첫 화면 캐리어: 핸드폰을 좌우로 기울이거나 손가락으로 밀면 굴러감 */
+const roll = {x:0, v:0, to:0, on:0, drag:null, t:0};
+const rollMax = () => Math.max(0, ($('home').clientWidth-$('bag').offsetWidth)/2-6);
+function rollStep(now){
+  if ($('home').hidden || !$('home').classList.contains('s0') || document.hidden){ roll.on = 0; roll.x = roll.v = roll.to = 0; rollPut(); return }
+  const dt = Math.min(.032, (now-roll.t)/1000 || .016), M = rollMax(); roll.t = now;
+  if (!roll.drag){
+    roll.v += ((roll.to*M-roll.x)*34 - roll.v*5.200)*dt; roll.x += roll.v*dt;
+    if (Math.abs(roll.x) > M){ roll.x = Math.sign(roll.x)*M; roll.v *= -.35 } // 벽에 살짝 튕김
+  }
+  rollPut();
+  if (roll.drag || Math.abs(roll.v) > 1 || Math.abs(roll.to*M-roll.x) > .4) requestAnimationFrame(rollStep); else roll.on = 0;
+}
+function rollPut(){
+  const b = $('bag'), h = $('home').style; b.classList.toggle('roll', !!roll.on);
+  b.style.setProperty('--tx', roll.x.toFixed(1)+'px'); b.style.setProperty('--le', Math.max(-5, Math.min(5, -roll.v*.012)).toFixed(2)+'deg');
+  h.setProperty('--px', (roll.x*.07).toFixed(2)+'px'); // 창밖은 반대쪽으로 조금만 움직여 깊이가 느껴지게
+}
+function rollGo(){ if (!roll.on && $('home').classList.contains('s0')){ roll.on = 1; roll.t = performance.now(); requestAnimationFrame(rollStep) } }
+function tilt(e){
+  if (e.gamma == null || roll.drag) return; const R = Math.PI/180, g = Math.cos(e.beta*R)*Math.sin(e.gamma*R); // 화면 가로 방향으로 걸리는 기울기
+  const t = Math.abs(g) < .03 ? 0 : Math.max(-1, Math.min(1, (g-Math.sign(g)*.03)/.3));
+  if (Math.abs(t-roll.to) > .01){ roll.to = t; rollGo() }
+}
+const tiltAsk = window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission ? () => DeviceOrientationEvent.requestPermission() : null;
+const tiltOn = () => { $('tiltB').hidden = true; addEventListener('deviceorientation', tilt) };
+if (!CALM.matches && window.DeviceOrientationEvent){
+  if (!tiltAsk) tiltOn(); // 안드로이드는 바로 됨
+  else { $('tiltB').hidden = false; tiltAsk().then(v => v === 'granted' && tiltOn()).catch(()=>{}) } // 아이폰은 한 번 눌러서 허락해야 함. 이미 허락했으면 바로 켜짐
+}
+$('tiltB').onclick = () => tiltAsk().then(v => v === 'granted' ? tiltOn() : $('tiltB').lastChild.textContent = tr('손가락으로 밀어도 굴러가요')).catch(()=>{});
+let rolled = 0;
+$('bag').addEventListener('pointerdown', e => { if (e.isPrimary && !CALM.matches) roll.drag0 = {x:e.clientX, y:e.clientY, from:roll.x, id:e.pointerId} });
+$('bag').addEventListener('pointermove', e => {
+  const d = roll.drag0; if (!d || e.pointerId !== d.id) return; const dx = e.clientX-d.x;
+  if (!roll.drag){ if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(e.clientY-d.y)) return; roll.drag = d; try { $('bag').setPointerCapture(d.id) } catch {} rollGo() }
+  const M = rollMax(), n = Math.max(-M, Math.min(M, d.from+dx)), now = performance.now(); roll.v = (n-roll.x)/Math.max(.008, (now-(d.t || now-16))/1000); d.t = now; roll.x = n; rolled = Date.now();
+});
+for (const n of ['pointerup','pointercancel']) $('bag').addEventListener(n, () => { if (roll.drag) rolled = Date.now(); roll.v = Math.max(-900, Math.min(900, roll.v)); roll.drag = roll.drag0 = null; rollGo() });
+$('bag').addEventListener('click', e => { if (Date.now()-rolled < 350){ e.stopImmediatePropagation(); e.preventDefault() } }, true); // 밀고 놓은 것은 '공항가기'로 치지 않음
 $('stkN').onclick = e => { if (e.target.closest('button')) openAlbum() }; $('albX').onclick = () => $('album').close();
 $('post').onclick = () => { // 우표 → 도시 이야기
   if (!run) return; const c = run.city, [land, a, b] = ABOUT[c][LANG === 'ja' ? 'ja' : 'ko']; write('yaong-post', 1); $('post').classList.remove('hey');
@@ -2313,7 +2357,6 @@ async function stampIn(){ // 도착 → 여권이 열리고 → 그 도시 장�
   const v = book().querySelector('.visa.wait'); v.classList.replace('wait','hit'); book().querySelector('.slot.wait')?.classList.replace('wait','hit'); BP = BP.map(h => h.replace('class="slot wait"','class="slot "')); book().classList.add('shake'); thud(); navigator.vibrate?.(40);
   const n = [...DB.logs, ...(freshTest ? [r] : [])].filter(x => x.city === r.city && x.cat === r.cat).length;
   $('said').innerHTML = `${tr('{0} 도장을 찍었어요',CITIES[r.city].name)}<small>${freshTest ? tr('시험 비행 도장은 저장되지 않아요') : n === 1 ? tr('{0} 여권에 새 도장이 늘었어요',CATS[r.cat].name) : tr('{0}에 {1}번째 왔어요',CITIES[r.city].name,n)}</small>`;
-  const ws = learned(r.city, r.words || []); if (ws.length) $('said').insertAdjacentHTML('beforeend', `<p class="got-w">${tr('오늘 배운 말')}<span>${ws.slice(-3).map(w => `<b dir="auto">${w.o}</b>`).join(' · ')}</span></p>`);
   fresh = null;
 }
 $('passHome').onclick = () => goHome();
