@@ -110,6 +110,14 @@ h1,h2,h3,.j{font-family:var(--fd)}
 .route button{min-width:0;min-height:70px;padding:9px 6px;border-radius:20px;text-align:center;line-height:1.2}.route .lab{display:block;font-size:14px;color:var(--sub);margin-bottom:4px}.route .lab::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}html[lang=ja] .route b.ln{font-size:14px}html[lang=ja] .route b.ln+small{display:none}html[lang=ja] #go small{font-size:13px;letter-spacing:-.03em}.route button:active{background:var(--soft)}.route b{font:400 21px/1.2 var(--fd);white-space:nowrap}.route small{margin-left:5px;font:14px MNum,sans-serif;color:var(--sub)}.route b.ln{font-size:17px;letter-spacing:-.04em}
 .two2{display:grid;grid-template-columns:1.12fr 1fr;gap:8px;margin-bottom:16px}.two2 .mapb{justify-content:center;gap:8px;margin:0;padding:0 8px;font-size:16.5px;white-space:nowrap;letter-spacing:-.02em}.two2 svg{flex:none;width:21px;height:21px}.mapb.any{background:var(--soft);border-color:#0000001a;color:var(--ink)}html[lang=ja] .two2 .mapb{font-size:13.5px}
 .s2 .mode{margin-bottom:14px!important}@media(max-width:350px){.two2 .mapb{font-size:14.5px!important;gap:5px;padding:0 4px}html[lang=ja] .two2 .mapb{font-size:12px!important}.hero small{font-size:14px}}@media(max-width:375px){html[lang=ja] #home.s2 .top h1{font-size:16.5px!important}}.s2 .fine{margin-top:4px}.s2 .minh h2{margin:0}
+/* 첫 화면: 무슨 앱인지 한눈에 — 한 줄 소개와 비행기 창문 */
+.intro{text-align:center;margin-bottom:16px}.intro h2{font-size:27px;line-height:1.32;word-break:keep-all}.intro p{margin-top:7px;font-size:15.5px;line-height:1.4;color:#6d5444;word-break:keep-all}
+.ports{--pw:calc(var(--aw)*.27);--pg:calc(var(--aw)*.035);display:flex;justify-content:center;gap:var(--pg);margin-bottom:calc(var(--aw)*-.1)}
+.ports span{position:relative;flex:none;width:var(--pw);height:calc(var(--pw)*1.36);border-radius:46%/34%;border:7px solid #fffaf1;overflow:hidden;box-shadow:0 0 0 1.5px #e3cdb4,0 6px 16px #8a65402e,inset 0 5px 10px #5a3d2a55;background:#cfe0ea}
+.ports img{position:absolute;top:50%;left:calc((var(--pw) + var(--pg))*-1*var(--i) - 7px);width:calc(var(--aw)*1.12);max-width:none;transform:translate(0,-46%);animation:pan 40s linear infinite alternate}.ports span:nth-child(1){--i:0}.ports span:nth-child(2){--i:1}.ports span:nth-child(3){--i:2}@keyframes pan{to{transform:translate(calc(var(--aw)*-.2),-46%)}}
+@media(max-width:350px){.intro h2{font-size:23px}.intro p{font-size:14px}}html[lang=ja] .intro h2{font-size:23px}html[lang=ja] .intro p{font-size:13px;letter-spacing:-.03em}@media(max-width:375px){html[lang=ja] #home .top h1{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.ports img{animation:none}}
+#home:not(.s2) .bubble{display:none}
 /* 세계지도 */
 .mcard p,#map .tag,html[lang=ja] #home .tag{white-space:nowrap}html[lang=ja] #home .tag{font-size:13px}html[lang=ja] #home.s2 .top h1{font-size:20px}@media(max-width:350px){html[lang=ja] #home .top h1{font-size:18px!important}html[lang=ja] #home .passbtn{font-size:14px;padding:0 10px 0 8px;gap:5px}html[lang=ja] #home.s2 .tag{display:none}html[lang=ja] #home.s2 .top h1{font-size:16px!important}}.mcard h2,.mcard .cta small{white-space:nowrap}html[lang=ja] .mcard h2{font-size:18px}@media(max-width:350px){.mcard .st button{width:32px}.mcard .cta small{font-size:12px}html[lang=ja] .mcard .cta small{font-size:11px;letter-spacing:-.05em}}
 #map .top{background:#fde9d8 url(assets/home-sky.webp) 50% 0/440px auto no-repeat;justify-content:flex-start;gap:4px;padding-left:8px}#map .top h1{font-size:23px}
@@ -257,6 +265,11 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .bar svg{transition:left .3s linear;position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;color:#fff;filter:drop-shadow(0 0 2px #4b3c30) drop-shadow(0 0 2px #4b3c30)}
 .bar i{position:absolute;top:0;width:1.5px;height:8px;margin-left:-1px;background:#4b3c3066}
 #pct{font-size:14px;line-height:1.2;text-align:center;margin-top:12px;opacity:.86}
+/* 창밖을 지나가는 고양이 악당 */
+.vill{position:absolute;inset:0;overflow:hidden;pointer-events:none}.vill img{position:absolute;left:0;top:0;height:auto;max-width:none;will-change:transform,opacity}
+.sky-night .vill img{filter:brightness(.62) saturate(.8)}.sky-dusk .vill img,.sky-dawn .vill img{filter:brightness(.88)}
+#vil{flex:none;position:relative;width:46px;height:46px;border-radius:50%;border:1.5px solid #ffffff4d;background:#ffffff24;display:grid;place-items:center}#vil img{width:34px;height:auto}
+#vil[aria-pressed=false] img{opacity:.38;filter:grayscale(1)}#vil[aria-pressed=false]::after{content:"";position:absolute;width:34px;height:2px;border-radius:2px;background:#fff;transform:rotate(-45deg)}
 .pill{display:flex;align-items:center;gap:10px;border-radius:32px;padding:6px 7px 6px 24px;min-height:62px;position:relative;z-index:4}
 .phase{flex:1;font:18px/1.25 var(--fd)}
 #pause{flex:none;width:48px;height:48px;border-radius:50%;background:#fff;color:#4b3c30;display:grid;place-items:center}
@@ -394,6 +407,8 @@ dialog[open]{animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
   </header>
   <div class="scroll">
     <section class="stage" aria-label="동행 고양이 선택">
+      <div class="intro"><h2>멍때리면서 세계여행<br>고양이와 함께</h2><p>집중할 때, 멍때리고 싶을 때 켜는 비행 타이머</p></div>
+      <div class="ports" id="ports" aria-hidden="true"><span><img alt=""></span><span><img alt=""></span><span><img alt=""></span></div>
       <div class="bubble" id="bubble" aria-live="polite"><b></b><p></p><i id="tail"></i></div>
       <div class="cats" id="cats"></div>
       <button class="ride" id="ride"></button>
@@ -415,7 +430,7 @@ dialog[open]{animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
   <div class="cabin" id="cabin"><div class="win"><div class="reveal"><div class="sky" id="sky"></div></div></div><div class="ledge"></div><div id="walkers" aria-hidden="true"></div></div>
   <div class="time glass"><div class="clock n" id="clock" role="timer">00:00</div>
     <div class="bar"><div class="fill" id="fill"></div><div id="marks"></div><svg id="plane" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 12c0-1-1.100-1.700-2.300-1.700h-4.600L9.700 3H7.500l2.400 7.300H5.700L4 8H2.300l1.100 4-1.100 4H4l1.700-2.300h4.200L7.500 21h2.200l5.400-7.300h4.600C20.900 13.700 22 13 22 12z"/></svg></div><p id="pct"></p></div>
-  <div class="pill glass"><p class="phase" id="phase" aria-live="polite"></p><button id="pause"></button></div>
+  <div class="pill glass"><p class="phase" id="phase" aria-live="polite"></p><button id="vil"><img src="assets/villain-face.webp" alt=""></button><button id="pause"></button></div>
   <div class="ctrl"><button class="glass" id="snd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg><span class="two"><small>소리 바꾸기</small><span id="sndT"></span></span></button><button class="glass" id="bg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h14l-3.500-3.500M20 15H6l3.500 3.500"/></svg><span class="two"><small>창밖 바꾸기</small><span id="bgT"></span></span></button><button class="glass" id="stop">비행 중단</button></div>
 </main>
 
@@ -509,10 +524,10 @@ const small = k => CITY_BACKGROUNDS[k].file.replace(/\.(\w+)$/, '-s.$1');
 // 비행하는 동안 창밖 장면 (모두 직접 찍은 비행 영상). 차례로 바뀌며, 비우면 [] 도시 사진만 나옴
 // cat: 해와 날개가 가리지 않게 고양이가 서는 쪽, pos: 확대할 때 기준점(가로 세로), glow: 창틀에 비치는 빛, sky: 구름 색, rise: 해가 떠오르는 장면
 const FLIGHT_VIDEOS = [
-  {file:'assets/videos/sunset_1.mp4', cat:'right', pos:'14% 100%', glow:'#ff9a4d', sky:'gold'},          // 구름 위 황금빛 노을
-  {file:'assets/videos/sunset_2.mp4', cat:'left',  pos:'50% 100%', glow:'#f3a183', sky:'dusk'},          // 붉은 해 질 녘
-  {file:'assets/videos/night.mp4',    cat:'left',  pos:'50% 100%', glow:'#5b6fb8', sky:'night'},         // 별이 뜬 밤
-  {file:'assets/videos/dawn.mp4',     cat:'left',  pos:'86% 100%', glow:'#f7b7b0', sky:'dawn', rise:true}, // 분홍빛 새벽
+  {file:'assets/videos/sunset_1.mp4', cat:'right', pos:'14% 100%', glow:'#ff9a4d', wing:'R', sky:'gold'},          // 구름 위 황금빛 노을
+  {file:'assets/videos/sunset_2.mp4', cat:'left',  pos:'50% 100%', glow:'#f3a183', wing:'L', sky:'dusk'},          // 붉은 해 질 녘
+  {file:'assets/videos/night.mp4',    cat:'left',  pos:'50% 100%', glow:'#5b6fb8', wing:'L', sky:'night'},         // 별이 뜬 밤
+  {file:'assets/videos/dawn.mp4',     cat:'left',  pos:'86% 100%', glow:'#f7b7b0', wing:'M', sky:'dawn', rise:true}, // 분홍빛 새벽
 ];
 const SCENE_S = [40, 240]; // 한 장면의 길이(초): 비행을 넷으로 나누되 이 범위 안에서
 
@@ -594,7 +609,7 @@ const WORDS = {
   jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
 };
 
-const VERSION = 'v42';
+const VERSION = 'v44';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -795,8 +810,15 @@ const JA = {
   "고양이 도장을 모아보세요": "ねこスタンプを集めましょう",
   "야옹 여권": "にゃんこ旅券",
   "{0} 여권": "{0}の旅券",
-  "{0}와 탑승하기": "{0}と搭乗する",
+  "{0}와 공항가기": "{0}と空港へ",
   "세계지도에서 찾기": "世界地図でさがす",
+  "멍때리면서 세계여행": "ぼーっとしながら世界旅行",
+  "고양이와 함께": "ねこといっしょに",
+  "집중할 때, 멍때리고 싶을 때 켜는 비행 타이머": "集中したいとき、ぼーっとしたいときのフライトタイマー",
+  "고양이 악당 보기": "いたずらねこを見る",
+  "고양이 악당 그만 보기": "いたずらねこを止める",
+  "고양이 악당이 가끔 지나가요": "いたずらねこがときどき通ります",
+  "고양이 악당은 이제 안 와요": "いたずらねこはもう来ません",
   "어디로 갈까요?": "どこへ行く？",
   "도착지": "到着地",
   "{0}에게 맡기기": "{0}におまかせ",
@@ -1021,6 +1043,7 @@ const pick = {
   min:  DB.last.min >= 5 && DB.last.min <= 120 ? Math.round(DB.last.min) : 25,
   bg:   DB.last.bg || (navigator.connection?.saveData || matchMedia('(prefers-reduced-motion:reduce)').matches ? 'photo' : 'video'), // 창밖: 영상 / 도시 사진
   sound:SOUNDS[DB.last.sound] ? DB.last.sound : 'off',
+  vil:  DB.last.vil ?? !matchMedia('(prefers-reduced-motion:reduce)').matches, // 고양이 악당이 창밖을 지나갈지
 };
 if (!DB.last.city && LANG === 'ja'){ pick.city = 'FUK'; pick.min = 45; DB.last.from = 'TYO' } // 일본어 첫 화면은 도쿄 → 후쿠오카
 
@@ -1329,7 +1352,8 @@ function drawHome(pop){
   const i = Object.keys(CATS).indexOf(pick.cat), st = $('cats').clientWidth || 355;
   const x = (i + .85) / 4.7 * st - (st - b.offsetWidth) / 2;
   $('tail').style.left = Math.max(26, Math.min(b.offsetWidth - 26, x)) + 'px';
-  $('ride').innerHTML = `${tr('{0}와 탑승하기',c.name)}${PAW}`;
+  $('ports').querySelectorAll('img').forEach(i => i.src = CITY_BACKGROUNDS[pick.city].file);
+  $('ride').innerHTML = `${tr('{0}와 공항가기',c.name)}${PAW}`;
   $('fromB').textContent = PLACES[pick.from].name; $('toN').textContent = to.name; $('toS').textContent = pick.city; for (const i of ['fromB','toN']) $(i).className = [...$(i).textContent].length > 5 ? 'ln' : ''; $('fromS').textContent = pick.from;
 
 
@@ -1525,6 +1549,7 @@ function takeoff(test){
   clearHash(); write(RUN, run); clearTimeout(tasteT); taste = false; $('sounds').querySelector('.play')?.classList.remove('play'); dingdong(); board();
 }
 function board(){
+  vilStop();
   const C = CITIES[run.city]; if (!PLACES[run.from]) run.from = C.from;
   theme(run.cat);
   const sky = $('sky'), p0 = 1 - (run.left ?? run.end - Date.now())/run.ms;
@@ -1590,6 +1615,51 @@ function pan(){ // 지금 장면이 얼마나 지났는지에 맞춰 풍경의 �
   const T = sceneMs(), up = {transform:'translateY(1%) scale(1.3)'}, low = {transform:'translateY(17%) scale(1.3)'};
   panA = vEl.box.animate(vOn.rise ? [low,up] : [up,low], {duration:T, fill:'both'}); panA.currentTime = Math.max(0, goneMs()-depMs())%T; if (run.left != null) panA.pause();
 }
+/* 고양이 악당: 1~2분에 한 번, 작게 나타나 10~15초 동안 날개 뒤로 멀어지며 사라짐 */
+const VILLAIN = {first:[20,35], every:[60,120], fly:[11,15], size:.26, from:.8, to:.15}; // 첫 등장(초), 간격(초), 나는 시간(초), 창문 너비에 대한 그림 크기, 처음·끝 배율
+const WING_R = '0,215 100,208 200,200 230,198 245,194 260,185 280,162 300,140 320,117 338,97 345,92 360,90 360,96 340,133 320,172 312,190 302,199 292,206 278,206 240,215 180,227 120,237 60,239 0,240';
+const WINGS = { // 영상 속 날개 모양과 숨는 자리. y: 처음 나타나는 높이(날개 위쪽), flip: 왼쪽으로 날아감
+  R:{pts:WING_R, end:[270,193], y:163},
+  M:{pts:WING_R.replace(/(\d+),/g, (_,x) => 360-x+','), end:[90,193], y:163, flip:true},
+  L:{pts:'136,125 118,128 110,138 90,164 70,198 48,228 30,250 20,258 56,256 78,258 90,240 98,226 110,190 122,158', end:[86,207], flip:true},
+};
+for (const w of Object.values(WINGS)) w.mask = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="864" height="1080" viewBox="0 0 360 450"><path fill-rule="evenodd" d="M0 0H360V450H0ZM${w.pts.split(' ').join('L')}Z"/></svg>`)}")`;
+const between = ([a,b]) => (a+Math.random()*(b-a))*1000;
+let vil = null, vilAt = 0, vilRun = 0;
+function vilStop(fade){ const v = vil; vil = null; if (!v) return; v.a.onfinish = null; if (!fade) return v.box.remove(); v.box.animate([{opacity:1},{opacity:0}], {duration:600, fill:'forwards'}).onfinish = () => v.box.remove() }
+function vilFly(){
+  vilStop(); const o = vOn && $('sky').classList.contains('vid') ? vOn : null, w = o && WINGS[o.wing], sky = $('sky'), R = sky.getBoundingClientRect();
+  const box = document.createElement('div'), img = new Image(), S = R.width*VILLAIN.size, dur = between(VILLAIN.fly), flip = w ? !!w.flip : Math.random() < .5;
+  let host = sky, k = 1, L = 0, T = 0, end = [R.width*(flip ? .2 : .8), R.height*.2];
+  if (w){ // 영상 위에 얹고, 날개 자리는 비워서 날개 뒤로 지나가게 함
+    host = vEl.box; const B = host.getBoundingClientRect(), W = host.offsetWidth, H = host.offsetHeight, [px,py] = o.pos.split(' ').map(n => parseFloat(n)/100), c = Math.max(W/360, H/450);
+    k = B.width/W; L = B.left-R.left; T = B.top-R.top; end = [(W-360*c)*px + w.end[0]*c, (H-450*c)*py + w.end[1]*c];
+    box.style.webkitMask = box.style.mask = `${w.mask} ${o.pos}/cover no-repeat`;
+  }
+  const at = (x,y) => w ? [(x-L)/k, (y-T)/k] : [x,y], s0 = S/k, a = at(R.width*(flip ? 1.1 : -.1), R.height*(.4+Math.random()*.08)), up = R.height/k*(w?.y ? .03 : .05);
+  if (w?.y) a[1] = Math.max(at(0,R.height*.13)[1], end[1]+(w.y-w.end[1])*Math.max(host.offsetWidth/360, host.offsetHeight/450));
+  box.className = 'vill'; img.src = 'assets/villain-cat.webp'; img.alt = ''; img.style.width = s0+'px'; box.append(img);
+  w ? vEl.after(box) : $('bank').before(box);
+  const N = 60, f = [], {from,to} = VILLAIN;
+  for (let i = 0; i <= N; i++){
+    const t = i/N, s = 1/(1/from+(1/to-1/from)*t**1.6), q = .55*(1-t)+.45*(s-to)/(from-to), h = s0*img0;
+    const x = end[0]+(a[0]-end[0])*q, y = end[1]+(a[1]-end[1])*q - Math.sin(t*Math.PI)*up*.6 + Math.sin(t*dur/1000*Math.PI*2/3.2)*up*(.25+s*.75); // 3.2초에 한 번 둥실
+    f.push({transform:`translate(${(x-s0/2).toFixed(2)}px,${(y-h/2).toFixed(2)}px) scale(${(flip ? -s : s).toFixed(4)},${s.toFixed(4)}) rotate(${(Math.sin(t*dur/1000*Math.PI*2/4.1)*4).toFixed(2)}deg)`, opacity:t > .95 ? .5*(1-t)/.05 : 1-.5*t});
+  }
+  const v = vil = {box, a:img.animate(f, {duration:dur, fill:'both'})};
+  v.a.onfinish = () => { if (vil === v) vilStop() };
+}
+const img0 = 0.8981; // 그림의 세로/가로
+function vilTick(left){
+  if (vilRun !== run.start){ vilRun = run.start; vilAt = goneMs()+between(VILLAIN.first) }
+  if (vil && !vil.box.isConnected) vil = null;
+  if (vil && left < arrMs()) vilStop(true);
+  if (!pick.vil || vil || run.left != null || document.hidden || goneMs() < vilAt) return;
+  const len = VILLAIN.fly[1]*1000; if (goneMs() < depMs()+2500 || left < arrMs()+len) return;
+  if (vOn && (vNext || sceneMs()-(goneMs()-depMs())%sceneMs() < len)) return; // 장면이 바뀌는 동안은 기다림
+  vilAt = goneMs()+between(VILLAIN.every); vilFly();
+}
+function drawVil(){ $('vil').setAttribute('aria-pressed', !!pick.vil); $('vil').setAttribute('aria-label', tr(pick.vil ? '고양이 악당 그만 보기' : '고양이 악당 보기')) }
 function nextScene(o){ // 구름 속을 지나 다음 장면으로
   if (vNext) return; const v = vNext = newVideo(o), quit = () => { if (vNext === v) vNext = null; killClip(v) };
   v.onerror = () => { bad.add(o.file); quit() }; const slow = setTimeout(() => { if (vNext === v){ bad.add(o.file); quit() } }, 20000);
@@ -1786,6 +1856,7 @@ function drawPause(){
   $('fly').classList.toggle('paused', off);
   $('pause').setAttribute('aria-label', off ? tr('다시 비행하기') : tr('잠시 멈춤'));
   $('pause').innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="${off ? 'M7 4.500v15q0 1.500 1.300.700l12-7.300q1.200-.900 0-1.800l-12-7.300Q7 3 7 4.500Z' : 'M7 4h2a1.500 1.500 0 0 1 1.500 1.500v13A1.500 1.500 0 0 1 9 20H7a1.500 1.500 0 0 1-1.500-1.500v-13A1.500 1.500 0 0 1 7 4ZM15 4h2a1.500 1.500 0 0 1 1.500 1.500v13A1.500 1.500 0 0 1 17 20h-2a1.500 1.500 0 0 1-1.500-1.500v-13A1.500 1.500 0 0 1 15 4Z'}"/></svg>`;
+  if (vil) off ? vil.a.pause() : vil.a.play();
   if (filmA){ filmA.currentTime = Math.max(0, run.ms - (run.left ?? run.end - Date.now())); off ? filmA.pause() : filmA.play() }
   if (vEl) off ? vEl.pause() : playClip(); if (panA) off ? panA.pause() : pan();
 }
@@ -1807,6 +1878,7 @@ function tick(){
     if (left < A*.35) startClip();
     else if (vOn && !vNext && run.left == null && left > A+12000){ const ok = FLIGHT_VIDEOS.filter(v => !bad.has(v.file)), w = ok[sceneN() % ok.length]; if (w && w !== vOn) nextScene(w) }
   } else $('sky').classList.remove('vid');
+  vilTick(left);
   const blur = vOn ? Math.round(3*Math.min(1, Math.max(0, (left/arrMs()-.4)/.6))*5)/5 : run.mode === 'rest' ? 0 : Math.round(1.5*Math.min(1, Math.max(0, (goneMs()-depMs())/20000), (1-p)/.1)*5)/5;
   if (blur !== lastBlur){ lastBlur = blur; $('photo').firstElementChild.style.filter = blur ? `blur(${blur}px)` : 'none' }
   $('phase').textContent = Date.now() < noteEnd ? note : run.left != null ? tr('잠시 쉬는 중이에요') : goneMs() < Math.min(45000, run.ms*.15) ? tr('이륙하고 있어요') : left > Math.min(60000, run.ms*.25) ? tr(run.mode === 'rest' ? '멍… 창밖 구경 중 ({0}분)' : '창밖 구경 중… (집중 {0}분)',run.min) : tr('곧 {0}에 도착해요',CITIES[run.city].name);
@@ -1814,7 +1886,7 @@ function tick(){
   if (hi !== run.start && goneMs() > 9000 && goneMs() < 40000 && mainCat){ hi = run.start; talk(mainCat, run.cat, true) }
   if (s !== lastSec){ lastSec = s; $('eta').textContent = tr('도착 예정 {0}',hm(Date.now()+left)); $('clock').textContent = `${p2(s/60|0)}:${p2(s%60)}`; document.title = `${$('clock').textContent} ${tr('야옹 비행')}` }
 }
-function endRun(){ VOX?.cancel(); phr = null; clearInterval(timer); setTimeout(() => { if (!run) startClip() }); halt(); hush(); wake(false); run = null; tellApp(); Cat3.trim(); write(RUN, null); document.title = tr('야옹 비행'); for (const d of ['ask','sndD']) if ($(d).open) $(d).close() }
+function endRun(){ vilStop(); VOX?.cancel(); phr = null; clearInterval(timer); setTimeout(() => { if (!run) startClip() }); halt(); hush(); wake(false); run = null; tellApp(); Cat3.trim(); write(RUN, null); document.title = tr('야옹 비행'); for (const d of ['ask','sndD']) if ($(d).open) $(d).close() }
 // 같은 노선(출발지·도착지)의 타다 만 항공권이 있으면 이어서 탈지 먼저 물어봄. 여러 장이면 같은 목적(집중·멍때리기), 그다음 최근 것
 let kept = null;
 $('go').onclick = () => {
@@ -1849,7 +1921,13 @@ $('sndW').onclick = () => { // 재생 방식을 바꿔 봄
 onPick('seg', v => { if (!run) return $('sounds').querySelector(`[data-v=${v}]`).click(); pick.sound = v; drawSound(); playBed() });
 $('sndD').addEventListener('close', () => { if (!run) untaste() });
 $('snd').onclick = () => { $('sndN').textContent = ''; openD($('sndD')) }; $('sndX').onclick = () => $('sndD').close();
-$('bg').onclick = () => { pick.bg = pick.bg === 'video' && FLIGHT_VIDEOS.some(v => !bad.has(v.file)) ? 'photo' : 'video'; persist(); if (pick.bg === 'video'){ bad.clear(); vNote = true } lastBlur = -1; startClip(); move(); tick() };
+drawVil();
+$('vil').onclick = () => {
+  if (!run || run.done) return; pick.vil = !pick.vil; persist(); drawVil();
+  if (pick.vil) vilAt = goneMs(); else vilStop(true);
+  say(tr(pick.vil ? '고양이 악당이 가끔 지나가요' : '고양이 악당은 이제 안 와요'));
+};
+$('bg').onclick = () => { vilStop(true); pick.bg = pick.bg === 'video' && FLIGHT_VIDEOS.some(v => !bad.has(v.file)) ? 'photo' : 'video'; persist(); if (pick.bg === 'video'){ bad.clear(); vNote = true } lastBlur = -1; startClip(); move(); tick() };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState==='visible' && run){ if (run.left == null){ wake(true); if (TAG){ if (bed && T.bed.paused) T.bed.play().catch(tapFirst) } else if (AC) audio(); playClip() } tick() } });
 
 /* ═══════════ ③ 도착 ═══════════ */
