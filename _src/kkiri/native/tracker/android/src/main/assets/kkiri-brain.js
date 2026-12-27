@@ -280,57 +280,80 @@ var kkiriBrainModule = (function (exports) {
         };
     }
     // src/services/steady.js
+    var HOLD_MS = 25e3;
+    var SHOWN_M = 6;
     /**
     * 가만히 있을 때 GPS 가 이리저리 튀는 것을 잡아 준다 (순수 함수. 앱이 닫혀 있을 때도 같은 것을 쓴다).
-    * 멈춰 있는 동안의 값을 오차가 작은 것일수록 무겁게 쳐서 평균 내고, 혼자 튄 값은 버린다. 움직이면 바로 실제 값을 쓴다.
+    * 실내에서는 가만히 있어도 1~5km/h 로 잡히므로 속도를 믿지 않고, 한자리에 25초 있으면 붙잡는다(held).
+    * 붙잡은 뒤에는 벗어난 값이 이어지면서 점점 멀어지거나, 차 속도로 벗어날 때만 놓아 준다.
     * @param prev  앞서 돌려준 state (없으면 null)
-    * @returns { state, lat, lng, accuracy }
+    * @returns { state, lat, lng, accuracy, held }  held 면 속도·상태는 정지로 본다
     */
     function steady(prev, fix, speedKmh) {
         var acc = Math.max(4, fix.accuracy || 50);
-        var raw = {
-            state: null,
-            lat: fix.lat,
-            lng: fix.lng,
-            accuracy: fix.accuracy
-        };
-        if (speedKmh >= (acc > 20 ? 3 : 1.5))
-            return raw;
         var w = 1 / (acc * acc);
-        var start = __assign(__assign({}, raw), { state: {
+        var now = fix.time || 0;
+        var slow = speedKmh < (acc > 20 ? 3 : 1.5);
+        var start = {
+            state: {
                 lat: fix.lat,
                 lng: fix.lng,
                 w: w,
                 best: acc,
+                since: now,
                 odd: 0
-            } });
+            },
+            lat: fix.lat,
+            lng: fix.lng,
+            accuracy: fix.accuracy,
+            held: false
+        };
         if (!prev)
             return start;
+        var since = prev.since === void 0 ? now : prev.since;
+        var held = Boolean(prev.show) || now - since >= HOLD_MS;
         var d = distanceM(prev, fix);
-        if (d > Math.max(20, acc + prev.best)) {
-            if (d > 100 + acc || prev.odd >= 2)
+        var reach = Math.max(15, Math.min(60, acc * 1.5), Math.min(60, acc + prev.best));
+        var show = prev.show || {
+            lat: prev.lat,
+            lng: prev.lng
+        };
+        if (d > reach) {
+            if (!held && !slow)
                 return start;
-            return {
-                state: __assign(__assign({}, prev), { odd: prev.odd + 1 }),
+            var odd = prev.odd + 1;
+            var from = prev.odd ? prev.from : d;
+            var at = prev.odd ? prev.at : now;
+            if (speedKmh >= 15 && acc <= 30 || d > 100 + acc * 3 || odd >= 3 && d > reach * 2.5 || odd >= 6 && (d >= from + 14 || now - at >= 4e4))
+                return start;
+            return __assign(__assign({ state: __assign(__assign({}, prev), { since: since, odd: odd, from: from, at: at }) }, held ? show : {
                 lat: prev.lat,
-                lng: prev.lng,
-                accuracy: prev.best
-            };
+                lng: prev.lng
+            }), { accuracy: prev.best, held: held });
         }
         var k = w / (prev.w + w);
         var next = {
             lat: prev.lat + (fix.lat - prev.lat) * k,
             lng: prev.lng + (fix.lng - prev.lng) * k,
-            w: Math.min(prev.w + w, 30 * w, .25),
+            w: Math.min(prev.w + w, 60 * w, .25),
             best: Math.min(prev.best, acc),
+            since: since,
             odd: 0
         };
-        return {
+        if (held) {
+            next.show = distanceM(show, next) > SHOWN_M ? {
+                lat: next.lat,
+                lng: next.lng
+            } : show;
+            return __assign(__assign({ state: next }, next.show), { accuracy: next.best, held: true });
+        }
+        return slow ? {
             state: next,
             lat: next.lat,
             lng: next.lng,
-            accuracy: next.best
-        };
+            accuracy: next.best,
+            held: false
+        } : __assign(__assign({}, start), { state: __assign(__assign({}, prev), { since: since, odd: 0 }) });
     }
     // src/services/packNear.js
     /** '곧 도착'·'다른 도시 도착' 기록을 보안 규칙이 받는 모양(msg)으로. 웹과 네이티브가 함께 쓴다 */
@@ -637,6 +660,13 @@ var kkiriBrainModule = (function (exports) {
             var m = motion.update(fix);
             if (m) {
                 lastFixAt = now;
+                var spot = steady(calm, fix, m.speedKmh);
+                calm = spot.state;
+                if (spot.held)
+                    m = {
+                        speedKmh: 0,
+                        status: "still"
+                    };
                 var heading = m.status === "still" ? null : current && current.heading !== void 0 ? current.heading : null;
                 if (m.status !== "still") {
                     if (typeof fix.heading === "number" && fix.heading >= 0)
@@ -644,8 +674,6 @@ var kkiriBrainModule = (function (exports) {
                     else if (current && distanceM(current, fix) > 4)
                         heading = bearing(current, fix);
                 }
-                var spot = steady(calm, fix, m.speedKmh);
-                calm = spot.state;
                 current = {
                     lat: spot.lat,
                     lng: spot.lng,

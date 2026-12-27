@@ -72,7 +72,7 @@ export function Toggle({ label, hint, checked, onChange, disabled }) {
 }
 
 /** 지금 눈에 보이는 영역. 아이폰은 키보드가 올라와도 화면 크기가 그대로라, 아래에 붙은 창이 키보드에 가려진다 */
-function useSeen() {
+export function useSeen() {
   const read = () => { const v = window.visualViewport; return v && v.scale < 1.05 ? { top: v.offsetTop, height: v.height } : null; };
   const [seen, setSeen] = useState(read);
   useEffect(() => {

@@ -6,8 +6,10 @@ import { MAX_STICKERS, packSticker, recentStickers, rememberSticker } from '../s
 import { Emoji } from './Emoji.jsx';
 import { Sheet } from './ui.jsx';
 
-/** 이모티콘 고르는 판: 위에서 묶음을 고르고, 누른 만큼 보낸다 */
-function StickerSheet({ onTap, combo, onClose }) {
+export const Combo = ({ combo, className }) => combo?.count > 1 && <span key={combo.count} aria-hidden="true" className={`combo pointer-events-none absolute left-1/2 z-10 flex items-center rounded-full bg-ink px-4 py-1 font-number text-[30px] leading-10 text-white ${className}`}><Emoji e={combo.emoji} className="mr-1.5" />{combo.count}</span>;
+
+/** 이모티콘 고르는 판: 위에서 묶음을 고르고, 누른 만큼 보낸다. 한마디 창과 대화 창에서 함께 쓴다 */
+export function StickerBoard({ onTap, combo, className, wide }) {
   const [tab, setTab] = useState('cat');
   const [group, setGroup] = useState(0); // 0 은 전체
   const set = STICKER_SETS.find((s) => s.id === tab);
@@ -15,38 +17,34 @@ function StickerSheet({ onTap, combo, onClose }) {
   const list = group ? set.groups[group - 1][1] : set.list;
   const open = (id) => { setTab(id); setGroup(0); };
   return (
-    <Sheet title="이모티콘" onClose={onClose}>
-      <div role="tablist" aria-label="이모티콘 묶음" className="no-scrollbar -mx-4 mb-2 flex gap-1.5 overflow-x-auto px-4">
+    <>
+      <div role="tablist" aria-label="이모티콘 묶음" className="no-scrollbar -mx-4 mb-2 flex shrink-0 gap-1.5 overflow-x-auto px-4">
         {STICKER_SETS.map((s) => (
           <button key={s.id} type="button" role="tab" aria-selected={s.id === tab} onClick={() => open(s.id)} className={`flex h-11 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-bold ${s.id === tab ? 'bg-deep text-white' : 'bg-paper'}`}>{s.name}</button>
         ))}
       </div>
       {set.groups && (
-        <div role="group" aria-label={`${set.name} 나눠 보기`} className="no-scrollbar -mx-4 mb-1 flex overflow-x-auto border-b border-line px-4">
+        <div role="group" aria-label={`${set.name} 나눠 보기`} className="no-scrollbar -mx-4 mb-1 flex shrink-0 overflow-x-auto border-b border-line px-4">
           {['전체', ...set.groups.map(([n]) => n)].map((n, i) => (
             <button key={n} type="button" aria-pressed={i === group} onClick={() => setGroup(i)} className={`h-11 shrink-0 border-b-[3px] px-3 text-sm font-bold ${i === group ? 'border-accent text-ink' : 'border-transparent text-muted'}`}>{n}</button>
           ))}
         </div>
       )}
-      <div className="relative">
+      <div className={`relative ${className}`}>
         <Combo combo={combo} className="top-1/3" />
-        <div key={`${tab}${group}`} role="tabpanel" aria-label={set.name} className={`grid h-[min(46dvh,420px)] content-start overflow-y-auto ${picture ? 'grid-cols-3 gap-1' : 'grid-cols-5'}`}>
-          {list.map((e) => <button key={e} type="button" onClick={() => onTap(e)} aria-label={`${emojiName(e)} 보내기`} className={`grid place-items-center transition-transform active:scale-90 ${picture ? 'aspect-square text-[78px] leading-none' : 'h-[68px] text-[40px]'}`}><Emoji e={e} lazy /></button>)}
+        <div key={`${tab}${group}`} role="tabpanel" aria-label={set.name} className={`grid h-full content-start overflow-y-auto overscroll-contain ${picture ? `${wide ? 'grid-cols-4' : 'grid-cols-3'} gap-1` : 'grid-cols-5'}`}>
+          {list.map((e) => <button key={e} type="button" onClick={() => onTap(e)} aria-label={`${emojiName(e)} 보내기`} className={`grid place-items-center transition-transform active:scale-90 ${picture ? `aspect-square leading-none ${wide ? 'text-[min(16.5vw,72px)]' : 'text-[78px]'}` : 'h-[68px] text-[40px]'}`}><Emoji e={e} lazy /></button>)}
         </div>
       </div>
-    </Sheet>
+    </>
   );
 }
 
-const Combo = ({ combo, className }) => combo?.count > 1 && <span key={combo.count} aria-hidden="true" className={`combo pointer-events-none absolute left-1/2 z-10 flex items-center rounded-full bg-ink px-4 py-1 font-number text-[30px] leading-10 text-white ${className}`}><Emoji e={combo.emoji} className="mr-1.5" />{combo.count}</span>;
+const StickerSheet = ({ onTap, combo, onClose }) => <Sheet title="이모티콘" onClose={onClose}><StickerBoard onTap={onTap} combo={combo} className="h-[min(46dvh,420px)]" /></Sheet>;
 
-/** 원터치 문구 + 스티커. 상세 창과 한마디 창에서 함께 쓴다 */
-export function QuickButtons({ onSend, compact }) {
-  const [text, setText] = useState('');
-  // 스티커는 연달아 누른 만큼 모았다가, 손을 멈추면 한 번에 보낸다
+/** 스티커는 연달아 누른 만큼 모았다가, 손을 멈추면 한 번에 보낸다 */
+export function useStickers(onSend) {
   const [combo, setCombo] = useState(null);
-  const [all, setAll] = useState(false);
-  const [row, setRow] = useState(() => [...new Set([...recentStickers(), ...STICKER_ROW])]);
   const held = useRef(null);
   const timer = useRef(0);
   const sendNow = useRef(onSend);
@@ -68,6 +66,15 @@ export function QuickButtons({ onSend, compact }) {
     timer.current = setTimeout(() => { flush(); setCombo(null); }, 800);
   };
   useEffect(() => flush, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return [combo, tap];
+}
+
+/** 원터치 문구 + 스티커. 상세 창과 한마디 창에서 함께 쓴다 */
+export function QuickButtons({ onSend, compact }) {
+  const [text, setText] = useState('');
+  const [combo, tap] = useStickers(onSend);
+  const [all, setAll] = useState(false);
+  const [row, setRow] = useState(() => [...new Set([...recentStickers(), ...STICKER_ROW])]);
   const send = (e) => { e.preventDefault(); const t = text.trim(); if (t) { setText(''); onSend(t); } };
   return (
     <>
