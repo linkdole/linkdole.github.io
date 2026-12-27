@@ -89,7 +89,7 @@ groups/{groupId}                   이름, 방장, 초대 코드
   /places/{placeId}                장소 (개수 제한 없음)
   /events/{eventId}                도착·출발·한마디·SOS 기록
   /memories/{id}                   장소 추억 (줄인 사진 또는 이모지 + 메모)
-  /visited/{uid}                   다녀온 동네 칸
+  /visited/{uid}                   다녀온 동네 칸, 밤마다 잔 곳
   /sos/{uid}                       진행 중인 SOS (해제하면 삭제)
   /tracks/{uid_날짜_시}             이동 경로 (1시간에 문서 1개)
 inviteCodes/{code}                 코드 → groupId (위치 정보 없음)
