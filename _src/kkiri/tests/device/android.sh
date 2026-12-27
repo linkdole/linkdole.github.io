@@ -5,6 +5,7 @@ adb install -g "$APK"
 adb shell am start -n $B/.MainActivity; sleep 30; adb exec-out screencap -p > "$OUT/android-first.png"; adb shell input keyevent HOME; sleep 2
 for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION ACCESS_BACKGROUND_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $B android.permission.$p; done
 tests/device/live-android.sh "$OUT" || fail=1
+[ "$ONLY_LIVE" = true ] && exit $fail
 $T make || exit 1
 trap "$T clean" EXIT
 $T config | python3 -c "
