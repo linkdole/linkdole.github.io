@@ -9,7 +9,7 @@ import { Sheet } from './ui.jsx';
 export const Combo = ({ combo, className }) => combo?.count > 1 && <span key={combo.count} aria-hidden="true" className={`combo pointer-events-none absolute left-1/2 z-10 flex items-center rounded-full bg-ink px-4 py-1 font-number text-[30px] leading-10 text-white ${className}`}><Emoji e={combo.emoji} className="mr-1.5" />{combo.count}</span>;
 
 /** 이모티콘 고르는 판: 위에서 묶음을 고르고, 누른 만큼 보낸다. 한마디 창과 대화 창에서 함께 쓴다 */
-export function StickerBoard({ onTap, combo, className, wide }) {
+export function StickerBoard({ onTap, combo, className = '', style, wide }) {
   const [tab, setTab] = useState('cat');
   const [group, setGroup] = useState(0); // 0 은 전체
   const set = STICKER_SETS.find((s) => s.id === tab);
@@ -30,7 +30,7 @@ export function StickerBoard({ onTap, combo, className, wide }) {
           ))}
         </div>
       )}
-      <div className={`relative ${className}`}>
+      <div className={`relative ${className}`} style={style}>
         <Combo combo={combo} className="top-1/3" />
         <div key={`${tab}${group}`} role="tabpanel" aria-label={set.name} className={`grid h-full content-start overflow-y-auto overscroll-contain ${picture ? `${wide ? 'grid-cols-4' : 'grid-cols-3'} gap-1` : 'grid-cols-5'}`}>
           {list.map((e) => <button key={e} type="button" onClick={() => onTap(e)} aria-label={`${emojiName(e)} 보내기`} className={`grid place-items-center transition-transform active:scale-90 ${picture ? `aspect-square leading-none ${wide ? 'text-[min(16.5vw,72px)]' : 'text-[78px]'}` : 'h-[68px] text-[40px]'}`}><Emoji e={e} lazy /></button>)}
