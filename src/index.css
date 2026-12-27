@@ -318,4 +318,4 @@ button > .em.pic { vertical-align: middle; display: block; }
 /* 위아래로만 밀리는 칸. 그림이 칸보다 조금만 커도 손가락을 따라 옆으로 밀리던 것을 막는다 */
 .only-y { overflow-x: hidden; touch-action: pan-y; }
 .only-y .no-scrollbar.overflow-x-auto { touch-action: pan-x pan-y; }
-.pic-cell > .em.pic { width: 100%; height: 100%; }
+.pic-cell > .em.pic { width: 100%; height: auto; aspect-ratio: 1; }
