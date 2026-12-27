@@ -6,6 +6,7 @@ xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b >/dev/null
 xcrun simctl install $ID "$APP"
 xcrun simctl launch $ID $B; sleep 25; xcrun simctl io $ID screenshot "$OUT/ios-first.png"; xcrun simctl terminate $ID $B
 tests/device/live-ios.sh $ID "$OUT" || fail=1
+[ "$ONLY_LIVE" = true ] && exit $fail
 xcrun simctl privacy $ID grant location-always $B
 $T make || exit 1
 trap "$T clean" EXIT

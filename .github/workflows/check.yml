@@ -17,9 +17,11 @@ on:
       - tests/device/**
       - capacitor.config.*
   workflow_dispatch:
+    inputs:
+      only_live: { description: 저절로 업데이트만 짧게 시험, type: boolean, default: false }
 permissions: { contents: write }
 concurrency: { group: kkiri-app, cancel-in-progress: true }
-env: { VITE_APP_VERSION: v0.1, LOGS: "${{ github.workspace }}/_logs" }
+env: { VITE_APP_VERSION: v0.1, ONLY_LIVE: "${{ inputs.only_live }}", LOGS: "${{ github.workspace }}/_logs" }
 jobs:
   android:
     runs-on: ubuntu-latest

@@ -40,11 +40,21 @@ export function startLive() {
       if (what === 'fetch') { await tracker.liveFetch({ version: m.version, files: m.files.join('\n') }); ready = m.version; }
     } catch { last = Date.now() - EVERY + 60_000; /* 인터넷이 없거나 받다가 끊기면 1분 뒤부터 다시 본다 */ }
   };
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { hidden = Date.now(); return; }
-    if (ready && hidden && Date.now() - hidden > AWAY && !busy()) { tracker.liveUse({ version: ready }).catch(() => { ready = ''; }); return; }
+  // 아이폰은 앱을 뒤로 보내자마자 화면을 재워, '숨겨짐'을 돌아온 뒤에야 알려 준다. 그래서 1초마다 뛰던 맥이 끊긴 길이로도 잰다
+  let beat = Date.now();
+  let away = false;
+  const pulse = () => {
+    const now = Date.now();
+    if (now - beat > AWAY || (hidden && now - hidden > AWAY)) away = true;
+    beat = now;
+    if (document.hidden) { hidden ||= now; return; }
+    hidden = 0;
+    if (away && ready && !busy()) { away = false; tracker.liveUse({ version: ready }).catch(() => { ready = ''; }); return; }
+    away = away && Boolean(ready) && busy(); // 창을 닫으면 그때 바꾼다
     look();
-  });
+  };
+  setInterval(pulse, 1000);
+  document.addEventListener('visibilitychange', pulse);
   // 화면이 실제로 그려졌을 때만 '잘 열렸다'고 알린다. 알리지 않으면 네이티브가 앞 화면으로 되돌린다
   const drawn = setInterval(() => {
     if (!document.getElementById('root')?.firstElementChild) return;
