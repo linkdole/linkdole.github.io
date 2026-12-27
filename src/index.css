@@ -271,12 +271,9 @@ button > .em.pic { vertical-align: middle; display: block; }
 .spinning .poi-pick { rotate: var(--spin, 0deg); }
 
 /* 가정통신문: 봉투에서 편지가 올라오고 한 줄씩 써진다 */
-.letter-peek { position: absolute; right: 72px; top: -74px; z-index: -1; width: 104px; height: 96px; rotate: 6deg; transform-origin: 50% 90%; outline-offset: 2px; animation: letter-wag 6s ease-in-out 1.5s infinite; }
-.letter-peek em { position: absolute; left: 9px; right: 9px; top: 0; height: 60px; padding-top: 5px; border-radius: 4px; background: #fbf6ea; box-shadow: 0 2px 6px rgb(11 40 44 / 0.35); color: #0e5a60; font: 800 14px/18px var(--font-sans); text-align: center; }
-.letter-peek span { position: absolute; inset: 26px 0 0; border-radius: 7px; overflow: hidden; background: #0e5a60; box-shadow: 0 3px 8px rgb(11 40 44 / 0.4), inset 0 0 0 2px rgb(255 255 255 / 0.35); color: #fff; }
-.letter-peek i { position: absolute; inset: 0 0 auto; height: 38px; background: #167079; clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.letter-peek b { position: absolute; left: 50%; top: 12px; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%; background: #d9691f; }
-.letter-peek svg { position: absolute; left: 50%; top: 18px; width: 20px; height: 20px; margin-left: -10px; }
+.letter-peek { position: absolute; right: 66px; top: -106px; z-index: -1; width: 126px; height: 112px; rotate: 6deg; transform-origin: 50% 90%; outline-offset: 2px; animation: letter-wag 6s ease-in-out 1.5s infinite; }
+@media (max-height: 700px) { .letter-peek { top: -84px; } }
+.envelope { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font-sans); filter: drop-shadow(0 3px 5px rgb(11 40 44 / 0.45)); }
 .letter-peek.fresh { animation-duration: 2.4s; animation-delay: 0.5s; }
 @keyframes letter-wag { 0%, 64%, 100% { transform: none; } 70%, 82% { transform: rotate(-9deg) translateY(-7px); } 76%, 88% { transform: rotate(8deg) translateY(-7px); } }
 
@@ -307,9 +304,7 @@ button > .em.pic { vertical-align: middle; display: block; }
 .letter .letter-paper { clip-path: inset(0 0 100% 0); translate: 0 30%; }
 .letter.open .letter-paper { clip-path: inset(-40px); translate: 0 0; animation: letter-rise 1s cubic-bezier(0.3, 0.9, 0.4, 1) both; }
 @keyframes letter-rise { from { clip-path: inset(0 0 72% 0); translate: 0 42%; } 55% { clip-path: inset(0 0 30% 0); } to { clip-path: inset(0 -10px -40px -10px); translate: 0 0; } }
-.letter-front { position: absolute; left: 0; right: 0; top: 50%; height: 200px; margin-top: -60px; border-radius: 10px; background: #0e5a60; box-shadow: 0 14px 30px rgb(4 20 23 / 0.5); color: #fff; overflow: hidden; }
-.letter-front i { position: absolute; inset: 0 0 auto; height: 110px; background: #167079; clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.letter-front svg { position: absolute; left: 50%; top: 78px; width: 60px; height: 60px; margin-left: -30px; padding: 13px; border-radius: 50%; background: #d9691f; }
+.letter-front { position: absolute; left: 0; right: 0; top: 50%; margin-top: -80px; }
 .letter.open .letter-front { animation: letter-drop 0.9s ease-in 0.25s both; pointer-events: none; }
 @keyframes letter-drop { to { translate: 0 130%; opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .ink, .letter-stamp, .letter-peek, .letter.open .letter-paper { animation: none; } .letter.open .letter-front { display: none; } }

@@ -1,39 +1,33 @@
-import { Download, X } from 'lucide-react';
+import { Check, Download, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { APP_VERSION } from '../config.js';
-import { isAndroid } from '../native/bridge.js';
-import { isNewer } from '../services/update.js';
+import { isAndroid, isNative } from '../native/bridge.js';
+import { needStore, onNeedStore } from '../services/live.js';
 
-const SITE = 'https://linkdole.github.io/kkiri-app/';
+const SITE = isAndroid ? 'https://linkdole.github.io/kkiri-app/' : 'https://beta.itunes.apple.com/v1/app/6852109312'; // 아이폰은 TestFlight 가 열린다
 const KEY = 'kkiri.update.later';
+const SEEN = 'kkiri.version';
 const DAY = 86_400_000;
+const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* 이번에만 */ } };
 
-/** 안드로이드 앱은 스토어를 거치지 않아 저절로 바뀌지 않는다. 설치 페이지에 새 판이 있으면 지도 위에 알려 준다 */
+/** 화면은 저절로 바뀐다(services/live.js). 바뀐 뒤 한 번 알려 주고, 앱을 새로 받아야 할 때만 '받기'를 보여 준다 */
 export default function UpdateNote() {
-  const [ver, setVer] = useState('');
+  const [ver, setVer] = useState(needStore);
+  const [fresh, setFresh] = useState(() => isNative && read(SEEN) && read(SEEN) !== APP_VERSION);
+  const [later, setLater] = useState(() => JSON.parse(read(KEY) || 'null'));
+  useEffect(() => onNeedStore(setVer), []);
   useEffect(() => {
-    if (!isAndroid) return undefined;
-    let last = 0;
-    const look = async () => {
-      if (document.hidden || Date.now() - last < DAY / 8) return;   // 앱으로 돌아올 때마다 보되 3시간에 한 번이면 된다
-      last = Date.now();
-      try {
-        const { version } = await (await fetch(`${SITE}version.json?${last}`, { cache: 'no-store' })).json();
-        const later = JSON.parse(localStorage.getItem(KEY) || 'null');
-        setVer(isNewer(version, APP_VERSION) && !(later?.version === version && last - later.at < DAY) ? version : '');
-      } catch { last = 0; /* 인터넷이 없으면 다음에 다시 본다 */ }
-    };
-    look();
-    document.addEventListener('visibilitychange', look);
-    return () => document.removeEventListener('visibilitychange', look);
+    if (isNative) write(SEEN, APP_VERSION);
+    const t = setTimeout(() => setFresh(false), 6000);
+    return () => clearTimeout(t);
   }, []);
-  if (!ver) return null;
-  const close = () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ version: ver, at: Date.now() })); } catch { /* 이번에만 닫힌다 */ }
-    setVer('');
-  };
+  const box = 'pointer-events-auto flex max-w-full items-center rounded-card bg-card text-sm shadow-lg shadow-deep/20';
+  if (fresh) return <div role="status" className={`${box} min-h-11 gap-1.5 px-4 font-semibold`}><Check size={16} className="text-brand" />새 버전 {APP_VERSION.slice(1)}로 바뀌었습니다</div>;
+  if (!ver || (later?.version === ver && Date.now() - later.at < DAY)) return null;
+  const close = () => { const v = { version: ver, at: Date.now() }; write(KEY, JSON.stringify(v)); setLater(v); };
   return (
-    <div role="status" className="pointer-events-auto flex max-w-full items-center rounded-card bg-card pl-4 text-sm shadow-lg shadow-deep/20">
+    <div role="status" className={`${box} pl-4`}>
       <span className="font-semibold">새 버전 {ver}</span>
       <a href={SITE} target="_blank" rel="noopener noreferrer" className="ml-3 flex min-h-11 items-center gap-1 font-bold text-brand underline"><Download size={16} /> 받기</a>
       <button type="button" aria-label="내일 다시 알리기" onClick={close} className="grid size-11 place-items-center text-muted"><X size={18} /></button>

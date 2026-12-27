@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
 permissions: { contents: write }
 concurrency: { group: kkiri-app, cancel-in-progress: true }
-env: { LOGS: "${{ github.workspace }}/_logs" }
+env: { VITE_APP_VERSION: v0.1, LOGS: "${{ github.workspace }}/_logs" }
 jobs:
   android:
     runs-on: ubuntu-latest

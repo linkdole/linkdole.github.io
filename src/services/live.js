@@ -1,0 +1,55 @@
+import { APP_VERSION, WEB_URL } from '../config.js';
+import { isNative, tracker } from '../native/bridge.js';
+import { isNewer } from './update.js';
+
+/**
+ * 앱(아이폰·안드로이드)의 화면을 저절로 새것으로 바꾼다. 스토어나 설치 파일을 거치지 않는다.
+ * 웹에 올린 kkiri/live.json(scripts/live-manifest.mjs)을 보고 바뀐 파일만 받아 두었다가,
+ * 앱을 잠깐 닫았다 다시 볼 때 갈아 끼운다. 받는 일과 되돌리는 일은 네이티브(Live.swift·Live.java)가 한다.
+ */
+const EVERY = 20 * 60_000;
+const AWAY = 15_000;
+let store = null; // 새 네이티브가 필요한 버전. 이때만 직접 받아야 한다
+const watchers = new Set();
+export const needStore = () => store;
+export const onNeedStore = (cb) => { watchers.add(cb); return () => watchers.delete(cb); };
+
+/** 무엇을 할지: 'none' | 'fetch' | 'store' */
+export function plan(m, info, here) {
+  if (!m?.version || !Array.isArray(m.files) || !isNewer(m.version, here)) return 'none';
+  if (m.native > info.api) return 'store';
+  return info.bad?.includes(m.version) ? 'none' : 'fetch';
+}
+/** 글을 쓰는 중이거나 창·SOS 가 떠 있으면 바꾸지 않는다 */
+const busy = () => Boolean(document.querySelector('[role=dialog], [role=alertdialog], [role=alert]') || document.activeElement?.matches?.('input, textarea'));
+
+export function startLive() {
+  if (!isNative) return;
+  let ready = '';
+  let last = 0;
+  let hidden = 0;
+  const here = APP_VERSION.replace(/^v/, '');
+  const look = async () => {
+    if (document.hidden || ready || Date.now() - last < EVERY) return;
+    last = Date.now();
+    try {
+      const info = await tracker.live();
+      const m = await (await fetch(`${WEB_URL}live.json?${last}`, { cache: 'no-store' })).json();
+      const what = plan(m, info, here);
+      if (what === 'store') { store = m.version; watchers.forEach((cb) => cb(store)); }
+      if (what === 'fetch') { await tracker.liveFetch({ version: m.version, files: m.files.join('\n') }); ready = m.version; }
+    } catch { last = Date.now() - EVERY + 60_000; /* 인터넷이 없거나 받다가 끊기면 1분 뒤부터 다시 본다 */ }
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hidden = Date.now(); return; }
+    if (ready && hidden && Date.now() - hidden > AWAY && !busy()) { tracker.liveUse({ version: ready }).catch(() => { ready = ''; }); return; }
+    look();
+  });
+  // 화면이 실제로 그려졌을 때만 '잘 열렸다'고 알린다. 알리지 않으면 네이티브가 앞 화면으로 되돌린다
+  const drawn = setInterval(() => {
+    if (!document.getElementById('root')?.firstElementChild) return;
+    clearInterval(drawn);
+    tracker.liveOk({ version: here }).catch(() => {});
+    setTimeout(look, 4000);
+  }, 1000);
+}
