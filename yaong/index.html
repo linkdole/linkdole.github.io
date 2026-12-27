@@ -130,14 +130,18 @@ html[lang=ja] .fids .ln{font-size:14px!important}html[lang=ja] .fids .ct b{font-
 .ports u{position:absolute;z-index:1;left:0;right:0;top:0;height:100%;background:linear-gradient(#cbb799,#e8dac0 82%,#f5ecd9 93%,#a8937a);box-shadow:0 3px 7px #20150c66;border-radius:0 0 40% 40%/0 0 7% 7%;transform:translateY(-93%);animation:open 1.300s cubic-bezier(.5,0,.2,1) both}.ports u::after{content:"";position:absolute;left:32%;right:32%;bottom:4%;height:2.500%;border-radius:9px;background:#9a8468}
 .ports span:nth-child(1) u{--y:-93%;animation-delay:.25s}.ports span:nth-child(2) u{--y:-84%;animation-delay:.5s}.ports span:nth-child(3) u{--y:-93%;animation-delay:.75s}@keyframes open{from{transform:translateY(-6%)}to{transform:translateY(var(--y))}}
 /* 캐리어: 누르면 굴러 나감 */
-.bag{position:relative;display:block;width:calc(var(--aw)*.45);margin:calc(var(--aw)*.12) auto 0;padding:0;background:none;border:0}.bag img{position:relative;display:block;width:100%;transform-origin:50% 100%;animation:nudge 4.500s ease-in-out 2.200s infinite}.bag::after{content:"";position:absolute;left:6%;right:6%;bottom:-9px;height:20px;border-radius:50%;background:radial-gradient(closest-side,#7a4a2a80,#7a4a2a00)}.bag:active img{filter:brightness(.95)}
-@keyframes nudge{0%,16%,100%{transform:none}3%{transform:rotate(-2.500deg)}7%{transform:rotate(2.200deg)}11%{transform:rotate(-1.200deg)}}
+.bag{position:relative;display:block;width:calc(var(--aw)*.58);margin:calc(var(--aw)*.1) auto 0;padding:0;background:none;border:0}.bag .car{position:relative;display:block;width:100%;transform-origin:50% 100%;animation:bagN 4.500s ease-in-out 2.200s infinite}.bag::after{content:"";position:absolute;left:6%;right:6%;bottom:-9px;height:20px;border-radius:50%;background:radial-gradient(closest-side,#7a4a2a80,#7a4a2a00)}.car>img{display:block;width:100%}.bag:active .car{filter:brightness(.95)}
+.stk{position:absolute;width:22%;aspect-ratio:1;translate:-50% -50%;display:grid;place-items:center;filter:drop-shadow(0 1px 1.200px #4a250f99)}.stk img{display:block;max-width:100%;max-height:100%}.stk:not(.ph){z-index:1}.stk.ph img{width:74%;height:74%;border-radius:50%;object-fit:cover;border:calc(var(--aw)*.006) solid #fff;box-sizing:border-box}
+.stk.new{animation:stick .6s cubic-bezier(.3,1.500,.5,1) 1.900s both}@keyframes stick{0%{opacity:0;scale:2.300}55%{opacity:1;scale:.9}100%{opacity:1;scale:1}}
+.stkN{text-align:center;margin-top:18px;font-size:15px;line-height:1.4;color:#6d5444}.stkN>span{display:block}.stkN b,#albH b{font-weight:400;font-family:var(--fd);color:#a4502c}.stkN button{min-height:44px;padding:0 16px;font:16px/1 var(--fb);color:#6d5444;text-decoration:underline;text-decoration-color:#6d544466;text-underline-offset:5px}
+#album .box{padding-top:22px}#albL{max-height:min(62vh,540px);overflow-y:auto;margin:12px -8px 14px;padding:0 8px}#albL h3{margin:14px 0 8px;font-size:17px;text-align:left}#albL h3:first-child{margin-top:0}.alb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px}.alb figure{margin:0;min-width:0}.alb .ai{display:grid;place-items:center;height:66px;filter:drop-shadow(0 1.500px 2px #5a3a2455)}.alb .ai img{height:auto;width:auto;max-width:100%;max-height:66px;margin:0}.alb .ph img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid #fff}.alb figcaption{margin-top:5px;font-size:13px;line-height:1.2;white-space:nowrap;letter-spacing:-.04em}.alb .no .ai{filter:none}.alb .no i{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;border:1.500px dashed #b9a48c;font:normal 13px/1 MNum,sans-serif;color:#8a7561}.alb .no figcaption{color:#8a7561}@media(max-width:374px){.alb{column-gap:3px}.alb figcaption{font-size:11.5px;letter-spacing:-.07em}html[lang=ja] .alb figcaption{font-size:10.5px;letter-spacing:-.1em;margin-inline:-3px;white-space:normal;overflow-wrap:anywhere;text-wrap:balance}}#home:not(.s0) .stkN{display:none}
+@keyframes bagN{0%,16%,100%{transform:none}3%{transform:rotate(-2.500deg)}7%{transform:rotate(2.200deg)}11%{transform:rotate(-1.200deg)}}
 .bag .say{position:relative;z-index:1;display:block;width:max-content;margin:0 auto calc(var(--aw)*.035);padding:15px 26px 16px;border-radius:26px;background:#3f281c;color:#fff;font:24px/1 var(--fd);box-shadow:0 8px 18px #6b40262e;transition:opacity .2s}.bag .say::after{content:"";position:absolute;left:50%;bottom:-8px;width:20px;height:20px;margin-left:-10px;background:inherit;border-radius:0 0 5px;transform:rotate(45deg)}
-.bag.away .say{opacity:0}.bag.away img{animation:roll .85s cubic-bezier(.5,-.25,.8,.7) forwards}.bag.away::after{animation:roll .85s cubic-bezier(.5,-.25,.8,.7) forwards}@keyframes roll{to{transform:translateX(calc(var(--aw)*.95)) rotate(3deg)}}
-#home.s0 .stage{overflow:hidden;padding-bottom:14px}.intro h2{font-size:31px!important}html[lang=ja] .intro h2{font-size:24px!important}#home.sc .ttl{min-width:0}@media(max-width:374px){#home.sc .fly{display:none}html[lang=ja] #home.sc .top h1{font-size:17px}html[lang=ja] #home.sc .top p{font-size:12px}.intro h2{font-size:27px!important}}@media(max-height:620px){.who{font-size:22px;margin-bottom:10px}#home.sc .ride{margin-top:10px;min-height:56px}#home.sc .stage{padding-bottom:12px}.bag{width:calc(var(--aw)*.38);margin-top:16px}.bag .say{font-size:21px;padding:12px 22px 13px}#home:not(.s2) .bubble p{font-size:17px}}#home:not(.s0) :is(.intro,.ports,.bag),#home:not(.sc) :is(.who,.bubble,.cats,.ride),#home.sc :is(.lang,.intro){display:none!important}#home.sc #homeBack{display:block}
+.bag.away .say{opacity:0}.bag.away .car{animation:roll .85s cubic-bezier(.5,-.25,.8,.7) forwards}.bag.away::after{animation:roll .85s cubic-bezier(.5,-.25,.8,.7) forwards}@keyframes roll{to{transform:translateX(calc(var(--aw)*.95)) rotate(3deg)}}
+#home.s0 .stage{overflow:hidden;padding-bottom:14px}.intro h2{font-size:31px!important}html[lang=ja] .intro h2{font-size:24px!important}#home.sc .ttl{min-width:0}@media(max-width:374px){#home.sc .fly{display:none}html[lang=ja] #home.sc .top h1{font-size:17px}html[lang=ja] #home.sc .top p{font-size:12px}.intro h2{font-size:27px!important}}@media(max-height:620px){.who{font-size:22px;margin-bottom:10px}#home.sc .ride{margin-top:10px;min-height:56px}#home.sc .stage{padding-bottom:12px}.bag{width:calc(var(--aw)*.44);margin-top:12px}.stkN{margin-top:12px!important}.bag .say{font-size:21px;padding:12px 22px 13px}#home:not(.s2) .bubble p{font-size:17px}}#home:not(.s0) :is(.intro,.ports,.bag),#home:not(.sc) :is(.who,.bubble,.cats,.ride),#home.sc :is(.lang,.intro){display:none!important}#home.sc #homeBack{display:block}
 .who{text-align:center;font-size:27px;margin-bottom:calc(var(--aw)*.09)}#home.sc .top{justify-content:flex-start;gap:4px;padding-left:8px}#home.sc .passbtn{margin-left:auto}#home.sc .stage{padding-bottom:calc(var(--aw)*.1)}#home.sc .bubble{display:block!important}
 #home.sc .cats{height:calc(var(--aw)*.68)}#home.sc .cat[aria-pressed=true] img{height:calc(var(--aw)*.55)}#home.sc .ride{margin-top:calc(var(--aw)*.09)}
-@media(prefers-reduced-motion:reduce){.ports u,.bag img{animation:none}.ports u{transform:translateY(var(--y))}}
+@media(prefers-reduced-motion:reduce){.ports u,.bag .car,.stk.new{animation:none!important}.ports u{transform:translateY(var(--y))}}
 @media(max-width:350px){.intro h2{font-size:23px}.intro p{font-size:14px}}html[lang=ja] .intro h2{font-size:23px}html[lang=ja] .intro p{font-size:13px;letter-spacing:-.03em}@media(max-width:375px){html[lang=ja] #home .top h1{font-size:20px}}
 #home:not(.s2) .bubble{display:none}
 /* 세계지도 */
@@ -436,7 +440,7 @@ button.post{border:0;cursor:pointer}button.post:active{transform:scale(.95)}.pos
     <section class="stage" aria-label="동행 고양이 선택">
       <div class="intro"><h2>멍때리면서 세계여행</h2><p>집중할 때, 멍때리고 싶을 때 켜는 비행 타이머</p></div>
       <div class="ports" id="ports" aria-hidden="true"><span><i><img src="assets/port-paris.webp" alt=""><u></u></i></span><span><i><img src="assets/port-santorini.webp" alt=""><u></u></i></span><span><i><img src="assets/port-tokyo.webp" alt=""><u></u></i></span></div>
-      <button class="bag" id="bag"><span class="say">공항가기</span><img src="assets/carrier.webp" alt=""></button>
+      <button class="bag" id="bag"><span class="say">공항가기</span><span class="car"><img src="assets/carrier.webp?50" alt=""><span id="stk"></span></span></button><div class="stkN" id="stkN" aria-live="polite"></div>
       <h2 class="who">누구와 함께 떠날까요?</h2>
       <div class="bubble" id="bubble" aria-live="polite"><b></b><p></p><i id="tail"></i></div>
       <div class="cats" id="cats"></div>
@@ -489,6 +493,7 @@ button.post{border:0;cursor:pointer}button.post:active{transform:scale(.95)}.pos
   <button class="cta" id="askNo">계속 비행하기</button><button class="ghost" id="askYes">여기서 내리기</button></div></dialog>
 <dialog id="fromD"><div class="box" style="padding-top:22px"><h2>어디에서 출발할까요?</h2><div class="pickers" id="fromL"></div><button class="ghost" id="fromX">닫기</button></div></dialog>
 <dialog id="sndD"><div class="box" style="padding-top:22px"><h2>어떤 소리를 들을까요?</h2><div class="seg" id="seg" aria-label="배경 소리"></div><p id="sndN" aria-live="polite"></p><button class="lang" id="sndW" style="margin:0 auto 6px">소리가 안 들리나요?</button><button class="cta" id="sndX">닫기</button></div></dialog>
+<dialog id="album"><div class="box"><h2 id="albH"></h2><div id="albL"></div><button class="cta" id="albX">닫기</button></div></dialog>
 <dialog id="view"><div id="viewT"></div><button class="ghost savebtn" id="viewS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19.500h14"/></svg><span>티켓 이미지 저장하기</span></button><p class="saved" id="viewM" aria-live="polite"></p><button class="ghost" id="viewX">닫기</button></dialog>
 </div>
 
@@ -638,7 +643,7 @@ const WORDS = {
   jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
 };
 
-const VERSION = 'v49';
+const VERSION = 'v51';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -895,9 +900,13 @@ const JA = {
   "고양이 악당이 가끔 지나가요": "いたずらねこがときどき通ります",
   "고양이 악당은 이제 안 와요": "いたずらねこはもう来ません",
   "사증": "査証",
-  "배운 말": "おぼえた言葉",
+  "도착하면 여기에": "到着すると、ここに",
+  "도장이 찍혀요": "スタンプが押されます",
   "{0} 여권에 새 도장이 늘었어요": "{0}のパスポートに新しいスタンプが増えました",
   "{0} 이야기 보기": "{0}のお話を見る",
+  "{0} 스티커가 붙었어요!": "{0}のステッカーがつきました！",
+  "스티커 모음 {0}": "ステッカー帳 {0}",
+  "도착하면 그 도시 스티커가 붙어요": "到着すると、その街のステッカーがつきます",
   "탑승 중": "搭乗中",
   "{0}분 비행": "{0}分",
   "어디로 갈까요?": "どこへ行く？",
@@ -1438,6 +1447,22 @@ $('lang').onclick = () => { persist(); try { localStorage.setItem('yaong-lang', 
 
 function skyFit(){ $('home').style.setProperty('--aw', Math.min($('app').clientWidth, 520, $('app').clientHeight*.62)+'px') }
 addEventListener('resize', skyFit); document.fonts?.ready.then(skyFit);
+// 캐리어에는 최근 다녀온 여섯 곳만 겹치지 않게 붙이고, 모은 것은 모두 '스티커 모음'에서 봄
+const STICKERS = 'AMM AMS ATH BCN BKI BKK BUD CDG CEB CJU CTS DPS DXB FCO FUK GUM HAN HNL IST JFK JRS JTR KEF LAS LAX LHR LIS OSA PRG SAI SEL SFO SIN SPN SYD TPE TYO UKY VCE ZIN ZRH'.split(' '); // 그림이 있는 도시. 나머지는 도시 사진을 동그랗게 오려 붙임
+const STK_AT = [[26,46],[74,70],[50,52],[25,71],[75,45],[49,78]]; // 붙는 자리(가운데 %, 캐리어 그림 기준). 새 도시는 가장 오래된 자리에 바꿔 붙음
+const stickImg = c => `<img src="${STICKERS.includes(c) ? `assets/stickers/${c}.webp` : CITY_BACKGROUNDS[c].file.replace('.jpg','-s.jpg')}" alt="" loading="lazy">`, stickPh = c => STICKERS.includes(c) ? '' : ' ph';
+const stickGot = () => [...new Set(DB.logs.map(r => r.city).reverse())].filter(c => CITIES[c]);
+function drawBag(){
+  const got = stickGot(), seen = read('yaong-stk', null), fresh = seen ? got.filter(c => !seen.includes(c)) : [], m = STK_AT.length;
+  $('stk').innerHTML = got.map((c,i) => i < got.length-m ? '' : `<span class="stk${stickPh(c)}${fresh.includes(c) ? ' new' : ''}" style="left:${STK_AT[i%m][0]}%;top:${STK_AT[i%m][1]}%;rotate:${cityN(c)*7%21-10}deg">${stickImg(c)}</span>`).join('');
+  $('stkN').innerHTML = got.length ? `${fresh.length ? `<span>${tr('{0} 스티커가 붙었어요!', `<b>${CITIES[fresh.at(-1)].name}</b>`)}</span>` : ''}<button id="stkB">${tr('스티커 모음 {0}', `<b>${got.length} / ${Object.keys(CITIES).length}</b>`)}</button>` : tr('도착하면 그 도시 스티커가 붙어요');
+  if (!seen || fresh.length) write('yaong-stk', got);
+}
+function openAlbum(){
+  const got = stickGot(); $('albH').innerHTML = tr('스티커 모음 {0}', `<b>${got.length} / ${Object.keys(CITIES).length}</b>`);
+  $('albL').innerHTML = REGIONS.map((g,i) => `<h3>${tr2(g.name)}</h3><div class="alb">${g.list.map(c => got.includes(c) ? `<figure><span class="ai${stickPh(c)}">${stickImg(c)}</span><figcaption>${CITIES[c].name}</figcaption></figure>` : `<figure class="no"><span class="ai"><i>${c}</i></span><figcaption>${CITIES[c].name}</figcaption></figure>`).join('')}</div>`).join('');
+  openD($('album')); $('albL').scrollTop = 0;
+}
 // 공항 전광판: 지금 출발하면 찍힐 시각·탑승구를 그대로 보여 줌(항공권과 같음)
 function drawFids(){
   const put = (id,v) => { const e = $(id); if (e.textContent === v) return; const old = e.textContent; e.textContent = v; if (old && !$('home').hidden){ e.classList.remove('flap'); void e.offsetWidth; e.classList.add('flap') } };
@@ -2065,6 +2090,7 @@ $('vil').onclick = () => {
   if (pick.vil) vilAt = goneMs(); else vilStop(true);
   say(tr(pick.vil ? '고양이 악당이 가끔 지나가요' : '고양이 악당은 이제 안 와요'));
 };
+$('stkN').onclick = e => { if (e.target.closest('button')) openAlbum() }; $('albX').onclick = () => $('album').close();
 $('post').onclick = () => { // 우표 → 도시 이야기
   if (!run) return; const c = run.city, [land, a, b] = ABOUT[c][LANG === 'ja' ? 'ja' : 'ko']; write('yaong-post', 1); $('post').classList.remove('hey');
   const n = $('cnote'); clearTimeout(noteT); if (!n.hidden) return n.hidden = true;
@@ -2216,7 +2242,7 @@ function route(){
   const h = location.hash; if (h !== '#go') untaste(); if (h === '#passport') openPass(); else if (h === '#map') openMap(); else drawStep(h === '#go' ? 2 : h === '#cats' ? 1 : 0);
 }
 addEventListener('hashchange', () => { const h = location.hash; if (trail.at(-2) === h) trail.pop(); else trail.push(h); route() });
-function drawStep(n){ bookRun++; fresh = null; $('home').classList.toggle('s2', n === 2); $('home').classList.toggle('sc', n === 1); $('home').classList.toggle('s0', !n); $('bag').classList.remove('away'); show('home'); drawHome(); document.querySelector('#home .scroll').scrollTop = 0 }
+function drawStep(n){ bookRun++; fresh = null; $('home').classList.toggle('s2', n === 2); $('home').classList.toggle('sc', n === 1); $('home').classList.toggle('s0', !n); $('bag').classList.remove('away'); show('home'); drawHome(); if (!n) drawBag(); document.querySelector('#home .scroll').scrollTop = 0 }
 function goHome(){ clearHash(); drawStep(0) }
 $('ride').onclick = () => nav('#go');
 $('bag').onclick = () => { if ($('bag').classList.contains('away')) return; if (CALM.matches) return nav('#cats'); $('bag').classList.add('away'); setTimeout(() => { if (!location.hash) nav('#cats') }, 850) }; // 캐리어가 굴러 나간 뒤 다음 화면
@@ -2229,18 +2255,18 @@ const book = () => $('book');
 const flown = k => DB.logs.filter(r => r.cat === k).length;
 let who = pick.cat; // 펼쳐 놓은 여권의 주인: 홈에서 고른 고양이로 열리고, 위쪽 얼굴을 누르면 바뀜
 const PER = 5, SPOTS = [[[3,9,39],[34,4,38],[60,13,38],[8,35,39],[48,35,39]], [[2,5,40],[41,9,38],[61,31,38],[2,34,37],[31,39,37]]]; // 한 쪽 도장 수와 자리(왼쪽·위·너비)
-const GRID = 7; // GRID: '다녀온 도시' 장 수
+// 여권 차례: 표지 → 고양이 정보 → 지역마다 한 번 펼침(위: 도시 코드, 아래: 그 지역 도장) → 자리가 모자란 지난 도장
+const PASS_G = [...REGIONS.slice(0,5).map(g => g.list), REGIONS[5].list.slice(0,7), REGIONS[5].list.slice(7)], passG = c => PASS_G.findIndex(l => l.includes(c));
 function buildBook(){
   const L = [...(fresh && freshTest ? [fresh] : []), ...DB.logs].filter(r => r.cat === who).reverse(), k = CATS[who], order = [...new Set(L.map(r => r.city))];
   const mine = L.filter(r => r !== fresh || !freshTest), pg = (h,c='') => `<div class="pg ${c}">${h}</div>`;
   const all = Object.keys(CITIES);
-  // 도장 쪽: 다녀온 순서대로 한 쪽에 PER개씩, 진짜 여권처럼 기울고 살짝 겹치게
-  const visaPage = p => pg(`<div class="wm">${PAW}</div><div class="vh">${tr('사증')}<small>VISAS</small></div>` + L.slice(p*PER, p*PER+PER).map((r,i) => {
-    const h = m => (Math.imul((r.start/1000|0)+i*97, 2654435761)>>>9)%m, [x,y,w] = SPOTS[p%2][i], st = STICK.includes(r.city);
+  // 도장 쪽: 지역마다 최근 PER개를 진짜 여권처럼 기울고 살짝 겹치게. 더 오래된 도장은 여권 맨 뒤에 모음
+  const rows = PASS_G.map(l => L.filter(r => l.includes(r.city))), older = L.filter(r => { const g = rows[passG(r.city)]; return g.indexOf(r) < g.length-PER });
+  const visaPage = (R,off,p) => !R.length ? pg(`<div class="wm">${PAW}</div><div class="vac">${tr('도착하면 여기에')}<br>${tr('도장이 찍혀요')}</div>`,'vp') : pg(`<div class="wm">${PAW}</div><div class="vh">${tr('사증')}<small>VISAS</small></div>` + R.map((r,j) => { const i = (off+j)%PER,
+      h = m => (Math.imul((r.start/1000|0)+i*97, 2654435761)>>>9)%m, [x,y,w] = SPOTS[p%2][i], st = STICK.includes(r.city);
     return `<div class="visa${st ? ' st' : ''}${r===fresh?' wait':''}" style="--ks:${inkOf(r.city)};--k2:${inkOf(r.city) === '#c4303c' ? '#2d6fb3' : '#c4303c'};left:${x+h(5)-2}cqw;top:${y+h(4)-1.5}cqw;width:${w}cqw;rotate:${h(st ? 13 : 27)-(st ? 6 : 13)}deg;--mx:${h(300)}px;--my:${h(260)}px">${visaSVG(r)}</div>`;
   }).join(''), 'vp');
-  const said = order.map(c => [c, learned(c, L.filter(r => r.city === c).flatMap(r => r.words || []))]).filter(x => x[1].length), wordPages = [];
-  for (let i = 0; i < said.length; i += 3) wordPages.push(pg(`<div class="got"><span>${tr('배운 말')}</span><b>${said.reduce((a,x) => a+x[1].length, 0)}</b></div><div class="wl">${said.slice(i,i+3).map(([c,w]) => `<p>${CITIES[c].name}<b>${w.slice(-3).map(x => `<bdi>${x.o}</bdi>`).join(' · ')}</b></p>`).join('')}</div>`));
   const blank = first => pg(`<div class="vac">${first ? (order.length ? `${tr('다음 도시의 도장이')}<br>${tr('찍힐 자리예요')}` : `${tr('첫 비행을 완료하고')}<br>${tr('고양이 도장을 모아보세요')}`) : ''}</div>`);
   const slots = l => `<div class="slots">${l.map((c,i) => { const R = L.filter(r => r.city === c), a = R.at(-1); return `<div class="slot ${!a ? 'no' : fresh && fresh.city === c && R.length === 1 ? 'wait' : ''}" style="--ks:${a ? CATS[a.cat].stamp : ''};--r:${(i*37)%21-10}deg"><i>${c}</i>${R.length > 1 ? `<u>${R.length}</u>` : ''}${long(CITIES[c].name)}</div>` }).join('')}</div>`;
   const rg = i => tr2(REGIONS[i].name), had = L => L.filter(c => order.includes(c)).length, more = (h,l,T = l) => pg(`<div class="got sm"><span>${h}</span><b>${had(T)} / ${T.length}</b></div>${slots(l)}`,'more');
@@ -2252,11 +2278,10 @@ function buildBook(){
     pg(`<div class="idh"><span>${tr('야옹 여권')}</span><span>${tr('YAONG AIR')}</span></div><div class="face"><img src="${CAT_IMAGES[who]}" alt="${k.name}"></div>
       <div class="idf"><div><small>${tr('이름')}</small><b>${k.name}</b></div><div><small>${tr('국적')}</small><b>${tr('구름나라')}</b></div><div><small>${tr('생년월일')}</small><b>${k.born}</b></div><div><small>${tr('취미')}</small><b>${k.hobby}</b></div><div><small>${tr('첫 비행')}</small><b>${mine.length ? ymd(mine[0].end) : tr('준비 중')}</b></div><div><small>${tr('함께한 비행')}</small><b>${tr('{0}번',mine.length)}</b></div></div>
       <div class="mrz">${tr('YAONG')}<<${k.en.padEnd(24,'<')}\n${'MEOW<<FLY<WITH<ME'.padEnd(31,'<')}</div>`.replace(/(<div class="mrz">)([\s\S]*)(<\/div>)$/, (_,a,t,z) => a+t.replace(/</g,'&lt;')+z)),
-    ...gridPages,
-    ...Array.from({length:Math.ceil(L.length/PER)}, (_,p) => visaPage(p)),
-    ...wordPages,
+    ...gridPages.flatMap((g,i) => { const n = rows[i].length; return [g, visaPage(rows[i].slice(-PER), Math.max(0,n-PER), i)] }),
+    ...Array.from({length:Math.ceil(older.length/PER)}, (_,p) => visaPage(older.slice(p*PER,p*PER+PER), 0, p)),
   ];
-  if (!L.length) BP.push(blank(true)); if (BP.length % 2 === 0) BP.push(blank(false));
+  if (BP.length % 2 === 0) BP.push(blank(false));
   return L;
 }
 const up = s => s > 0 ? BP[2*s-1] : '', dn = s => BP[2*s] || '', lastSpread = () => (BP.length-1)/2;
@@ -2279,7 +2304,7 @@ async function flip(t){
 const wait = ms => new Promise(f => setTimeout(f, ms));
 async function stampIn(){ // 도착 → 여권이 열리고 → 그 도시 장으로 넘어가 → 도장
   const my = ++bookRun, r = fresh; flipping = false; who = r.cat; theme(who);
-  const page = 3+GRID + Math.floor(buildBook().indexOf(r)/PER), target = Math.ceil(page/2), ok = () => my === bookRun;
+  buildBook(); const target = 2+passG(r.city), ok = () => my === bookRun;
   $('passBody').innerHTML = `<section class="book" id="book"></section><p class="said" id="said" aria-live="polite">${tr('여권을 펼치고 있어요')}</p>`;
   $('passFoot').hidden = false; show('pass'); $('passBody').scrollTop = 0; setSpread(0);
   await wait(650); if (!ok()) return; await flip(1);
@@ -2348,11 +2373,11 @@ $('passBody').onclick = e => {
   drawPass();
 };
 $('viewX').onclick = () => $('view').close();
-for (const d of ['ask','keepD','view','fromD','sndD']) $(d).addEventListener('click', e => { if (e.target === $(d)) $(d).close() });
+for (const d of ['ask','keepD','view','fromD','sndD','album']) $(d).addEventListener('click', e => { if (e.target === $(d)) $(d).close() });
 // 휴대폰 '뒤로' 버튼으로도 여권에서 홈으로 돌아가도록 주소의 # 사용
 const openPass = () => { untaste(); openCat(pick.cat); show('pass') };
 const openCat = k => { bookRun++; flipping = false; sw = null; fresh = null; spread = 0; nTick = 10; who = k; theme(k); drawPass(); $('passBody').scrollTop = 0;
-  const my = bookRun; setTimeout(() => { if (my === bookRun && !spread && !flipping && !sw && !$('pass').hidden) flip(1) }, 1000) }; // 표지를 잠깐 보여 주고 저절로 펼침
+  const my = bookRun; setTimeout(() => { if (my === bookRun && !spread && !flipping && !sw && !$('pass').hidden){ const r = DB.logs.find(r => r.cat === k); flip(r ? 2+passG(r.city) : 1) } }, 1000) }; // 표지를 잠깐 보여 주고, 가장 최근에 도장 찍은 지역이 저절로 펼쳐짐
 $('toPass').onclick = () => nav('#passport');
 $('back').onclick = back;
 
