@@ -30,6 +30,7 @@ import Welcome from './screens/Welcome.jsx';
 import { eventText, shouldToast } from './services/eventText.js';
 import { talking } from './services/talk.js';
 import { gatherAtPlaces, gatherNear, together } from './services/insights.js';
+import { meeting } from './services/meeting.js';
 import { setSelfFix, useSelfFix, withSelf } from './services/selfFix.js';
 import { readInvite } from './services/invite.js';
 import { locationService } from './services/locationService.js';
@@ -347,22 +348,27 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     }
   }, [liveLocations, members, uid, toast, group.name]);
 
-  // 떨어져 있던 가족과 방금 만났을 때
-  const wasWith = useRef(null);
-  const metAt = useRef({});
+  // 떨어져 있던 가족과 방금 만났을 때 (services/meeting.js). 앱을 껐다 켜도 이어지게 이 폰에 적어 둔다
+  const apart = useRef(null);
+  const [tick, setTick] = useState(0);
   useEffect(() => {
-    if (!liveLocations[uid] || !members.length) return;
-    const mine = together(members, liveLocations, Date.now()).find((g) => g.ids.includes(uid));
+    const now = Date.now();
+    const me = liveLocations[uid];
+    if (!me || isStale(me, now) || !members.length) return undefined;
+    const key = `kkiri.apart.${gid}`;
+    try { apart.current ||= JSON.parse(localStorage.getItem(key)) || {}; } catch { apart.current ||= {}; }
+    const mine = together(members, liveLocations, now).find((g) => g.ids.includes(uid));
     const ids = (mine?.ids || []).filter((x) => x !== uid);
-    // 위치가 조금 흔들려 떨어졌다 붙은 것은 만남이 아니다: 10분 넘게 떨어져 있었을 때만
-    const at = Date.now();
-    const fresh = wasWith.current ? ids.filter((x) => at - (metAt.current[x] || 0) > 10 * 60_000) : [];
-    ids.forEach((x) => { metAt.current[x] = at; });
-    wasWith.current = ids;
-    if (!fresh.length) return;
-    onMeet([uid, ...ids].map((x) => members.find((m) => m.id === x)).filter(Boolean));
+    const others = members.filter((m) => m.id !== uid && liveLocations[m.id] && !isStale(liveLocations[m.id], now)).map((m) => ({ id: m.id, loc: liveLocations[m.id] }));
+    const r = meeting(apart.current, me, others, ids, now);
+    if (JSON.stringify(r.state) !== JSON.stringify(apart.current)) { try { localStorage.setItem(key, JSON.stringify(r.state)); } catch { /* 이번에만 */ } }
+    apart.current = r.state;
+    if (r.met.length) onMeet([uid, ...ids].map((x) => members.find((m) => m.id === x)).filter(Boolean));
+    if (!r.wait) return undefined;
+    const t = setTimeout(() => setTick((n) => n + 1), 21_000);
+    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [liveLocations, members]);
+  }, [liveLocations, members, tick]);
 
   // 가는 중
   const [tripping, setTripping] = useState(false);
