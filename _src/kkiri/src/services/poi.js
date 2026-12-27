@@ -60,7 +60,9 @@ export function poiFacts(p) {
       const list = await askMap('search', { q: p.name, viewbox: [p.lng - d, p.lat + d, p.lng + d, p.lat - d].join(), bounded: '1', limit: '3', extratags: '1', addressdetails: '1' });
       const hit = list.find((r) => near(r, 700));
       if (hit) return facts(hit);
-      return facts(await askMap('reverse', { lat: p.lat.toFixed(5), lon: p.lng.toFixed(5), zoom: '18' }));
+      // 그 장소를 찾지 못하면 옆 건물 주소일 수 있으므로 '근처'라고 적고, 전화·홈페이지는 쓰지 않는다
+      const { address } = facts(await askMap('reverse', { lat: p.lat.toFixed(5), lon: p.lng.toFixed(5), zoom: '18' }));
+      return { address: address && `${address} 근처` };
     })();
     memo.set(key, job);
     job.catch(() => memo.delete(key));
