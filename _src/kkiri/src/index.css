@@ -298,3 +298,9 @@ button > .em.pic { vertical-align: middle; display: block; }
 .letter.open .letter-front { animation: letter-drop 0.9s ease-in 0.25s both; pointer-events: none; }
 @keyframes letter-drop { to { translate: 0 130%; opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .ink, .letter-stamp, .letter-peek.fresh, .letter.open .letter-paper { animation: none; } .letter.open .letter-front { display: none; } }
+
+/* 하룻밤 잔 곳 */
+.night { position: relative; width: 64px; height: 64px; filter: drop-shadow(0 3px 4px rgb(11 40 44 / 0.4)); }
+.leaflet-container .night img { width: 64px !important; height: 64px !important; max-width: none !important; object-fit: contain; }
+.night b { position: absolute; right: -6px; top: 34px; min-width: 34px; padding: 0 6px; border-radius: 10px; border: 2px solid #fff; background: #0b2f36; color: #fff; font-size: 12px; line-height: 17px; font-weight: 700; text-align: center; white-space: nowrap; }
+.night i { position: absolute; left: 2px; top: -6px; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 74% 34%, #0000 0 8.4px, #ffc02e 9px); rotate: 0deg; }

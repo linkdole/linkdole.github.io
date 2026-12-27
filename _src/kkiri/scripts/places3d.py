@@ -324,7 +324,28 @@ def etc():
     cyl(fx * .5, fy * .5, H + .05 - .2, .43, .4, WHITE, .06, (pi / 2, 0, d))
 
 
-ALL = dict(home=home, family=family, school=school, academy=academy, work=work, stop=stop, food=food, cafe=cafe, mart=mart, hospital=hospital, church=church, sport=sport, etc=etc)
+def night():
+    # 하룻밤 잔 곳: 달 아래 텐트
+    slab(2.6, 2.1)
+    k = 1.25
+    gable(-.1, -.62, .72, .02, .92, k, ORANGE, .04, .1)
+    poly([(-.98, .02), (-.1, k), (.78, .02)], -.56, .66, IVORY, .02)
+    poly([(-.52, .02), (-.1, .98), (.32, .02)], -.6, -.5, DEEP, .02)
+    poly([(-.62, .02), (-.1, 1.02), (-.36, .02)], -.68, -.6, WHITE, .02); poly([(.42, .02), (-.1, 1.02), (.16, .02)], -.68, -.6, WHITE, .02)
+    box(-.1, -.86, 0, .62, .42, .07, TEAL, .03); ball(-.1, -.72, .12, .15, WHITE, (1.3, .7, .6))
+    cyl(.98, -.62, 0, .13, .05, DARK, .02); cyl(.98, -.62, .05, .1, .2, YELLOW, .03); cyl(.98, -.62, .25, .13, .06, DARK, .02)
+    tree(1.0, .45, .85); bush(-1.1, -.55, .2)
+    R, pts = .5, []
+    for i in range(25): a = math.radians(52 + 256 * i / 24); pts.append((R * cos(a), R * sin(a)))
+    x0, z0 = pts[-1]; x1, z1 = pts[0]
+    for i in range(1, 20):
+        a = math.radians(-70 - (-140) * i / 20 + 180); r = math.hypot(z1 - z0, 0) / 2 / math.sin(math.radians(70)); pts.append((x0 + r * math.cos(math.radians(70)) + r * cos(math.radians(250 - 140 * i / 20)), r * sin(math.radians(250 - 140 * i / 20))))
+    poly([(x - .75, z + 1.95) for x, z in pts], .1, .3, YELLOW, .05)
+    for x, z, r in ((-.28, 2.1, .13), (.05, 1.75, .08)):
+        poly([(x + (r if i % 2 == 0 else r * .5) * cos(pi / 2 + i * pi / 5), z + (r if i % 2 == 0 else r * .5) * sin(pi / 2 + i * pi / 5)) for i in range(10)], .1, .2, YELLOW, .02)
+
+
+ALL = dict(night=night, home=home, family=family, school=school, academy=academy, work=work, stop=stop, food=food, cafe=cafe, mart=mart, hospital=hospital, church=church, sport=sport, etc=etc)
 
 
 def scene():

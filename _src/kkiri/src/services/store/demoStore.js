@@ -271,6 +271,17 @@ export function createDemoStore() {
     return g.id;
   }
 
+  /** 체험용 잔 곳: 대부분 집, 가끔 여행 */
+  const demoNights = (g) => {
+    const home = g.places.find((p) => p.kind === 'home') || { lat: 33.4996, lng: 126.5312 };
+    const trips = { 5: [35.1587, 129.1604], 6: [35.1587, 129.1604], 12: [33.2541, 126.4125], 20: [34.6687, 135.5013], 21: [34.6687, 135.5013], 22: [34.6687, 135.5013] };
+    return Object.fromEntries([uid, ...g.cast.map((m) => m.id)].map((id, who) => [id, {
+      ...Object.fromEntries(Array.from({ length: 26 }, (_, i) => i + 1).map((i) => {
+        const t = trips[i] && who < (i === 12 ? 2 : 3) ? { lat: trips[i][0], lng: trips[i][1] } : { lat: home.lat, lng: home.lng };
+        return [dayKey(Date.now() - i * 86400_000), t];
+      })), ...g.nights?.[id],
+    }]));
+  };
   const range = (g, from, to) => g.events.filter((e) => e.at >= from && (!to || e.at < to)).sort((a, b) => b.at - a.at);
   const newest = (list) => [...list].sort((a, b) => b.at - a.at);
 
@@ -362,6 +373,8 @@ export function createDemoStore() {
     async setTrip(gid, u, trip) { at(gid).members.set(u, { ...at(gid).members.get(u), trip }); bump(); },
     async setMood(gid, u, mood) { at(gid).members.set(u, { ...at(gid).members.get(u), mood }); bump(); },
     async addVisited(gid, u, cells) { paint(at(gid), u, cells); bump(); },
+    async saveNights(gid, u, found) { (at(gid).nights ||= {})[u] = { ...at(gid).nights?.[u], ...found }; bump(); },
+    subscribeNights: (gid, cb) => watch(() => at(gid) && demoNights(at(gid)), cb),
     subscribeVisited: (gid, cb) => watch(() => at(gid) && { ...at(gid).visited }, cb),
 
     async sendSos(gid, u, data) { at(gid).sos[u] = data; bump(); },
@@ -389,6 +402,7 @@ export function createDemoStore() {
       const g = at(gid);
       g.tracks[uid] = [];
       g.visited[uid] = [];
+      if (g.nights) delete g.nights[uid];
       g.events = g.events.filter((e) => e.uid !== uid);
       bump();
     },

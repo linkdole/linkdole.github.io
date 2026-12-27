@@ -5,6 +5,7 @@ import PersonPanel from '../components/PersonPanel.jsx';
 import PlaceForm from '../components/PlaceForm.jsx';
 import SpotPanel from '../components/SpotPanel.jsx';
 import PoiPanel from '../components/PoiPanel.jsx';
+import NightsPanel from '../components/NightsPanel.jsx';
 import ScratchPanel from '../components/ScratchPanel.jsx';
 import { SosButton } from '../components/Sos.jsx';
 import { TripCard, activeTrips } from '../components/Trip.jsx';
@@ -15,6 +16,7 @@ import { useLive } from '../hooks/useLive.js';
 import { statusBar } from '../native/bridge.js';
 import { cellsAround, exploredPercent } from '../services/insights.js';
 import { POI_KIND } from '../services/poi.js';
+import { flatNights, groupNights } from '../services/nights.js';
 import { dayKey } from '../services/time.js';
 
 const shadow = 'shadow-lg shadow-deep/20';
@@ -37,6 +39,18 @@ export default function MapScreen({
     const cells = one ? visited[one.id] || [] : [...new Set(members.flatMap((m) => visited[m.id] || []))];
     return { color: one?.color || '#D9691F', cells };
   }, [who, members, visited]);
+
+  // 잔 곳: 다녀온 동네 단추 안에서 고른다
+  const [nightly, setNightly] = useState(false);
+  const showNights = view.scratch && nightly;
+  const slept = useLive((cb) => (showNights ? store.subscribeNights(group.id, cb) : () => {}), null, [group.id, showNights]);
+  const nights = useMemo(() => (slept ? groupNights(flatNights(slept, who ? [who] : members.map((m) => m.id)), places) : []), [slept, who, members, places]);
+  const lay = nights.map((g) => g.id).sort().join();
+  useEffect(() => {
+    if (!showNights || !nights.length) return undefined;
+    const t = setTimeout(() => setFocus({ stay: true, room: 36, bounds: nights.map((g) => [g.lat, g.lng]) }), 80);   // 아래 창 높이가 정해진 뒤에
+    return () => clearTimeout(t);
+  }, [showNights, lay]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const trips = activeTrips(members, locations, now);
   // 집 둘레 3km 를 얼마나 다녔는지
@@ -132,6 +146,7 @@ export default function MapScreen({
 
   const toggleScratch = () => {
     setWho(null);
+    setNightly(false);
     if (!view.scratch) goAll();
     setView({ scratch: !view.scratch });
   };
@@ -142,7 +157,7 @@ export default function MapScreen({
         onSatFail={() => { setSat(false); toast('위성 사진을 불러오지 못해 지도로 바꿨습니다'); }}
         trips={view.scratch ? [] : trips}
         track={view.path && member && points.length > 1 ? { points, color: member.color } : null}
-        scratch={view.scratch ? scratch : null} sosIds={sosIds} bubbles={bubbles}
+        scratch={view.scratch && !nightly ? scratch : null} nights={showNights ? nights : null} onNight={(g) => setFocus({ lat: g.lat, lng: g.lng, zoom: 15 })} sosIds={sosIds} bubbles={bubbles}
         draft={draft} focus={focus} selectedId={selected} offsetY={offsetY}
         onSelectMember={onPerson}
         onSelectPlace={(p) => !draft && onOpenPlace(p)}
@@ -207,8 +222,11 @@ export default function MapScreen({
                 </button>
               </div>
             )}
-            {view.scratch ? (
-              <ScratchPanel members={members} visited={visited} percent={percent} who={who} setWho={setWho} onClose={toggleScratch} />
+            {showNights ? (
+              <NightsPanel members={members} groups={nights} loaded={slept !== null} who={who} setWho={setWho} lookUp={!store.isDemo} onPick={(g) => setFocus({ stay: true, lat: g.lat, lng: g.lng, zoom: 15 })}
+                onTab={() => { setNightly(false); goAll(); }} onClose={toggleScratch} />
+            ) : view.scratch ? (
+              <ScratchPanel members={members} visited={visited} percent={percent} who={who} setWho={setWho} onTab={() => setNightly(true)} onClose={toggleScratch} />
             ) : member ? (
               <PersonPanel key={member.id} store={store} groupId={group.id} member={member} loc={locations[member.id]} places={places} points={points} now={now} isMe={member.id === uid} self={members.find((m) => m.id === uid)} trip={trips.find((t) => t.member.id === member.id)} onTrip={onTrip} onEndTrip={onEndTrip} me={locations[uid]} onMood={onMood}
                 onSend={(text) => onSend(member, text)} onClose={() => setSelected(null)} toast={toast} />
