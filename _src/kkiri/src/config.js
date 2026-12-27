@@ -1,7 +1,7 @@
 export const APP_NAME = '끼리';
 export const APP_NAME_EN = 'Kkiri';
 export const APP_TAGLINE = '우리끼리 실시간 위치·추억 지도';
-export const APP_VERSION = 'v8.5';
+export const APP_VERSION = 'v8.6';
 export const WEB_URL = 'https://linkdole.github.io/kkiri/'; // 앱에서 초대를 보낼 때 쓰는 주소
 
 export const SERVER_URL = 'https://kkiri-server.han0829.workers.dev'; // 아이폰에서 앱을 닫아도 알림을 보내 주는 서버 (server/README.md)
@@ -31,7 +31,6 @@ export const isStale = (loc, now) => now - loc.updatedAt > (loc.rest ? REST_STAL
 export const TRACK_KEEP_DAYS = 365; // 내 이동 경로 보관 기간
 export const BUBBLE_MS = 10 * 60_000; // 이보다 오래된 한마디는 지도에 띄우지 않는다
 export const BUBBLE_SHOW_MS = 20_000; // 처음 본 때부터 머리 위에 보여 줄 시간
-export const SOS_HOLD_MS = 2000;
 export const QUICK_MESSAGES = ['버스 탔어', '곧 도착', '전화 줘', '도착했어'];
 /** 지금 뭐 해: 지도에서 얼굴 위에 보이는 내 상태 */
 export const MOODS = [

@@ -186,10 +186,10 @@ export default function MapScreen({
             <UpdateNote />
           </div>
           <div className="pointer-events-auto relative flex shrink-0 flex-col items-center gap-2">
+            {/* 다른 단추 사이에 두면 잘못 누르기 쉬워 맨 위에 따로 둔다 */}
+            {!sosIds.includes(uid) && !draft && <div className="mb-1.5"><SosButton onSend={onSos} isDemo={store.isDemo} /></div>}
             <IconButton className={shadow} label="설정" onClick={onSettings}><Settings size={21} /></IconButton>
             <IconButton className={shadow} label="장소 검색" onClick={onSearch}><Search size={21} /></IconButton>
-            {/* 작은 폰에서 상세 창이 열려도 가려지지 않도록 위쪽에 둔다 */}
-            {!sosIds.includes(uid) && !draft && <SosButton onSend={onSos} onTooShort={() => toast('SOS는 2초간 길게 눌러야 보내집니다')} />}
             <IconButton className={shadow} label={view.scratch ? '다녀온 동네 숨기기' : '다녀온 동네 보기'} active={view.scratch} aria-pressed={view.scratch} onClick={toggleScratch}><Hexagon size={21} /></IconButton>
             <IconButton className={shadow} label="우리 가족" onClick={onFamily}><Users size={21} /></IconButton>
           </div>

@@ -1,3 +1,6 @@
+import { Emoji } from '../components/Emoji.jsx';
+import { SosTelRow } from '../components/Sos.jsx';
+import { TRAILS, trailHtml } from '../services/trail.js';
 import { satTile } from '../components/SatLayer.jsx';
 import { Check, KeyRound, Plus, RefreshCw, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -72,6 +75,30 @@ function CodeNow({ code, toast }) {
     </button>
   );
 }
+/** 차로 달릴 때 뒤로 날리는 꼬리 고르기. 가족 지도에도 같은 꼬리로 보인다 */
+function TrailCard({ me, onPick }) {
+  const [now, setNow] = useState(me.trail || 'fire');
+  const fun = me.trailFun !== false;
+  return (
+    <Card className="!pb-1">
+      <h2 className="text-sm font-bold">달릴 때 꼬리</h2>
+      <p className="mt-0.5 text-[13px] text-muted">차로 이동하면 내 얼굴 뒤로 날립니다. 가족 지도에도 보입니다.</p>
+      <div className="trail-show" aria-hidden="true">
+        <div className="pin" style={{ '--h': '90deg' }}><div dangerouslySetInnerHTML={{ __html: `${trailHtml(now)}<div class="pin-nose"></div>` }} style={{ '--c': me.color }} /></div>
+        <span><Avatar member={me} size={58} /></span>
+      </div>
+      <div role="radiogroup" aria-label="꼬리 모양" className="mt-2 grid grid-cols-4 gap-1.5">
+        {TRAILS.map((t) => (
+          <button key={t.id} type="button" role="radio" aria-checked={now === t.id} onClick={() => { setNow(t.id); onPick({ trail: t.id }); }}
+            className={`flex min-h-[74px] flex-col items-center justify-center gap-1 rounded-card px-0.5 text-[12px] leading-[14px] font-semibold ${now === t.id ? 'bg-tint ring-2 ring-brand' : 'bg-paper'}`}>
+            {t.id === 'fire' ? <span className="grid size-9 place-items-center text-[32px]"><Emoji e="🔥" /></span> : <img src={`./trails/${t.id}.webp`} alt="" className="size-9" />}{t.name}
+          </button>
+        ))}
+      </div>
+      <div className="mt-2 border-t border-line"><Toggle label="특별할 때는 저절로 바꾸기" hint="셋 이상 한 차에 타면 다이아몬드, 집에 ‘가는 중’이면 금덩이" checked={fun} onChange={(v) => onPick({ trailFun: v })} /></div>
+    </Card>
+  );
+}
 function Rename({ name, onSave, onClose }) {
   const [v, setV] = useState(name);
   return (
@@ -142,6 +169,10 @@ export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, st
           {!map.sat && <Toggle label="밤 지도" hint="저녁 7시부터 아침 6시까지는 저절로 켜집니다" checked={map.mode === 'night'} onChange={(v) => map.setMode(v ? 'night' : 'day')} />}
           <div className={map.sat ? '' : 'border-t border-line'}><Toggle label="오늘 발자취" hint="가족을 누르면 오늘 다닌 길을 그립니다" checked={map.path} onChange={map.setPath} /></div>
         </Card>
+
+        <TrailCard me={{ ...group, ...members.find((m) => m.id === uid) }} onPick={(patch) => act(() => Promise.all(groups.map((g) => store.updateProfile(uid, g.id, patch))))} />
+
+        <Card className="!py-1"><SosTelRow toast={toast} /></Card>
 
         <Card className="!pb-3">
           <h2 className="text-sm font-bold">그룹 전환</h2>
