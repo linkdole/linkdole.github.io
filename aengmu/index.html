@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>앵무쌤 3개국어</title>
+<meta name="description" content="일본어·중국어·영어 기초 회화 암기와 AI 실시간 대화">
+<meta property="og:title" content="앵무쌤 3개국어 회화">
+<meta property="og:description" content="일본어·중국어·영어 기초 문장을 듣고 따라 말하고, AI와 대화해 보세요">
+<meta property="og:image" content="https://linkdole.github.io/aengmu/og.jpg">
+<meta property="og:url" content="https://linkdole.github.io/aengmu/">
+<meta name="theme-color" content="#f1f7fb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="앵무쌤">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root{--bg:#f1f7fb;--ink:#12303f;--sub:#4d6673;--line:#d3e1e9;--blue:#1767d2;--green:#0f8450;--red:#cf3030;
+--ja:#e0ecfc;--zh:#dcf4e6;--en:#dff1f6;--head:"Jua","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+--body:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 var(--body);overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}
+button{border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header h1,nav button,.levels b,.bubble,.pager button,.empty h2,.big,dialog h2{font-synthesis:none}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{height:100dvh;max-width:560px;margin:auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+header{display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;flex:none}
+header h1{font:700 22px var(--head);flex:1}
+header small{font:11px var(--body);color:var(--sub);margin-left:5px}
+.icon{width:48px;height:48px;display:grid;place-items:center;border-radius:50%}
+.icon svg.i{width:26px;height:26px}
+section{flex:1;min-height:0;display:flex;flex-direction:column}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:0 12px 12px;-webkit-overflow-scrolling:touch}
+
+/* 하단 탭 */
+nav{display:flex;flex:none;background:#fff;border-top:1px solid var(--line);padding-bottom:var(--sb)}
+nav button{flex:1;height:54px;font:700 18px var(--head);color:var(--sub);display:flex;align-items:center;justify-content:center;gap:7px}
+nav button[aria-selected=true]{color:var(--blue);box-shadow:inset 0 3px var(--blue)}
+
+/* 선택 줄 */
+.levels{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:6px}
+.levels button{min-height:46px;border-radius:12px;background:#fff;color:var(--sub);font-size:12px;line-height:1.2;padding:3px 1px;white-space:nowrap;letter-spacing:-.5px}
+.levels b{display:block;font:700 17px/1.15 var(--head)}
+.levels button[aria-pressed=true]{background:var(--blue);color:#fff}
+.seg{display:flex;background:#dde9f0;border-radius:12px;padding:3px}
+.seg button{flex:1;min-height:40px;border-radius:9px;font-weight:600;font-size:15px;color:var(--sub);white-space:nowrap}
+.seg button[aria-pressed=true]{background:#fff;color:var(--blue)}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.toggle{min-height:44px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--ink)}
+.toggle::before{content:"";width:38px;height:22px;border-radius:11px;background:radial-gradient(circle at 11px 50%,#fff 8px,transparent 8.6px) #8ea5b1}
+.toggle[aria-pressed=true]::before{background:radial-gradient(circle at 27px 50%,#fff 8px,transparent 8.6px) var(--green)}
+
+/* 앵무쌤 말풍선 = 한글 뜻 */
+.meaning{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.bird{flex:none;border-radius:50%;background:#cfe6fb;overflow:hidden;width:52px;height:52px;border:3px solid #fff}
+.bird svg{width:100%;height:100%;display:block}
+.bird.talking{border-color:var(--green);animation:glow 1s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 0 0 #17a36699}to{box-shadow:0 0 0 7px #17a36633,0 0 16px 4px #17a366aa}}
+.bubble{position:relative;flex:1;background:#fff;border-radius:18px;padding:9px 16px;font:700 27px/1.25 var(--head)}
+.bubble::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:0;border-right:10px solid #fff}
+.bubble p+p{margin-top:4px}
+.who{display:inline-block;min-width:20px;font-size:15px;color:var(--blue);margin-right:4px}
+.who.b{color:var(--green)}
+
+.card{border-radius:18px;padding:7px 8px 7px 12px;margin-bottom:6px}
+.card.ja{background:var(--ja)}.card.zh{background:var(--zh)}.card.en{background:var(--en)}
+.top{display:flex;align-items:flex-start;gap:8px}
+.top>div{flex:1;min-width:0}
+.name{font:700 13px var(--body);color:var(--sub);margin-right:8px;vertical-align:2px}
+.word{font-size:21px;line-height:1.28;font-weight:500}
+.word:lang(ja){font-family:"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif}
+.word:lang(zh){font-family:"PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif}
+.pron{font:700 24px/1.25 var(--body);letter-spacing:-.4px;color:#0b4a9e;text-align:left;display:block}
+.zh .pron{color:#0a6239}.en .pron{color:#0b5468}
+.pron.off{min-height:44px;font-size:15px;font-weight:600;color:var(--sub);border:2px dashed #8ea5b1;border-radius:10px;padding:0 14px;margin:3px 0}
+.line+.line{margin-top:7px;padding-top:7px;border-top:1px solid #12303f1c}
+.memo{min-height:44px;padding:0 10px;border-radius:12px;background:#ffffffa8;font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap}
+.memo[aria-pressed=true]{background:var(--green);color:#fff}
+.acts{display:flex;gap:6px;margin:5px 0 0}
+.acts button{flex:1 1 0;min-height:44px;border-radius:12px;background:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;letter-spacing:-.4px;padding:0 4px}
+.acts .say{flex:1.35 1 0}
+.acts .on{background:var(--blue);color:#fff}
+.acts .rec{background:var(--red);color:#fff}
+.result{display:flex;align-items:center;gap:10px;margin:6px 0 0;background:#fff;border-radius:12px;padding:6px 12px;font-size:15px}
+.mark{font:900 34px/1 Arial,sans-serif;flex:none}
+.ok .mark{color:var(--green)}.no .mark{color:var(--red)}
+.pager{flex:none;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px;padding:4px 12px 6px;background:var(--bg)}
+.pager button{min-height:50px;border-radius:14px;font:700 18px var(--head);background:#fff}
+.pager .go{background:var(--blue);color:#fff}
+.pager .hide[aria-pressed=true]{background:var(--ink);color:#fff}
+.empty{text-align:center;padding:44px 16px;font-size:17px}
+.empty .bird{width:104px;height:104px;margin:0 auto 14px}
+.empty h2{font:700 25px/1.3 var(--head);margin-bottom:8px}
+.empty p{color:var(--sub);margin-bottom:18px}
+.big{min-height:54px;padding:0 24px;border-radius:14px;background:var(--blue);color:#fff;font:700 19px var(--head)}
+.big.green{background:var(--green)}
+
+/* 대화 */
+.chatbar{padding:0 12px 8px;flex:none}
+.turns{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.link{min-height:44px;font-weight:700;color:var(--blue)}
+.log{display:flex;flex-direction:column;gap:14px;padding-top:4px}
+.ai{display:flex;gap:10px;align-items:flex-start;max-width:92%}
+.ai .bird{width:48px;height:48px}
+.msg{border-radius:18px;padding:10px 14px}
+.ai .msg{background:#fff;border-top-left-radius:4px;min-width:0}
+.ai .word{font-size:20px}.ai .pron{font-size:19px}
+.mean{font-size:16px;color:var(--sub);margin-top:2px}
+.again{min-height:44px;margin-top:2px;margin-right:16px;font-size:14px;font-weight:700;color:var(--blue);display:inline-flex;vertical-align:middle;align-items:center;gap:5px}
+.me{align-self:flex-end;max-width:88%;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.me .msg{background:var(--blue);color:#fff;border-bottom-right-radius:4px;font-size:20px}
+.fix{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 13px;font-size:16px;align-self:stretch}
+.fix .r{display:flex;gap:9px;align-items:flex-start}
+.fix .r+.r{margin-top:5px}
+.fix .m{font:900 20px/1.25 Arial,sans-serif;flex:none;width:18px;text-align:center}
+.bad .m{color:var(--red)}.bad span{color:var(--red);text-decoration:line-through}
+.good .m{color:var(--green)}.good b{color:var(--green);font-size:18px}
+.good em{display:block;font-style:normal;font-weight:700}
+.kor .m{font:700 13px/1.8 var(--body);width:auto;color:var(--sub)}
+.why{margin-top:5px;font-size:14px;color:var(--sub)}
+.praise{font-size:15px;font-weight:700;color:var(--green)}
+.err{font-size:15px;color:var(--red);text-align:right}
+.dots i{display:inline-block;width:8px;height:8px;margin:7px 3px;border-radius:50%;background:#8ea5b1;animation:dot 1s infinite alternate}
+.dots i:nth-child(2){animation-delay:.25s}.dots i:nth-child(3){animation-delay:.5s}
+@keyframes dot{to{opacity:.25}}
+.nudge{background:#dcf4e6;border-radius:16px;padding:14px;text-align:center}
+.nudge p{margin-bottom:10px;font-size:15px}
+.dock{flex:none;background:#fff;border-top:1px solid var(--line);padding:8px 12px}
+.live{min-height:24px;text-align:center;font-size:16px;font-weight:600;color:var(--sub)}
+.dockrow{display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;justify-items:center;gap:8px}
+.side{min-height:48px;padding:0 10px;border-radius:12px;font-size:14px;font-weight:700;color:var(--sub);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.side[aria-pressed=true]{background:var(--ink);color:#fff}
+.mic{width:80px;height:80px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center}
+.mic svg.i{width:38px;height:38px}
+.mic.rec{background:var(--red);animation:pulse 1s infinite alternate}
+.mic:disabled{background:#9fb3bd}
+@keyframes pulse{to{box-shadow:0 0 0 9px #cf303033}}
+.typing{display:flex;gap:8px;margin-bottom:8px}
+.typing input,dialog input{flex:1;min-width:0;width:100%;height:50px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font-size:17px;background:#fff}
+.typing button{padding:0 16px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700}
+
+dialog{border:0;border-radius:22px;padding:20px;width:min(480px,calc(100% - 24px));max-height:88dvh;overflow:auto;margin:auto;color:var(--ink);background:#fff}
+dialog::backdrop{background:#12303f88}
+dialog h2{font:700 23px var(--head);margin-bottom:12px}
+dialog h3{font-size:16px;margin:20px 0 5px}
+dialog p,dialog li{font-size:15px;color:var(--sub)}
+dialog ol{padding-left:20px}
+dialog a{color:var(--blue);font-weight:700}
+.row{display:flex;gap:8px;margin-top:8px}
+.row button{flex:1;min-height:50px;border-radius:12px;font-weight:700;background:#e6eff4}
+.row .pri{background:var(--blue);color:#fff}
+#keyState{margin-top:8px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(150px + var(--sb));transform:translateX(-50%);width:max-content;max-width:min(88vw,480px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;z-index:9}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.bird.talking{box-shadow:0 0 0 6px #17a36655}}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><symbol id="parrot" viewBox="0 0 100 100"><path d="M47 24C38 17 39 7 46 3c1 6 4 9 8 11 0-5 3-9 8-11 1 8-1 15-6 21z" fill="#1767d2"/><path d="M18 100V54c0-21 13-34 32-34s32 13 32 34v46z" fill="#17a366"/><path d="M30 100c0-16 8-25 20-25s20 9 20 25z" fill="#c9f2d9"/><path d="M18 74c9 4 12 14 11 26H18zM82 74c-9 4-12 14-11 26h11z" fill="#1767d2"/><circle cx="35" cy="48" r="13.5" fill="#fff" stroke="#12303f" stroke-width="3.5"/><circle cx="65" cy="48" r="13.5" fill="#fff" stroke="#12303f" stroke-width="3.5"/><path d="M48 45h4" stroke="#12303f" stroke-width="3.5"/><circle cx="37" cy="49" r="5.5" fill="#12303f"/><circle cx="63" cy="49" r="5.5" fill="#12303f"/><circle cx="39" cy="47" r="1.8" fill="#fff"/><circle cx="65" cy="47" r="1.8" fill="#fff"/><path d="M41 57c4-4 14-4 18 0 2 7-3 14-9 17-6-3-11-10-9-17z" fill="#ffc23d"/><path d="M42 63c5 2 11 2 16 0" stroke="#b87a00" stroke-width="2" fill="none" stroke-linecap="round"/></symbol></svg>
+
+<svg style="display:none">
+<symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.6"/></symbol>
+<symbol id="spk" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/></symbol>
+<symbol id="micIcon" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+<symbol id="key" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13"/></symbol>
+<symbol id="talk" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></symbol>
+</svg>
+
+<div id="app">
+  <header><h1>앵무쌤 3개국어<small>v1</small></h1>
+    <button class="icon" id="openSet" aria-label="설정"><svg class="i"><use href="#gear"/></svg></button></header>
+
+  <section id="study">
+    <div class="scroll" id="studyScroll">
+      <div class="levels" id="levels"></div>
+      <div class="seg" id="modes"></div>
+      <div class="meta"><span id="count"></span><button class="toggle" id="onlyNew">못 외운 것만</button></div>
+      <div id="cards"></div>
+    </div>
+    <div class="pager" id="pager"><button id="prev">이전</button><button class="hide" id="hide">발음 가리기</button><button class="go" id="next">다음</button></div>
+  </section>
+
+  <section id="chat" hidden>
+    <div class="chatbar"><div class="seg" id="chatLang"></div>
+      <div class="turns"><span id="turns"></span><button class="link" id="newChat">새 대화 시작</button></div></div>
+    <div class="scroll" id="chatScroll"><div class="log" id="log" aria-live="polite"></div></div>
+    <div class="dock" id="dock">
+      <form class="typing" id="typing" hidden><input id="typed" autocomplete="off" aria-label="메시지 입력" enterkeyhint="send"><button>보내기</button></form>
+      <div class="live" id="live"></div>
+      <div class="dockrow">
+        <button class="side" id="kbd"><svg class="i"><use href="#key"/></svg>글로 쓰기</button>
+        <button class="mic" id="mic" aria-label="눌러서 말하기"><svg class="i"><use href="#micIcon"/></svg></button>
+        <button class="side" id="koSpeak">한국어로 말하기</button>
+      </div>
+    </div>
+  </section>
+
+  <nav role="tablist">
+    <button role="tab" data-tab="study"><svg class="i"><use href="#book"/></svg>기초 암기</button>
+    <button role="tab" data-tab="chat"><svg class="i"><use href="#talk"/></svg>AI 실시간 대화</button>
+  </nav>
+</div>
+
+<dialog id="settings" aria-labelledby="setTitle">
+  <h2 id="setTitle">설정</h2>
+  <h3 style="margin-top:0">Gemini API 키</h3>
+  <p>AI 대화에만 필요해요. 이 기기에만 저장되고, 대화할 때 구글로만 보내요.</p>
+  <form id="keyForm"><div class="row"><input id="keyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="키 붙여넣기" aria-label="Gemini API 키"></div>
+  <div class="row"><button type="button" id="keyDel">키 지우기</button><button class="pri">저장</button></div></form>
+  <p id="keyState" role="status"></p>
+  <p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">구글 AI 스튜디오에서 키 만들기</a></p>
+  <h3>홈 화면에 앱으로 설치</h3>
+  <div class="row" id="installRow" hidden><button class="pri" id="install">지금 설치하기</button></div>
+  <ol><li>아이폰: 사파리에서 공유 버튼 → 홈 화면에 추가</li><li>안드로이드: 크롬 메뉴(⋮) → 홈 화면에 추가</li></ol>
+  <p>아이폰은 설치한 앱과 사파리의 저장 공간이 따로예요. 키는 설치한 앱을 열어서 넣어 주세요.</p>
+  <h3>외운 기록</h3>
+  <div class="row"><button id="resetMemo">외운 표시 모두 지우기</button></div>
+  <div class="row"><button id="closeSet" class="pri">닫기</button></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+  기초 문장 데이터 (여기만 고치면 문장이 추가됩니다)
+  · level 1~4: 한 문장   · level 5: a / b 두 줄 대화
+  · t = 원문, p = 한글 발음
+  · alt(선택) = 발음 채점 때 함께 정답으로 볼 표기   · say(선택) = 소리 낼 때만 쓸 표기
+  · id는 서로 겹치지 않게. 이미 있는 id를 바꾸면 외운 표시가 풀립니다.
+  · 항목 사이에는 쉼표(,), 마지막 항목 뒤에는 쉼표 없음.
+═══════════════════════════════════════════════════════════════ -->
+<script type="application/json" id="phrase-data">
+[
+{
+  "id": "1-01",
+  "level": 1,
+  "ko": "안녕하세요",
+  "ja": {"t": "こんにちは", "p": "콘니치와", "alt": ["今日は"]},
+  "zh": {"t": "你好", "p": "니 하오"},
+  "en": {"t": "Hello", "p": "헬로"}
+},
+{
+  "id": "1-02",
+  "level": 1,
+  "ko": "감사합니다",
+  "ja": {"t": "ありがとうございます", "p": "아리가토- 고자이마스", "alt": ["有難うございます"]},
+  "zh": {"t": "谢谢", "p": "씨에씨에"},
+  "en": {"t": "Thank you", "p": "땡큐"}
+},
+{
+  "id": "1-03",
+  "level": 1,
+  "ko": "죄송합니다",
+  "ja": {"t": "すみません", "p": "스미마셍", "alt": ["済みません"]},
+  "zh": {"t": "对不起", "p": "뚜이부치"},
+  "en": {"t": "I'm sorry", "p": "아임 쏘리"}
+},
+{
+  "id": "1-04",
+  "level": 1,
+  "ko": "네",
+  "ja": {"t": "はい", "p": "하이"},
+  "zh": {"t": "是的", "p": "스 더", "alt": ["是"]},
+  "en": {"t": "Yes", "p": "예스"}
+},
+{
+  "id": "1-05",
+  "level": 1,
+  "ko": "아니요",
+  "ja": {"t": "いいえ", "p": "이-에", "alt": ["いえ"]},
+  "zh": {"t": "不是", "p": "부 스"},
+  "en": {"t": "No", "p": "노우", "alt": ["know"]}
+},
+{
+  "id": "1-06",
+  "level": 1,
+  "ko": "괜찮아요",
+  "ja": {"t": "大丈夫です", "p": "다이죠-부 데스", "alt": ["だいじょうぶです"]},
+  "zh": {"t": "没关系", "p": "메이 꽌시"},
+  "en": {"t": "It's okay", "p": "잇츠 오케이", "alt": ["it's ok"]}
+},
+{
+  "id": "1-07",
+  "level": 1,
+  "ko": "만나서 반가워요",
+  "ja": {"t": "はじめまして", "p": "하지메마시테", "alt": ["初めまして"]},
+  "zh": {"t": "很高兴认识你", "p": "헌 까오싱 런스 니"},
+  "en": {"t": "Nice to meet you", "p": "나이스 투 미트 유"}
+},
+{
+  "id": "1-08",
+  "level": 1,
+  "ko": "또 만나요",
+  "ja": {"t": "また会いましょう", "p": "마타 아이마쇼-", "alt": ["またあいましょう"]},
+  "zh": {"t": "再见", "p": "짜이찌엔"},
+  "en": {"t": "See you again", "p": "씨 유 어겐"}
+},
+{
+  "id": "1-09",
+  "level": 1,
+  "ko": "정말요?",
+  "ja": {"t": "本当ですか？", "p": "혼토- 데스카?", "alt": ["ほんとうですか"]},
+  "zh": {"t": "真的吗？", "p": "쩐 더 마?"},
+  "en": {"t": "Really?", "p": "리얼리?"}
+},
+{
+  "id": "1-10",
+  "level": 1,
+  "ko": "좋아요",
+  "ja": {"t": "いいですね", "p": "이-데스네", "alt": ["良いですね"]},
+  "zh": {"t": "很好", "p": "헌 하오"},
+  "en": {"t": "Sounds good", "p": "사운즈 굿"}
+},
+{
+  "id": "2-01",
+  "level": 2,
+  "ko": "이거 뭐예요?",
+  "ja": {"t": "これは何ですか？", "p": "코레와 난 데스카?", "alt": ["これはなんですか"]},
+  "zh": {"t": "这是什么？", "p": "쩌 스 션머?"},
+  "en": {"t": "What is this?", "p": "왓 이즈 디스?"}
+},
+{
+  "id": "2-02",
+  "level": 2,
+  "ko": "이거 주세요",
+  "ja": {"t": "これをください", "p": "코레오 쿠다사이", "alt": ["これを下さい"]},
+  "zh": {"t": "我要这个", "p": "워 야오 쩌거"},
+  "en": {"t": "This one, please", "p": "디스 원 플리즈"}
+},
+{
+  "id": "2-03",
+  "level": 2,
+  "ko": "얼마예요?",
+  "ja": {"t": "いくらですか？", "p": "이쿠라 데스카?"},
+  "zh": {"t": "多少钱？", "p": "뚜어샤오 치엔?"},
+  "en": {"t": "How much is it?", "p": "하우 머치 이즈 잇?"}
+},
+{
+  "id": "2-04",
+  "level": 2,
+  "ko": "화장실 어디예요?",
+  "ja": {"t": "トイレはどこですか？", "p": "토이레와 도코 데스카?"},
+  "zh": {"t": "洗手间在哪里？", "p": "시쇼우지엔 짜이 나리?", "alt": ["洗手间在哪儿"]},
+  "en": {"t": "Where is the restroom?", "p": "웨어 이즈 더 레스트룸?"}
+},
+{
+  "id": "2-05",
+  "level": 2,
+  "ko": "여기가 어디예요?",
+  "ja": {"t": "ここはどこですか？", "p": "코코와 도코 데스카?"},
+  "zh": {"t": "这是哪里？", "p": "쩌 스 나리?", "alt": ["这是哪儿"]},
+  "en": {"t": "Where am I?", "p": "웨어 앰 아이?"}
+},
+{
+  "id": "2-06",
+  "level": 2,
+  "ko": "물 주세요",
+  "ja": {"t": "お水をください", "p": "오미즈오 쿠다사이", "alt": ["おみずをください", "お水を下さい"]},
+  "zh": {"t": "请给我水", "p": "칭 게이 워 슈에이"},
+  "en": {"t": "Water, please", "p": "워터 플리즈"}
+},
+{
+  "id": "2-07",
+  "level": 2,
+  "ko": "이거 있어요?",
+  "ja": {"t": "これはありますか？", "p": "코레와 아리마스카?"},
+  "zh": {"t": "有这个吗？", "p": "요우 쩌거 마?"},
+  "en": {"t": "Do you have this?", "p": "두 유 해브 디스?"}
+},
+{
+  "id": "2-08",
+  "level": 2,
+  "ko": "저거 보여 주세요",
+  "ja": {"t": "あれを見せてください", "p": "아레오 미세테 쿠다사이", "alt": ["あれをみせてください"]},
+  "zh": {"t": "请给我看看那个", "p": "칭 게이 워 칸칸 나거"},
+  "en": {"t": "Please show me that", "p": "플리즈 쇼 미 댓"}
+},
+{
+  "id": "2-09",
+  "level": 2,
+  "ko": "카드 돼요?",
+  "ja": {"t": "カードは使えますか？", "p": "카-도와 츠카에마스카?", "alt": ["カードはつかえますか"]},
+  "zh": {"t": "可以刷卡吗？", "p": "커이 슈아 카 마?"},
+  "en": {"t": "Do you take cards?", "p": "두 유 테이크 카즈?"}
+},
+{
+  "id": "2-10",
+  "level": 2,
+  "ko": "너무 비싸요",
+  "ja": {"t": "高すぎます", "p": "타카스기마스", "alt": ["たかすぎます"]},
+  "zh": {"t": "太贵了", "p": "타이 꾸이 러"},
+  "en": {"t": "It's too expensive", "p": "잇츠 투 익스펜시브"}
+},
+{
+  "id": "3-01",
+  "level": 3,
+  "ko": "1, 2, 3",
+  "ja": {"t": "いち、に、さん", "p": "이치, 니, 산", "alt": ["123", "一二三"]},
+  "zh": {"t": "一、二、三", "p": "이, 얼, 싼", "alt": ["123"]},
+  "en": {"t": "One, two, three", "p": "원, 투, 쓰리", "alt": ["123"]}
+},
+{
+  "id": "3-02",
+  "level": 3,
+  "ko": "4, 5, 6",
+  "ja": {"t": "よん、ご、ろく", "p": "욘, 고, 로쿠", "alt": ["456", "四五六"]},
+  "zh": {"t": "四、五、六", "p": "쓰, 우, 리우", "alt": ["456"]},
+  "en": {"t": "Four, five, six", "p": "포, 파이브, 식스", "alt": ["456"]}
+},
+{
+  "id": "3-03",
+  "level": 3,
+  "ko": "7, 8, 9, 10",
+  "ja": {"t": "なな、はち、きゅう、じゅう", "p": "나나, 하치, 큐-, 쥬-", "alt": ["78910", "七八九十"]},
+  "zh": {"t": "七、八、九、十", "p": "치, 빠, 지우, 스", "alt": ["78910"]},
+  "en": {"t": "Seven, eight, nine, ten", "p": "세븐, 에잇, 나인, 텐", "alt": ["78910"]}
+},
+{
+  "id": "3-04",
+  "level": 3,
+  "ko": "지금 몇 시예요?",
+  "ja": {"t": "今、何時ですか？", "p": "이마, 난지 데스카?", "alt": ["いまなんじですか"]},
+  "zh": {"t": "现在几点？", "p": "시엔짜이 지 디엔?"},
+  "en": {"t": "What time is it now?", "p": "왓 타임 이즈 잇 나우?"}
+},
+{
+  "id": "3-05",
+  "level": 3,
+  "ko": "3시예요",
+  "ja": {"t": "三時です", "p": "산지 데스", "alt": ["3時です", "さんじです"]},
+  "zh": {"t": "现在三点", "p": "시엔짜이 싼 디엔", "alt": ["现在3点", "现在3:00"]},
+  "en": {"t": "It's three o'clock", "p": "잇츠 쓰리 어클락", "alt": ["it's 3 o'clock", "it's 3:00"]}
+},
+{
+  "id": "3-06",
+  "level": 3,
+  "ko": "오늘",
+  "ja": {"t": "今日", "p": "쿄-", "alt": ["きょう"], "say": "きょう"},
+  "zh": {"t": "今天", "p": "찐티엔"},
+  "en": {"t": "Today", "p": "투데이"}
+},
+{
+  "id": "3-07",
+  "level": 3,
+  "ko": "내일",
+  "ja": {"t": "明日", "p": "아시타", "alt": ["あした"], "say": "あした"},
+  "zh": {"t": "明天", "p": "밍티엔"},
+  "en": {"t": "Tomorrow", "p": "투모로우"}
+},
+{
+  "id": "3-08",
+  "level": 3,
+  "ko": "어제",
+  "ja": {"t": "昨日", "p": "키노-", "alt": ["きのう"], "say": "きのう"},
+  "zh": {"t": "昨天", "p": "주어티엔"},
+  "en": {"t": "Yesterday", "p": "예스터데이"}
+},
+{
+  "id": "3-09",
+  "level": 3,
+  "ko": "언제예요?",
+  "ja": {"t": "いつですか？", "p": "이츠 데스카?"},
+  "zh": {"t": "什么时候？", "p": "션머 스호우?"},
+  "en": {"t": "When is it?", "p": "웬 이즈 잇?"}
+},
+{
+  "id": "3-10",
+  "level": 3,
+  "ko": "두 개 주세요",
+  "ja": {"t": "二つください", "p": "후타츠 쿠다사이", "alt": ["ふたつください", "2つください"]},
+  "zh": {"t": "请给我两个", "p": "칭 게이 워 량 거", "alt": ["请给我2个"]},
+  "en": {"t": "Two, please", "p": "투 플리즈", "alt": ["2 please", "to please"]}
+},
+{
+  "id": "4-01",
+  "level": 4,
+  "ko": "알겠어요",
+  "ja": {"t": "わかりました", "p": "와카리마시타", "alt": ["分かりました"]},
+  "zh": {"t": "明白了", "p": "밍바이 러"},
+  "en": {"t": "I understand", "p": "아이 언더스탠드"}
+},
+{
+  "id": "4-02",
+  "level": 4,
+  "ko": "모르겠어요",
+  "ja": {"t": "わかりません", "p": "와카리마셍", "alt": ["分かりません"]},
+  "zh": {"t": "我不知道", "p": "워 뿌 쯔다오"},
+  "en": {"t": "I don't know", "p": "아이 돈트 노우"}
+},
+{
+  "id": "4-03",
+  "level": 4,
+  "ko": "도와주세요",
+  "ja": {"t": "助けてください", "p": "타스케테 쿠다사이", "alt": ["たすけてください"]},
+  "zh": {"t": "请帮帮我", "p": "칭 빵방 워", "alt": ["请帮我"]},
+  "en": {"t": "Please help me", "p": "플리즈 헬프 미"}
+},
+{
+  "id": "4-04",
+  "level": 4,
+  "ko": "다시 한번 말해 주세요",
+  "ja": {"t": "もう一度言ってください", "p": "모- 이치도 잇테 쿠다사이", "alt": ["もういちどいってください"]},
+  "zh": {"t": "请再说一遍", "p": "칭 짜이 슈어 이 비엔"},
+  "en": {"t": "Please say that again", "p": "플리즈 세이 댓 어겐"}
+},
+{
+  "id": "4-05",
+  "level": 4,
+  "ko": "천천히 말해 주세요",
+  "ja": {"t": "ゆっくり話してください", "p": "윳쿠리 하나시테 쿠다사이", "alt": ["ゆっくりはなしてください"]},
+  "zh": {"t": "请说慢一点", "p": "칭 슈어 만 이디엔"},
+  "en": {"t": "Please speak slowly", "p": "플리즈 스피크 슬로울리"}
+},
+{
+  "id": "4-06",
+  "level": 4,
+  "ko": "잠깐만요",
+  "ja": {"t": "ちょっと待ってください", "p": "춋토 맛테 쿠다사이", "alt": ["ちょっとまってください"]},
+  "zh": {"t": "请等一下", "p": "칭 덩 이시아"},
+  "en": {"t": "Just a moment", "p": "저스트 어 모먼트"}
+},
+{
+  "id": "4-07",
+  "level": 4,
+  "ko": "저는 한국 사람이에요",
+  "ja": {"t": "私は韓国人です", "p": "와타시와 칸코쿠진 데스", "alt": ["わたしはかんこくじんです"]},
+  "zh": {"t": "我是韩国人", "p": "워 스 한구어런"},
+  "en": {"t": "I'm Korean", "p": "아임 코리언"}
+},
+{
+  "id": "4-08",
+  "level": 4,
+  "ko": "말은 조금밖에 못해요",
+  "ja": {"t": "少ししか話せません", "p": "스코시시카 하나세마셍", "alt": ["すこししかはなせません"]},
+  "zh": {"t": "我只会说一点", "p": "워 즈 후이 슈어 이디엔"},
+  "en": {"t": "I only speak a little", "p": "아이 온리 스피크 어 리틀"}
+},
+{
+  "id": "4-09",
+  "level": 4,
+  "ko": "맛있어요",
+  "ja": {"t": "おいしいです", "p": "오이시-데스", "alt": ["美味しいです"]},
+  "zh": {"t": "很好吃", "p": "헌 하오츠"},
+  "en": {"t": "It's delicious", "p": "잇츠 딜리셔스"}
+},
+{
+  "id": "4-10",
+  "level": 4,
+  "ko": "배고파요",
+  "ja": {"t": "お腹が空きました", "p": "오나카가 스키마시타", "alt": ["おなかがすきました"]},
+  "zh": {"t": "我饿了", "p": "워 어 러"},
+  "en": {"t": "I'm hungry", "p": "아임 헝그리"}
+},
+{
+  "id": "5-01", "level": 5,
+  "a": {
+    "ko": "잘 지내세요?",
+    "ja": {"t": "お元気ですか？", "p": "오겡키 데스카?", "alt": ["おげんきですか"]},
+    "zh": {"t": "你好吗？", "p": "니 하오 마?"},
+    "en": {"t": "How are you?", "p": "하우 아 유?"}
+  },
+  "b": {
+    "ko": "네, 잘 지내요",
+    "ja": {"t": "はい、元気です", "p": "하이, 겡키 데스", "alt": ["はいげんきです"]},
+    "zh": {"t": "我很好", "p": "워 헌 하오"},
+    "en": {"t": "I'm doing well", "p": "아임 두잉 웰"}
+  }
+},
+{
+  "id": "5-02", "level": 5,
+  "a": {
+    "ko": "이름이 뭐예요?",
+    "ja": {"t": "お名前は何ですか？", "p": "오나마에와 난 데스카?", "alt": ["おなまえはなんですか"]},
+    "zh": {"t": "你叫什么名字？", "p": "니 찌아오 션머 밍쯔?"},
+    "en": {"t": "What's your name?", "p": "왓츠 유어 네임?"}
+  },
+  "b": {
+    "ko": "김이라고 해요",
+    "ja": {"t": "キムといいます", "p": "키무토 이-마스", "alt": ["キムと言います", "金と言います"]},
+    "zh": {"t": "我姓金", "p": "워 씽 찐"},
+    "en": {"t": "I'm Kim", "p": "아임 킴"}
+  }
+},
+{
+  "id": "5-03", "level": 5,
+  "a": {
+    "ko": "어디서 왔어요?",
+    "ja": {"t": "どこから来ましたか？", "p": "도코카라 키마시타카?", "alt": ["どこからきましたか"]},
+    "zh": {"t": "你从哪里来？", "p": "니 총 나리 라이?"},
+    "en": {"t": "Where are you from?", "p": "웨어 아 유 프럼?"}
+  },
+  "b": {
+    "ko": "한국에서 왔어요",
+    "ja": {"t": "韓国から来ました", "p": "칸코쿠카라 키마시타", "alt": ["かんこくからきました"]},
+    "zh": {"t": "我从韩国来", "p": "워 총 한구어 라이"},
+    "en": {"t": "I'm from Korea", "p": "아임 프럼 코리아"}
+  }
+},
+{
+  "id": "5-04", "level": 5,
+  "a": {
+    "ko": "이거 얼마예요?",
+    "ja": {"t": "これはいくらですか？", "p": "코레와 이쿠라 데스카?"},
+    "zh": {"t": "这个多少钱？", "p": "쩌거 뚜어샤오 치엔?"},
+    "en": {"t": "How much is this?", "p": "하우 머치 이즈 디스?"}
+  },
+  "b": {
+    "ko": "무료예요",
+    "ja": {"t": "無料です", "p": "무료- 데스", "alt": ["むりょうです"]},
+    "zh": {"t": "免费的", "p": "미엔페이 더"},
+    "en": {"t": "It's free", "p": "잇츠 프리"}
+  }
+},
+{
+  "id": "5-05", "level": 5,
+  "a": {
+    "ko": "주문하시겠어요?",
+    "ja": {"t": "ご注文は？", "p": "고츄-몬와?", "alt": ["ごちゅうもんは"]},
+    "zh": {"t": "您要点什么？", "p": "닌 야오 디엔 션머?"},
+    "en": {"t": "What would you like?", "p": "왓 우드 유 라이크?"}
+  },
+  "b": {
+    "ko": "커피 한 잔 주세요",
+    "ja": {"t": "コーヒーを一つください", "p": "코-히-오 히토츠 쿠다사이", "alt": ["コーヒーをひとつください", "コーヒーを1つください"]},
+    "zh": {"t": "我要一杯咖啡", "p": "워 야오 이 뻬이 카페이", "alt": ["我要1杯咖啡"]},
+    "en": {"t": "A coffee, please", "p": "어 커피 플리즈"}
+  }
+},
+{
+  "id": "5-06", "level": 5,
+  "a": {
+    "ko": "맛있어요?",
+    "ja": {"t": "おいしいですか？", "p": "오이시-데스카?", "alt": ["美味しいですか"]},
+    "zh": {"t": "好吃吗？", "p": "하오츠 마?"},
+    "en": {"t": "Is it good?", "p": "이즈 잇 굿?"}
+  },
+  "b": {
+    "ko": "네, 아주 맛있어요",
+    "ja": {"t": "はい、とてもおいしいです", "p": "하이, 토테모 오이시-데스", "alt": ["はいとても美味しいです"]},
+    "zh": {"t": "嗯，非常好吃", "p": "엉, 페이창 하오츠", "alt": ["非常好吃"]},
+    "en": {"t": "Yes, it's delicious", "p": "예스, 잇츠 딜리셔스"}
+  }
+},
+{
+  "id": "5-07", "level": 5,
+  "a": {
+    "ko": "역이 어디예요?",
+    "ja": {"t": "駅はどこですか？", "p": "에키와 도코 데스카?", "alt": ["えきはどこですか"]},
+    "zh": {"t": "车站在哪里？", "p": "처짠 짜이 나리?", "alt": ["车站在哪儿"]},
+    "en": {"t": "Where is the station?", "p": "웨어 이즈 더 스테이션?"}
+  },
+  "b": {
+    "ko": "저쪽이에요",
+    "ja": {"t": "あちらです", "p": "아치라 데스"},
+    "zh": {"t": "在那边", "p": "짜이 나비엔"},
+    "en": {"t": "It's over there", "p": "잇츠 오버 데어"}
+  }
+},
+{
+  "id": "5-08", "level": 5,
+  "a": {
+    "ko": "내일 시간 있어요?",
+    "ja": {"t": "明日、時間ありますか？", "p": "아시타, 지칸 아리마스카?", "alt": ["あしたじかんありますか"], "say": "あした、時間ありますか？"},
+    "zh": {"t": "你明天有时间吗？", "p": "니 밍티엔 요우 스지엔 마?"},
+    "en": {"t": "Are you free tomorrow?", "p": "아 유 프리 투모로우?"}
+  },
+  "b": {
+    "ko": "네, 있어요",
+    "ja": {"t": "はい、あります", "p": "하이, 아리마스"},
+    "zh": {"t": "有，我有时间", "p": "요우, 워 요우 스지엔"},
+    "en": {"t": "Yes, I'm free", "p": "예스, 아임 프리"}
+  }
+},
+{
+  "id": "5-09", "level": 5,
+  "a": {
+    "ko": "이해했어요?",
+    "ja": {"t": "わかりましたか？", "p": "와카리마시타카?", "alt": ["分かりましたか"]},
+    "zh": {"t": "你明白了吗？", "p": "니 밍바이 러 마?"},
+    "en": {"t": "Do you understand?", "p": "두 유 언더스탠드?"}
+  },
+  "b": {
+    "ko": "아니요, 다시 말해 주세요",
+    "ja": {"t": "いいえ、もう一度お願いします", "p": "이-에, 모- 이치도 오네가이시마스", "alt": ["いいえもういちどおねがいします"]},
+    "zh": {"t": "没有，请再说一遍", "p": "메이요우, 칭 짜이 슈어 이 비엔"},
+    "en": {"t": "No, please say it again", "p": "노우, 플리즈 세이 잇 어겐"}
+  }
+},
+{
+  "id": "5-10", "level": 5,
+  "a": {
+    "ko": "사진 좀 찍어 주시겠어요?",
+    "ja": {"t": "写真を撮ってもらえますか？", "p": "샤싱오 톳테 모라에마스카?", "alt": ["しゃしんをとってもらえますか"]},
+    "zh": {"t": "可以帮我拍照吗？", "p": "커이 빵 워 파이짜오 마?"},
+    "en": {"t": "Could you take a photo?", "p": "쿠드 유 테이크 어 포토?"}
+  },
+  "b": {
+    "ko": "네, 좋아요",
+    "ja": {"t": "はい、いいですよ", "p": "하이, 이-데스요"},
+    "zh": {"t": "好的，没问题", "p": "하오 더, 메이 원티"},
+    "en": {"t": "Sure, no problem", "p": "슈어, 노우 프라블럼"}
+  }
+}
+]
+</script>
+
+<script>
+"use strict";
+/* ───────── 설정값 ───────── */
+const LANGS = {
+  ja:{name:"일본어", code:"ja-JP", voices:["Kyoko","O-Ren","Google"]},
+  zh:{name:"중국어", code:"zh-CN", voices:["Tingting","Ting-Ting","Google"]},
+  en:{name:"영어",   code:"en-US", voices:["Samantha","Ava","Google"]}
+};
+const LEVELS = ["전체","인사","이것·어디","숫자·시간","짧은 문장","미니 대화"];
+// 위에서부터 시도하고, 쓸 수 없는 모델이면 다음 모델로 넘어갑니다.
+const MODELS = ["gemini-2.5-flash","gemini-3.5-flash-lite","gemini-3.8-flash"];
+const TURN_NUDGE = 5, TURN_MAX = 10;
+const PASS = 0.7; // 따라 말하기 합격 기준(0~1)
+
+/* ───────── 도우미 ───────── */
+const $ = id => document.getElementById(id);
+function el(tag, props = {}, ...kids){
+  const n = document.createElement(tag);
+  for (const [k,v] of Object.entries(props)){
+    if (k === "on") n.addEventListener("click", v);
+    else if (k === "cls") n.className = v;
+    else if (v !== undefined && v !== null) n.setAttribute(k, v);
+  }
+  n.append(...kids.filter(k => k !== null && k !== undefined && k !== false));
+  return n;
+}
+function icon(id){
+  const s = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  s.setAttribute("class", id === "parrot" ? "" : "i");
+  s.setAttribute("aria-hidden","true");
+  const u = document.createElementNS("http://www.w3.org/2000/svg","use");
+  u.setAttribute("href","#"+id); s.append(u); return s;
+}
+const bird = () => el("div",{cls:"bird"},icon("parrot"));
+const store = {
+  get(k,d){ try{ const v = localStorage.getItem("aengmu."+k); return v === null ? d : JSON.parse(v); }catch{ return d; } },
+  set(k,v){ try{ localStorage.setItem("aengmu."+k, JSON.stringify(v)); return true; }catch{ return false; } },
+  del(k){ try{ localStorage.removeItem("aengmu."+k); }catch{} }
+};
+let toastT;
+function toast(msg, ms = 3200){ const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, ms); }
+
+/* ───────── 소리 내어 읽기 (TTS) ───────── */
+const synth = window.speechSynthesis;
+let speakToken = 0, keepUtter = null, stopHook = null;
+if (synth){ synth.getVoices(); synth.addEventListener?.("voiceschanged", () => synth.getVoices()); }
+function pickVoice(lang){
+  const code = LANGS[lang].code.toLowerCase();
+  const list = synth.getVoices().filter(v => v.lang.replace("_","-").toLowerCase() === code);
+  for (const n of LANGS[lang].voices){ const v = list.find(x => x.name.includes(n)); if (v) return v; }
+  return list.find(v => v.default) || list[0] || null;
+}
+function stopSpeak(){ speakToken++; const h = stopHook; stopHook = null; if (synth) synth.cancel(); if (h) h(); }
+function speak(texts, lang, rate, onStart, onStop){
+  stopSpeak();
+  if (!synth){ toast("이 브라우저는 읽어주기를 지원하지 않아요."); return; }
+  const my = speakToken; stopHook = onStop;
+  let i = 0, started = false;
+  const next = () => {
+    if (my !== speakToken) return;
+    if (i >= texts.length){ stopHook = null; onStop?.(); return; }
+    const u = keepUtter = new SpeechSynthesisUtterance(texts[i++]);
+    u.lang = LANGS[lang].code; u.rate = rate;
+    const v = pickVoice(lang); if (v) u.voice = v;
+    u.onstart = () => { if (my === speakToken && !started){ started = true; onStart?.(); } };
+    u.onend = next;
+    u.onerror = e => { if (my !== speakToken) return; stopHook = null; onStop?.();
+      if (e.error !== "interrupted" && e.error !== "canceled") toast(e.error === "not-allowed" ? "'다시 듣기'를 눌러 주세요." : `${LANGS[lang].name} 음성을 재생하지 못했어요. 휴대폰 설정에서 음성을 확인해 주세요.`); };
+    synth.speak(u);
+  };
+  next();
+}
+// 아이폰은 손으로 누른 순간에 한 번 소리를 열어 둬야 나중에 자동으로 읽어 줍니다.
+let unlocked = false;
+function unlockAudio(){ if (unlocked || !synth) return; unlocked = true; const u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); }
+
+/* ───────── 음성 인식 (STT) ───────── */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let activeRec = null;
+const MIC_ERR = {
+  "no-speech":"목소리가 안 들렸어요. 다시 눌러 말해 주세요.",
+  "not-allowed":"마이크를 쓸 수 없어요. 브라우저 설정에서 마이크를 허용해 주세요.",
+  "service-not-allowed":"여기서는 음성 인식이 안 돼요. 아이폰은 받아쓰기를 켜고 사파리에서 열어 보세요.",
+  "audio-capture":"마이크를 찾지 못했어요.",
+  "network":"음성 인식에는 인터넷 연결이 필요해요.",
+  "unsupported":"이 브라우저는 음성 인식을 지원하지 않아요. 크롬이나 사파리로 열어 주세요."
+};
+/* onEnd(후보 배열, 오류코드) 가 반드시 한 번 불립니다. */
+function listen(code, onText, onEnd){
+  stopSpeak(); activeRec?.cancel();
+  if (!SR){ onEnd([], "unsupported"); return; }
+  const r = new SR(); // 매번 새로 만들어야 아이폰에서 덜 멈춥니다.
+  r.lang = code; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+  let alts = [], err = null, done = false, timer;
+  const finish = () => { if (done) return; done = true; clearTimeout(timer); if (activeRec === ctl) activeRec = null; try{ r.abort(); }catch{} onEnd(alts, alts.length ? null : (err || "no-speech")); };
+  const stop = () => { clearTimeout(timer); try{ r.stop(); }catch{} timer = setTimeout(finish, 1500); };
+  const ctl = activeRec = { stop, cancel(){ alts = []; err = "aborted"; finish(); } };
+  r.onresult = e => {
+    if (done) return;
+    const res = [...e.results], last = res[res.length-1], head = res.slice(0,-1).map(x => x[0].transcript).join("");
+    alts = [...last].map(a => (head + a.transcript).trim()).filter(Boolean);
+    if (alts[0]) onText?.(alts[0]);
+    clearTimeout(timer); timer = setTimeout(stop, 2200); // 말이 끊기면 마무리
+  };
+  r.onerror = e => { err = e.error; };
+  r.onend = finish;
+  timer = setTimeout(stop, 10000); // 응답 없이 멈추는 경우 대비
+  try{ r.start(); }catch{ err = "not-allowed"; finish(); }
+}
+
+/* ───────── 발음 비교 ───────── */
+function norm(s){
+  return s.toLowerCase().normalize("NFKC").replace(/[’‘]/g,"'")
+    .replace(/\b(it|what|that|he|she|where)'s\b/g,"$1 is").replace(/\bi'm\b/g,"i am").replace(/n't\b/g," not")
+    .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0)-0x60))
+    .replace(/[^\p{L}\p{N}]/gu,"");
+}
+function similar(a,b){
+  a = [...norm(a)]; b = [...norm(b)];
+  if (!a.length || !b.length) return 0;
+  let p = b.map((_,i) => i+1); p.unshift(0);
+  for (let i=1;i<=a.length;i++){ const c=[i]; for (let j=1;j<=b.length;j++) c[j] = Math.min(p[j]+1, c[j-1]+1, p[j-1]+(a[i-1]===b[j-1]?0:1)); p = c; }
+  return 1 - p[b.length]/Math.max(a.length,b.length);
+}
+const grade = (heard, w) => Math.max(0, ...heard.flatMap(h => [w.t, ...(w.alt||[])].map(t => similar(h,t))));
+
+/* ───────── 탭 1: 기초 암기 ───────── */
+let PHRASES = [];
+try{ PHRASES = JSON.parse($("phrase-data").textContent); }
+catch(e){ $("cards").textContent = "문장 데이터에 쉼표나 따옴표가 빠진 곳이 있어요. " + e.message; }
+const S = Object.assign({level:1, mode:"all", hide:false, onlyNew:false, id:null}, store.get("study",{}));
+let memo = new Set(store.get("memo",[]));
+let results = {}, shown = new Set();
+const saveS = () => store.set("study",S);
+const visLangs = () => S.mode === "all" ? Object.keys(LANGS) : [S.mode];
+const linesOf = p => p.a ? [["A",p.a],["B",p.b]] : [["",p]];
+const inLevel = () => PHRASES.filter(p => !S.level || p.level === S.level);
+const isNew = p => visLangs().some(l => !memo.has(p.id+l));
+const wanted = p => !S.onlyNew || isNew(p);
+const current = () => inLevel().find(p => p.id === S.id);
+
+function choose(){ const c = current(); if (!c || !wanted(c)) S.id = inLevel().find(wanted)?.id ?? null; }
+function move(d){
+  const all = inLevel(), n = all.length; let i = all.findIndex(p => p.id === S.id);
+  for (let k=1;k<=n;k++){ const p = all[(((i+d*k)%n)+n)%n]; if (wanted(p)){ S.id = p.id; fresh(); return; } }
+  S.id = null; fresh();
+}
+function fresh(){ stopSpeak(); activeRec?.cancel(); results = {}; shown.clear(); saveS(); drawStudy(); $("studyScroll").scrollTop = 0; }
+
+function drawStudy(){
+  if (!PHRASES.length) return;
+  $("levels").replaceChildren(...[1,2,3,4,5,0].map(l => el("button",{"aria-pressed":S.level===l,on(){ S.level=l; S.id=null; choose(); fresh(); }}, el("b",{},l ? l+"단계" : "모두"), LEVELS[l])));
+  $("modes").replaceChildren(...[["all","3개 함께"],...Object.entries(LANGS).map(([k,v])=>[k,v.name])].map(([k,n]) => el("button",{"aria-pressed":S.mode===k,on(){ S.mode=k; choose(); fresh(); }},n)));
+  $("onlyNew").setAttribute("aria-pressed",S.onlyNew);
+  $("hide").setAttribute("aria-pressed",S.hide); $("hide").textContent = S.hide ? "발음 보이기" : "발음 가리기";
+  const all = inLevel(), langs = visLangs(), p = current();
+  const learned = all.reduce((s,x) => s + langs.filter(l => memo.has(x.id+l)).length, 0);
+  $("count").textContent = `${p ? all.indexOf(p)+1 : 0} / ${all.length} · 외움 ${learned}/${all.length*langs.length}`;
+  $("pager").hidden = !p;
+  if (!p){
+    $("cards").replaceChildren(el("div",{cls:"empty"},bird(),el("h2",{},"모두 외웠어요!"),el("p",{},"다른 단계로 가거나 전체를 다시 볼 수 있어요."),
+      el("button",{cls:"big",on(){ S.onlyNew=false; choose(); fresh(); }},"전체 문장 보기")));
+    return;
+  }
+  const lines = linesOf(p), teacher = bird();
+  const meaning = el("div",{cls:"meaning"},teacher,el("div",{cls:"bubble"},...lines.map(([w,x]) => el("p",{}, w && el("span",{cls:"who "+w.toLowerCase()},w), x.ko))));
+  $("cards").replaceChildren(meaning, ...langs.map(l => drawCard(p,l,lines,teacher)));
+}
+function drawCard(p,l,lines,teacher){
+  const key = p.id+l, learned = memo.has(key);
+  const box = el("div",{});
+  lines.forEach(([w,x],i) => {
+    const pk = key+w, off = S.hide && !shown.has(pk);
+    box.append(el("div",{cls:"line"},
+      el("div",{cls:"word",lang:LANGS[l].code}, !i && el("span",{cls:"name",lang:"ko"},LANGS[l].name), w && el("span",{cls:"who "+w.toLowerCase()},w), x[l].t),
+      off ? el("button",{cls:"pron off",on(){ shown.add(pk); drawStudy(); }},"눌러서 발음 보기") : el("div",{cls:"pron"},x[l].p)));
+  });
+  const play = rate => e => {
+    const b = e.currentTarget;
+    if (b.classList.contains("on")){ stopSpeak(); return; }
+    activeRec?.cancel();
+    speak(lines.map(([,x]) => x[l].say || x[l].t), l, rate, null, () => { b.classList.remove("on"); teacher.classList.remove("talking"); });
+    if (synth){ b.classList.add("on"); teacher.classList.add("talking"); }
+  };
+  const acts = el("div",{cls:"acts"},
+    el("button",{on:play(1),"aria-label":LANGS[l].name+" 듣기"},icon("spk"),"듣기"),
+    el("button",{on:play(.7),"aria-label":LANGS[l].name+" 0.7배속으로 느리게 듣기"},lines.length>1 ? "느리게" : "느리게 0.7"),
+    ...lines.map(([w,x]) => el("button",{cls:w ? "" : "say","aria-label":`${LANGS[l].name} ${w} 따라 말하기`,on(e){ practice(e.currentTarget,p,l,w,x[l]); }},icon("micIcon"),w || "따라 말하기")));
+  const card = el("article",{cls:"card "+l},
+    el("div",{cls:"top"},box,el("button",{cls:"memo","aria-pressed":learned,on(){ learned ? memo.delete(key) : memo.add(key); store.set("memo",[...memo]); drawStudy(); }},learned ? "✓ 외웠어요" : "외웠어요")),
+    acts);
+  const r = results[key];
+  if (r) card.append(el("div",{cls:"result "+(r.ok?"ok":"no"),role:"status"},el("span",{cls:"mark"},r.ok?"O":"X"),
+    el("div",{},el("b",{},r.ok?"비슷해요!":"조금 달라요. 듣고 다시 해 보세요"),el("div",{lang:LANGS[l].code},"들린 말: "+r.heard))));
+  return card;
+}
+function practice(btn,p,l,w,word){
+  if (btn.classList.contains("rec")){ activeRec?.stop(); return; }
+  const id = S.id;
+  listen(LANGS[l].code, null, (heard,err) => {
+    btn.classList.remove("rec"); btn.lastChild.textContent = w || "따라 말하기";
+    if (S.id !== id || err === "aborted") return;
+    if (err){ toast(MIC_ERR[err] || "음성 인식이 잠깐 끊겼어요. 다시 눌러 주세요."); return; }
+    results[p.id+l] = {ok:grade(heard,word) >= PASS, heard:heard[0]}; drawStudy();
+  });
+  if (activeRec){ btn.classList.add("rec"); btn.lastChild.textContent = w ? w+" 듣는 중" : "듣는 중…"; }
+}
+$("prev").onclick = () => move(-1);
+$("next").onclick = () => move(1);
+$("hide").onclick = () => { S.hide = !S.hide; shown.clear(); saveS(); drawStudy(); };
+$("onlyNew").onclick = () => { S.onlyNew = !S.onlyNew; choose(); fresh(); };
+let touch = null;
+$("cards").addEventListener("touchstart", e => { touch = e.touches.length === 1 ? [e.touches[0].clientX,e.touches[0].clientY] : null; },{passive:true});
+$("cards").addEventListener("touchend", e => {
+  if (!touch || !S.id) return; const dx = e.changedTouches[0].clientX-touch[0], dy = e.changedTouches[0].clientY-touch[1]; touch = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)*2) move(dx < 0 ? 1 : -1);
+},{passive:true});
+
+/* ───────── 탭 2: AI 대화 ───────── */
+const OPENERS = {
+  ja:[{reply:"こんにちは！お元気ですか？",pron:"콘니치와! 오겡키 데스카?",ko:"안녕하세요! 잘 지내세요?"},{reply:"こんにちは！今日は何をしましたか？",pron:"콘니치와! 쿄-와 나니오 시마시타카?",ko:"안녕하세요! 오늘은 뭐 했어요?"}],
+  zh:[{reply:"你好！你今天好吗？",pron:"니 하오! 니 찐티엔 하오 마?",ko:"안녕하세요! 오늘 어때요?"},{reply:"你好！你喜欢吃什么？",pron:"니 하오! 니 시환 츠 션머?",ko:"안녕하세요! 뭐 먹는 거 좋아해요?"}],
+  en:[{reply:"Hi! How are you today?",pron:"하이! 하우 아 유 투데이?",ko:"안녕하세요! 오늘 어때요?"},{reply:"Hi! What did you eat today?",pron:"하이! 왓 디드 유 잇 투데이?",ko:"안녕하세요! 오늘 뭐 먹었어요?"}]
+};
+let chatLang = store.get("chatLang","ja"); if (!LANGS[chatLang]) chatLang = "ja";
+let koSpeak = false;
+const chats = {};
+const newChatState = l => ({lang:l, turns:0, busy:false, items:[{role:"ai",...OPENERS[l][Math.floor(Math.random()*OPENERS[l].length)]}]});
+const chat = () => chats[chatLang] ||= newChatState(chatLang);
+const apiKey = () => store.get("key","");
+
+function sysPrompt(l){ const n = {ja:"Japanese",zh:"Mandarin Chinese (simplified characters)",en:"English"}[l]; return `You are a friendly ${n} conversation partner for a Korean absolute beginner.
+Reply in ${n} only, 1-2 very short, very easy sentences (polite everyday speech). Keep the chat going naturally, usually with one easy question.
+Return JSON:
+- reply: your reply in ${n}
+- pron: how reply sounds, written ONLY in Korean Hangul
+- ko: natural Korean meaning of reply
+- needsFix: true if the user's last message is unnatural, wrong, or written in Korean
+- better: if needsFix, the user's message said naturally in simple ${n}; else ""
+- betterPron: better written in Korean Hangul; else ""
+- why: if needsFix, one short easy reason in Korean; else ""
+The user's text comes from speech recognition: ignore punctuation, spacing, capitalization and kanji/kana choice. Do not mark a correct, natural sentence as wrong. If the user wrote Korean, put its ${n} translation in better and respond to its meaning.`; }
+const SCHEMA = {type:"OBJECT",properties:{needsFix:{type:"BOOLEAN"},better:{type:"STRING"},betterPron:{type:"STRING"},why:{type:"STRING"},reply:{type:"STRING"},pron:{type:"STRING"},ko:{type:"STRING"}},required:["needsFix","better","betterPron","why","reply","pron","ko"]};
+
+async function callModel(model, key, body, withThinking = true){
+  const cfg = {...body.generationConfig};
+  if (withThinking) cfg.thinkingConfig = model.includes("2.5") ? {thinkingBudget:0} : {thinkingLevel:"low"}; // 생각을 줄여 요금 절약
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 30000);
+  try{
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",signal:ac.signal,
+      headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({...body,generationConfig:cfg})});
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 400 && withThinking && /thinking/i.test(data.error?.message||"")) return callModel(model,key,body,false);
+    return {status:res.status,data};
+  } finally { clearTimeout(t); }
+}
+async function askGemini(c){
+  const key = apiKey(), contents = [{role:"user",parts:[{text:"(대화 시작)"}]}];
+  for (const m of c.items) if (m.role === "ai") contents.push({role:"model",parts:[{text:m.reply}]}); else contents.push({role:"user",parts:[{text:m.text}]});
+  const body = {systemInstruction:{parts:[{text:sysPrompt(c.lang)}]},contents,generationConfig:{responseMimeType:"application/json",responseSchema:SCHEMA,maxOutputTokens:2048}};
+  const saved = store.get("model",null), order = MODELS.includes(saved) ? [saved,...MODELS.filter(m => m !== saved)] : MODELS;
+  for (const model of order){
+    let r;
+    try{ r = await callModel(model,key,body); }
+    catch(e){ throw new Error(e.name === "AbortError" ? "답이 너무 늦어요. 다시 보내 주세요." : "인터넷 연결을 확인해 주세요."); }
+    const msg = r.data.error?.message || "";
+    if (r.status === 200){
+      const cand = r.data.candidates?.[0], text = (cand?.content?.parts||[]).filter(p => !p.thought).map(p => p.text||"").join("");
+      let o; try{ o = JSON.parse(text.replace(/^```(?:json)?|```$/g,"").trim()); }catch{}
+      if (!o?.reply) throw new Error("답을 제대로 받지 못했어요. 다시 보내 주세요.");
+      store.set("model",model); return o;
+    }
+    if (r.status === 404) continue; // 이 키로 쓸 수 없는 모델
+    if (/api key/i.test(msg) || r.status === 401) throw new Error("API 키가 맞지 않아요. 설정에서 키를 확인해 주세요.");
+    if (r.status === 403) throw new Error("이 키로는 쓸 권한이 없어요. 구글 AI 스튜디오에서 키 설정을 확인해 주세요.");
+    if (r.status === 429) throw new Error("사용 한도에 닿았어요. 잠시 뒤 다시 보내 주세요.");
+    throw new Error(r.status >= 500 ? "구글 서버가 바빠요. 잠시 뒤 다시 보내 주세요." : `요청이 거절됐어요 (${r.status}).`);
+  }
+  throw new Error("이 키로 쓸 수 있는 Gemini 모델을 찾지 못했어요.");
+}
+async function send(text){
+  text = text.trim(); const c = chat();
+  if (!text || c.busy || c.turns >= TURN_MAX) return;
+  c.items = c.items.filter(m => !m.error);  // 실패한 말은 새 말로 대체
+  const me = {role:"me",text,kor:/[가-힣]/.test(text)}; c.items.push(me); await run(c,me);
+}
+async function run(c,me){
+  me.error = null; c.busy = true; drawChat();
+  try{
+    const o = await askGemini(c);
+    me.fix = o.needsFix && o.better && norm(o.better) !== norm(me.text) ? {better:o.better,pron:o.betterPron,why:o.why} : "ok";
+    const ai = {role:"ai",reply:o.reply,pron:o.pron,ko:o.ko}; c.items.push(ai); c.turns++; c.busy = false; drawChat();
+    if (c === chats[chatLang] && !$("chat").hidden && !activeRec) sayAI(ai,1);
+  }catch(e){ me.error = e.message; c.busy = false; drawChat(); }
+}
+function sayAI(m,rate){ const set = on => m.node?.classList.toggle("talking",on); speak([m.reply],chatLang,rate,() => set(true),() => set(false)); }
+
+function drawFix(m){
+  if (!m.fix) return null;
+  if (m.fix === "ok") return el("div",{cls:"praise"},"O 자연스러워요");
+  const code = LANGS[chatLang].code;
+  return el("div",{cls:"fix"},
+    m.kor ? el("div",{cls:"r kor"},el("span",{cls:"m"},"이렇게 말해요")) : el("div",{cls:"r bad"},el("span",{cls:"m"},"X"),el("span",{lang:code},m.text)),
+    el("div",{cls:"r good"},el("span",{cls:"m"},"O"),el("div",{},el("b",{lang:code},m.fix.better),el("em",{},m.fix.pron||""))),
+    m.fix.why && el("div",{cls:"why"},m.fix.why),
+    el("button",{cls:"again",style:"margin-bottom:-6px",on(){ speak([m.fix.better],chatLang,.7); }},icon("spk"),"느리게 듣기"));
+}
+function drawChat(){
+  const c = chat(), key = apiKey(), full = c.turns >= TURN_MAX;
+  $("chatLang").replaceChildren(...Object.entries(LANGS).map(([k,v]) => el("button",{"aria-pressed":k===chatLang,on(){ if (k===chatLang) return; stopSpeak(); activeRec?.cancel(); chatLang = k; store.set("chatLang",k); drawChat(); }},v.name)));
+  $("turns").textContent = key ? `${c.turns} / ${TURN_MAX}번 주고받음` : "";
+  $("newChat").hidden = !key || !c.turns; $("dock").hidden = !key;
+  if (!key){
+    $("log").replaceChildren(el("div",{cls:"empty"},bird(),el("h2",{},"앵무쌤과 말해 볼까요?"),el("p",{},"처음 한 번만 Gemini API 키를 넣으면 돼요. 말을 보낼 때만 요금이 계산돼요."),el("button",{cls:"big",on:openSettings},"API 키 넣기")));
+    return;
+  }
+  const speakingNode = c.items.find(m => m.node?.classList.contains("talking"));
+  const nodes = c.items.map(m => {
+    if (m.role === "ai"){
+      m.node = bird(); if (m === speakingNode) m.node.classList.add("talking");
+      return el("div",{cls:"ai"},m.node,el("div",{cls:"msg"},el("div",{cls:"word",lang:LANGS[chatLang].code},m.reply),el("div",{cls:"pron"},m.pron||""),el("div",{cls:"mean"},m.ko||""),
+        el("button",{cls:"again",on(){ sayAI(m,1); }},icon("spk"),"다시 듣기"),el("button",{cls:"again",on(){ sayAI(m,.7); }},"느리게")));
+    }
+    return el("div",{cls:"me"},drawFix(m),el("div",{cls:"msg",lang:m.kor?"ko":LANGS[chatLang].code},m.text),
+      m.error && el("div",{cls:"err",role:"alert"},m.error,el("br"),el("button",{cls:"link",on(){ if (!c.busy){ unlockAudio(); run(c,m); } }},"다시 보내기")));
+  });
+  if (c.busy) nodes.push(el("div",{cls:"ai"},bird(),el("div",{cls:"msg dots","aria-label":"답을 생각하는 중"},el("i"),el("i"),el("i"))));
+  if (!c.busy && c.turns >= TURN_NUDGE) nodes.push(el("div",{cls:"nudge"},el("p",{},full ? "이번 대화는 여기까지예요. 새로 시작하면 요금이 다시 적게 들어요." : "대화가 길어질수록 요금이 조금씩 늘어요. 새로 시작해 볼까요?"),el("button",{cls:"big green",on:resetChat},"새 대화 시작")));
+  $("log").replaceChildren(...nodes);
+  $("mic").disabled = c.busy || full; $("typed").disabled = full;
+  $("koSpeak").setAttribute("aria-pressed",koSpeak);
+  if (!activeRec) idleText();
+  const s = $("chatScroll"); requestAnimationFrame(() => {
+    const mine = [...$("log").querySelectorAll(".me")].pop(); // 내 말과 교정이 위에서 잘리지 않게
+    s.scrollTop = mine && !c.busy ? mine.offsetTop - $("log").offsetTop : s.scrollHeight;
+  });
+}
+function idleText(){ const c = chat(); $("live").textContent = c.turns >= TURN_MAX ? "새 대화를 시작해 주세요" : c.busy ? "앵무쌤이 생각하고 있어요" : `눌러서 ${koSpeak ? "한국어" : LANGS[chatLang].name}로 말하세요`; }
+function resetChat(){ if (chat().busy) return; stopSpeak(); activeRec?.cancel(); chats[chatLang] = newChatState(chatLang); drawChat(); }
+$("newChat").onclick = resetChat;
+$("mic").onclick = () => {
+  if (activeRec){ activeRec.stop(); return; }
+  stopSpeak(); unlockAudio();
+  const c = chat(), b = $("mic");
+  listen(koSpeak ? "ko-KR" : LANGS[chatLang].code, t => $("live").textContent = t, (heard,err) => {
+    b.classList.remove("rec"); b.setAttribute("aria-label","눌러서 말하기"); idleText();
+    if (err === "aborted" || c !== chat()) return;
+    if (err){ toast(MIC_ERR[err] || "음성 인식이 잠깐 끊겼어요. 다시 눌러 주세요.",4500); if (/unsupported|allowed/.test(err)) $("typing").hidden = false; return; }
+    send(heard[0]);
+  });
+  if (activeRec){ b.classList.add("rec"); b.setAttribute("aria-label","말하기 끝내기"); $("live").textContent = "듣고 있어요…"; }
+};
+$("koSpeak").onclick = () => { activeRec?.cancel(); koSpeak = !koSpeak; $("koSpeak").setAttribute("aria-pressed",koSpeak); idleText(); };
+$("kbd").onclick = () => { const f = $("typing"); f.hidden = !f.hidden; if (!f.hidden) $("typed").focus(); };
+$("typing").onsubmit = e => { e.preventDefault(); if (chat().busy) return; unlockAudio(); const v = $("typed").value; $("typed").value = ""; send(v); };
+
+/* ───────── 설정 ───────── */
+function keyState(){ const k = apiKey(), m = store.get("model",null); $("keyState").textContent = k ? `저장됨 (끝자리 ${k.slice(-4)})${m ? " · "+m : ""}` : "저장된 키가 없어요"; }
+function openSettings(){ stopSpeak(); activeRec?.cancel(); $("keyInput").value = ""; keyState(); $("settings").showModal(); }
+$("openSet").onclick = openSettings;
+$("closeSet").onclick = () => $("settings").close();
+$("settings").addEventListener("click", e => { if (e.target === $("settings")) $("settings").close(); });
+$("keyForm").onsubmit = e => { e.preventDefault(); const v = $("keyInput").value.trim();
+  if (!/^[\x21-\x7e]{20,}$/.test(v)){ $("keyState").textContent = "키를 다시 확인해 주세요. 빈칸 없이 전체를 붙여넣어야 해요."; return; }
+  if (!store.set("key",v)){ $("keyState").textContent = "이 브라우저에는 저장할 수 없어요. 사생활 보호 모드를 끄고 다시 해 주세요."; return; }
+  store.del("model"); $("keyInput").value = ""; keyState(); drawChat(); };
+$("keyDel").onclick = () => { store.del("key"); store.del("model"); keyState(); drawChat(); };
+$("resetMemo").onclick = e => { const b = e.currentTarget;
+  if (b.dataset.sure){ memo.clear(); store.set("memo",[]); delete b.dataset.sure; b.textContent = "모두 지웠어요"; choose(); drawStudy(); }
+  else { b.dataset.sure = 1; b.textContent = "정말 지울까요? 한 번 더 누르세요"; } };
+$("settings").addEventListener("close", () => { const b = $("resetMemo"); delete b.dataset.sure; b.textContent = "외운 표시 모두 지우기"; });
+
+/* ───────── 탭·설치 ───────── */
+function showTab(t){ stopSpeak(); activeRec?.cancel(); for (const id of ["study","chat"]) $(id).hidden = id !== t;
+  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected",b.dataset.tab === t)); t === "chat" ? drawChat() : drawStudy(); }
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.addEventListener("visibilitychange", () => { if (document.hidden){ stopSpeak(); activeRec?.cancel(); } });
+let installEvt = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; $("installRow").hidden = false; });
+$("install").onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $("installRow").hidden = true; };
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
+choose(); showTab("study");
+</script>
+</body>
+</html>
