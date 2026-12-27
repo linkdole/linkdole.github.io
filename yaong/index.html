@@ -372,7 +372,10 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .pgt{left:6cqw;top:4.500cqw;font:5.600cqw/1.2 var(--fd);z-index:1}.pgt small{font:4cqw var(--fb);color:var(--sub);margin-left:1.500cqw}
 .pg .land{left:0;bottom:0;width:100%;height:auto;aspect-ratio:300/120;opacity:.2}
 .vac{inset:0;display:grid;place-content:center;text-align:center;color:var(--sub);font-size:4.600cqw;padding:0 8cqw}
-.visa{color:var(--ks);mix-blend-mode:multiply}.visa svg{display:block;width:100%}
+.visa{color:var(--ks);mix-blend-mode:multiply;-webkit-mask:url(assets/ink.webp) var(--mx) var(--my)/384px;mask:url(assets/ink.webp) var(--mx) var(--my)/384px}.visa.st{-webkit-mask:none;mask:none;mix-blend-mode:normal;filter:drop-shadow(0 .4cqw .5cqw #3b2a1c40)}
+.vh{left:0;right:0;top:3cqw;text-align:center;font:4.200cqw/1 var(--fd);letter-spacing:1.500cqw;color:#5f4d3f;opacity:.6}.vh small{font:3.400cqw/1 MNum,sans-serif;letter-spacing:.1em}.wm{left:50%;top:50%;width:58cqw;translate:-50% -50%;rotate:-14deg;color:#d9b79a;opacity:.2}.wm svg{display:block;width:100%;height:auto}
+.slot{position:relative}.slot u{position:absolute;right:.6cqw;top:-.8cqw;min-width:5.200cqw;height:5.200cqw;border-radius:3cqw;background:var(--ks);color:#fff;font:3.500cqw/5.200cqw MNum,sans-serif;text-decoration:none}
+.wl{left:6cqw;right:6cqw;top:15cqw;font-size:4cqw;color:var(--sub)}.wl p{padding:1.600cqw 0;border-bottom:1px solid #e3d3bd}.wl b{display:block;font:400 4.600cqw/1.3 var(--fd);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.visa svg{display:block;width:100%}
 .visa.wait{visibility:hidden}.visa.hit{animation:hit .42s cubic-bezier(.3,1.5,.5,1)}
 @keyframes hit{from{scale:2.300;opacity:0}60%{scale:.94;opacity:1}}
 .book.shake{animation:shk .28s .1s}@keyframes shk{25%{transform:translateY(5px)}60%{transform:translateY(-2px)}}
@@ -609,7 +612,7 @@ const WORDS = {
   jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
 };
 
-const VERSION = 'v44';
+const VERSION = 'v46';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -819,6 +822,9 @@ const JA = {
   "고양이 악당 그만 보기": "いたずらねこを止める",
   "고양이 악당이 가끔 지나가요": "いたずらねこがときどき通ります",
   "고양이 악당은 이제 안 와요": "いたずらねこはもう来ません",
+  "사증": "査証",
+  "배운 말": "おぼえた言葉",
+  "{0} 여권에 새 도장이 늘었어요": "{0}のパスポートに新しいスタンプが増えました",
   "어디로 갈까요?": "どこへ行く？",
   "도착지": "到着地",
   "{0}에게 맡기기": "{0}におまかせ",
@@ -1024,8 +1030,28 @@ const SHAPE = {
   KEF:['M4 57Q4 5 80 5Q156 5 156 57Q156 109 80 109Q4 109 4 57Z','M9.7 57Q9.7 10.72 80 10.72Q150.3 10.72 150.3 57Q150.3 103.3 80 103.3Q9.7 103.3 9.7 57Z'],
 };
 for (const [k,v] of Object.entries({"HNL": "SYD", "SPN": "KEF", "GUM": "LAX", "LAS": "VCE", "ZIN": "SEL", "ATH": "ZRH", "JTR": "FCO", "LIS": "TPE", "BUD": "SIN", "AMS": "BKK", "PRG": "UKY", "HAN": "LHR", "SFO": "BCN", "IST": "BKK", "AMM": "CTS", "JRS": "TYO", "DXB": "FUK", "CEB": "CDG", "SAI": "CJU", "DPS": "JFK", "BKI": "KEF"})) SHAPE[k] = SHAPE[v]; // 새 도시는 도장 테두리를 나눠 씀
-const visaSVG = r => `<svg viewBox="0 0 160 114" role="img" aria-label="${tr('{0} 도착 도장 {1}',CITIES[r.city].name,ymd(r.end))}"><g fill="none" stroke="currentColor"><path d="${SHAPE[r.city][0]}" stroke-width="3.5"/><path d="${SHAPE[r.city][1]}" stroke-width="1.3"/></g>
-  <g fill="currentColor" text-anchor="middle" font-family="MNum,sans-serif"><text x="80" y="33" font-size="${CITIES[r.city].en.length > 10 ? 12.5 : 17}">${CITIES[r.city].en}</text><path d="M20 41H140V42.500H20ZM20 65H140V66.500H20Z"/><text x="80" y="60" font-size="18">${ymd(r.end)}</text><text x="100" y="87" font-size="15" style="font-family:var(--fd)">${CATS[r.cat].name}</text></g><g transform="translate(45 69) scale(.42)">${PAW.replace('<svg','<svg width="65" height="58"')}</g></svg>`;
+// 도장 잉크색과 모양. 도시마다 정해져 있어 같은 도시는 늘 같은 도장
+const INKS = ['#c4303c','#2d6fb3','#2f7d5b','#6b4a9e','#2f93c2','#b5386f','#2c3c7c','#b8640c'], STICK = ['TYO','FUK','OSA','UKY','CTS'];
+const cityN = c => Object.keys(CITIES).indexOf(c), inkOf = c => STICK.includes(c) ? '#2b2f3d' : INKS[(cityN(c)*3+cityN(c)/8|0)%8];
+const FRAME = '<path d="M20 41H140V42.500H20ZM20 65H140V66.500H20Z"/>', pawAt = (x,y,s) => `<g transform="translate(${x} ${y}) scale(${s})">${PAW.replace('<svg','<svg width="65" height="58"')}</g>`;
+const PLANE_D = 'M22 12c0-1-1.100-1.700-2.300-1.700h-4.600L9.700 3H7.500l2.400 7.300H5.700L4 8H2.300l1.100 4-1.100 4H4l1.700-2.300h4.200L7.500 21h2.200l5.400-7.300h4.600C20.900 13.700 22 13 22 12z';
+let visaId = 0;
+const visaSVG = r => {
+  const c = r.city, C = CITIES[c], en = C.en, d = ymd(r.end), who = CATS[r.cat].name, n = cityN(c), k = STICK.includes(c) ? 4 : (n+(n/4|0))%4, id = 'vs'+visaId++;
+  const T = (x,y,s,t,o='') => `<text x="${x}" y="${y}" font-size="${s}" ${o}>${t}</text>`, fit = (s,w) => Math.min(s, w/en.length/.68).toFixed(1), kr = 'style="font-family:var(--fd)"', L = 'text-anchor="start"';
+  const edge = `<g fill="none" stroke="currentColor"><path d="${SHAPE[c][0]}" stroke-width="3.2"/><path d="${SHAPE[c][1]}" stroke-width="1.200"/></g>`;
+  const body = [
+    () => edge+T(80,33,fit(17,112),en)+FRAME+T(80,60,18,d)+T(100,87,15,who,kr)+pawAt(45,69,.42),
+    () => edge+T(80,24,7.5,'YAONG IMMIGRATION','letter-spacing=".6"')+T(80,42,fit(18,108),en)+`<rect x="24" y="49" width="112" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="1.800"/>`+T(80,67,17,d)+`<g transform="translate(43 76) scale(.8)"><path d="${PLANE_D}"/></g>`+T(92,91,13,who,kr),
+    () => `<g fill="none" stroke="currentColor"><ellipse cx="80" cy="57" rx="77" ry="54" stroke-width="2.800"/><ellipse cx="80" cy="57" rx="59" ry="38" stroke-width="1.200"/></g><path id="${id}" d="M80 100.500A65 43.500 0 0 1 80 13.500 65 43.500 0 0 1 80 100.500" fill="none"/><text font-size="10.500" text-anchor="start"><textPath href="#${id}" textLength="340">${`${en} · YAONG AIR · CATS AND NAPS OFFICE · `}</textPath></text>`+T(80,42,fit(14,84),en)+`<g fill="var(--k2)">${T(80,63,16.5,d)}</g>`+pawAt(48,69,.28)+T(88,82,12,who,kr),
+    () => `<g fill="none" stroke="currentColor"><path d="M3 3H157V111H3Z" stroke-width="2.200"/><path d="M15 15H145V99H15Z" stroke-width="1"/></g>${T(80,12.3,8.3,`${c}↑0${r.min}↑`.repeat(4).slice(0,-1),'textLength="138"')}${T(80,108.500,8.3,`YAONG↑${c}↑`.repeat(3).slice(0,-1),'textLength="138"')}<g transform="rotate(-90 9 57)">${T(9,60,8,`${c}↑0${r.min}↑${c}`,'textLength="80"')}</g><g transform="rotate(90 151 57)">${T(151,60,8,`${c}↑0${r.min}↑${c}`,'textLength="80"')}</g>`+T(80,38,fit(18,118),en)+T(80,62,18.5,d)+pawAt(38,71,.34)+T(90,87,14,`[ ${who} ]`,kr),
+    () => { // 붙이는 입국 스티커
+      let q = ''; for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) if ((x < 3 && y < 3) || (x > 5 && y < 3) || (x < 3 && y > 5) ? !(x%6 === 1 && y%6 === 1) : (r.start/6e4+x*x*7+y*13+x*y*5|0)%5 < 2) q += `M${x} ${y}h1v1h-1z`;
+      return `<path d="M2 2H158V112H2Z" fill="#cfdcf0"/><g fill="none" stroke="#8fa6cc" stroke-width=".6" opacity=".7">${[0,1,2,3,4,5,6,7].map(i => `<path d="M2 ${10+i*9}q19.500-12 39 0t39 0 39 0 39 0"/>`).join('')}</g><path d="M2 84Q34 80 50 62L62 50 74 62Q92 82 158 84V112H2Z" fill="#7fa9c4" opacity=".55"/><path d="M50 62L62 50 74 62 68 60 62 64 56 60Z" fill="#fff"/><path d="M2 2H158V112H2Z" fill="none" stroke="#7d93b8" stroke-width="2" stroke-dasharray="2.500 2.500"/><path d="M9 9H151V105H9Z" fill="none" stroke="currentColor" stroke-width="1.300"/>`
+        +T(80,21,8.6,'YAONG LANDING PERMISSION')+T(15,41,fit(17,86),en,L)+T(15,55,7,'DATE OF ARRIVAL',L)+T(15,69,14.5,d,L)+T(15,83,7.5,`DURATION  ${r.min} MIN`,L)+T(15,98,12,who,`${L} ${kr}`)+`<path transform="translate(108 34) scale(4)" d="${q}"/>`+pawAt(112,77,.34) },
+  ][k]();
+  return `<svg viewBox="0 0 160 114" role="img" aria-label="${tr('{0} 도착 도장 {1}',C.name,d)}"><g fill="currentColor" text-anchor="middle" font-family="MNum,sans-serif">${body}</g></svg>`;
+};
 
 /* ═══════════ 저장 ═══════════ */
 const KEY = 'yaong-flight', RUN = 'yaong-flight-run';
@@ -1699,14 +1725,22 @@ function look(){ // 영상일 때는 노을빛 기내, 사진일 때는 도시 �
 }
 function drawSound(){ $('qS').querySelector('b').textContent = tr(pick.sound === 'off' ? '조용히' : SOUNDS[pick.sound].name); press($('sounds'), pick.sound);  press($('seg'), pick.sound); const n = tr(pick.sound === 'off' ? '조용히' : SOUNDS[pick.sound].name); $('sndT').textContent = n; $('sndT').className = n.length > 6 ? 'long' : ''; $('snd').setAttribute('aria-label', tr('소리: {0}', n)) }
 /* 창가 고양이: 창 앞에 서 있다가 한 바퀴 돌고, 창밖을 보다가, 아무 일도 없으면 앉아서 졸다 잠듦. 새 그림이 있는 고양이만(없는 고양이는 예전 방식) */
-const VIEWS = ['front','r1','r2','br','back','bl','left','sit','half','nap','blink'], NEW_CATS = {black:1, tabby:1, cheese:1, white:1}, vpic = {};
-const RING = ['front','r1','r2','br','back','bl','left']; // 한 바퀴 도는 차례. bl은 br을 뒤집어 씀
-const vimg = (k,p) => { const id = k+'-'+(p === 'bl' ? 'br' : p); let i = vpic[id]; if (!i){ i = vpic[id] = new Image(); i.src = `assets/cats/${id}.webp?32`; i.onload = () => (i.decode?.() ?? Promise.resolve()).catch(() => {}).then(() => i.ok = 1); i.onerror = () => setTimeout(() => { if (vpic[id] === i) delete vpic[id] }, 5000) } return i.ok ? i : null };
-const FEW = {cheese:1, white:1}, ringOf = k => FEW[k] ? RING.filter(p => p !== 'br' && p !== 'bl') : RING; // 비스듬한 뒷모습이 없는 고양이는 그 자리를 건너뜀
-const readyCat = k => VIEWS.filter(p => !FEW[k] || (p !== 'br' && p !== 'bl')).map(p => vimg(k,p)).every(Boolean);
+const VIEWS = ['front','r1','r2','sr','back','sl','left','sit','half','nap','blink'], NEW_CATS = {black:1, tabby:1, cheese:1, white:1}, vpic = {};
+const RING = ['front','r1','r2','sr','back','sl','left']; // 한 바퀴 도는 차례. sr·sl: 완전 옆모습
+const vimg = (k,p) => { const id = k+'-'+p; let i = vpic[id]; if (!i){ i = vpic[id] = new Image(); i.src = `assets/cats/${id}.webp?46`; i.onload = () => (i.decode?.() ?? Promise.resolve()).catch(() => {}).then(() => i.ok = 1); i.onerror = () => setTimeout(() => { if (vpic[id] === i) delete vpic[id] }, 5000) } return i.ok ? i : null };
+const ringOf = k => RING;
+const readyCat = k => VIEWS.map(p => vimg(k,p)).every(Boolean);
 // 꼬리가 시작하는 자리(그림 폭 비율)와 방향. 앉은 그림은 꼬리를 움직이지 않음
-const TAILS = {front:[.33,-1], blink:[.33,-1], r1:[.32,-1], r2:[.3,-1], br:[.37,-1], back:[.675,1], left:[.69,1]};
-const TAIL_OF = {tabby:{back:[.35,-1]}, cheese:{back:[.38,-1]}, white:{back:[.62,1]}}; // 고양이마다 다른 꼬리 자리
+const TAILS = {front:[.33,-1], blink:[.33,-1], r1:[.32,-1], r2:[.3,-1], sr:[.38,-1], back:[.68,1], sl:[.64,1], left:[.69,1]};
+// 돌아설 때: 이웃한 두 모습 사이에서 [걸리는 시간(초), 얼굴이 옆으로 옮겨 가는 정도]. 많이 도는 곳일수록 오래 걸림
+const TURN = {'front-r1':[.4,.12], 'r1-r2':[.4,.18], 'r2-sr':[.44,.2], 'sr-back':[.52,.2], 'back-sl':[.52,.2], 'sl-left':[.44,.2], 'left-front':[.5,.2]};
+const turnOf = (a,b) => TURN[a+'-'+b] ? [...TURN[a+'-'+b],1] : TURN[b+'-'+a] ? [...TURN[b+'-'+a],-1] : null;
+const layer = () => { const c = document.createElement('canvas'); c.x = c.getContext('2d'); return c }, L1 = layer(), L2 = layer(), L3 = layer(), spans = {};
+function spanOf(k, p){ // 그림에서 머리와 몸통의 가운데와 반지름(너비에 대한 비율)
+  const id = k+p; if (spans[id]) return spans[id]; const im = vimg(k,p), c = layer(), W = 72, H = 88; c.width = W; c.height = H; c.x.drawImage(im,0,0,W,H);
+  const d = c.x.getImageData(0,0,W,H).data, at = (y0,y1) => { let a = W, b = 0; for (let y = y0*H|0; y < y1*H; y++) for (let x = 0; x < W; x++) if (d[(y*W+x)*4+3] > 150){ a = Math.min(a,x); b = Math.max(b,x+1) } return b > a ? [(a+b)/2/W, (b-a)/2/W] : [.5,.4] };
+  const o = [at(.12,.5), at(.62,.7)]; return spans[id] = o;
+}
 const Sill = {
   start(el, k){ this.stop(); const c = document.createElement('canvas'), b = el.firstElementChild; c.className = 'sill'; b.querySelector('img').style.visibility = 'hidden'; b.append(c); Object.assign(this, {el, k, c, wait:0, img:b.querySelector('img'), x:c.getContext('2d'), t:0, p:null, q:[], m:1, old:null, left:0, mode:'', last:0, nb:3, b0:-9}); this.raf = requestAnimationFrame(n => this.loop(n)) },
   stop(){ cancelAnimationFrame(this.raf); this.el = null },
@@ -1714,10 +1748,11 @@ const Sill = {
     const R = ringOf(this.k), from = R.indexOf(this.p); if (from < 0) return to === 'front' ? [] : [['front',.35], ...this.ring(0, R.indexOf(to))];
     return this.ring(from, R.indexOf(to));
   },
-  ring(a, b){ const R = ringOf(this.k), n = R.length, f = (b-a+n)%n, d = f <= n-f ? 1 : -1, o = []; if (CALM.matches || !f) return o; while ((a = (a+d+n)%n) !== b) o.push([R[a],.21]); return o },
+  ring(a, b){ const R = ringOf(this.k), n = R.length, f = (b-a+n)%n, d = f <= n-f ? 1 : -1, o = []; if (CALM.matches || !f) return o; while ((a = (a+d+n)%n) !== b) o.push([R[a],0]); return o },
   day(first){ // 아무 일도 없을 때의 하루
-    const R = ringOf(this.k), side = FEW[this.k] ? 'r2' : 'br', spin = CALM.matches ? [] : [...R.slice(1), 'front'].map(p => [p, p === 'back' ? .28 : .21]); spin.length && (spin[spin.length-1] = ['front',1.8]);
-    return [...this.turn('front'), ['front', first ? 4.5 : 3], ...spin, ...this.ring(0, R.indexOf('back')), ['back',15], [side,3], ['back',17], ...this.ring(R.indexOf('back'), 0), ['front',4.5], ['sit',6], ['half',3.2], ['nap',.5], ['half',2.4], ['nap',.9], ['half',1.6], ['nap',80], ['half',2], ['sit',2.5]];
+    const C = CALM.matches, glance = C ? [] : [['r1',0], ['r2',3.2], ['r1',0], ['front',5]], out = C ? [] : [['r1',0], ['r2',0], ['sr',0]], home = [...out].reverse();
+    // 앞을 보다가 → 옆을 슬쩍 → 창밖으로 돌아서서 오래 구경 → 온 길로 돌아와 앉아서 졺. 제자리에서 한 바퀴 돌지 않음
+    return [...this.turn('front'), ['front', first ? 7 : 5], ...glance, ...out, ['back',24], ['sl',3.500], ['back',20], ...home, ['front',7], ['sit',6], ['half',3.2], ['nap',.5], ['half',2.4], ['nap',.9], ['half',1.6], ['nap',80], ['half',2], ['sit',2.5]];
   },
   want(){ const el = this.el; return el.querySelector('.talk') ? 'talk' : run?.left != null ? 'rest' : run && run.end-Date.now() < arrMs()+6000 && goneMs() > depMs() ? 'view' : 'day' },
   poke(){ if (['half','nap'].includes(this.p) && this.mode === 'day') this.q = [['sit',1.2], ...this.day()], this.left = 0 }, // 화면을 만지면 깨어남
@@ -1726,23 +1761,41 @@ const Sill = {
     if (w !== was) this.left = 0;
     this.q = w === 'talk' ? [...(['sit','half','nap'].includes(this.p) ? [['sit',9]] : [...this.turn('front'), ['front',9]])]
       : w === 'rest' ? (was ? [...this.turn('front'), ['front',.5], ['sit',1.4], ['half',1.8], ['nap',.6], ['half',1.2], ['nap',1e6]] : [['nap',1e6]])
-      : w === 'view' ? [...this.turn('back'), ['back',14], [FEW[this.k] ? 'r2' : 'br',2.6], ['back',1]]
+      : w === 'view' ? [...this.turn('back'), ['back',14], ['sl',2.6], ['back',1]]
       : this.day(!was);
   },
   loop(now){
     if (!this.el?.isConnected) return this.stop(); this.raf = requestAnimationFrame(n => this.loop(n));
     const gap = this.p === 'nap' && this.m >= 1 ? 80 : 30; if (now-this.last < gap || $('fly').hidden) return;
     const dt = Math.min(.1, (now-this.last)/1000); this.last = now; const ok = readyCat(this.k); if (ok || (this.wait += dt) > 4) this.img.style.visibility = ok ? 'hidden' : ''; if (!ok) return; // 그림을 못 받으면 예전 그림이라도 보여 줌
-    this.t += dt; this.left -= dt; this.m = Math.min(1, this.m+dt/(['half','nap','sit'].includes(this.p) ? .34 : .17)); this.plan();
-    if (this.left <= 0){ const n = this.q.shift(); if (n){ if (n[0] !== this.p){ this.old = this.p; this.p = n[0]; this.m = this.old ? 0 : 1; this.at = this.t } this.left = n[1] } }
+    this.t += dt; this.left -= dt; const T = this.m < 1 && turnOf(this.old, this.p); this.m = Math.min(1, this.m+dt/(T ? T[0]*(this.end ? 1.45 : 1.15) : ['half','nap','sit'].includes(this.p) ? .34 : .17)); this.plan();
+    if (this.left <= 0 && (this.m >= 1 || !turnOf(this.old, this.p))){ const n = this.q.shift(); if (n){ if (n[0] !== this.p){ this.old = this.p; this.p = n[0]; this.m = this.old ? 0 : 1; this.at = this.t; this.end = n[1] > 0 } this.left = n[1] } }
     this.el.firstElementChild.classList.toggle('asleep', this.p === 'nap'); this.draw();
   },
   draw(){
     const {c,x,t} = this, h = Math.round(c.clientHeight*Math.min(3, devicePixelRatio || 1)), w = Math.round(h*721/880); if (!h) return; if (c.height !== h){ c.height = h; c.width = w } x.clearRect(0,0,w,h);
     if (t > this.nb){ this.b0 = t; this.nb = t+2.6+Math.random()*3.6 } const shut = this.p === 'front' && this.m >= 1 && t-this.b0 < .15;
     const ss = (a,b,v) => { v = Math.min(1, Math.max(0,(v-a)/(b-a))); return v*v*(3-2*v) }, calm = CALM.matches ? 0 : 1;
+    const T = this.m < 1 && turnOf(this.old, this.p);
+    if (T){ // 앞 모습은 도는 쪽으로 밀려나고, 다음 모습은 반대쪽에서 밀려 들어와 가운데서 만남
+      const m = this.end ? 1-(1-this.m)**1.6 : this.m, S = T[1]*T[2], A = spanOf(this.k,this.old), B = spanOf(this.k,this.p), C = A.map((q,i) => q.map((v,j) => v+(B[i][j]-v)*ss(0,1,m))); // C: 두 모습의 머리·몸통 자리를 이어 줌
+      const lid = (p,on) => p === 'front' && on ? 'blink' : p; // 고개를 돌릴 때 눈을 한 번 깜박여 두 얼굴이 겹쳐 보이지 않게
+      this.roll(lid(this.old, m > .12), 1-ss(.5,.68,m), S*m, w, h, C); return this.roll(lid(this.p, m < .9), ss(.34,.54,m), -S*(1-m), w, h, C);
+    }
     if (this.m < 1) this.paint(this.old, 1-ss(.5,1,this.m), calm, w, h);
     this.paint(shut ? 'blink' : this.p, this.m < 1 ? ss(0,.6,this.m) : 1, calm, w, h);
+  },
+  roll(p, a, turn, w, h, C){ // 둥근 기둥을 돌리듯, 가장자리는 그대로 두고 가운데 무늬만 옆으로 옮겨 그림
+    if (a <= .003) return; for (const c of [L1,L2,L3]) if (c.width !== w || c.height !== h){ c.width = w; c.height = h } else c.x.clearRect(0,0,w,h);
+    const main = this.x, st = Math.max(2, Math.round(w/200)), k = Math.max(-.47, Math.min(.47, turn)); this.x = L1.x; this.paint(p, 1, 1, w, h); this.x = main;
+    const F = spanOf(this.k, p), y = v => Math.round(h*v);
+    [[L3,F[0],C[0],0,y(.63),k], [L2,F[1],C[1],y(.55),h,k*.8]].forEach(([to,[c,r],[c2,r2],y0,y1,e]) => { for (let i = 0; i < w; i += st){
+      const inv = v => { const u = (v/w-c2)/r2, o = Math.abs(u) >= 1 ? c+r*Math.sign(u)+(v/w-c2-r2*Math.sign(u)) : c+r*(Math.abs(e) < .004 ? u : (1-Math.sqrt(1-4*e*(u-e)))/(2*e)); return Math.min(w, Math.max(0, o*w)) }, s0 = inv(i), s1 = inv(Math.min(w,i+st));
+      if (s1-s0 > .05) to.x.drawImage(L1, s0, y0, s1-s0, y1-y0, i, y0, Math.min(st,w-i), y1-y0);
+    } });
+    for (const [c,a0,a1] of [[L3,.63,.57],[L2,.55,.6]]){ const g = c.x.createLinearGradient(0,h*a0,0,h*a1); g.addColorStop(0,'#000'); g.addColorStop(1,'#0000'); c.x.globalCompositeOperation = 'destination-out'; c.x.fillStyle = g; c.x.fillRect(0, y(Math.min(a0,a1))-1, w, y(Math.abs(a0-a1))+2); c.x.globalCompositeOperation = 'source-over' } // 목에서 머리와 몸을 부드럽게 이음
+    L2.x.drawImage(L3,0,0);
+    main.globalAlpha = a; main.drawImage(L2,0,0); main.globalAlpha = 1;
   },
   paint(p, a, calm, w, h){
     const im = vimg(this.k, p); if (!im || a <= .003) return; const x = this.x, t = this.t, W = im.naturalWidth, H = im.naturalHeight, k = h/H, O = 4, sit = ['sit','half','nap'].includes(p), wk = p === 'walk';
@@ -1750,8 +1803,8 @@ const Sill = {
     const d = calm*h*(p === 'nap' ? .006+.006*Math.sin(t*1.15) : p === 'half' ? .004+.012*ss2((t-this.at)/2.4) : .0045*Math.sin(t*1.7)), N = H*.545, M = H*.675;
     x.save(); x.globalAlpha = a;
     const lean = calm*(wk ? Math.sin(t*6)*.04 : p === 'nap' ? .03+Math.sin(t*.57)*.012 : Math.sin(t*.8)*.011), hop = wk ? -Math.abs(Math.sin(t*6))*h*.014*calm : 0;
-    x.translate(w/2, h*.967+hop); x.rotate(lean); if (p === 'bl' || (wk && this.el.classList.contains('left'))) x.scale(-1,1); x.translate(-w/2, -h*.967);
-    x.drawImage(im, 0,0,W,N+O, 0,d,w,(N+O)*k); const tp = p === 'bl' ? 'br' : p, T = calm && (TAIL_OF[this.k]?.[tp] || TAILS[tp]);
+    x.translate(w/2, h*.967+hop); x.rotate(lean); if ((wk && this.el.classList.contains('left'))) x.scale(-1,1); x.translate(-w/2, -h*.967);
+    x.drawImage(im, 0,0,W,N+O, 0,d,w,(N+O)*k); const T = calm && TAILS[p];
     x.drawImage(im, 0,N,W,M-N+O, 0,N*k+d,w,(M-N+O)*k-d);
     if (!T || sit) x.drawImage(im, 0,M,W,H-M, 0,M*k,w,(H-M)*k);
     else { // 꼬리: 몸에서 멀수록 더 크게 흔들림
@@ -2082,19 +2135,21 @@ let nTick = 10, spread = 0, bookRun = 0, flipping = false, BP = [];
 const book = () => $('book');
 const flown = k => DB.logs.filter(r => r.cat === k).length;
 let who = pick.cat; // 펼쳐 놓은 여권의 주인: 홈에서 고른 고양이로 열리고, 위쪽 얼굴을 누르면 바뀜
+const PER = 5, SPOTS = [[[3,9,39],[34,4,38],[60,13,38],[8,35,39],[48,35,39]], [[2,5,40],[41,9,38],[61,31,38],[2,34,37],[31,39,37]]]; // 한 쪽 도장 수와 자리(왼쪽·위·너비)
 const GRID = 7; // GRID: '다녀온 도시' 장 수
 function buildBook(){
   const L = [...(fresh && freshTest ? [fresh] : []), ...DB.logs].filter(r => r.cat === who).reverse(), k = CATS[who], order = [...new Set(L.map(r => r.city))];
   const mine = L.filter(r => r !== fresh || !freshTest), pg = (h,c='') => `<div class="pg ${c}">${h}</div>`;
   const all = Object.keys(CITIES);
-  const wordsIn = (c, R) => { const w = learned(c, R.flatMap(r => r.words || [])); return w.length ? `<div class="pgw">${tr('배운 말 {0}개', w.length)} <b>${w.slice(-3).map(x => `<bdi>${x.o}</bdi>`).join(' · ')}</b></div>` : '' };
-  const cityPage = c => {
-    const R = L.filter(r => r.city === c), S = R.slice(-6), n = S.length;
-    const at = n===1 ? [[24,20,52]] : n===2 ? [[4,20,45],[51,25,45]] : [[3,15,32],[34,17,32],[65,14,32],[4,39,32],[35,42,32],[65,39,32]];
-    return pg(`${land(c)}<div class="pgt">${CITIES[c].name}<small>${tr('{0}번 도착',R.length)}</small></div>` + S.map((r,i) => `<div class="visa${r===fresh?' wait':''}" style="--ks:${CATS[r.cat].stamp};left:${at[i][0]}cqw;top:${at[i][1]}cqw;width:${at[i][2]}cqw;rotate:${(r.start/1000|0)%19-9}deg">${visaSVG(r)}</div>`).join('') + wordsIn(c, R));
-  };
+  // 도장 쪽: 다녀온 순서대로 한 쪽에 PER개씩, 진짜 여권처럼 기울고 살짝 겹치게
+  const visaPage = p => pg(`<div class="wm">${PAW}</div><div class="vh">${tr('사증')}<small>VISAS</small></div>` + L.slice(p*PER, p*PER+PER).map((r,i) => {
+    const h = m => (Math.imul((r.start/1000|0)+i*97, 2654435761)>>>9)%m, [x,y,w] = SPOTS[p%2][i], st = STICK.includes(r.city);
+    return `<div class="visa${st ? ' st' : ''}${r===fresh?' wait':''}" style="--ks:${inkOf(r.city)};--k2:${inkOf(r.city) === '#c4303c' ? '#2d6fb3' : '#c4303c'};left:${x+h(5)-2}cqw;top:${y+h(4)-1.5}cqw;width:${w}cqw;rotate:${h(st ? 13 : 27)-(st ? 6 : 13)}deg;--mx:${h(300)}px;--my:${h(260)}px">${visaSVG(r)}</div>`;
+  }).join(''), 'vp');
+  const said = order.map(c => [c, learned(c, L.filter(r => r.city === c).flatMap(r => r.words || []))]).filter(x => x[1].length), wordPages = [];
+  for (let i = 0; i < said.length; i += 3) wordPages.push(pg(`<div class="got"><span>${tr('배운 말')}</span><b>${said.reduce((a,x) => a+x[1].length, 0)}</b></div><div class="wl">${said.slice(i,i+3).map(([c,w]) => `<p>${CITIES[c].name}<b>${w.slice(-3).map(x => `<bdi>${x.o}</bdi>`).join(' · ')}</b></p>`).join('')}</div>`));
   const blank = first => pg(`<div class="vac">${first ? (order.length ? `${tr('다음 도시의 도장이')}<br>${tr('찍힐 자리예요')}` : `${tr('첫 비행을 완료하고')}<br>${tr('고양이 도장을 모아보세요')}`) : ''}</div>`);
-  const slots = l => `<div class="slots">${l.map((c,i) => { const R = L.filter(r => r.city === c), a = R.at(-1); return `<div class="slot ${!a ? 'no' : fresh && fresh.city === c && R.length === 1 ? 'wait' : ''}" style="--ks:${a ? CATS[a.cat].stamp : ''};--r:${(i*37)%21-10}deg"><i>${c}</i>${long(CITIES[c].name)}</div>` }).join('')}</div>`;
+  const slots = l => `<div class="slots">${l.map((c,i) => { const R = L.filter(r => r.city === c), a = R.at(-1); return `<div class="slot ${!a ? 'no' : fresh && fresh.city === c && R.length === 1 ? 'wait' : ''}" style="--ks:${a ? CATS[a.cat].stamp : ''};--r:${(i*37)%21-10}deg"><i>${c}</i>${R.length > 1 ? `<u>${R.length}</u>` : ''}${long(CITIES[c].name)}</div>` }).join('')}</div>`;
   const rg = i => tr2(REGIONS[i].name), had = L => L.filter(c => order.includes(c)).length, more = (h,l,T = l) => pg(`<div class="got sm"><span>${h}</span><b>${had(T)} / ${T.length}</b></div>${slots(l)}`,'more');
   const E = REGIONS[5].list, gridPages = [pg(`<div class="got"><span>${tr('다녀온 도시')}</span><b>${order.length} / ${all.length}</b></div><div class="gbar"><i style="width:${order.length/all.length*100}%"></i></div>${slots(REGIONS[0].list)}`), more(rg(1), REGIONS[1].list), more(rg(2), REGIONS[2].list), more(rg(3), REGIONS[3].list), more(rg(4), REGIONS[4].list), more(rg(5), E.slice(0,7), E), more(rg(5), E.slice(7), E)];
 
@@ -2105,10 +2160,11 @@ function buildBook(){
       <div class="idf"><div><small>${tr('이름')}</small><b>${k.name}</b></div><div><small>${tr('국적')}</small><b>${tr('구름나라')}</b></div><div><small>${tr('생년월일')}</small><b>${k.born}</b></div><div><small>${tr('취미')}</small><b>${k.hobby}</b></div><div><small>${tr('첫 비행')}</small><b>${mine.length ? ymd(mine[0].end) : tr('준비 중')}</b></div><div><small>${tr('함께한 비행')}</small><b>${tr('{0}번',mine.length)}</b></div></div>
       <div class="mrz">${tr('YAONG')}<<${k.en.padEnd(24,'<')}\n${'MEOW<<FLY<WITH<ME'.padEnd(31,'<')}</div>`.replace(/(<div class="mrz">)([\s\S]*)(<\/div>)$/, (_,a,t,z) => a+t.replace(/</g,'&lt;')+z)),
     ...gridPages,
-    ...order.map(cityPage),
+    ...Array.from({length:Math.ceil(L.length/PER)}, (_,p) => visaPage(p)),
+    ...wordPages,
   ];
-  if (order.length < all.length) BP.push(blank(true)); if (BP.length % 2 === 0) BP.push(blank(false));
-  return order;
+  if (!L.length) BP.push(blank(true)); if (BP.length % 2 === 0) BP.push(blank(false));
+  return L;
 }
 const up = s => s > 0 ? BP[2*s-1] : '', dn = s => BP[2*s] || '', lastSpread = () => (BP.length-1)/2;
 function setSpread(s){
@@ -2130,7 +2186,7 @@ async function flip(t){
 const wait = ms => new Promise(f => setTimeout(f, ms));
 async function stampIn(){ // 도착 → 여권이 열리고 → 그 도시 장으로 넘어가 → 도장
   const my = ++bookRun, r = fresh; flipping = false; who = r.cat; theme(who);
-  const page = 3+GRID + buildBook().indexOf(r.city), target = Math.ceil(page/2), ok = () => my === bookRun;
+  const page = 3+GRID + Math.floor(buildBook().indexOf(r)/PER), target = Math.ceil(page/2), ok = () => my === bookRun;
   $('passBody').innerHTML = `<section class="book" id="book"></section><p class="said" id="said" aria-live="polite">${tr('여권을 펼치고 있어요')}</p>`;
   $('passFoot').hidden = false; show('pass'); $('passBody').scrollTop = 0; setSpread(0);
   await wait(650); if (!ok()) return; await flip(1);
@@ -2138,7 +2194,7 @@ async function stampIn(){ // 도착 → 여권이 열리고 → 그 도시 장�
   await wait(450); if (!ok()) return;
   const v = book().querySelector('.visa.wait'); v.classList.replace('wait','hit'); book().querySelector('.slot.wait')?.classList.replace('wait','hit'); BP = BP.map(h => h.replace('class="slot wait"','class="slot "')); book().classList.add('shake'); thud(); navigator.vibrate?.(40);
   const n = [...DB.logs, ...(freshTest ? [r] : [])].filter(x => x.city === r.city && x.cat === r.cat).length;
-  $('said').innerHTML = `${tr('{0} 도장을 찍었어요',CITIES[r.city].name)}<small>${freshTest ? tr('시험 비행 도장은 저장되지 않아요') : n === 1 ? tr('{0} 여권에 새 장이 생겼어요',CATS[r.cat].name) : tr('{0}에 {1}번째 왔어요',CITIES[r.city].name,n)}</small>`;
+  $('said').innerHTML = `${tr('{0} 도장을 찍었어요',CITIES[r.city].name)}<small>${freshTest ? tr('시험 비행 도장은 저장되지 않아요') : n === 1 ? tr('{0} 여권에 새 도장이 늘었어요',CATS[r.cat].name) : tr('{0}에 {1}번째 왔어요',CITIES[r.city].name,n)}</small>`;
   const ws = learned(r.city, r.words || []); if (ws.length) $('said').insertAdjacentHTML('beforeend', `<p class="got-w">${tr('오늘 배운 말')}<span>${ws.slice(-3).map(w => `<b dir="auto">${w.o}</b>`).join(' · ')}</span></p>`);
   fresh = null;
 }
