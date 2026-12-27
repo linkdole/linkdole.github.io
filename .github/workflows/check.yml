@@ -3,6 +3,19 @@ name: 끼리 앱 검사
 on:
   push:
     branches: [ kkiri-app ]
+    # 25분 걸리는 시험이라 위치를 다루는 곳이 바뀌었을 때만 돈다. 화면만 바뀌면 건너뛴다 (필요하면 손으로 돌린다)
+    paths:
+      - native/**
+      - ios/**
+      - android/**
+      - src/native/**
+      - src/services/tracker.js
+      - src/services/locationService.js
+      - src/services/batteryService.js
+      - src/services/selfFix.js
+      - src/services/store/firestoreStore.js
+      - tests/device/**
+      - capacitor.config.*
   workflow_dispatch:
 permissions: { contents: write }
 concurrency: { group: kkiri-app, cancel-in-progress: true }
