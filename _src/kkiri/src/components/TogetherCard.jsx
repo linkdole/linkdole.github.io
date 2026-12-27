@@ -1,23 +1,14 @@
 import { useEffect, useState } from 'react';
 import { togetherMinutes } from '../services/insights.js';
-import { addDays, dayKey, dayStart } from '../services/time.js';
+import { weekTrack } from '../services/week.js';
 import { Avatar } from './ui.jsx';
 
-const cache = new Map(); // 같은 화면을 다시 열 때 저장소를 또 읽지 않는다
-const KEEP_MS = 15 * 60_000;
 const label = (min) => (min < 60 ? [min, '분'] : [Math.round(min / 60), '시간']);
 
 async function weekTogether(store, gid, uid, others) {
-  const key = `${gid}:${uid}:${others.map((m) => m.id).join()}`;
-  const old = cache.get(key);
-  if (old && Date.now() - old.at < KEEP_MS) return old.value;
-  const today = dayStart(Date.now());
-  const days = Array.from({ length: 7 }, (_, i) => dayKey(addDays(today, -i)));
-  const read = async (id) => Object.values(await store.readTracks(gid, id, days)).flat().sort((a, b) => a.t - b.t);
-  const mine = await read(uid);
+  const mine = await weekTrack(store, gid, uid);
   const value = {};
-  if (mine.length) await Promise.all(others.map(async (m) => { value[m.id] = togetherMinutes(mine, await read(m.id), Date.now()); }));
-  cache.set(key, { at: Date.now(), value });
+  if (mine.length) await Promise.all(others.map(async (m) => { value[m.id] = togetherMinutes(mine, await weekTrack(store, gid, m.id), Date.now()); }));
   return value;
 }
 

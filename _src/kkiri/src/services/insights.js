@@ -211,7 +211,7 @@ export function frameAt({ frames, length }, u) {
  * 두 사람이 같이 있었던 시간(분). 5분마다 두 사람의 자리를 견준다.
  * 멈춰 있으면 점이 안 쌓이므로 다음 점까지 그 자리에 있던 것으로 보되, 멀리서 다시 나타났거나 14시간이 넘으면 모르는 것으로 친다.
  */
-export function togetherMinutes(a, b, until) {
+export function togetherMinutes(a, b, until, onStep) {
   if (!a.length || !b.length) return 0;
   const STEP = 5 * 60_000;
   const walker = (points) => {
@@ -228,9 +228,16 @@ export function togetherMinutes(a, b, until) {
   let n = 0;
   for (let t = Math.max(a[0].t, b[0].t); t <= until; t += STEP) {
     const [p, q] = [atA(t), atB(t)];
-    if (p && q && distanceM(p, q) <= STAY_M) n += 5;
+    if (p && q && distanceM(p, q) <= STAY_M) { n += 5; onStep?.(p); }
   }
   return n;
+}
+
+/** 함께 있던 등록 장소 이름. 오래 있던 순서, 10분 넘은 곳만 */
+export function togetherSpots(a, b, places, until) {
+  const sum = {};
+  togetherMinutes(a, b, until, (p) => { const x = placeNear(places, p); if (x) sum[x.name] = (sum[x.name] || 0) + 5; });
+  return Object.entries(sum).filter(([, m]) => m >= 10).sort((x, y) => y[1] - x[1]).map(([name]) => name);
 }
 
 /** 직선거리로 어림한 이동 시간(분). 길찾기 서버에 위치를 보내지 않는다 */

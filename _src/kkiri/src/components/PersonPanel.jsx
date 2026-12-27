@@ -11,6 +11,7 @@ import { ago, clock, dayStart, distanceLabel } from '../services/time.js';
 import { whereText } from './MemberCard.jsx';
 import { Emoji, EmojiText } from './Emoji.jsx';
 import { MoodText, activeMood } from './Mood.jsx';
+import FamilyLetter, { LetterButton } from './FamilyLetter.jsx';
 import { EditProfile } from './ProfileFields.jsx';
 import { QuickButtons } from './QuickSheet.jsx';
 import { Avatar, IconButton } from './ui.jsx';
@@ -25,8 +26,9 @@ function Stat({ value, unit, label }) {
 }
 
 /** 가족을 누르면 지도 아래에 열리는 상세 창 */
-export default function PersonPanel({ store, groupId, member, loc, places, points, now, isMe, trip, onTrip, onEndTrip, me, onMood, onSend, onClose, toast }) {
+export default function PersonPanel({ store, groupId, member, loc, places, points, now, isMe, self, trip, onTrip, onEndTrip, me, onMood, onSend, onClose, toast }) {
   const [edit, setEdit] = useState(false);
+  const [letter, setLetter] = useState(false);
   const save = async (p) => {
     setEdit(false);
     try {
@@ -47,7 +49,9 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
   const eta = away > 150 && away < 200_000 ? travelMinutes(away) : null;
   const stale = loc && isStale(loc, now);
   return (
-    <section aria-label={`${member.nickname} 상세`} className="sheet-in pointer-events-auto mx-2 rounded-[28px] bg-card px-4 pt-3 pb-4 shadow-xl shadow-deep/25">
+    <section aria-label={`${member.nickname} 상세`} className="sheet-in pointer-events-auto relative isolate mx-2">
+      {!isMe && self && <LetterButton member={member} onOpen={() => setLetter(true)} />}
+      <div className="rounded-[28px] bg-card px-4 pt-3 pb-4 shadow-xl shadow-deep/25">
       <div className="flex items-center gap-3">
         {isMe ? (
           <button type="button" onClick={() => setEdit(true)} aria-label="내 얼굴 바꾸기" title="내 얼굴 바꾸기" className="relative shrink-0 rounded-full">
@@ -104,6 +108,8 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
         </div>
       )}
       <div className="mt-2"><QuickButtons compact onSend={onSend} /></div>
+      </div>
+      {letter && <FamilyLetter store={store} gid={groupId} me={self} you={member} places={places} onSend={(text) => { setLetter(false); onSend(text); }} onClose={() => setLetter(false)} />}
       {edit && <EditProfile profile={member} onSave={save} onClose={() => setEdit(false)} />}
     </section>
   );

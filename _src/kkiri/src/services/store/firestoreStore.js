@@ -195,10 +195,10 @@ export function createFirestoreStore() {
       onSnapshot(sub(gid, 'locations'), (s) => cb(Object.fromEntries(s.docs.map((d) => [d.id, d.data()]))), onError),
     subscribePlaces: (gid, cb, onError) =>
       onSnapshot(sub(gid, 'places'), (s) => cb(rows(s).sort((a, b) => a.createdAt - b.createdAt)), onError),
-    subscribeEvents(gid, { from, to }, cb, onError) {
+    subscribeEvents(gid, { from, to, max = 300 }, cb, onError) {
       const range = [where('at', '>=', from)];
       if (to) range.push(where('at', '<', to));
-      return onSnapshot(query(sub(gid, 'events'), ...range, orderBy('at', 'desc'), limit(300)), (s) => cb(eventRows(s)), onError);
+      return onSnapshot(query(sub(gid, 'events'), ...range, orderBy('at', 'desc'), limit(max)), (s) => cb(eventRows(s)), onError);
     },
 
     savePlace(gid, { id, ...data }) {
