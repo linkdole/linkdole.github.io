@@ -12,6 +12,7 @@ import { STATUS } from '../services/motion.js';
 import { rollSpeed } from '../services/speedRoll.js';
 import { readSticker } from '../services/sticker.js';
 import { SHOPS } from '../shops.js';
+import { pickTrail, trailHtml } from '../services/trail.js';
 import { poiAt } from '../services/poi.js';
 import BaseMap from './BaseMap.jsx';
 import Compass from './Compass.jsx';
@@ -35,7 +36,7 @@ const FACE = 58;
 const faceOf = (m) => (isPhoto(m.photo) ? `<img src="${m.photo}" alt="">` : em(m.emoji));
 
 /** stack: 멀리서 볼 때 이 얼굴 뒤에 겹쳐 둔 사람들 */
-function MemberMarker({ me, stack, ride, far, member, loc, stale, selected, sos, bubble, mood, shift, snap, onSelect }) {
+function MemberMarker({ me, trail, stack, ride, far, member, loc, stale, selected, sos, bubble, mood, shift, snap, onSelect }) {
   const moving = !stale && loc.status !== 'still';
   // 이름과 머문 시간은 얼굴을 누르면 나온다. 지도에는 움직일 때의 속도만 큼직하게 붙인다
   const speed = !far && moving ? '<div class="pin-speed"><b></b><i>KM/H</i></div>' : '';
@@ -44,7 +45,7 @@ function MemberMarker({ me, stack, ride, far, member, loc, stale, selected, sos,
   const label = stack ? `${member.nickname} 외 ${stack.length}명${ride ? ', 함께 이동 중' : '. 누르면 펼쳐집니다'}` : `${member.nickname}, ${sos ? 'SOS, ' : ''}${stale ? '연결 끊김' : STATUS[loc.status]?.label}`;
   const face = faceOf(member);
   const behind = stack ? stack.slice(0, 2).map((m, i) => `<div class="pin-face behind" style="--c:${safeColor(m.color)};--i:${i + 1}">${faceOf(m)}</div>`).reverse().join('') : '';
-  const beam = moving && (!stack || ride) && Number.isFinite(loc.heading) ? `${speed && loc.status === 'vehicle' ? '<div class="pin-tail"></div>' : ''}<div class="pin-beam"></div>` : '';
+  const beam = moving && (!stack || ride) && Number.isFinite(loc.heading) ? speed && loc.status === 'vehicle' ? `${trailHtml(trail)}<div class="pin-nose"></div>` : '<div class="pin-beam"></div>' : '';
   const sticker = readSticker(bubble);
   const big = Boolean(sticker);
   const said = sticker ? `${em(sticker.emoji)}${sticker.count > 1 ? `<b>×${sticker.count}</b>` : ''}` : bubble ? esc(bubble) : mood ? `${em(mood.emoji)} ${esc(mood.label)}` : '';
@@ -127,7 +128,7 @@ function useLayout(members, locations, rides, rank, opened) {
   }, [map, zoom, far, members, locations, rides, rank, opened]);
 }
 
-function Members({ meId, members, locations, now, selectedId, sosIds, bubbles, offsetY, onSelect }) {
+function Members({ homes, meId, members, locations, now, selectedId, sosIds, bubbles, offsetY, onSelect }) {
   const map = useMap();
   const shown = members.filter((m) => locations[m.id]);
   // 겹칠 때 맨 앞에 올 사람: SOS, 방금 말한 사람, 고른 사람, 나, 연결된 사람 순서
@@ -154,7 +155,7 @@ function Members({ meId, members, locations, now, selectedId, sosIds, bubbles, o
     const loc = ride || locations[m.id];
     const stale = isStale(loc, now);
     return (
-      <MemberMarker key={m.id} me={m.id === meId} far={far} stack={stack} ride={Boolean(ride)} member={m} loc={loc} stale={stale} shift={shift} selected={selectedId === m.id}
+      <MemberMarker key={m.id} me={m.id === meId} trail={pickTrail(m, ride && stack ? stack.length + 1 : 1, homes)} far={far} stack={stack} ride={Boolean(ride)} member={m} loc={loc} stale={stale} shift={shift} selected={selectedId === m.id}
         sos={sosIds.includes(m.id)} bubble={bubbles[m.id]} mood={far ? null : activeMood(m, now)} onSelect={() => (stack ? open([m, ...stack], ride) : onSelect?.(m.id))} />
     );
   });
@@ -353,7 +354,7 @@ export default function LeafletMap({
       {!nights && places.filter((p) => p.id !== draft?.id).map((p) => <PlaceMarker key={p.id} place={p} faint={Boolean(scratch)} busy={members.some((m) => locations[m.id]?.settled && locations[m.id].place?.id === p.id)} onSelect={() => onSelectPlace?.(p)} />)}
       {track && <Track points={track.points} color={track.color} items={track.items} />}
       {trips.map((t) => <TripLine key={t.member.id} from={locations[t.member.id]} to={t.goal} color={t.member.color} night={mode === 'night'} />)}
-      {!nights && <Members offsetY={offsetY} meId={meId} members={members} locations={locations} now={now} selectedId={selectedId} sosIds={sosIds} bubbles={bubbles} onSelect={onSelectMember} />}
+      {!nights && <Members homes={places.filter((p) => p.kind === 'home')} offsetY={offsetY} meId={meId} members={members} locations={locations} now={now} selectedId={selectedId} sosIds={sosIds} bubbles={bubbles} onSelect={onSelectMember} />}
       {runner && <Runner {...runner} />}
       {draft && draft.step !== 'spot' && <DraftMarker draft={draft} onMove={onDraftMove} />}
     </MapContainer>

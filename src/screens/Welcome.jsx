@@ -107,7 +107,7 @@ export default function Welcome({ store, uid, onEnter, initialCode, initialName 
 
         <section className="mt-3 grid grid-cols-2 gap-2" aria-label="할 수 있는 것">
           <Feature icon={BellRing} name="도착·출발 알림" text="집·학교·학원에 오가면 알려 줍니다" tone="bg-tint text-brand" />
-          <Feature icon={Siren} name="긴급 SOS" text="2초 누르면 가족 모두에게 보냅니다" tone="bg-[#F8DEDA] text-danger" />
+          <Feature icon={Siren} name="긴급 SOS" text="누르면 가족 모두에게 보내고 전화도 겁니다" tone="bg-[#F8DEDA] text-danger" />
           <Feature icon={CarFront} name="도착 예정" text="가는 중이면 남은 거리와 시간이 보입니다" tone="bg-[#FBE6D3] text-[#9A4510]" />
           <Feature icon={UsersRound} name="같이 있음" text="만나면 지도에 우리끼리 표시가 뜹니다" tone="bg-tint text-brand" />
           <Feature icon={Hexagon} name="다녀온 동네" text="함께 걸은 동네가 지도에 칠해집니다" tone="bg-[#FBE6D3] text-[#9A4510]" />

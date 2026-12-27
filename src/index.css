@@ -113,10 +113,24 @@
 .pin-speed[data-tone="fast"] { color: #d9691f; }
 .pin-speed[data-tone="hot"] { color: #c0392b; }
 /* 차로 달릴 때 뒤로 남는 꼬리 */
-.pin-tail {
-  position: absolute; left: 9px; top: 29px; width: 40px; height: 92px; transform-origin: 50% 0; transform: rotate(calc(var(--h, 0deg) - var(--spin, 0deg)));
-  background: linear-gradient(to bottom, #f0954b, #d9691fcc 30%, #0e8f8a88 65%, transparent); clip-path: polygon(0 0, 100% 0, 62% 100%, 38% 100%); filter: blur(3px);
+/* 차 뒤로 날리는 꼬리: 상자는 가는 방향의 반대로 놓이고, 그림은 늘 바로 서 있다 (services/trail.js) */
+.pin-tail { position: absolute; left: 9px; top: 29px; width: 40px; height: 112px; transform-origin: 50% 0; transform: rotate(calc(var(--h, 0deg) - var(--spin, 0deg))); }
+.pin-tail > * {
+  position: absolute; left: 50%; top: 20px; width: 22px !important; height: 22px !important; max-width: none !important; margin-left: -11px; rotate: calc(var(--spin, 0deg) - var(--h, 0deg));
+  translate: var(--x) calc(var(--n) * 10px); animation: tail 1.7s linear calc(var(--n) * -0.2125s) infinite;
 }
+@keyframes tail { from { translate: 0 0; scale: 0.5; opacity: 0; } 12% { opacity: 1; scale: 0.95; } 60% { opacity: 1; } to { translate: calc(var(--x) * 1.5) 84px; scale: 0.45; opacity: 0; } }
+.pin-tail.paw > * { rotate: none; width: 18px !important; height: 18px !important; margin-left: -9px; animation-name: tail-paw; }
+@keyframes tail-paw { from { translate: var(--x) 0; opacity: 0; } 8% { opacity: 1; } 70% { opacity: 0.9; } to { translate: var(--x) 88px; opacity: 0; } }
+.pin-tail.gold > *, .pin-tail.diamond > * { width: 17px !important; height: 17px !important; margin-left: -8.5px; }
+.pin-tail.fire > * { width: 30px !important; height: 30px !important; margin-left: -15px; top: 14px; border-radius: 50%; background: radial-gradient(circle, #fff3b8 0 14%, #ffb52e 38%, #f0571a 62%, #d4331200 72%); animation: tail-fire 0.9s linear calc(var(--n) * -0.1125s) infinite; }
+@keyframes tail-fire { from { translate: 0 0; scale: 1.05; opacity: 0.95; } 55% { translate: calc(var(--x) * 0.5) 34px; scale: 0.72; opacity: 0.9; } to { translate: calc(var(--x) * 0.7) 74px; scale: 0.16; opacity: 0; } }
+/* 가는 쪽을 가리키는 작은 화살촉 */
+.pin-nose { position: absolute; left: 29px; top: 29px; width: 0; height: 0; transform: rotate(calc(var(--h, 0deg) - var(--spin, 0deg))); }
+.pin-nose::before { content: ''; position: absolute; left: -9px; top: -44px; width: 18px; height: 14px; background: var(--c); clip-path: polygon(50% 0, 100% 100%, 50% 74%, 0 100%); filter: drop-shadow(0 0 1.5px #fff); }
+.trail-show { position: relative; height: 104px; margin-top: 8px; border-radius: 18px; overflow: hidden; background: linear-gradient(#0000 41px, #fbddbb 41px 63px, #0000 63px), #d9e5c6; }
+.trail-show .pin { position: absolute; left: calc(50% + 6px); top: 23px; width: 58px; height: 58px; }
+.trail-show > span { position: absolute; left: calc(50% + 6px); top: 23px; }
 /* 세계 위성사진은 바다가 어두워 조금 밝힌다 */
 .far-photo { filter: brightness(1.4) saturate(1.1); }
 /* 국내 사진과 겹쳐 보일 때는 바다 색을 맞춘다 */

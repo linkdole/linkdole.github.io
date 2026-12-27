@@ -348,6 +348,60 @@ def night():
 ALL = dict(night=night, home=home, family=family, school=school, academy=academy, work=work, stop=stop, food=food, cafe=cafe, mart=mart, hospital=hospital, church=church, sport=sport, etc=etc)
 
 
+# ── 차 뒤로 날리는 꼬리 (앞에서 본 작은 그림) ──
+def star5(R, r, n=5, a0=pi / 2): return [((R if i % 2 == 0 else r) * cos(a0 + i * pi / n), (R if i % 2 == 0 else r) * sin(a0 + i * pi / n)) for i in range(2 * n)]
+def t_heart():
+    pts = [(.062 * 16 * sin(t) ** 3, .062 * (13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t))) for t in (2 * pi * i / 64 for i in range(64))]
+    poly(pts, -.22, .22, 'F2456B', .16)
+def t_paw():
+    ball(0, 0, -.28, .55, '2B3B40', (1, .45, .82))
+    for x, z, k in ((-.62, .22, .9), (-.24, .62, 1), (.24, .62, 1), (.62, .22, .9)): ball(x, 0, z, .24 * k, '2B3B40', (.85, .5, 1.15))
+    ball(0, -.2, -.3, .36, PINK, (1, .3, .8))
+    for x, z in ((-.62, .22), (-.24, .62), (.24, .62), (.62, .22)): ball(x, -.1, z, .13, PINK, (.9, .35, 1.1))
+def t_star(): poly(star5(1, .5), -.2, .2, YELLOW, .14)
+def t_blossom():
+    for i in range(5):
+        a = pi / 2 + i * 2 * pi / 5; o = ball(.52 * cos(a), 0, .52 * sin(a), .44, 'FFB3CB', (1, .3, .78)); o.rotation_euler = (0, -a, 0)
+    ball(0, -.12, 0, .2, YELLOW, (1, .6, 1))
+def t_snow():
+    ball(0, 0, 0, .16, 'DDF4FF')
+    for i in range(3): box(0, 0, -1, .17, .17, 2, 'DDF4FF', .06).rotation_euler = (0, i * pi / 3, 0)
+    bpy.context.view_layer.update()
+    for i in range(6):
+        a = i * pi / 3 + pi / 2
+        for d in (-.75, .75): 
+            cx, cz = .62 * cos(a) + .17 * cos(a + d), .62 * sin(a) + .17 * sin(a + d); box(cx, 0, cz - .2, .13, .15, .4, 'DDF4FF', .05).rotation_euler = (0, pi / 2 - (a + d), 0)
+def t_note():
+    for x in (-.5, .42): o = ball(x, 0, -.62 + (x + .5) * .12, .3, '8E6BF0', (1.15, .7, .85)); o.rotation_euler = (0, -.35, 0)
+    box(-.24, 0, -.6, .13, .16, 1.35, '8E6BF0', .04); box(.68, 0, -.48, .13, .16, 1.4, '8E6BF0', .04)
+    poly([(-.3, .5), (.745, .67), (.745, .98), (-.3, .81)], -.1, .1, '8E6BF0', .04)
+def t_clover():
+    for i in range(4):
+        a = pi / 4 + i * pi / 2; pts = [(.034 * 16 * sin(t) ** 3, .034 * (13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t)) + .56) for t in (2 * pi * k / 40 for k in range(40))]
+        b = a - pi / 2; poly([(x * cos(b) - z * sin(b), x * sin(b) + z * cos(b)) for x, z in pts], -.14, .14, '3FA34D', .09)
+    ball(0, .02, 0, .16, '3FA34D'); box(.18, .06, -1.25, .12, .12, 1.1, '2F7F3C', .04).rotation_euler = (0, -.2, 0)
+def t_bubble():
+    ball(0, 0, 0, .85, '9FDCF5'); ball(-.32, -.68, .36, .2, WHITE, (1.1, .4, .8)); ball(.95, 0, .72, .3, 'C9B6F5'); ball(.86, -.24, .82, .08, WHITE); ball(-.85, 0, -.75, .22, 'FFC5DA')
+def t_gold():
+    import random; random.seed(7)
+    for x, z, r, k in ((0, 0, .72, 1), (.55, -.2, .46, 2), (-.52, -.24, .48, 3), (.12, .42, .42, 4)):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=r, location=(x, 0, z)); o = bpy.context.object
+        for v in o.data.vertices: v.co *= random.uniform(.86, 1.12)
+        done(o, 'FFB800', .05, False)
+    m = mats['FFB800'].node_tree.nodes; b = next(n for n in m if n.type == 'BSDF_PRINCIPLED'); b.inputs['Metallic'].default_value = .55; b.inputs['Roughness'].default_value = .22
+    b.inputs['Emission Color'].default_value = (1, .45, .02, 1); b.inputs['Emission Strength'].default_value = .28
+    poly([(x * .26 + .62, z * .26 + .62) for x, z in star5(1, .3, 4)], -.75, -.68, WHITE, 0)
+def t_diamond():
+    c = '6FD6FF'
+    cyl(0, 0, -.95, .02, 1.05, c, 0, r2=.95, n=8); cyl(0, 0, .1, .95, .42, 'B8EEFF', 0, r2=.55, n=8)
+    for o in bpy.context.scene.objects:
+        if o.type == 'MESH':
+            o.rotation_euler = (0, 0, .39)
+            for p in o.data.polygons: p.use_smooth = False
+    poly([(x * .27 - .42, z * .27 + .38) for x, z in star5(1, .28, 4)], -1.1, -1.04, WHITE, 0)
+TRAILS = dict(heart=t_heart, paw=t_paw, star=t_star, blossom=t_blossom, snow=t_snow, note=t_note, clover=t_clover, bubble=t_bubble, gold=t_gold, diamond=t_diamond)
+
+
 def scene():
     bpy.ops.wm.read_factory_settings(use_empty=True); mats.clear()
     s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = 40; s.cycles.use_denoising = True; s.cycles.max_bounces = 5
@@ -363,11 +417,11 @@ def scene():
     area((-3.6, -4.6, 6.5), 430, 2.6, (1, .95, .87)); area((5, -3, 3), 95, 4, (.9, .96, 1)); area((0, 5, 5), 120, 3, (1, 1, 1))
 
 
-def shoot(name):
+def shoot(name, turn=32, up=27):
     from mathutils import Vector
     from bpy_extras.object_utils import world_to_camera_view
     s = bpy.context.scene; bpy.context.view_layer.update()
-    az, el = math.radians(32), math.radians(27)
+    az, el = math.radians(turn), math.radians(up)
     d = Vector((sin(az) * cos(el), -cos(az) * cos(el), sin(el)))
     cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); bpy.context.collection.objects.link(cam); s.camera = cam
     cam.data.type = 'ORTHO'; cam.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); cam.location = d * 12; cam.data.ortho_scale = 10; bpy.context.view_layer.update()
@@ -385,3 +439,6 @@ if __name__ == '__main__':
     for name, make in ALL.items():
         if ONLY and name not in ONLY: continue
         scene(); make(); shoot(name)
+    for name, make in TRAILS.items():
+        if 'trails' not in ONLY and name not in ONLY: continue
+        scene(); make(); shoot(name, 14, 12)
