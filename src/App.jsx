@@ -13,6 +13,7 @@ import Meet from './components/Meet.jsx';
 import { MoodSheet, activeMood } from './components/Mood.jsx';
 import { MySosPanel, SosAlert } from './components/Sos.jsx';
 import { Button } from './components/ui.jsx';
+import { useBubbles } from './services/bubbles.js';
 import { BUBBLE_MS, DEFAULT_CENTER, LOW_BATTERY, RADIUS, isStale } from './config.js';
 import { plainText } from './emoji.js';
 import { useLive, useNow } from './hooks/useLive.js';
@@ -292,8 +293,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   // 최근 한마디를 지도 말풍선으로
   const [mounted] = useState(() => Date.now());
   const recent = useLive((cb) => store.subscribeEvents(gid, { from: mounted - BUBBLE_MS }, cb), [], [gid]);
-  const bubbles = {};
-  for (const e of recent) if (e.type === 'msg' && now - e.at < BUBBLE_MS && !(e.uid in bubbles)) bubbles[e.uid] = e.text;
+  const bubbles = useBubbles(recent, tab === 'map');
 
   // 다른 화면에서 'SOS 위치 보기'를 눌렀을 때
   useEffect(() => {
@@ -431,6 +431,15 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     setDraftState(next);
   };
   const editPlace = (p) => { setTab('map'); setDraft(p); };
+  // [지도] 단추: 어디에 있든 지도로 와서 내 자리를 보여 준다
+  const [goMe, setGoMe] = useState(false);
+  const showMe = () => {
+    setTab('map');
+    setDraftState(null);
+    setSelected(null);
+    setView({ scratch: false });
+    setGoMe(true);
+  };
   const showPerson = (id) => {
     setView({ scratch: false });
     setSelected(id);
@@ -480,7 +489,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
             store={store} group={group} uid={uid} members={members} locations={locations} places={places} now={now}
             draft={draft} onDraft={setDraft} onSaveDraft={saveDraft} onDeleteDraft={deleteDraft}
             onSearch={() => setSearching(true)} onSwitch={onSwitch} banner={banner} focus={focus} setFocus={setFocus}
-            selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}
+            goMe={goMe} onWentMe={() => setGoMe(false)} onFamily={() => setFamily(true)} selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}
             onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} toast={toast}
           />
         )}
@@ -499,12 +508,13 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       {guide && always.step && always.step !== 'done' && <AlwaysGuide {...always} onClose={closeGuide} />}
       {inviting && <InviteSheet members={members} demo={store.isDemo} group={group} code={info?.inviteCode || ''} toast={toast} onClose={() => { setInviting(false); onInvited(); }} />}
       {arrival && <CityCard key={arrival.id} member={members.find((m) => m.id === arrival.uid)} {...arrival} />}
-      <BottomNav tab={tab} onTab={setTab} onFamily={() => setFamily(true)} />
+      <BottomNav tab={tab} onTab={setTab} onMap={showMe} />
       {family && (
         <FamilySheet members={members} locations={locations} places={places} now={now} uid={uid} onClose={() => setFamily(false)}
           onPick={(id) => { setFamily(false); showPerson(id); }} onQuick={(m) => { setFamily(false); setQuick(m); }}
           onSendAll={(text) => { setFamily(false); sendQuick(members.find((m) => m.id === uid), text); }}
-          onInvite={() => { setFamily(false); setInviting(true); }} />
+          onInvite={() => { setFamily(false); setInviting(true); }}
+          onAll={() => { setFamily(false); setSelected(null); setView({ scratch: false }); setFocus({ stay: true, bounds: members.map((m) => locations[m.id]).filter(Boolean).map((l) => [l.lat, l.lng]) }); }} />
       )}
       {openPlace && (
         <PlaceSheet store={store} groupId={gid} place={openPlace} uid={uid} members={members} alerts={group.alerts}
