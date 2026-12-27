@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Circle, CircleMarker, MapContainer, Marker, Polygon, Polyline, useMap, useMapEvents } from 'react-leaflet';
 import { DEFAULT_CENTER, isStale, placeSrc } from '../config.js';
 import { emojiSrc, isPicture } from '../emoji.js';
-import { landColor } from '../mapStyle.js';
+import { kindOf, landColor } from '../mapStyle.js';
 import { distanceM, splitByGap } from '../services/geo.js';
 import { cellRing, outline } from '../services/hexGrid.js';
 import { fastParts } from '../services/insights.js';
@@ -12,6 +12,7 @@ import { STATUS } from '../services/motion.js';
 import { rollSpeed } from '../services/speedRoll.js';
 import { readSticker } from '../services/sticker.js';
 import { SHOPS } from '../shops.js';
+import { poiAt } from '../services/poi.js';
 import BaseMap from './BaseMap.jsx';
 import Compass from './Compass.jsx';
 import { activeMood } from './Mood.jsx';
@@ -163,7 +164,7 @@ function PlaceMarker({ place, faint, busy, onSelect }) {
 }
 
 /** 우리 가게. 얼굴과 등록한 장소보다 아래에 그린다 */
-const SHOP_ICONS = SHOPS.map((s) => L.divIcon({ html: `<div class="shop"><img src="./shops/${s.icon}.webp" alt=""><span>${esc(s.name)}</span></div>`, className: '', iconSize: [44, 44], iconAnchor: [22 - (s.side || 0), 22] }));
+const SHOP_ICONS = SHOPS.map((s) => L.divIcon({ html: `<div class="shop"><img src="./shops/${s.icon}.webp" alt=""><span>${esc(s.name)}</span></div>`, className: '', iconSize: [26, 26], iconAnchor: [13 - (s.side || 0), 13] }));
 function Shops({ onSelect }) {
   return SHOPS.map((s, i) => <Marker key={s.id} position={[s.lat, s.lng]} icon={SHOP_ICONS[i]} title={s.name} alt={s.name} zIndexOffset={-500} eventHandlers={{ click: () => onSelect?.(s) }} />);
 }
@@ -245,12 +246,17 @@ function Scratch({ cells, color, night }) {
 
 const still = (map) => map.getPane('markerPane').childNodes.forEach((el) => { el.style.transition = ''; });
 
-function Events({ onLongPress, onTap, onDrag }) {
+const PICK = L.divIcon({ html: '<div class="poi-pick"></div>', className: '', iconSize: [34, 34], iconAnchor: [17, 17] });
+
+function Events({ onLongPress, onTap, onDrag, onPoi, glRef }) {
   const map = useMap();
   // contextmenu = 모바일 길게 누르기 / PC 오른쪽 클릭
   useMapEvents({
     contextmenu: (e) => onLongPress?.({ lat: e.latlng.lat, lng: e.latlng.lng }),
-    click: () => onTap?.(),
+    click: (e) => {
+      const poi = onPoi && glRef.current && poiAt(glRef.current, e.latlng, kindOf);
+      if (poi) onPoi(poi); else onTap?.();
+    },
     dragstart: () => onDrag?.(),
     // 확대·축소 중에는 미끄러짐을 꺼야 마커가 지도에서 떨어져 보이지 않는다
     zoomstart: () => still(map),
@@ -289,7 +295,7 @@ function Camera({ focus, offsetY, compact, hold }) {
 
 export default function LeafletMap({
   members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), mode: light = 'day', sat = false, onSatFail,
-  offsetY = 0, compact = false, onSelectMember, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, onShop, meId, aim = 'off', setAim, chase, onSpot, onDrag, toast, className = 'h-full w-full',
+  offsetY = 0, compact = false, onSelectMember, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, onPoi, pick, meId, aim = 'off', setAim, chase, onSpot, onDrag, toast, className = 'h-full w-full',
 }) {
   // 사진 위에서는 밤 지도처럼 밝은 글씨를 쓴다
   const mode = sat ? 'night' : light;
@@ -301,11 +307,12 @@ export default function LeafletMap({
       {sat && <SatLayer onFail={onSatFail} />}
       <BaseMap mode={light} sat={sat} offsetY={offsetY} anchor={locations[meId] || Object.values(locations)[0]} onPlaceName={onPlaceName} glRef={glRef} />
       {setAim && <Compass aim={aim} me={locations[meId]} chase={chase && locations[chase]} chaseId={chase} offsetY={offsetY} setAim={setAim} toast={toast} glRef={glRef} />}
-      <Events onLongPress={onLongPress} onTap={onTap} onDrag={onDrag} />
+      <Events onLongPress={onLongPress} onTap={onTap} onDrag={onDrag} onPoi={!draft && !scratch ? onPoi : null} glRef={glRef} />
+      {pick && !pick.icon && <Marker position={[pick.lat, pick.lng]} icon={PICK} interactive={false} zIndexOffset={-400} />}
       {draft?.step === 'spot' && <SpotPicker draft={draft} offsetY={offsetY} glRef={glRef} onSpot={onSpot} />}
       <Camera hold={draft?.step === 'spot'} focus={focus} offsetY={offsetY} compact={compact} />
       {scratch && <Scratch cells={scratch.cells} color={scratch.color} night={mode === 'night'} />}
-      {!compact && !scratch && draft?.step !== 'spot' && <Shops onSelect={onShop} />}
+      {!compact && !scratch && draft?.step !== 'spot' && <Shops onSelect={onPoi} />}
       {places.filter((p) => p.id !== draft?.id).map((p) => <PlaceMarker key={p.id} place={p} faint={Boolean(scratch)} busy={members.some((m) => locations[m.id]?.settled && locations[m.id].place?.id === p.id)} onSelect={() => onSelectPlace?.(p)} />)}
       {track && <Track points={track.points} color={track.color} items={track.items} />}
       {trips.map((t) => <TripLine key={t.member.id} from={locations[t.member.id]} to={t.goal} color={t.member.color} night={mode === 'night'} />)}

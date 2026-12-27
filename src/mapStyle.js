@@ -45,6 +45,7 @@ const KIND = {
 };
 const NEAR = ['attraction', 'castle', 'museum', 'theme_park', 'zoo', 'aquarium', 'water_park', 'park', 'golf', 'stadium', 'school', 'college', 'university', 'hospital', 'town_hall', 'railway', 'ferry_terminal'];
 const CLOSER = [...NEAR, 'grocery', 'lodging', 'library', 'police', 'fire_station', 'post', 'cinema', 'theatre', 'art_gallery', 'place_of_worship', 'sports_centre', 'garden', 'campsite', 'monument', 'fuel', 'bank', 'cafe', 'bakery'];
+export const kindOf = (c) => KIND[c] || 'shop';
 const has = (t) => ['in', t, NAME];
 
 const isClass = (...c) => ['match', ['get', 'class'], c, true, false];

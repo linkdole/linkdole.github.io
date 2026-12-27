@@ -4,7 +4,7 @@ import LeafletMap from '../components/LeafletMap.jsx';
 import PersonPanel from '../components/PersonPanel.jsx';
 import PlaceForm from '../components/PlaceForm.jsx';
 import SpotPanel from '../components/SpotPanel.jsx';
-import ShopSheet from '../components/ShopSheet.jsx';
+import PoiPanel from '../components/PoiPanel.jsx';
 import ScratchPanel from '../components/ScratchPanel.jsx';
 import { SosButton } from '../components/Sos.jsx';
 import { TripCard, activeTrips } from '../components/Trip.jsx';
@@ -14,20 +14,21 @@ import { IconButton } from '../components/ui.jsx';
 import { useLive } from '../hooks/useLive.js';
 import { statusBar } from '../native/bridge.js';
 import { cellsAround, exploredPercent } from '../services/insights.js';
+import { POI_KIND } from '../services/poi.js';
 import { dayKey } from '../services/time.js';
 
 const shadow = 'shadow-lg shadow-deep/20';
 
 export default function MapScreen({
   store, group, uid, members, locations, places, now, draft, onDraft, onSaveDraft, onDeleteDraft, onSearch, onSwitch, banner, focus, setFocus,
-  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, toast,
+  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, toast,
 }) {
   const today = dayKey(now);
   const points = useLive((cb) => (selected ? store.subscribeDayTrack(group.id, selected, today, cb) : () => {}), [], [group.id, selected, today]);
   const visited = useLive((cb) => (view.scratch ? store.subscribeVisited(group.id, cb) : () => {}), {}, [group.id, view.scratch]);
   const member = members.find((m) => m.id === selected);
   const [town, setTown] = useState('');
-  const [shop, setShop] = useState(null);
+  const [poi, setPoi] = useState(null);
   const [who, setWho] = useState(null);
 
   // 한 사람을 고르면 그 사람 색, 아니면 가족 전체를 한 가지 색으로 합친다
@@ -120,6 +121,15 @@ export default function MapScreen({
   const dark = sat || mode === 'night';
   useEffect(() => { statusBar(dark); return () => statusBar(false); }, [dark]);
 
+  // 관광지·식당·우리 가게를 누르면 아래에 안내를 띄우고 그 자리를 보여 준다
+  const openPoi = (p) => {
+    if (draft) return;
+    setSelected(null);
+    setPoi(p);
+    setTimeout(() => setFocus({ lat: p.lat, lng: p.lng }), 80);
+  };
+  useEffect(() => { if (selected || view.scratch || draft || goMe) setPoi(null); }, [selected, view.scratch, Boolean(draft), goMe]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const toggleScratch = () => {
     setWho(null);
     if (!view.scratch) goAll();
@@ -136,12 +146,12 @@ export default function MapScreen({
         draft={draft} focus={focus} selectedId={selected} offsetY={offsetY}
         onSelectMember={onPerson}
         onSelectPlace={(p) => !draft && onOpenPlace(p)}
-        onTap={() => setSelected(null)}
+        onTap={() => { setSelected(null); setPoi(null); }}
         onLongPress={(p) => draft?.step !== 'spot' && onDraft(draft ? { ...draft, ...p } : { ...p, step: 'spot' })}
         onSpot={({ name, ...p }) => onDraft({ ...draft, ...p, ...(!draft.id && { name: name ?? (draft.autoName ? '' : draft.name), autoName: Boolean(name) }) })}
         chase={member && !draft && chasing && locations[member.id]?.status !== 'still' ? member.id : null} onDrag={onDrag}
         onDraftMove={(p) => onDraft({ ...draft, ...p })}
-        onPlaceName={setTown} onShop={(s) => !draft && setShop(s)}
+        onPlaceName={setTown} onPoi={openPoi} pick={draft || member ? null : poi}
         meId={uid} aim={aim} setAim={setAim} toast={toast}
       />
 
@@ -171,7 +181,6 @@ export default function MapScreen({
         </div>
       </div>
 
-      {shop && <ShopSheet shop={shop} onClose={() => setShop(null)} />}
       <div ref={bottom} className={`absolute inset-x-0 bottom-0 z-[1000] pb-[calc(104px+env(safe-area-inset-bottom))] ${draft ? '' : 'pointer-events-none'}`}>
         {draft ? (
           <div className={`sheet-in mx-2 overflow-hidden rounded-[28px] ${shadow}`}>
@@ -185,7 +194,7 @@ export default function MapScreen({
           </div>
         ) : (
           <>
-            {!view.scratch && !member && (
+            {!view.scratch && !member && !poi && (
               <div className="flex flex-col items-center gap-2 pb-2">
                 {trips.length > 0 && (
                   <div className="w-full space-y-2 px-2">
@@ -201,8 +210,12 @@ export default function MapScreen({
             {view.scratch ? (
               <ScratchPanel members={members} visited={visited} percent={percent} who={who} setWho={setWho} onClose={toggleScratch} />
             ) : member ? (
-              <PersonPanel key={member.id} store={store} groupId={group.id} member={member} loc={locations[member.id]} places={places} points={points} now={now} isMe={member.id === uid} trip={trips.find((t) => t.member.id === member.id)} onTrip={onTrip} onEndTrip={onEndTrip} me={locations[uid]} onMood={onMood}
+              <PersonPanel key={member.id} store={store} groupId={group.id} member={member} loc={locations[member.id]} places={places} points={points} now={now} isMe={member.id === uid} self={members.find((m) => m.id === uid)} trip={trips.find((t) => t.member.id === member.id)} onTrip={onTrip} onEndTrip={onEndTrip} me={locations[uid]} onMood={onMood}
                 onSend={(text) => onSend(member, text)} onClose={() => setSelected(null)} toast={toast} />
+            ) : poi ? (
+              <PoiPanel key={`${poi.name}${poi.lat}`} poi={poi} me={mine} onClose={() => setPoi(null)}
+                onAsk={() => { onAsk(`${poi.name.slice(0, 30)}, 여기 어때?`); setPoi(null); }}
+                onSave={() => { setPoi(null); onDraft({ lat: poi.lat, lng: poi.lng, name: poi.name.slice(0, 20), ...(POI_KIND[poi.kind]?.[1] && { kind: POI_KIND[poi.kind][1] }) }); }} />
             ) : null}
           </>
         )}
