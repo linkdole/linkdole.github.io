@@ -1,6 +1,6 @@
 import { distanceM } from './geo.js';
 
-/** 차로 달릴 때 뒤로 날리는 꼬리. 그림은 public/trails/{id}.webp (scripts/places3d.py … trails) */
+/** 차로 달릴 때 뒤로 날리는 꼬리. 그림은 public/trails/{id}.webp (scripts/trail_art.py) */
 export const TRAILS = [
   { id: 'fire', name: '불꽃' }, { id: 'heart', name: '하트' }, { id: 'paw', name: '고양이 발자국' }, { id: 'star', name: '별' }, { id: 'blossom', name: '벚꽃' }, { id: 'snow', name: '눈송이' },
   { id: 'note', name: '음표' }, { id: 'clover', name: '네잎클로버' }, { id: 'bubble', name: '비눗방울' }, { id: 'gold', name: '금덩이' }, { id: 'diamond', name: '다이아몬드' },
@@ -22,7 +22,7 @@ export function trailHtml(id) {
   const t = known(id);
   const bits = X.map((x, i) => {
     const at = `style="--n:${i};--x:${t === 'paw' ? (i % 2 ? 7 : -7) : x}px"`;
-    return t === 'fire' ? `<i ${at}></i>` : `<img ${at} src="./trails/${t}.webp" alt="">`;
+    return `<img ${at} src="./trails/${t}.webp" alt="">`;
   }).join('');
   return `<div class="pin-tail ${t}">${bits}</div>`;
 }

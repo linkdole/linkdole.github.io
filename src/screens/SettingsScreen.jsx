@@ -91,7 +91,7 @@ function TrailCard({ me, onPick }) {
         {TRAILS.map((t) => (
           <button key={t.id} type="button" role="radio" aria-checked={now === t.id} onClick={() => { setNow(t.id); onPick({ trail: t.id }); }}
             className={`flex min-h-[74px] flex-col items-center justify-center gap-1 rounded-card px-0.5 text-[12px] leading-[14px] font-semibold ${now === t.id ? 'bg-tint ring-2 ring-brand' : 'bg-paper'}`}>
-            {t.id === 'fire' ? <span className="grid size-9 place-items-center text-[32px]"><Emoji e="🔥" /></span> : <img src={`./trails/${t.id}.webp`} alt="" className="size-9" />}{t.name}
+            <img src={`./trails/${t.id}.webp`} alt="" className="size-9" />{t.name}
           </button>
         ))}
       </div>
