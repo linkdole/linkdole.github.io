@@ -16,12 +16,36 @@ public class KkiriTrackerPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "takeLink", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getCurrent", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "forget", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "forget", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "live", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "liveFetch", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "liveUse", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "liveOk", returnType: CAPPluginReturnPromise)
     ]
+    private let live = Live()
+
+    /// 화면을 저절로 새것으로 (Live.swift)
+    @objc func live(_ call: CAPPluginCall) { call.resolve(["api": Live.api, "bad": live.bad]) }
+    @objc func liveFetch(_ call: CAPPluginCall) {
+        let version = call.getString("version") ?? ""
+        let files = (call.getString("files") ?? "").split(separator: "\n").map(String.init)
+        Task.detached(priority: .utility) { [live] in
+            do { call.resolve(["got": try await live.fetch(version, files)]) } catch { call.reject(error.localizedDescription) }
+        }
+    }
+    @objc func liveUse(_ call: CAPPluginCall) {
+        let version = call.getString("version") ?? ""
+        DispatchQueue.main.async { [live] in live.use(version) ? call.resolve() : call.reject("없는 버전") }
+    }
+    @objc func liveOk(_ call: CAPPluginCall) {
+        let version = call.getString("version") ?? ""
+        DispatchQueue.main.async { [live] in live.ok(version); call.resolve() }
+    }
 
     override public func load() {
         NotificationCenter.default.addObserver(forName: Notification.Name("kkiri.link"), object: nil, queue: .main) { [weak self] _ in self?.notifyListeners("link", data: [:]) }
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [weak self] in
+            self?.live.start(self?.bridge?.viewController as? CAPBridgeViewController)
             TrackerCore.resume()
             TrackerCore.shared.onFix = { [weak self] fix in self?.notifyListeners("fix", data: fix) }
             TrackerCore.shared.onStatus = { [weak self] in self?.notifyListeners("status", data: TrackerCore.shared.status()) }

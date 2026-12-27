@@ -16,7 +16,7 @@ function Line({ e, mine }) {
   const s = readSticker(e.text);
   return (
     <li className={`flex items-end gap-1.5 ${mine ? 'flex-row-reverse' : ''}`}>
-      {s ? <span className="relative text-[80px] leading-none"><Emoji e={s.emoji} />{s.count > 1 && <b className="absolute -right-1 bottom-0 rounded-full bg-ink px-2 font-number text-base leading-6 font-normal text-white">×{s.count}</b>}</span>
+      {s ? <span className="relative text-[62px] leading-none"><Emoji e={s.emoji} />{s.count > 1 && <b className="absolute -right-1 bottom-0 rounded-full bg-ink px-2 font-number text-base leading-6 font-normal text-white">×{s.count}</b>}</span>
         : <span className={`max-w-[72%] rounded-[20px] px-3.5 py-2 text-[17px] leading-6 [overflow-wrap:anywhere] ${mine ? 'rounded-br-md bg-brand text-white' : 'rounded-bl-md bg-card'}`}><EmojiText>{e.text}</EmojiText></span>}
       <time className="shrink-0 text-[11px] font-semibold text-muted">{!e.to && '모두에게 '}{clock(e.at)}</time>
     </li>

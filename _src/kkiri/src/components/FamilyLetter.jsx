@@ -14,13 +14,40 @@ const span = (min) => (min < 60 ? `${min}분` : `${Math.floor(min / 60)}시간${
 
 const Paw = (p) => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...p}><ellipse cx="5" cy="11" rx="2.2" ry="3" /><ellipse cx="9.6" cy="6.3" rx="2.2" ry="3.1" /><ellipse cx="14.6" cy="6.3" rx="2.2" ry="3.1" /><ellipse cx="19" cy="11" rx="2.2" ry="3" /><path d="M12 11.2c-3.3 0-6 3.2-6 5.9 0 2 1.5 2.9 3.1 2.9 1.2 0 1.9-.5 2.9-.5s1.7.5 2.9.5c1.6 0 3.1-.9 3.1-2.9 0-2.7-2.7-5.9-6-5.9z" /></svg>;
 
+/** 밝은 종이 봉투. 소인, 냥이 발 봉랍, 끼리 우표. paper 면 편지가 위로 조금 나와 있다 */
+function Envelope({ paper }) {
+  const pad = 'M-7.5 1.5a1.7 2.3 0 1 1 3.4 0a1.7 2.3 0 1 1-3.4 0M-4.1-2.4a1.7 2.4 0 1 1 3.4 0a1.7 2.4 0 1 1-3.4 0M.7-2.4a1.7 2.4 0 1 1 3.4 0a1.7 2.4 0 1 1-3.4 0M4.1 1.5a1.7 2.3 0 1 1 3.4 0a1.7 2.3 0 1 1-3.4 0M0 1.6c-2.5 0-4.6 2.4-4.6 4.5 0 1.5 1.1 2.2 2.4 2.2.9 0 1.4-.4 2.2-.4s1.3.4 2.2.4c1.3 0 2.4-.7 2.4-2.2 0-2.1-2.1-4.5-4.6-4.5z';
+  return (
+    <svg viewBox={paper ? '0 -44 180 160' : '0 0 180 116'} className="envelope" aria-hidden="true">
+      {paper && (
+        <>
+          <path d="M4 6 86-40q4-3 8 0L176 6v30H4z" fill="#d8c6a6" />
+          <g>
+            <rect x="13" y="-34" width="154" height="110" rx="2" fill="#fffdf6" />
+            <circle cx="29" cy="-18" r="8" fill="none" stroke="#c2452d" strokeWidth="2" /><g transform="translate(29 -19) scale(.62)" fill="#c2452d"><path d={pad} /></g>
+            <path d="M45-21h58M45-13h34" stroke="#c9c2b2" strokeWidth="4" strokeLinecap="round" /><path d="M22-1h136" stroke="#3c4a4d" strokeWidth="1.6" /><path d="M22 9h84M22 19h60" stroke="#d6d0c2" strokeWidth="4" strokeLinecap="round" />
+          </g>
+        </>
+      )}
+      <path d={paper ? 'M0 8q0-4 4-2l82 46q4 2 8 0l82-46q4-2 4 2v100q0 8-8 8H8q-8 0-8-8z' : 'M0 8q0-8 8-8h164q8 0 8 8v100q0 8-8 8H8q-8 0-8-8z'} fill="#f3e9d3" />
+      <path d="M2 113 74 56M178 113l-72-57" stroke="#d9c8a7" strokeWidth="1.6" fill="none" />
+      {!paper && <path d="M3 3 86 62q4 3 8 0L177 3q-2-3-5-3H8Q5 0 3 3z" fill="#eadbbc" stroke="#d3c09c" strokeWidth="1.2" />}
+      <g fill="none" stroke="#6f6a5e" strokeWidth="1.3" opacity=".75"><circle cx="29" cy="73" r="15" /><circle cx="29" cy="73" r="11.5" strokeWidth=".7" /><path d="M44 66q5-4 10 0t10 0M44 73q5-4 10 0t10 0M44 80q5-4 10 0t10 0" /></g>
+      <text x="29" y="76" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#57534a" transform="rotate(-12 29 73)">{new Date().getFullYear()}</text>
+      <path d="M70 68c1-10 11-15 21-14 11 0 20 6 20 16 1 9-6 18-18 18-13 1-24-8-23-20z" fill="#b9402a" /><circle cx="90.5" cy="71" r="12.5" fill="#cf5136" stroke="#9c3220" strokeWidth="1.2" /><g transform="translate(90.5 69)" fill="#ffe9dc"><path d={pad} /></g>
+      <g transform="rotate(3 150 66)"><rect x="134" y="46" width="33" height="39" fill="#fff" stroke="#fff" strokeWidth="3" strokeDasharray="3 2.200" /><rect x="136.5" y="48.5" width="28" height="34" fill="#fff" stroke="#0e5a60" strokeWidth=".8" /><image href="./invite-cat.webp" x="137" y="51" width="27" height="31" preserveAspectRatio="xMidYMax meet" /></g>
+      <text x="168" y="106" textAnchor="end" fontSize="16.5" fontWeight="800" letterSpacing="-.3" fill="#23383b">가정통신문</text>
+    </svg>
+  );
+}
+
 /** 가족 상세 창 위로 삐죽 나온 봉투. 이번 주 것을 아직 안 봤으면 흔들린다 */
 export function LetterButton({ member, onOpen }) {
   const [fresh, setFresh] = useState(() => !seen(member.id));
   return (
     <button type="button" aria-label={`${member.nickname}와 나의 가정통신문 열기`} title="가정통신문" className={`letter-peek ${fresh ? 'fresh' : ''}`}
       onClick={() => { try { localStorage.setItem(seenKey(member.id), String(weekNo(Date.now()))); } catch { /* 다음에 또 흔들릴 뿐이다 */ } setFresh(false); onOpen(); }}>
-      <em>가정통신문</em><span><i /><b /><Paw /></span>
+      <Envelope paper />
     </button>
   );
 }
@@ -85,7 +112,7 @@ export default function FamilyLetter({ store, gid, me, you, places, onSend, onCl
               </>
             )}
           </article>
-          <div className="letter-front" aria-hidden="true"><i /><Paw /></div>
+          <div className="letter-front" aria-hidden="true"><Envelope /></div>
         </div>
         {failed && <p role="alert" className="mt-4 rounded-card bg-card px-4 py-2 font-semibold">기록을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</p>}
         <div className="mt-5 flex w-full max-w-[360px] gap-2" onClick={(e) => e.stopPropagation()}>

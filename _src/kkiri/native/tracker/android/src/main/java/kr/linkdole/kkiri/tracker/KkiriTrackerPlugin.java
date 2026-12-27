@@ -34,6 +34,7 @@ import org.json.JSONObject;
 public class KkiriTrackerPlugin extends Plugin {
     @Override
     protected void handleOnResume() {
+        live.front(true);
         TrackerService.screen(getContext(), true);
         TrackerService.sync(getContext());
         notifyListeners("status", state());
@@ -41,13 +42,47 @@ public class KkiriTrackerPlugin extends Plugin {
 
     @Override
     protected void handleOnPause() {
+        live.front(false);
         TrackerService.screen(getContext(), false);
     }
 
     private String link = "";
+    private Live live;
+
+    /** 화면을 저절로 새것으로 (Live.java) */
+    @PluginMethod
+    public void live(PluginCall call) {
+        call.resolve(new JSObject().put("api", Live.API).put("bad", live.bad()));
+    }
+
+    @PluginMethod
+    public void liveFetch(PluginCall call) {
+        String version = call.getString("version", "");
+        java.util.List<String> files = java.util.Arrays.asList(call.getString("files", "").split("\n"));
+        new Thread(() -> {
+            try {
+                call.resolve(new JSObject().put("got", live.fetch(version, files)));
+            } catch (java.io.IOException | RuntimeException e) {
+                call.reject(String.valueOf(e.getMessage()));
+            }
+        }, "kkiri-live").start();
+    }
+
+    @PluginMethod
+    public void liveUse(PluginCall call) {
+        if (live.use(call.getString("version", ""))) call.resolve();
+        else call.reject("없는 버전");
+    }
+
+    @PluginMethod
+    public void liveOk(PluginCall call) {
+        live.ok(call.getString("version", ""));
+        call.resolve();
+    }
 
     @Override
     public void load() {
+        live = new Live(getContext().getApplicationContext(), getBridge());
         keep(getActivity().getIntent());
         TrackerService.watcher = (f) -> {
             try {
