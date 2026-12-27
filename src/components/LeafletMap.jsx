@@ -176,7 +176,7 @@ function PlaceMarker({ place, faint, busy, onSelect }) {
 
 /** 하룻밤 잔 곳 */
 function NightMarker({ spot, onSelect }) {
-  const html = `<div class="night"><img src="${spot.place ? placeSrc(spot.place.kind) : './places/night.webp'}" alt="">${spot.place ? '<i></i>' : ''}<b>${spot.count}밤</b><div class="spot-name">${esc(spot.name)}</div></div>`;
+  const html = `<div class="slept"><img src="${spot.place ? placeSrc(spot.place.kind) : './places/night.webp'}" alt="">${spot.place ? '<i></i>' : ''}<b>${spot.count}밤</b><div class="spot-name">${esc(spot.name)}</div></div>`;
   const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [64, 64], iconAnchor: [32, 40] }), [html]);
   return <Marker position={[spot.lat, spot.lng]} icon={icon} title={`${spot.name}에서 ${spot.count}밤`} alt={`${spot.name}에서 ${spot.count}밤`} zIndexOffset={spot.count} eventHandlers={{ click: onSelect }} />;
 }
