@@ -105,6 +105,9 @@ h1,h2,h3,.j{font-family:var(--fd)}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hero img.in{animation:heroIn .5s}@keyframes heroIn{from{opacity:.2;transform:scale(1.05)}}
 .hero .ht{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 14px;color:#fff;background:linear-gradient(#2a1a1000,#2a1a10b8)}.hero b{display:block;font:400 30px/1.15 var(--fd)}.hero small{display:block;font:16px/1.4 var(--fb)}
 .s2 .from{min-height:52px;margin:12px 0 10px;gap:9px}.s2 .from svg{width:21px;height:21px;color:var(--sub)}.s2 .go3 .from{margin:12px 0 4px}.s2 .go3 .from b{font-size:18px}
+.s2 .goh{margin:14px 0 8px;font-size:19px}
+.route{display:grid;grid-template-columns:1fr 30px 1fr;align-items:center;border-radius:22px;background:var(--paper);border:1.5px solid var(--line);box-shadow:0 3px 10px #8a654014;margin-bottom:10px}.route>svg{width:26px;height:26px;color:var(--stamp);margin:auto}
+.route button{min-width:0;min-height:70px;padding:9px 6px;border-radius:20px;text-align:center;line-height:1.2}.route .lab{display:block;font-size:14px;color:var(--sub);margin-bottom:4px}.route .lab::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}html[lang=ja] .route b.ln{font-size:14px}html[lang=ja] .route b.ln+small{display:none}html[lang=ja] #go small{font-size:13px;letter-spacing:-.03em}.route button:active{background:var(--soft)}.route b{font:400 21px/1.2 var(--fd);white-space:nowrap}.route small{margin-left:5px;font:14px MNum,sans-serif;color:var(--sub)}.route b.ln{font-size:17px;letter-spacing:-.04em}
 .two2{display:grid;grid-template-columns:1.12fr 1fr;gap:8px;margin-bottom:16px}.two2 .mapb{justify-content:center;gap:8px;margin:0;padding:0 8px;font-size:16.5px;white-space:nowrap;letter-spacing:-.02em}.two2 svg{flex:none;width:21px;height:21px}.mapb.any{background:var(--soft);border-color:#0000001a;color:var(--ink)}html[lang=ja] .two2 .mapb{font-size:13.5px}
 .s2 .mode{margin-bottom:14px!important}@media(max-width:350px){.two2 .mapb{font-size:14.5px!important;gap:5px;padding:0 4px}html[lang=ja] .two2 .mapb{font-size:12px!important}.hero small{font-size:14px}}@media(max-width:375px){html[lang=ja] #home.s2 .top h1{font-size:16.5px!important}}.s2 .fine{margin-top:4px}.s2 .minh h2{margin:0}
 /* 세계지도 */
@@ -395,7 +398,8 @@ dialog[open]{animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
       <div class="cats" id="cats"></div>
       <button class="ride" id="ride"></button>
     </section>
-    <section class="sec go1"><button class="hero" id="hero"><img id="heroP" alt=""><span class="ht"><b id="heroN"></b><small id="heroS"></small></span></button><button class="from" id="from"><span class="lab">출발</span><b id="fromB"></b><small id="fromS"></small><span class="chg">바꾸기</span></button>
+    <section class="sec go1"><button class="hero" id="hero"><img id="heroP" alt=""><span class="ht"><b id="heroN"></b><small id="heroS"></small></span></button><h2 class="goh">어디로 갈까요?</h2>
+      <div class="route"><button id="from"><span class="lab">출발지</span><b id="fromB"></b><small id="fromS"></small></button><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.500 12c0-.9-.8-1.600-1.800-1.600h-4.900L9.600 3H7.700l2.300 7.400H5.600L3.900 8.200H2.500L3.400 12l-.9 3.800h1.400l1.700-2.200H10L7.700 21h1.900l5.200-7.400h4.900c1 0 1.800-.7 1.800-1.600z"/></svg><button id="toB"><span class="lab">도착지</span><b id="toN"></b><small id="toS"></small></button></div>
       <div class="two2"><button class="mapb" id="mapB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.500 9 4l6 2.500L21 4v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20"/></svg><span>세계지도에서 찾기</span></button><button class="mapb any" id="any"></button></div></section>
     <section class="sec go2"><div class="mode" id="mode" role="group" aria-label="비행 목적"><button data-v="focus">집중</button><button data-v="rest">멍때리기</button></div><div class="minh"><h2 id="howH"></h2><b id="minB"></b></div><div id="chips" hidden></div><div class="fine"><button id="minus" aria-label="1분 줄이기">−</button><input type="range" id="range" min="5" max="120" step="1" aria-label="비행 시간"><button id="plus" aria-label="1분 늘리기">+</button></div></section>
     <section class="sec go3"><button class="from" id="qS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg><b></b><span class="chg">바꾸기</span></button><div class="sounds" id="sounds" hidden></div></section>
@@ -590,7 +594,7 @@ const WORDS = {
   jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
 };
 
-const VERSION = 'v41';
+const VERSION = 'v42';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -793,6 +797,8 @@ const JA = {
   "{0} 여권": "{0}の旅券",
   "{0}와 탑승하기": "{0}と搭乗する",
   "세계지도에서 찾기": "世界地図でさがす",
+  "어디로 갈까요?": "どこへ行く？",
+  "도착지": "到着地",
   "{0}에게 맡기기": "{0}におまかせ",
   "지도로 떠날 곳 고르기": "地図でえらぶ",
   "가고 싶은 도시의 창밖을 눌러 보세요": "行きたい都市をタップ",
@@ -1324,7 +1330,7 @@ function drawHome(pop){
   const x = (i + .85) / 4.7 * st - (st - b.offsetWidth) / 2;
   $('tail').style.left = Math.max(26, Math.min(b.offsetWidth - 26, x)) + 'px';
   $('ride').innerHTML = `${tr('{0}와 탑승하기',c.name)}${PAW}`;
-  $('fromB').textContent = PLACES[pick.from].name; $('fromS').textContent = pick.from;
+  $('fromB').textContent = PLACES[pick.from].name; $('toN').textContent = to.name; $('toS').textContent = pick.city; for (const i of ['fromB','toN']) $(i).className = [...$(i).textContent].length > 5 ? 'ln' : ''; $('fromS').textContent = pick.from;
 
 
   $('goSub').textContent = tr(rest ? '{0} → {1}, {2}분 멍때리기 시작' : '{0} → {1}, {2}분 집중 시작',PLACES[pick.from].name,to.name,pick.min);
@@ -1340,7 +1346,7 @@ addEventListener('pointermove', e => { if (drag){ const f = (v,m) => Math.max(-m
 for (const n of ['pointerup','pointercancel']) addEventListener(n, () => drag = null);
 const onPick = (box,fn) => $(box).addEventListener('click', e => { const b = e.target.closest('button'); if (b){ fn(b.dataset.v); persist() } });
 onPick('cats', v => { pick.cat = v; drawHome(true) });
-$('hero').onclick = () => nav('#map');
+$('hero').onclick = $('toB').onclick = () => nav('#map');
 $('any').onclick = () => { const L = Object.keys(CITIES).filter(k => k !== pick.from && k !== pick.city); pick.city = L[Math.random()*L.length|0]; drawHome(); persist() }; // 고양이가 아무 데나 골라 줌
 
 $('qS').onclick = () => { $('sndN').textContent = ''; openD($('sndD')) };
