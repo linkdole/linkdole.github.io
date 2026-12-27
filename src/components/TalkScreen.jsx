@@ -77,7 +77,7 @@ export default function TalkScreen({ store, groupId, me, you, where, onSend, onC
           <Avatar member={you} size={38} />
           <div className="min-w-0"><h2 className="truncate text-[17px] leading-[22px] font-bold">{you.nickname}</h2><p className="truncate text-[13px] leading-[18px] text-white/80">{where}</p></div>
         </header>
-        <ol aria-label="주고받은 말" onPointerDown={() => { if (size === 'big') setSize('small'); }} className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-4 py-3">
+        <ol aria-label="주고받은 말" onPointerDown={() => { if (size === 'big') setSize('small'); }} className="only-y min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-4 py-3">
           {events && !list.length && <li className="grid h-full place-items-center text-center text-[15px] text-muted"><span>최근 일주일 동안 주고받은 말이 없습니다.<br />아래에서 하나 눌러 보세요.<br /><span className="text-[13px]">이력에서는 그룹 모두가 봅니다.</span></span></li>}
           {list.map((e, i) => (
             <div key={e.id} className="contents">

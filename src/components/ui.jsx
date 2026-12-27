@@ -103,7 +103,7 @@ export function Sheet({ title, onClose, children, tall }) {
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className={`sheet-in max-h-[92%] ${tall ? 'h-[92%]' : ''} w-full max-w-lg overflow-y-auto rounded-t-sheet bg-card text-ink px-4 pt-2 pb-[calc(16px+env(safe-area-inset-bottom))]`}
+        className={`only-y sheet-in max-h-[92%] ${tall ? 'h-[92%]' : ''} w-full max-w-lg overflow-y-auto rounded-t-sheet bg-card text-ink px-4 pt-2 pb-[calc(16px+env(safe-area-inset-bottom))]`}
       >
         <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-line" />
         <div className="mb-3 flex items-center justify-between">

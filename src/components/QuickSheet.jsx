@@ -32,8 +32,8 @@ export function StickerBoard({ onTap, combo, className = '', style, wide }) {
       )}
       <div className={`relative ${className}`} style={style}>
         <Combo combo={combo} className="top-1/3" />
-        <div key={`${tab}${group}`} role="tabpanel" aria-label={set.name} className={`grid h-full content-start overflow-y-auto overscroll-contain ${picture ? `${wide ? 'grid-cols-5' : 'grid-cols-4'} gap-0.5` : 'grid-cols-5'}`}>
-          {list.map((e) => <button key={e} type="button" onClick={() => onTap(e)} aria-label={`${emojiName(e)} 보내기`} className={`grid place-items-center transition-transform active:scale-90 ${picture ? `aspect-square leading-none ${wide ? 'text-[min(13.5vw,58px)]' : 'text-[min(16.5vw,68px)]'}` : 'h-[68px] text-[40px]'}`}><Emoji e={e} lazy /></button>)}
+        <div key={`${tab}${group}`} role="tabpanel" aria-label={set.name} className={`only-y grid h-full content-start overflow-y-auto overscroll-contain ${picture ? `${wide ? 'grid-cols-5' : 'grid-cols-4'} gap-0.5` : 'grid-cols-5'}`}>
+          {list.map((e) => <button key={e} type="button" onClick={() => onTap(e)} aria-label={`${emojiName(e)} 보내기`} className={`grid place-items-center transition-transform active:scale-90 ${picture ? `pic-cell aspect-square min-w-0 overflow-hidden leading-none ${wide ? 'text-[min(13.5vw,58px)]' : 'text-[min(16.5vw,68px)]'}` : 'h-[68px] text-[40px]'}`}><Emoji e={e} lazy /></button>)}
         </div>
       </div>
     </>
