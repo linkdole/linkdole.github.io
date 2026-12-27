@@ -69,3 +69,45 @@ export function poiFacts(p) {
   }
   return memo.get(key);
 }
+
+const flat = (s) => String(s).replace(/\([^)]*\)/g, '').replace(/[\s·,.-]/g, '').toLowerCase();
+/** 같은 곳인지: 이름이 같거나, 한쪽이 다른 쪽을 품고 있고 아주 가까울 때만 */
+export function pickPage(pages, p) {
+  const want = flat(p.name);
+  const rows = pages.filter((x) => x.extract?.trim() && x.coordinates?.[0]).map((x) => ({ x, name: flat(x.title), d: distanceM(p, { lat: x.coordinates[0].lat, lng: x.coordinates[0].lon }) }));
+  const same = rows.filter((r) => r.name === want && r.d < 8000).sort((a, b) => a.d - b.d)[0];
+  const near = rows.filter((r) => Math.min(r.name.length, want.length) >= 3 && (r.name.includes(want) || want.includes(r.name)) && r.d < 400).sort((a, b) => a.d - b.d)[0];
+  return (same || near)?.x || null;
+}
+/** 소개 글에서 앞의 두 문장쯤만 */
+export function shortIntro(text) {
+  const t = text.replace(/\s*\([^()]*\)/g, '').replace(/\s+/g, ' ').trim();
+  let out = '';
+  for (const s of t.match(/[^.]+(?:\.(?=\d)[^.]+)*\.?/g) || []) {
+    if (out && (out + s).length > 150) break;
+    out += s;
+  }
+  return out.trim();
+}
+const NO_STORY = ['food', 'cafe', 'bread', 'cart', 'shop', 'fuel', 'parking', 'pill', 'clinic', 'bank', 'post', 'police', 'fire', 'bus'];
+const stories = new Map();
+/** 위키백과(CC BY-SA) 소개 글. 없으면 null */
+export function poiStory(p) {
+  if (NO_STORY.includes(p.kind)) return Promise.resolve(null);
+  const key = `${p.name}${p.lat.toFixed(3)}${p.lng.toFixed(3)}`;
+  if (!stories.has(key)) {
+    const ask = async (extra) => {
+      const q = new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', origin: '*', redirects: '1', prop: 'extracts|coordinates|info', inprop: 'url', exintro: '1', explaintext: '1', exlimit: '20', colimit: '20', ...extra });
+      const r = await fetch(`https://ko.wikipedia.org/w/api.php?${q}`);
+      if (!r.ok) throw new Error(`wiki ${r.status}`);
+      return pickPage((await r.json()).query?.pages || [], p);
+    };
+    const job = (async () => {
+      const hit = (await ask({ titles: p.name })) || (await ask({ generator: 'geosearch', ggscoord: `${p.lat}|${p.lng}`, ggsradius: '1000', ggslimit: '20' }));
+      return hit && { text: shortIntro(hit.extract), url: hit.fullurl };
+    })();
+    stories.set(key, job);
+    job.catch(() => stories.delete(key));
+  }
+  return stories.get(key);
+}

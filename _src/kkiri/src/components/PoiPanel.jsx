@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { MAP_ICONS } from '../mapIcons.data.js';
 import { distanceM } from '../services/geo.js';
 import { travelMinutes } from '../services/insights.js';
-import { POI_KIND, poiFacts } from '../services/poi.js';
+import { POI_KIND, poiFacts, poiStory } from '../services/poi.js';
 import { distanceLabel } from '../services/time.js';
 import { IconButton } from './ui.jsx';
 
@@ -26,8 +26,10 @@ function Badge({ poi }) {
 export default function PoiPanel({ poi, me, onSave, onAsk, onClose }) {
   const own = Boolean(poi.icon); // 우리 가게는 정보를 이미 갖고 있다
   const [got, setGot] = useState(null);
+  const [story, setStory] = useState(poi.about ? { text: poi.about } : null);
   useEffect(() => {
     let live = true;
+    if (!own) poiStory(poi).then((s) => live && setStory(s)).catch(() => {});
     if (!own) poiFacts(poi).then((f) => live && setGot(f)).catch(() => live && setGot({}));
     return () => { live = false; };
   }, [poi, own]);
@@ -45,6 +47,9 @@ export default function PoiPanel({ poi, me, onSave, onAsk, onClose }) {
         </div>
         <IconButton label="닫기" onClick={onClose} className="!bg-paper"><X size={20} /></IconButton>
       </div>
+      {story && (
+        <p className="mt-2.5 text-[15px] leading-[22px]">{story.text}{story.url && <> <a href={story.url} {...out} className="text-[13px] font-semibold whitespace-nowrap text-brand underline underline-offset-2">위키백과</a></>}</p>
+      )}
       {(t || info.hours || info.tel) && (
         <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-card bg-tint px-3 py-2 text-[13px] font-bold">
           {t && <span>나와 <span className="font-number text-[17px]">{distanceLabel(away)}</span>{t.walk <= 30 ? `, 걸어서 ${t.walk}분` : `, 차로 약 ${t.car}분`}</span>}
