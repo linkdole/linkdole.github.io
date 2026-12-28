@@ -49,3 +49,4 @@ async def main():
         ok = sum(before.values()) >= 5 and not sum(after.values()) and mom_id not in ids and again
         print('결과', '통과' if ok else '실패'); sys.exit(0 if ok else 1)
 asyncio.run(main())
+# 다시
