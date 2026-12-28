@@ -16,11 +16,12 @@ export default function InviteSheet({ demo, members, group, code, onClose, toast
     try { await navigator.clipboard.writeText(text); toast(done); } catch { toast('복사하지 못했습니다. 다시 눌러 주세요.'); }
   };
   const send = async () => {
-    const data = { text: inviteText(card), url: demo ? `${WEB_URL}?demo=1` : inviteUrl(card) };
+    // 주소만 보낸다. 글을 함께 보내면 카톡에서 엽서 아래에 같은 말이 한 번 더 붙는다
+    const url = demo ? `${WEB_URL}?demo=1` : inviteUrl(card);
     try {
-      if (isNative) await Share.share(data);
-      else if (navigator.share) await navigator.share(data);
-      else return copy(`${data.text}\n${data.url}`, '초대장을 복사했습니다. 카톡에 붙여 넣어 보내세요');
+      if (isNative) await Share.share({ url });
+      else if (navigator.share) await navigator.share({ url });
+      else return copy(`${inviteText(card)}\n${url}`, '초대장을 복사했습니다. 카톡에 붙여 넣어 보내세요');
       onClose();
     } catch { /* 보내기 창을 닫은 경우 */ }
     return undefined;
