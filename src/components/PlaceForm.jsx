@@ -4,7 +4,7 @@ import { PLACE_KINDS, RADIUS } from '../config.js';
 import { Button, TextField } from './ui.jsx';
 
 /** 지도 아래에 붙는 장소 등록·수정 칸. 반경과 핀 위치는 지도에 바로 보인다 */
-export default function PlaceForm({ draft, onChange, onSave, onCancel, onDelete }) {
+export default function PlaceForm({ draft, others = [], onChange, onSave, onCancel, onDelete }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [sure, setSure] = useState(false);
@@ -44,7 +44,18 @@ export default function PlaceForm({ draft, onChange, onSave, onCancel, onDelete 
         </span>
         <input type="range" className="w-full" min={RADIUS.min} max={RADIUS.max} step={RADIUS.step} value={draft.radius} onChange={(e) => onChange({ radius: Number(e.target.value) })} />
       </label>
-      <p className="mt-1 mb-3 text-[13px] text-muted">누구의 도착·출발을 알림으로 받을지는 저장한 뒤 장소를 눌러 고릅니다</p>
+      {!draft.id && others.length > 0 && (
+        <fieldset className="mt-2">
+          <legend className="mb-1.5 text-xs font-semibold text-muted">다른 그룹에도 넣기</legend>
+          <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4">
+            {others.map((g) => {
+              const on = (draft.also || []).includes(g.id);
+              return <button key={g.id} type="button" aria-pressed={on} onClick={() => onChange({ also: on ? draft.also.filter((x) => x !== g.id) : [...(draft.also || []), g.id] })} className={`min-h-11 shrink-0 rounded-full px-4 text-[15px] font-semibold ${on ? 'bg-brand text-white' : 'bg-paper'}`}>{g.name}</button>;
+            })}
+          </div>
+        </fieldset>
+      )}
+      <p className="mt-2 mb-3 text-[13px] text-muted">{!draft.id && '저장하면 그룹 모두의 지도에 보입니다. '}누구의 도착·출발을 알림으로 받을지는 저장한 뒤 장소를 눌러 고릅니다</p>
       {error && <p role="alert" className="mb-2 text-sm font-semibold text-danger">{error}</p>}
       <div className="flex gap-2">
         {draft.id && (

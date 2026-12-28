@@ -467,10 +467,12 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     if (loc) setTimeout(() => setFocus({ lat: loc.lat, lng: loc.lng, zoom: 16 }), 60);
   };
   const saveDraft = async () => {
-    const { id, name, kind, lat, lng, radius, notify } = draft;
-    await store.savePlace(gid, { id, name: name.trim(), kind, lat, lng, radius, notify });
+    const { id, name, kind, lat, lng, radius, notify, also = [] } = draft;
+    const place = { name: name.trim(), kind, lat, lng, radius, notify };
+    await store.savePlace(gid, { id, ...place });
     setDraftState(null);
-    toast(id ? '장소를 수정했습니다' : '장소를 추가했습니다');
+    const failed = id ? [] : (await Promise.allSettled(also.map((g) => store.savePlace(g, { ...place })))).filter((r) => r.status === 'rejected');
+    toast(failed.length ? '이 그룹에만 넣었습니다. 다른 그룹에는 넣지 못했습니다' : id ? '장소를 수정했습니다' : also.length ? `그룹 ${also.length + 1}곳에 장소를 넣었습니다` : '장소를 추가했습니다. 그룹 모두에게 보입니다');
   };
   const deleteDraft = async () => {
     await store.deletePlace(gid, draft.id);
@@ -505,7 +507,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       <main className="isolate h-full">
         {tab === 'map' && (
           <MapScreen
-            store={store} group={group} uid={uid} members={members} locations={locations} places={places} now={now}
+            store={store} group={group} groups={groups} uid={uid} members={members} locations={locations} places={places} now={now}
             draft={draft} onDraft={setDraft} onSaveDraft={saveDraft} onDeleteDraft={deleteDraft}
             onSearch={() => setSearching(true)} onSwitch={onSwitch} banner={banner} focus={focus} setFocus={setFocus}
             onAsk={(text) => sendQuick({ id: uid }, text)} goMe={goMe} onWentMe={() => setGoMe(false)} onFamily={() => setFamily(true)} selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}

@@ -84,7 +84,7 @@ export function JoinGroupForm({ store, uid, initialCode = '', initialName = '', 
         {store.isDemo && !code && <button type="button" onClick={() => setCode('JEJU22')} className="mt-1.5 min-h-11 text-sm font-bold text-brand underline">체험용 코드 넣기 (JEJU22, 외갓집)</button>}
         <p aria-live="polite" className="mt-1.5 min-h-5 text-sm font-semibold">
           {found?.name && <span>‘{found.name}’ 그룹입니다</span>}
-          {found?.missing && <span className="text-danger">{invited ? '초대장이 만료되었습니다. 새 초대장을 받아 주세요' : '이 코드로 된 그룹이 없습니다'}</span>}
+          {found?.missing && <span className="text-danger">{invited ? '방장이 초대 코드를 바꿔서 이 초대장은 쓸 수 없습니다. 초대장을 새로 보내 달라고 해 주세요' : '이 코드로 된 그룹이 없습니다'}</span>}
         </p>
       </div>}
       <ProfileFields value={profile} onChange={setProfile} />

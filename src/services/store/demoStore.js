@@ -315,11 +315,12 @@ export function createDemoStore() {
     },
     async leaveGroup(_u, gid) { groups.delete(gid); myGroups = myGroups.filter((g) => g.id !== gid); bump(); },
     async forgetGroup(u, gid) { return this.leaveGroup(u, gid); },
-    async removeMember(gid, id) {
+    async removeMember(gid, id, { newCode = false } = {}) {
       const g = at(gid);
       g.members.delete(id);
       for (const k of ['locations', 'tracks', 'visited', 'sos']) delete g[k][id];
-      return this.renewCode(gid);
+      if (newCode) await this.renewCode(gid);
+      bump();
     },
     async renameGroup(gid, name) { at(gid).name = name; myGroups = myGroups.map((g) => (g.id === gid ? { ...g, name } : g)); bump(); },
     async renewCode(gid) { at(gid).inviteCode = makeInviteCode(); bump(); return at(gid).inviteCode; },

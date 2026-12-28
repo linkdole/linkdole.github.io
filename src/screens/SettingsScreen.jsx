@@ -110,6 +110,7 @@ function Rename({ name, onSave, onClose }) {
 
 export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, store, uid, group, groups, info, members, wake, setWake, onPick, onForm, onForgetVisited, onLeaving, toast, always }) {
   const [sheet, setSheet] = useState(null);
+  const [newCode, setNewCode] = useState(false);
   const [perm, setPerm] = useState(() => notifyService.permission());
   const isOwner = info?.ownerUid === uid;
 
@@ -143,7 +144,7 @@ export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, st
   };
   const kick = sheet?.kick && members.find((m) => m.id === sheet.kick);
   const ask = kick
-    ? { title: `${kick.nickname} 내보내기`, text: '이 사람의 위치와 이동 경로를 지우고 초대 코드도 새로 바꿉니다.', button: '내보내기', run: () => store.removeMember(group.id, kick.id), done: `${kick.nickname} 님을 내보냈습니다` }
+    ? { title: `${kick.nickname} 내보내기`, text: '이 사람의 위치와 이동 경로를 지웁니다.', button: '내보내기', run: () => store.removeMember(group.id, kick.id, { newCode }), done: `${kick.nickname} 님을 내보냈습니다` }
     : confirmSheets[sheet];
 
   return (
@@ -237,7 +238,7 @@ export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, st
             <div key={m.id} className="flex items-center gap-3 border-b border-line py-2.5 last:border-0">
               <Avatar member={m} size={36} />
               <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{m.nickname}</span><Label>{m.id === info?.ownerUid ? '방장' : m.sharing ? '위치 공유 중' : '위치 공유 꺼짐'}</Label></span>
-              {isOwner && m.id !== uid && <button type="button" onClick={() => setSheet({ kick: m.id })} className="min-h-11 px-2 text-sm font-semibold text-muted">내보내기</button>}
+              {isOwner && m.id !== uid && <button type="button" onClick={() => { setNewCode(false); setSheet({ kick: m.id }); }} className="min-h-11 px-2 text-sm font-semibold text-muted">내보내기</button>}
             </div>
           ))}
           {isOwner && (
@@ -260,6 +261,12 @@ export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, st
       {ask && (
         <Sheet title={ask.title} onClose={close}>
           <p className="mb-4">{ask.text}</p>
+          {kick && (
+            <label className="mb-4 flex items-start gap-3 rounded-card bg-paper p-3">
+              <input type="checkbox" className="mt-0.5 size-6 shrink-0 accent-brand" checked={newCode} onChange={(e) => setNewCode(e.target.checked)} />
+              <span className="font-semibold">다시 못 들어오게 초대 코드도 바꾸기<Label className="mt-0.5">바꾸면 다른 가족에게 이미 보낸 초대장도 못 쓰게 됩니다</Label></span>
+            </label>
+          )}
           <Button tone={sheet === 'renew' ? 'brand' : 'danger'} className="w-full" onClick={() => { act(ask.run, ask.done); close(); }}>{ask.button}</Button>
         </Sheet>
       )}

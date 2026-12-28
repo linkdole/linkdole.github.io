@@ -145,9 +145,9 @@ export function createFirestoreStore() {
 
     forgetGroup: (uid, gid) => deleteDoc(mine(uid, gid)),
 
-    async removeMember(gid, uid) {
+    async removeMember(gid, uid, { newCode = false } = {}) {
       await deleteDoc(sub(gid, 'members', uid)); // 먼저 권한부터 끊는다
-      await this.renewCode(gid); // 예전 코드로 다시 들어오지 못하게
+      if (newCode) await this.renewCode(gid); // 예전 코드로 다시 들어오지 못하게. 이미 보낸 초대장도 못 쓰게 되므로 고른 때만
       for (const name of ['locations', 'visited', 'sos']) await deleteDoc(sub(gid, name, uid));
       await removeAll(tracksOf(gid, uid));
     },
