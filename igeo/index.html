@@ -8,7 +8,8 @@
 /* 이거 뭐야? 서버(Cloudflare) 주소. 비워 두거나 주소 뒤에 ?demo=1 을 붙이면 체험 모드로 열립니다.
    서버를 새로 만드는 방법은 이 파일 맨 아래에 있습니다. */
 const SERVER_URL = "https://igeo-server.han0829.workers.dev";
-const APP_VERSION = "v5";
+const APP_VERSION = "v6";
+const lineShare = text => { location.href = "https://line.me/R/share?text=" + encodeURIComponent(text); };
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F6F2EB">
@@ -88,6 +89,7 @@ header h1{flex:1;font-size:1.9rem}
 .btn{display:flex;align-items:center;justify-content:center;gap:.5em;width:100%;min-height:62px;padding:10px 16px;border-radius:18px;
   font-weight:700;font-size:1.12rem;line-height:1.25;text-align:center;text-decoration:none;border:2.5px solid var(--navy);background:var(--card);color:var(--navy)}
 .btn.fill{background:var(--navy);color:#fff}
+.btn.line{background:#06C755;border-color:#06C755;color:#fff}
 .btn.red{border-color:var(--danger);color:var(--danger)}
 .btn.small{min-height:52px;font-size:1rem;width:auto}
 .btn:active{transform:translateY(2px)}
@@ -245,7 +247,7 @@ const TEXT = {
     safe:"あんしん", check:"かくにん", danger:"さぎ注意",
     q:["何の紙？","いつまで、いくら？","どうすればいい？"],
     busy:"読んでいます", busySub:"少しだけお待ちください",
-    read:"声で読む", stop:"読むのをやめる", ask:"家族に聞く", sending:"送っています",
+    read:"声で読む", lineSend:"LINEで家族に送る", lineHead:"「これなに？」で読んだ内容です", stop:"読むのをやめる", ask:"家族に聞く", sending:"送っています",
     waiting:"家族に送りました。\n返事が来たら音でお知らせします。", answer:"家族の返事", came:"家族から返事が来ました", okay:"わかりました", see:"写真をもう一度見る",
     zoom:"大きく見る", close:"とじる", del:"この記録を消す", delQ:"この記録を消しますか？", delYes:"消す", cancel:"消さない", deleted:"消しました",
     aiNote:"説明がまちがっていることもあります。お金を払う前に、まず家族に聞いてください。",
@@ -556,7 +558,8 @@ const SCREENS = {
       <h2 class="light ${it.level}">${icon(it.level)}${esc(T(it.level))}</h2>
       ${three(it)}
       <div class="stack"><button class="btn" data-act="speak" data-id="${esc(it.id)}"></button>
-      ${it.reply ? "" : it.sentAt ? `<p class="wait">${br(T("waiting"))}</p>${notiBox()}` : `<button class="btn fill" data-act="ask" data-id="${esc(it.id)}" ${sending === it.id ? "disabled" : ""}>${icon("family")}${esc(T(sending === it.id ? "sending" : "ask"))}</button>`}</div>
+      ${it.reply ? "" : it.sentAt ? `<p class="wait">${br(T("waiting"))}</p>${notiBox()}` : `<button class="btn fill" data-act="ask" data-id="${esc(it.id)}" ${sending === it.id ? "disabled" : ""}>${icon("family")}${esc(T(sending === it.id ? "sending" : "ask"))}</button>`}
+      ${S.lang === "ja" ? `<button class="btn line" data-act="line" data-id="${esc(it.id)}">${esc(T("lineSend"))}</button>` : ""}</div>
       ${it.level === "danger" ? `<div class="help"><b>${esc(T("already"))}</b><a class="btn red" href="tel:${encodeURIComponent(T("policeTel"))}">${esc(T("police"))}</a></div>` : ""}
       ${photoBtn(it)}
       <p class="note">${esc(it.sample ? T("sample") : it.kind === "ai" ? T("aiNote") : "")}</p>
@@ -698,6 +701,8 @@ const ACTIONS = {
   open: d => go({ name: "result", id: d.id }), settings: () => go({ name: "settings" }),
   back: () => history.state?.view && history.state.view.name !== "home" ? history.back() : go({ name: "home" }, true),
   speak: d => { const it = findItem(d.id); speak(d.id, it.reply ? [...linesOf(it), `${T("answer")}. ${T("r_" + it.reply.key)}`] : linesOf(it), langOf(it)); },
+  line: d => { const it = findItem(d.id); if (!it) return;          // LINE 공유 주소는 승인 없이 쓸 수 있다
+    lineShare([T("lineHead"), `【${T(it.level)}】`, ...linesOf(it)].join("\n")); },
   async ask(d) {
     const it = findItem(d.id); if (sending) return;
     sending = d.id; render();
@@ -724,6 +729,7 @@ const ACTIONS = {
     try { await family.start(); } catch (e) { console.warn(e); return toast(T("netErr")); }
     if (view.name === "settings") render();
     const url = `${location.origin}${location.pathname}?lang=${S.lang}&room=${S.room}&openExternalBrowser=1`, text = T("inviteText");
+    if (S.lang === "ja") return lineShare(text + "\n" + url);   // 일본은 LINE 으로 바로
     if (navigator.share) try { return await navigator.share({ title: T("app"), text, url }); } catch (e) { if (e.name === "AbortError") return; }
     try { await navigator.clipboard.writeText(text + "\n" + url); toast(T("inviteCopied")); } catch { toast(T("copyNo")); }
   },

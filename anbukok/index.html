@@ -20,7 +20,7 @@ const FIREBASE_CONFIG = {
   appId: ''
 };
 
-const APP_VERSION  = 'v14';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
+const APP_VERSION  = 'v15';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
 const COOLDOWN_SEC = 10;        // 보낸 뒤 버튼이 쉬는 시간(초)
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -219,6 +219,7 @@ figcaption{font-size:16.5px;line-height:1.45}
 :root:lang(ja) #vSet .sec .sub{font-size:16px}
 .danger{color:var(--red)}
 .small{font-size:15px;color:var(--soft);text-align:center;margin-top:16px}.small a{color:inherit;display:inline-block;padding:10px 6px}
+.go.line{background:#06C755;color:#fff;box-shadow:0 5px 0 #04933F}
 .ver{text-align:center;font-size:10px;color:var(--soft);opacity:.7;margin-top:14px}
 
 /* ---------- 팝업 ---------- */
@@ -358,7 +359,7 @@ const T = {
     who:'どなたが使うスマホですか？', parent:'親', parentSub:'お母さん、お父さん、おばあちゃん、おじいちゃん', family:'家族', familySub:'子ども、孫、きょうだい',
     name:'呼び名を決めてください', namePh:'例：お母さん', namePhF:'例：長男', namesP:['お母さん','お父さん','おばあちゃん','おじいちゃん'], namesF:['長男','長女','次男','次女','末っ子'],
     make:'ルームを作る', enter:'参加する', code:'親のルーム番号（6けた）', haveCode:'もらったルーム番号があります', newRoom:'新しいルームを作ります', back:'もどる', busy:'お待ちください…',
-    made:'家族ルームができました', madeSub:'この番号を家族に伝えてください', start:'はじめる', invite:'家族に送る', copy:'番号をコピー', copied:'コピーしました',
+    made:'家族ルームができました', madeSub:'この番号を家族に伝えてください', start:'はじめる', invite:'LINEで家族に送る', copy:'番号をコピー', copied:'コピーしました',
     inviteMsg:(n,c,u)=>`${san(n)}の「げんき？」ルームへの招待です。\nルーム番号：${c}\n${u}`,
     eName:'呼び名を入力してください', eCode:'6けたの数字を入力してください', eNoRoom:'ルームが見つからないか、新しい家族を受け付けていません。番号をもう一度確認してください。',
     eNet:'つながりませんでした。ネットを確認してもう一度押してください。', eSetup:'Firebaseの設定がまだ終わっていません。匿名ログインとルールを確認してください。',
@@ -380,7 +381,7 @@ const T = {
     mom:'お母さん', son:'長男', dau:'次女',
     makeF:'家族ルームを作る', firstTip:'お子さんが先に始めて、親御さんに招待リンクを送ると簡単です。', policy:'プライバシーポリシー', notRescue:'「げんき？」は119番通報や救急の代わりにはなりません。',
     invT:'どなたを招待しますか？', invP:'呼び名を決めてリンクを送ると、受け取った方は押すだけです。', invBtn:'家族を招待する', invMake:'招待リンクを作る', invName:'受け取る方の呼び名',
-    linkT:n=>`${san(n)}の招待リンクができました`, linkP:n=>`${san(n)}にだけ送ってください。7日間使えます。`, send:'LINE・メールで送る', copyLink:'リンクをコピー', another:'もう一人招待する', done:'送りました', later:'あとで招待する', byCode:'番号で伝える', byCodeS:'リンクを受け取れない方は、この番号で参加できます。',
+    linkT:n=>`${san(n)}の招待リンクができました`, linkP:n=>`${san(n)}にだけ送ってください。7日間使えます。`, send:'LINEで送る', other:'ほかの方法で送る', copyLink:'リンクをコピー', another:'もう一人招待する', done:'送りました', later:'あとで招待する', byCode:'番号で伝える', byCodeS:'リンクを受け取れない方は、この番号で参加できます。',
     linkMsg:(f,n,u)=>`${san(f)}から「げんき？」への招待です。\n下のリンクを押すと、すぐにつながります。（${san(n)}専用・7日間）\n${u}`, moveMsg:(f,n,u)=>`「げんき？」を新しいスマホに移すリンクです。\n新しいスマホで押してください。（${san(n)}専用・7日間）\n${u}`,
     invited:f=>f ? `${san(f)}からの招待です` : '招待が届きました', invitedS:n=>`「${n}」としてすぐにつながります。`, moveHere:n=>`${san(n)}のスマホを替えましたか？`, moveHereS:'このスマホで続きから使えます。前のスマホは自動で外れます。', switchS:'いま参加している家族ルームからは出ます。', accept:'はじめる',
     iosInv:'iPhoneはホーム画面に入れると始まります', iosInvS:'新しくできたアイコンを押すと、この招待につながります。', hereAnyway:'ここですぐ始める（通知は届きません）',
@@ -947,7 +948,7 @@ function inviteView({ next, kind = 'parent', from, code, made = false, who = nul
     let link; try { link = await store.invite(who?.id, n, kind); } catch (e) { console.warn(e); err.textContent = e.code === 'permission-denied' ? t.openS : t.eNet; err.hidden = false; go.disabled = false; go.textContent = t.invMake; return; }
     const msg = (who ? t.moveMsg : t.linkMsg)(from, n, link);
     p.replaceChildren(bar, el('h1', { textContent:t.linkT(n) }), el('p', { textContent:t.linkP(n) }),
-      btn('go t', t.send, async () => { if (navigator.share) try { return await navigator.share({ text:msg }); } catch (e) { if (e.name === 'AbortError') return; } copy(msg); }),
+      ...sendBtns(msg),
       btn('sub', t.copyLink, () => copy(link)), who ? '' : btn('sub', t.another, () => again({ made })), btn('sub', t.done, next)); scrollTo(0, 0);
   };
   if (who) return p.replaceChildren(bar, el('h1', { textContent:t.moveT(nameOf(who)) }), el('p', { textContent:t.phoneS }), err, go);
@@ -993,10 +994,17 @@ async function copy(text){
   catch { const x = el('textarea', { value:text, style:'position:fixed;opacity:0' }); document.body.append(x); x.select(); document.execCommand('copy'); x.remove(); }
   toast(t.copied);
 }
-async function invite(code, name){
-  const msg = t.inviteMsg(name, code, `${location.origin}${location.pathname}?code=${code}&lang=${opt.lang}`);
+async function shareMsg(msg){
   if (navigator.share) try { return await navigator.share({ text:msg }); } catch (e) { if (e.name === 'AbortError') return; }
   copy(msg);
+}
+// 일본어 화면은 LINE 으로 바로 보내는 버튼을 맨 위에 둔다 (LINE 공유 주소는 승인 없이 쓸 수 있다)
+function lineShare(msg){ location.href = 'https://line.me/R/share?text=' + encodeURIComponent(msg); }
+const sendBtns = msg => opt.lang === 'ja' ? [btn('go t line', t.send, () => lineShare(msg)), btn('sub', t.other, () => shareMsg(msg))] : [btn('go t', t.send, () => shareMsg(msg))];
+async function invite(code, name){
+  const msg = t.inviteMsg(name, code, `${location.origin}${location.pathname}?code=${code}&lang=${opt.lang}`);
+  if (opt.lang === 'ja') return lineShare(msg);
+  shareMsg(msg);
 }
 
 /* ============================================================

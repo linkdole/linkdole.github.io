@@ -146,6 +146,8 @@ html:lang(ja) .empty .memo{font-size:21px;line-height:1.5;white-space:nowrap}
 .seats{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:16px 0}
 .seats i{aspect-ratio:1/1.2;border:1px dashed #A8978A;border-radius:2px}
 .links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:20px}
+.links a[hidden]{display:none}
+#lineInv{color:#06A445;font-weight:700}
 .links a{color:var(--ink);font-size:15px;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px}
 .sec .row{margin-top:14px}
 .sec .toggle{margin-top:6px}
@@ -237,7 +239,7 @@ dialog::backdrop{background:rgba(52,38,30,.72)}
         <button type="button" data-lang="ja" lang="ja" data-raw>日本語</button>
       </div>
     </div>
-    <div class="links"><a href="./privacy.html">개인정보 안내</a></div>
+    <div class="links"><a href="./privacy.html">개인정보 안내</a><a id="lineInv" hidden data-raw lang="ja" href="#">LINEで友だちに教える</a></div>
     <p class="foot" id="ver"></p>
   </section>
 </main>
@@ -361,8 +363,11 @@ function applyLang(){
   $('#mf').href=lang==='ja'?'./manifest.ja.json':'./manifest.json';
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   $('.links a').href='./privacy.html'+(lang==='ja'?'#ja':'');
+  // 일본어 화면에만 LINE 으로 앱 알리기 (LINE 공유 주소는 승인 없이 쓸 수 있다)
+  $('#lineInv').hidden=lang!=='ja';
+  $('#lineInv').href='https://line.me/R/share?text='+encodeURIComponent('フィルターなしで、一日一枚だけ残す日記アプリ「そのまま一枚」\nhttps://linkdole.github.io/onecut/ja/');
 }
-const VERSION='v7';
+const VERSION='v8';
 const MAX_W=1080, MAX_H=3240, QUALITY=.78, THUMB_W=420, MEMO_MAX=50;
 const pad=n=>String(n).padStart(2,'0');
 
