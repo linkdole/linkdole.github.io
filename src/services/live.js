@@ -1,4 +1,4 @@
-import { APP_VERSION, WEB_URL } from '../config.js';
+import { APP_VERSION, IS_STORE, WEB_URL } from '../config.js';
 import { isNative, tracker } from '../native/bridge.js';
 import { isNewer } from './update.js';
 
@@ -24,7 +24,7 @@ export function plan(m, info, here) {
 const busy = () => Boolean(document.querySelector('[role=dialog], [role=alertdialog], [role=alert]') || document.activeElement?.matches?.('input, textarea'));
 
 export function startLive() {
-  if (!isNative) return;
+  if (!isNative || IS_STORE) return;
   let ready = '';
   let last = 0;
   let hidden = 0;

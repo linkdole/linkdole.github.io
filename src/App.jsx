@@ -544,7 +544,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
           onEdit={() => { setOpenPlaceId(null); editPlace(openPlace); }}
           onShowMap={() => { setOpenPlaceId(null); setTab('map'); setSelected(null); setFocus({ lat: openPlace.lat, lng: openPlace.lng, zoom: 16 }); }} />
       )}
-      {memory && <MemoryViewer memory={memory} canDelete={memory.uid === uid || info?.ownerUid === uid} onDelete={deleteMemory} onClose={() => setMemory(null)} />}
+      {memory && <MemoryViewer memory={memory} mine={memory.uid === uid} groupId={gid} toast={toast} canDelete={memory.uid === uid || info?.ownerUid === uid} onDelete={deleteMemory} onClose={() => setMemory(null)} />}
       {quick && <QuickSheet to={quick.id === uid ? null : quick} onSend={(text) => sendQuick(quick, text)} onClose={() => setQuick(null)} />}
       {mooding && <MoodSheet current={activeMood(myself, now)} onPick={pickMood} onClose={() => setMooding(false)} />}
       {tripping && <TripSheet uid={uid} me={locations[uid]} places={places} members={members} locations={locations} onStart={startTrip} onClose={() => setTripping(false)} />}

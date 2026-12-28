@@ -1,5 +1,6 @@
 /** 아이폰·안드로이드 앱 안의 위치 추적기(native/tracker)와 이야기하는 곳. 웹에서는 쓰지 않는다. */
 import { fromNative, setSelfFix } from '../services/selfFix.js';
+import { blockedIn, onBlock } from '../services/block.js';
 import { Capacitor, SystemBars, SystemBarsStyle, registerPlugin } from '@capacitor/core';
 
 export const isNative = Capacitor.isNativePlatform();
@@ -36,7 +37,7 @@ export function createNativeTracker({ store, uid, onSelf, onError }) {
   function push() {
     clearTimeout(timer);
     timer = setTimeout(() => {
-      const list = [...rooms].map(([gid, r]) => ({ gid, nickname: r.nickname, places: r.places, alerts: r.alerts }));
+      const list = [...rooms].map(([gid, r]) => ({ gid, nickname: r.nickname, places: r.places, alerts: { ...r.alerts, blocked: Object.keys(blockedIn(gid)) } }));
       if (list.some((r) => !r.places)) return; // 장소를 다 읽은 뒤 한 번에
       const json = JSON.stringify({ ...store.credentials(), uid, rooms: list });
       if (json === last) return;
@@ -45,6 +46,7 @@ export function createNativeTracker({ store, uid, onSelf, onError }) {
     }, 200);
   }
 
+  const offBlock = onBlock(() => push());
   return {
     setGroups(groups) {
       const on = new Map(groups.filter((g) => g.sharing).map((g) => [g.id, g]));
@@ -67,6 +69,7 @@ export function createNativeTracker({ store, uid, onSelf, onError }) {
       for (const room of rooms.values()) room.unsub();
       rooms.clear();
       clearTimeout(timer);
+      offBlock();
       off?.remove();
       offFix?.remove();
       setSelfFix(null);

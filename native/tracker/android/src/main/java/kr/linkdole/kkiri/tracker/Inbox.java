@@ -85,6 +85,8 @@ final class Inbox {
 
     /** 나에게 알릴 한 줄. 알릴 것이 아니면 null */
     static String line(JSONObject f, String uid, JSONObject alerts) {
+        org.json.JSONArray blocked = alerts == null ? null : alerts.optJSONArray("blocked"); // 내가 차단한 사람
+        for (int i = 0; blocked != null && i < blocked.length(); i++) if (blocked.optString(i).equals(text(f, "uid"))) return null;
         if (uid.equals(text(f, "uid"))) return null;
         String who = text(f, "nickname"), place = text(f, "placeName");
         switch (text(f, "type")) {

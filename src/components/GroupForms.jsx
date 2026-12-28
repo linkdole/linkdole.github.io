@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { cleanCode } from '../services/inviteCode.js';
+import { useConsent } from './Consent.jsx';
 import ProfileFields, { randomProfile } from './ProfileFields.jsx';
 import { Button, TextField } from './ui.jsx';
 
@@ -31,15 +32,18 @@ const ErrorLine = ({ children }) => (children ? <p role="alert" className="text-
 export function CreateGroupForm({ store, uid, onDone }) {
   const [name, setName] = useState('');
   const [profile, setProfile] = useState(randomProfile);
+  const consent = useConsent();
   const { busy, error, submit } = useSubmit(async () => {
+    consent.keep();
     onDone(await store.createGroup(uid, name.trim(), { ...profile, nickname: profile.nickname.trim() }), true);
   });
   return (
     <form onSubmit={submit} className="space-y-4">
       <TextField label="그룹 이름" maxLength={20} placeholder="예: 우리 가족" value={name} onChange={(e) => setName(e.target.value)} />
       <ProfileFields value={profile} onChange={setProfile} />
+      {consent.box}
       <ErrorLine>{error}</ErrorLine>
-      <Button type="submit" className="w-full" disabled={busy || !name.trim() || !profile.nickname.trim()}>
+      <Button type="submit" className="w-full" disabled={busy || !consent.ok || !name.trim() || !profile.nickname.trim()}>
         {busy ? '만드는 중' : '그룹 만들기'}
       </Button>
     </form>
@@ -58,7 +62,9 @@ export function JoinGroupForm({ store, uid, initialCode = '', initialName = '', 
     store.findGroup(code).then((g) => live && setFound(g || { missing: true })).catch(() => {});
     return () => { live = false; };
   }, [code, store]);
+  const consent = useConsent();
   const { busy, error, submit } = useSubmit(async () => {
+    consent.keep();
     onDone(await store.joinGroup(uid, code, { ...profile, nickname: profile.nickname.trim() }));
   });
   return (
@@ -88,8 +94,9 @@ export function JoinGroupForm({ store, uid, initialCode = '', initialName = '', 
         </p>
       </div>}
       <ProfileFields value={profile} onChange={setProfile} />
+      {consent.box}
       <ErrorLine>{error}</ErrorLine>
-      <Button type="submit" className="w-full" disabled={busy || code.length !== 6 || found?.missing || !profile.nickname.trim()}>
+      <Button type="submit" className="w-full" disabled={busy || !consent.ok || code.length !== 6 || found?.missing || !profile.nickname.trim()}>
         {busy ? '들어가는 중' : '입장하기'}
       </Button>
     </form>

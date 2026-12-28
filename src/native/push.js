@@ -4,6 +4,7 @@
  */
 import { Capacitor } from '@capacitor/core';
 import { tracker } from './bridge.js';
+import { blockedIn, onBlock } from '../services/block.js';
 
 export const hasPush = Capacitor.getPlatform() === 'ios';
 
@@ -18,7 +19,7 @@ export function createPush(store) {
   const say = (s) => { state = s; heard.forEach((f) => f(s)); };
 
   async function register() {
-    const rooms = groups.map((g) => ({ gid: g.id, name: g.name, alerts: g.alerts || {} }));
+    const rooms = groups.map((g) => ({ gid: g.id, name: g.name, alerts: { ...g.alerts, blocked: Object.keys(blockedIn(g.id)) } }));
     const key = JSON.stringify([token, rooms]);
     if (!token || !rooms.length || key === sent) return;
     const r = await store.callServer('/register', { token, rooms });
@@ -41,6 +42,7 @@ export function createPush(store) {
   }
   const later = (ms) => { clearTimeout(timer); timer = setTimeout(start, ms); };
   if (on) {
+    onBlock(() => later(300));
     tracker.addListener('status', () => { if (!token) later(1500); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && state !== 'on') later(1000); });
   }

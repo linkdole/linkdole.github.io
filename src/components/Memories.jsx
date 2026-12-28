@@ -1,4 +1,4 @@
-import { Camera, Images, MapPin, Pencil, Trash2 } from 'lucide-react';
+import { Camera, Flag, Images, MapPin, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { MEMORY_EMOJIS } from '../config.js';
 import AlertPicker from './AlertPicker.jsx';
@@ -6,6 +6,7 @@ import { Emoji, PlaceIcon } from './Emoji.jsx';
 import { preparePhoto } from '../services/imageService.js';
 import { distanceM } from '../services/geo.js';
 import { useLive } from '../hooks/useLive.js';
+import Report from './Report.jsx';
 import { Button, Sheet } from './ui.jsx';
 
 export const dateText = (ms) => {
@@ -32,7 +33,9 @@ export function MemoryTile({ memory, showPlace, onOpen }) {
   );
 }
 
-export function MemoryViewer({ memory, canDelete, onDelete, onClose }) {
+export function MemoryViewer({ memory, mine, groupId, toast, canDelete, onDelete, onClose }) {
+  const [report, setReport] = useState(false);
+  if (report) return <Report groupId={groupId} uid={memory.uid} name={memory.nickname} what={memory.id} toast={toast} onBlocked={onClose} onClose={() => setReport(false)} />;
   const [sure, setSure] = useState(false);
   return (
     <Sheet title={memory.placeName} onClose={onClose}>
@@ -46,6 +49,7 @@ export function MemoryViewer({ memory, canDelete, onDelete, onClose }) {
           <Trash2 size={17} /> {sure ? '정말 삭제' : '삭제'}
         </Button>
       )}
+      {!mine && <button type="button" onClick={() => setReport(true)} className="mx-auto mt-2 flex min-h-11 items-center gap-1 px-3 text-[13px] font-semibold text-muted"><Flag size={13} /> 신고·차단</button>}
     </Sheet>
   );
 }

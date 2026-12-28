@@ -1,4 +1,4 @@
-import { Bike, Camera, Car, Footprints, MessageCircle, Navigation, PersonStanding, X } from 'lucide-react';
+import { Bike, Camera, Flag, Car, Footprints, MessageCircle, Navigation, PersonStanding, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { isStale } from '../config.js';
 import { useAddress } from '../hooks/useAddress.js';
@@ -15,6 +15,7 @@ import FamilyLetter, { LetterButton } from './FamilyLetter.jsx';
 import { EditProfile } from './ProfileFields.jsx';
 import { QuickButtons } from './QuickSheet.jsx';
 import TalkScreen from './TalkScreen.jsx';
+import Report from './Report.jsx';
 import { Avatar, IconButton } from './ui.jsx';
 
 function Stat({ value, unit, label }) {
@@ -31,6 +32,7 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
   const [edit, setEdit] = useState(false);
   const [letter, setLetter] = useState(false);
   const [talk, setTalk] = useState(false);
+  const [report, setReport] = useState(false);
   const save = async (p) => {
     setEdit(false);
     try {
@@ -118,7 +120,9 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
           )}
         </div>
       )}
+      {!isMe && <button type="button" onClick={() => setReport(true)} className="mx-auto -mb-2 flex min-h-11 items-center gap-1 px-3 text-[13px] font-semibold text-muted"><Flag size={13} /> 신고·차단</button>}
       </div>
+      {report && <Report groupId={groupId} uid={member.id} name={member.nickname} toast={toast} onBlocked={onClose} onClose={() => setReport(false)} />}
       {letter && <FamilyLetter store={store} gid={groupId} me={self} you={member} places={places} onSend={(text) => { setLetter(false); onSend(text); }} onClose={() => setLetter(false)} />}
       {talk && <TalkScreen store={store} groupId={groupId} me={self} you={member} where={!member.sharing ? '위치 공유 꺼 둠' : loc ? whereText(loc, places, now) : ''} onSend={onSend} onClose={() => setTalk(false)} />}
       {edit && <EditProfile profile={member} onSave={save} onClose={() => setEdit(false)} />}

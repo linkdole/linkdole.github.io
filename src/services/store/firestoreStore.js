@@ -1,4 +1,4 @@
-import { onAuthStateChanged, signInAnonymously } from 'firebase/auth';
+import { deleteUser, signOut, onAuthStateChanged, signInAnonymously } from 'firebase/auth';
 import {
   arrayUnion,
   collection,
@@ -141,6 +141,16 @@ export function createFirestoreStore() {
         await deleteDoc(sub(gid, 'members', uid));
       }
       await deleteDoc(mine(uid, gid));
+    },
+
+    /** 탈퇴: 내가 남긴 것을 모든 그룹에서 지우고 나간 뒤, 로그인 번호까지 없앤다 */
+    async deleteMe(uid, gids) {
+      for (const gid of gids) {
+        for (const m of rows(await getDocs(query(sub(gid, 'memories'), where('uid', '==', uid))))) await this.deleteMemory(gid, m);
+        await this.leaveGroup(uid, gid);
+      }
+      await new Promise((r) => { setTimeout(r, 800); }); // 네이티브 추적이 멈출 틈
+      await deleteUser(auth.currentUser).catch(() => signOut(auth)); // 오래된 로그인이라 거절되면 이 폰에서만이라도 끊는다
     },
 
     forgetGroup: (uid, gid) => deleteDoc(mine(uid, gid)),
