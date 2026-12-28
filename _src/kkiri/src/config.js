@@ -1,7 +1,7 @@
 export const APP_NAME = '끼리';
 export const APP_NAME_EN = 'Kkiri';
 export const APP_TAGLINE = '우리끼리 실시간 위치·추억 지도';
-export const APP_VERSION = import.meta.env?.VITE_APP_VERSION || 'v9.9'; // 시험할 때만 낮은 버전으로 만든다
+export const APP_VERSION = import.meta.env?.VITE_APP_VERSION || 'v10.0'; // 시험할 때만 낮은 버전으로 만든다
 export const WEB_URL = 'https://linkdole.github.io/kkiri/'; // 앱에서 초대를 보낼 때 쓰는 주소
 
 export const PRIVACY_URL = `${WEB_URL}privacy.html`;
@@ -51,20 +51,29 @@ export const MEMBER_COLORS = ['#0E5A60', '#D9691F', '#5B4B9A', '#B23A5E', '#2F6D
 export const MEMBER_EMOJIS = ['🧑', '👨', '👩', '👦', '👧', '👴', '👵', '👶', '🐶', '🐱', '🐰', '🐻', '🦊', '🐯', '🐧', '🐢', '🧔', '🐼', '🐹', '🐨', '🦁', '🐷', '🦄', '🐥'];
 /** 그림은 public/places/{id}.webp (scripts/places3d.py 로 만든 입체 건물) */
 export const PLACE_KINDS = [
-  { id: 'home', label: '집' },
-  { id: 'family', label: '친척 집' },
-  { id: 'school', label: '학교' },
-  { id: 'academy', label: '학원' },
-  { id: 'work', label: '회사' },
-  { id: 'stop', label: '버스정류장' },
-  { id: 'mart', label: '마트' },
-  { id: 'food', label: '맛집' },
-  { id: 'cafe', label: '카페' },
-  { id: 'hospital', label: '병원' },
-  { id: 'sport', label: '운동' },
-  { id: 'church', label: '교회' },
-  { id: 'etc', label: '기타' },
+  { id: 'home', label: '집' }, { id: 'family', label: '친척 집' }, { id: 'school', label: '학교' }, { id: 'academy', label: '학원' }, { id: 'kids', label: '어린이집' }, { id: 'work', label: '회사' },
+  { id: 'mart', label: '마트' }, { id: 'hospital', label: '병원' }, { id: 'hair', label: '미용실' }, { id: 'library', label: '도서관' }, { id: 'church', label: '교회' }, { id: 'temple', label: '절' },
+  { id: 'police', label: '경찰서' }, { id: 'farm', label: '밭' }, { id: 'etc', label: '기타' },
+  { id: 'stop', label: '버스정류장', tab: 'move' }, { id: 'station', label: '기차역', tab: 'move' }, { id: 'airport', label: '공항', tab: 'move' }, { id: 'port', label: '항구', tab: 'move' }, { id: 'fuel', label: '주유소', tab: 'move' },
+  { id: 'food', label: '맛집', tab: 'out' }, { id: 'cafe', label: '카페', tab: 'out' }, { id: 'hotel', label: '숙소', tab: 'out' }, { id: 'beach', label: '바다', tab: 'out' }, { id: 'peak', label: '산·오름', tab: 'out' },
+  { id: 'park', label: '공원', tab: 'out' }, { id: 'movie', label: '영화관', tab: 'out' }, { id: 'sport', label: '운동', tab: 'out' }, { id: 'pool', label: '수영장', tab: 'out' },
 ];
+export const PLACE_TABS = [{ id: 'daily', label: '생활' }, { id: 'move', label: '교통' }, { id: 'out', label: '나들이' }];
+export const placeTab = (kind) => PLACE_KINDS.find((k) => k.id === kind)?.tab || 'daily';
+const NAMED = {
+  airport: /공항/, port: /여객터미널|선착장|항구|포구|[가-힣]항(?![가-힣])/, station: /기차역|[가-힣]역(?![가-힣])/, stop: /정류[장소]|버스터미널|시외버스|고속버스/, fuel: /주유소|충전소/,
+  kids: /어린이집|유치원/, school: /학교|대학/, academy: /학원|교습소/, library: /도서관/, hospital: /병원|의원|치과|약국|보건소/, hair: /미용실|이발소|헤어/, church: /교회|성당/, police: /경찰서|파출소|지구대/, farm: /농장|텃밭|과수원/,
+  mart: /마트|편의점|시장(?![가-힣])/, cafe: /카페|커피|스타벅스|베이커리|제과/, hotel: /호텔|리조트|펜션|모텔|게스트하우스|민박|콘도/, beach: /해수욕장|해변|비치/, peak: /오름|산봉|한라산|등산로/, park: /공원|수목원|휴양림/, movie: /영화관|시네마|CGV|메가박스/i, pool: /수영장|워터파크/, sport: /체육관|헬스|경기장|운동장|골프/,
+};
+/** 이름으로 장소 종류를 짐작한다. 여러 개가 걸리면 가장 뒤에 나온 말을 따른다 ('공항 주유소' → 주유소) */
+export function kindFromName(name) {
+  let best = null; let at = -1;
+  for (const [kind, re] of Object.entries(NAMED)) {
+    const m = re.exec(String(name || ''));
+    if (m && m.index + m[0].length > at) { best = kind; at = m.index + m[0].length; }
+  }
+  return best;
+}
 export const placeSrc = (kind) => `./places/${PLACE_KINDS.some((k) => k.id === kind) ? kind : 'etc'}.webp`;
 export const NEAR_M = 1000; // 장소 반경 밖 이만큼 안으로 들어오면 '곧 도착'
 

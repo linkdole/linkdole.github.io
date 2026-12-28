@@ -323,6 +323,348 @@ def etc():
     d = math.radians(32); fx, fy = sin(d), -cos(d)
     cyl(fx * .5, fy * .5, H + .05 - .2, .43, .4, WHITE, .06, (pi / 2, 0, d))
 
+def turn_all(objs, deg, at=(0, 0, 0)):
+    """만들어 둔 조각들을 한꺼번에 돌린다"""
+    from mathutils import Matrix, Vector
+    bpy.context.view_layer.update()
+    m = Matrix.Translation(Vector(at)) @ Matrix.Rotation(math.radians(deg), 4, 'Z')
+    for o in objs: o.matrix_world = m @ o.matrix_world
+
+
+def since(before): return [o for o in bpy.context.scene.objects if o not in before]
+def now(): return set(bpy.context.scene.objects)
+
+
+def tube(pts, r, c):
+    """점들을 잇는 둥근 막대"""
+    cu = bpy.data.curves.new('t', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 6; cu.use_fill_caps = True
+    sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
+    for q, a in zip(sp.points, pts): q.co = (*a, 1)
+    o = bpy.data.objects.new('t', cu); bpy.context.collection.objects.link(o)
+    bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.convert(target='MESH')
+    return done(bpy.context.object, c, 0)
+
+
+def flat(pts, z0, z1, c, bevel=.04):
+    """위에서 본 (x,y) 모양을 z0~z1 로 두껍게"""
+    o = poly([(x, -y) for x, y in pts], 0, z1 - z0, c, bevel); o.rotation_euler = (pi / 2, 0, 0)
+    o.location = (0, 0, z0); bpy.context.view_layer.update()
+    return o
+
+
+def airport():
+    slab(3.0, 2.4, 'C9CFD2')
+    box(.55, .72, 0, 1.7, .6, .55, WHITE); box(.55, .4, .14, 1.55, .06, .3, GLASS, .02); box(.55, .7, .53, 1.84, .74, .12, TEAL, .05)
+    cyl(-1.0, .75, 0, .17, 1.35, IVORY, .03, r2=.14); cyl(-1.0, .75, 1.3, .2, .12, TEAL, .03, r2=.34); cyl(-1.0, .75, 1.41, .31, .26, GLASS, .03, r2=.37); cyl(-1.0, .75, 1.66, .42, .1, ORANGE, .04); cyl(-1.0, .75, 1.74, .02, .3, GREY, .01)
+    for i in range(5): box(-1.15 + i * .58, -.98, .0, .32, .07, .015, WHITE, .005)
+    b = now()  # 비행기: 코가 -y
+    z = .5
+    ball(0, 0, z, .3, WHITE, (1, 3.9, 1)); ball(0, -.86, z + .13, .19, GLASS, (.98, .8, .62))
+    for k in (-1, 1):
+        flat([(k * .1, -.32), (k * 1.32, .3), (k * 1.32, .52), (k * .1, .26)], z - .12, z - .04, ORANGE, .03)
+        flat([(k * .05, .82), (k * .52, 1.06), (k * .52, 1.2), (k * .05, 1.1)], z + .08, z + .14, ORANGE, .02)
+        cyl(k * .58, -.12, z - .27 - .19, .125, .4, TEAL, .04, (pi / 2, 0, 0)).location.z = z - .22
+        for i in range(6): ball(k * .287, -.42 + i * .17, z + .08, .04, DARK, (.4, 1, 1))
+    o = poly([(.62, z + .1), (1.0, z + .85), (1.22, z + .85), (1.14, z + .1)], -.04, .04, ORANGE, .03); o.rotation_euler = (0, 0, pi / 2)
+    for x, y in ((0, -.72), (-.2, .2), (.2, .2)): cyl(x, y, .06, .09, .1, DARK, .03, (0, pi / 2, 0)); box(x, y, .1, .05, .05, .22, GREY, .01)
+    turn_all(since(b), -38, (.12, -.22, 0))
+
+
+def wave(w=2.8, d=2.3, y=0, c='39B3D7'):
+    box(0, y, -.16, w, d, .18, c, .07)
+
+
+def port():
+    wave(3.0, 2.4)
+    box(0, .92, -.1, 3.0, .58, .3, 'D9D2C2', .05)
+    for x in (-1.3, .95): cyl(x, .72, .2, .07, .16, ORANGE, .02)
+    # 방파제 등대
+    cyl(1.05, .98, .18, .24, .1, GREY, .03); 
+    for i, c in enumerate((WHITE, RED, WHITE, RED)): cyl(1.05, .98, .28 + i * .27, .2 - i * .018, .27, c, .01, r2=.182 - i * .018)
+    cyl(1.05, .98, 1.35, .22, .05, DARK, .01); cyl(1.05, .98, 1.4, .11, .2, YELLOW, .01); cyl(1.05, .98, 1.6, .17, .16, RED, .02, r2=.02)
+    box(-.75, 1.0, .2, .8, .4, .42, IVORY); box(-.75, .98, .6, .92, .52, .09, TEAL, .03); window(-.95, .79, .3, .2, .16); window(-.6, .79, .3, .2, .16)
+    b = now()  # 여객선
+    hull = [(-1.15, -.3), (.6, -.3), (.98, -.17), (1.3, 0), (.98, .17), (.6, .3), (-1.15, .3)]
+    flat(hull, .0, .2, TEAL, .05); flat([(x * 1.03, y * 1.12) for x, y in hull], .18, .42, WHITE, .05)
+    box(-.18, 0, .42, 1.5, .5, .27, IVORY, .06); box(-.25, 0, .69, 1.1, .44, .24, WHITE, .06); box(.18, 0, .92, .36, .4, .18, WHITE, .05); box(.36, 0, .97, .03, .3, .09, GLASS, .01)
+    for i in range(6): 
+        for k in (-1, 1): cyl(-.75 + i * .23, k * .245, .52, .065, .05, GLASS, .01, (pi / 2, 0, 0))
+    for i in range(4): box(-.62 + i * .23, -.215, .75, .15, .04, .11, GLASS, .01)
+    cyl(-.42, 0, .92, .13, .36, ORANGE, .03, r2=.12); cyl(-.42, 0, 1.12, .127, .08, WHITE, .01); 
+    ring(.6, -.36, .3, .07, .025, RED, (pi / 2, 0, 0))
+    turn_all(since(b), 0, (-.02, -.32, 0))
+    for x, y, w in ((-1.0, -.9, .5), (.2, -1.0, .62), (1.1, -.75, .4)): box(x, y, .015, w, .05, .025, WHITE, .02)
+
+
+def station():
+    slab(3.0, 2.4, 'D8D2C6')
+    box(0, .72, 0, 2.5, .62, .82, IVORY); box(0, .72, .8, 2.66, .78, .13, TEAL)
+    box(0, .62, 0, .84, .7, 1.12, ORANGE); poly([(-.42, .9), (.42, .9), (.42, 1.1), (0, 1.5), (-.42, 1.1)], .25, .99, ORANGE, 0); gable(0, .27, .97, 1.1, .43, .42, TEAL, .12, .13)
+    cyl(0, .26, .86, .2, .08, WHITE, .02, (pi / 2, 0, 0)); box(0, .2, 1.05, .03, .03, .13, DARK, .01); box(.045, .2, .98, .1, .03, .03, DARK, .01)
+    for x in (-1.0, -.65, .65, 1.0): window(x, .4, .22, .2, .32)
+    box(0, .05, 0, 2.9, .34, .12, GREY, .03)
+    for y in (-.72, -.36): box(0, y, .02, 2.95, .05, .06, STONE, .01)
+    for i in range(12): box(-1.32 + i * .24, -.54, 0, .09, .62, .04, WOOD, .01)
+    # 기차
+    b = now()
+    box(-.35, 0, .16, 1.9, .52, .66, TEAL, .12); box(-.35, 0, .2, 1.92, .54, .13, ORANGE, .05)
+    o = ball(.6, 0, .47, .33, TEAL, (1.9, .78, .97)); ball(.6, 0, .3, .3, ORANGE, (2.02, .87, .4))
+    box(.77, 0, .56, .3, .4, .16, GLASS, .06)
+    for i in range(5): box(-1.08 + i * .3, -.255, .46, .21, .04, .21, GLASS, .04)
+    for y in (-.12, .12): ball(1.2, y, .36, .045, YELLOW)
+    box(-.4, 0, .81, 1.2, .3, .06, GREY, .02)
+    for x in (-1.05, -.7, .0, .35): cyl(x, -.2, .06, .11, .1, DARK, .02, (pi / 2, 0, 0))
+    turn_all(since(b), 0, (.0, -.54, .06))
+
+
+def hotel():
+    slab(2.7, 2.2, 'CFE3C0')
+    box(0, .2, 0, 1.7, 1.0, 1.95, 'FFE0B8', .07); box(0, .2, 1.93, 1.84, 1.14, .13, DEEP, .05)
+    for z in (.72, 1.1, 1.48):
+        for x in (-.57, -.19, .19, .57): window(x, -.31, z, .19, .2, IVORY)
+        for y in (.0, .4): window(.86, y, z, .2, .2, IVORY, side=True)
+    box(0, -.33, 0, .6, .08, .5, GLASS, .02); box(0, -.36, 0, .03, .08, .5, WHITE, .01); box(0, -.55, .54, 1.15, .52, .1, ORANGE, .04)
+    for x in (-.48, .48): cyl(x, -.72, 0, .035, .55, YELLOW)
+    box(0, -.62, 0, .5, .56, .03, RED, .01)
+    # 지붕 위 침대
+    box(-.0, .15, 2.06, 1.1, .66, .16, WOOD, .04); box(-.0, .15, 2.18, 1.06, .62, .16, WHITE, .07); box(.17, .15, 2.24, .74, .65, .15, TEAL, .06); box(-.36, .15, 2.32, .22, .42, .11, WHITE, .05); box(-.57, .15, 2.06, .08, .7, .58, WOOD, .04)
+    tree(1.12, -.7, .55); bush(-1.08, -.65, .22)
+
+
+def beach():
+    wave(2.9, 2.3)
+    flat([(-1.42, -1.12), (1.42, -1.12), (1.42, -.1), (.9, .06), (.35, -.02), (-.2, .22), (-.8, .2), (-1.42, .5)], 0, .1, 'FFE2A6', .04)
+    for x, y, w in ((-.4, .75, .6), (.7, .5, .5), (.2, 1.0, .4)): box(x, y, .015, w, .05, .03, WHITE, .02)
+    # 파라솔
+    from mathutils import Euler
+    cyl(-.35, -.42, .08, .035, 1.35, WHITE, .01)
+    n = 48; R = .86; k = 9
+    for part in range(8):
+        v = [(0, 0, .42)]; f = []
+        A = [part * pi / 4 + j * pi / 24 for j in range(7)]
+        for i in range(1, k): v += [(R * sin(i / (k - 1) * 1.35) / sin(1.35) * cos(a), R * sin(i / (k - 1) * 1.35) / sin(1.35) * sin(a), .42 * (cos(i / (k - 1) * 1.35) - cos(1.35)) / (1 - cos(1.35))) for a in A]
+        f += [(0, 1 + j, 2 + j) for j in range(6)] + [(1 + (i - 1) * 7 + j, 1 + i * 7 + j, 2 + i * 7 + j, 2 + (i - 1) * 7 + j) for i in range(1, k - 1) for j in range(6)]
+        me = bpy.data.meshes.new('u'); me.from_pydata(v, [], f); me.update(); o = bpy.data.objects.new('u', me); bpy.context.collection.objects.link(o)
+        o.location = (-.35, -.42, 1.16); done(o, ORANGE if part % 2 else WHITE, 0); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .05
+    ball(-.35, -.42, 1.6, .06, TEAL)
+    # 비치볼·튜브·의자
+    ball(.98, -.75, .33, .24, WHITE); 
+    for a in (0, pi / 3, 2 * pi / 3): ring(.98, -.75, .33, .228, .03, (RED, TEAL, YELLOW)[int(a > .1) + int(a > 2)], (pi / 2, 0, a))
+    box(-.2, -.72, .12, .95, .36, .07, TEAL, .03); box(-.72, -.72, .16, .42, .36, .07, TEAL, .03, (0, .75, 0)).location.z = .3
+    ring(.75, .55, .08, .24, .1, RED); ring(.75, .55, .08, .24, .103, WHITE).scale = (.2, 1.0, 1.0)
+
+
+def peak():
+    slab(2.9, 2.3)
+    def hill(x, y, R, H, c, top=None, tc=WHITE):
+        o = cyl(x, y, 0, R, H, c, .1, r2=R * .12, n=9)
+        for p in o.data.polygons: p.use_smooth = False
+        if top:
+            t = cyl(x, y, H * (1 - top), R * (.12 + .88 * top) + .035, H * top + .03, tc, .05, r2=R * .12 + .02, n=9)
+            for p in t.data.polygons: p.use_smooth = False
+    hill(-.3, .3, 1.02, 1.75, '4E9B4A', .3); hill(.72, .45, .72, 1.1, '6DB35A'); hill(-1.0, .55, .5, .75, '6DB35A')
+    # 오솔길과 푯말
+    for x, y in ((.05, -.95), (.12, -.75), (.02, -.58)): cyl(x, y, 0, .11, .03, 'E8DDC4', .01)
+    box(.62, -.55, 0, .07, .07, .75, WOOD, .02); poly([(.36, .5), (.86, .5), (1.0, .6), (.86, .7), (.36, .7)], -.64, -.58, ORANGE, .02)
+    for x, y, s in ((-1.12, -.55, .72), (-.72, -.8, .55), (1.15, -.35, .6)):
+        cyl(x, y, 0, .06 * s, .3 * s, WOOD)
+        for i in range(3): cyl(x, y, (.24 + i * .3) * s, (.42 - i * .09) * s, .5 * s, LEAF, .02, r2=.02)
+
+
+def park():
+    slab(2.9, 2.3)
+    tree(-.95, .55, 1.25); tree(1.12, .7, .8)
+    flat([(-1.4, -.95), (-.5, -.8), (.4, -.95), (1.4, -.75), (1.4, -.4), (.4, -.6), (-.5, -.45), (-1.4, -.6)], 0, .025, 'F1E2C0', .005)
+    # 그네
+    for x in (-.35, .85):
+        for y in (.0, .6): tube([(x, .3, 1.2), (x, .3 + (y - .3) * 1.25, 0)], .045, ORANGE)
+    tube([(-.42, .3, 1.2), (.92, .3, 1.2)], .05, ORANGE)
+    for x, dy in ((.0, -.14), (.5, .12)):
+        for k in (-.13, .13): tube([(x + k, .3, 1.18), (x + k, .3 + dy, .4)], .014, STONE)
+        box(x, .3 + dy, .35, .34, .18, .06, TEAL, .02)
+    # 벤치
+    box(-.85, -.28, .24, .75, .24, .06, WOOD, .02); box(-.85, -.15, .36, .75, .05, .24, WOOD, .02)
+    for x in (-1.12, -.58): box(x, -.24, 0, .06, .22, .26, DARK, .01)
+    for x, y, c in ((.95, -.98, RED), (1.18, -.95, YELLOW), (.72, -1.02, PINK), (-1.2, -1.0, YELLOW), (-.98, -1.03, RED)): cyl(x, y, 0, .015, .12, LEAF, .005); ball(x, y, .16, .075, c)
+
+
+def library():
+    slab(2.8, 2.2)
+    box(0, .2, 0, 2.1, 1.05, .14, GREY, .03); box(0, .2, .12, 2.0, .95, .95, 'EFE0C8'); box(0, .2, 1.05, 2.16, 1.12, .13, DEEP, .04)
+    for x in (-.78, -.4, .4, .78): cyl(x, -.42, .1, .075, .9, WHITE, .02)
+    box(0, -.45, .98, 2.0, .3, .12, WHITE, .04); box(0, -.5, 0, 1.9, .5, .1, GREY, .03)
+    door(0, -.29, .42, .66, WOOD, False)
+    for x in (-.58, .58): window(x, -.28, .34, .26, .42)
+    for y in (0, .4): window(1.01, y, .34, .24, .42, side=True)
+    # 지붕 위 펼친 책
+    b = now()
+    for k in (-1, 1):
+        poly([(0, 0), (k * .28, .1), (k * .78, .06), (k * .78, .17), (k * .28, .24), (0, .12)], -.42, .42, WHITE, .02)
+        poly([(0, -.06), (k * .28, .04), (k * .84, .0), (k * .84, .06), (k * .28, .1), (0, 0)], -.47, .47, ORANGE, .02)
+        for i in range(3): box(k * .5, -.22 + i * .2, .2, .42, .045, .015, 'AEBBC0', .004, (0, k * .07, 0))
+    o = since(b); from mathutils import Matrix
+    bpy.context.view_layer.update()
+    for q in o: q.matrix_world = Matrix.Translation((0, .15, 1.36)) @ Matrix.Rotation(math.radians(24), 4, 'X') @ q.matrix_world
+    box(0, .3, 1.16, .4, .3, .2, WOOD, .04)
+    bush(-1.15, -.72, .2); bush(1.15, -.72, .2)
+
+
+def kids():
+    slab(2.9, 2.3)
+    box(-.25, .3, 0, 1.75, 1.0, .85, 'FFE27A'); gable(-.25, -.2, .8, .83, .87, .6, RED); poly([(-1.12, .8), (-.25, 1.42), (.62, .8)], -.2, .8, 'FFE27A', .02)
+    cyl(-.25, -.22, .95, .17, .06, WHITE, .02, (pi / 2, 0, 0)).location.z = 1.06; ball(-.25, -.27, 1.06, .1, PINK, (1, .4, 1))
+    door(-.25, -.22, .42, .6, TEAL); window(-.8, -.21, .25, .28, .3); window(.28, -.21, .25, .28, .3); window(.63, .3, .25, .4, .32, side=True)
+    # 미끄럼틀
+    box(1.0, .55, 0, .42, .42, .75, BLUE, .05); box(1.0, .55, .73, .5, .5, .06, WHITE, .02)
+    poly([(.0, .0), (.95, .72), (.95, .82), (.0, .1), (-.18, .1), (-.18, .0)], -.17, .17, ORANGE, .03).matrix_world = __import__('mathutils').Matrix.Translation((1.0, -.62, .02)) @ __import__('mathutils').Matrix.Rotation(pi / 2, 4, 'Z')
+    # 블록
+    for x, y, z, c in ((-1.12, -.75, 0, RED), (-.84, -.8, 0, BLUE), (-.98, -.77, .24, GREEN)): box(x, y, z, .25, .25, .24, c, .04)
+    ball(.35, -.85, .16, .16, WHITE); ring(.35, -.85, .16, .15, .03, RED, (pi / 2.6, 0, .4))
+
+
+def fuel():
+    slab(2.9, 2.3, 'C9CFD2')
+    box(-.65, .75, 0, 1.3, .6, .85, IVORY); box(-.65, .75, .83, 1.42, .72, .1, TEAL, .03); box(-.65, .43, .12, 1.05, .06, .5, GLASS, .02)
+    for x in (-.75, .85): cyl(x, -.05, 0, .06, 1.35, WHITE)
+    box(.05, -.05, 1.33, 2.35, 1.35, .22, ORANGE, .07); box(.05, -.05, 1.38, 2.37, 1.37, .07, WHITE, .02)
+    for x in (-.75, .85):
+        box(x, -.15, 0, .55, .42, .08, GREY, .03); box(x, -.2, .08, .34, .26, .68, RED, .05); box(x, -.34, .47, .24, .03, .18, GLASS, .02)
+        tube([(x + .18, -.2, .62), (x + .3, -.24, .5), (x + .29, -.26, .25), (x + .2, -.28, .34)], .025, DARK)
+    # 기름 넣는 차
+    b = now()
+    box(0, 0, .12, 1.05, .52, .26, YELLOW, .1); box(-.05, 0, .34, .62, .46, .26, YELLOW, .1); box(-.05, 0, .39, .5, .48, .15, GLASS, .03); box(-.05, 0, .39, .64, .36, .15, GLASS, .03)
+    for x in (-.32, .32):
+        for y in (-.24, .24): cyl(x, y, .06, .12, .1, DARK, .03, (pi / 2, 0, 0)).location.z = .12
+    for y in (-.16, .16): ball(.52, y, .27, .05, WHITE)
+    turn_all(since(b), 0, (.1, -.78, 0))
+
+
+def temple():
+    slab(2.8, 2.3)
+    box(0, .15, 0, 2.2, 1.45, .2, 'BFB8AA', .04); box(0, .15, .2, 1.6, .95, .62, IVORY)
+    for x in (-.8, -.27, .27, .8): cyl(x, -.36, .2, .07, .66, 'B8432F', .02)
+    for x in (-.8, .8): cyl(x, .66, .2, .07, .66, 'B8432F', .02)
+    cyl(.8, .15, .2, .07, .66, 'B8432F', .02)
+    for x in (-.53, 0, .53): box(x, -.335, .24, .4, .05, .5, '3E8E72', .02); box(x, -.365, .28, .32, .03, .4, 'F6E9D2', .01); box(x, -.38, .28, .025, .03, .4, '3E8E72', .004); box(x, -.38, .47, .32, .03, .025, '3E8E72', .004)
+    box(0, .15, .84, 1.86, 1.2, .1, '2F7F6B', .03)
+    for i in range(9): box(-.84 + i * .21, -.47, .86, .07, .08, .07, ORANGE, .01)
+    # 처마 끝이 들린 기와지붕
+    n, m = 24, 10; v = []; f = []; L, W, H = 1.42, 1.02, .62
+    for i in range(n + 1):
+        u = -1 + 2 * i / n
+        for j in range(-m, m + 1):
+            t = j / m; k = abs(t); half = L * (.8 + .2 * k ** .8)
+            z = H * (1 - k) ** 1.45 + .2 * abs(u) ** 3 * k ** 2 + .07 * abs(u) ** 4 * (1 - k)
+            v.append((u * half, t * W, z))
+    q = 2 * m + 1
+    f = [(i * q + j, (i + 1) * q + j, (i + 1) * q + j + 1, i * q + j + 1) for i in range(n) for j in range(q - 1)]
+    me = bpy.data.meshes.new('r'); me.from_pydata(v, [], f); me.update(); o = bpy.data.objects.new('r', me); bpy.context.collection.objects.link(o); o.location = (0, .15, .98); done(o, '4A5A63', 0)
+    so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .1; so.offset = 0
+    poly([(-.85, 0), (0, .5), (.85, 0)], -1.0, 1.0, 'F1DFBF', .01).matrix_world = __import__('mathutils').Matrix.Translation((0, .15, .98)) @ __import__('mathutils').Matrix.Rotation(pi / 2, 4, 'Z')
+    for i in range(17):  # 기왓골
+        u = -1 + i / 8; tube([(u * L * (.8 + .2 * k ** .8), .15 - k * W, .98 + .055 + H * (1 - k) ** 1.45 + .2 * abs(u) ** 3 * k ** 2 + .07 * abs(u) ** 4 * (1 - k)) for k in (j / 10 for j in range(11))], .024, '6B7D87')
+    tube([(u * L * .8, .15, .98 + H + .07 + .09 * abs(u) ** 4) for u in (-1 + i / 8 for i in range(17))], .07, '3A474E')
+    box(0, -.72, 0, .7, .3, .1, 'BFB8AA', .02); box(0, -.6, .1, .7, .2, .08, 'BFB8AA', .02)
+    bush(-1.18, -.8, .2); bush(1.18, -.8, .2)
+
+
+def movie():
+    slab(2.7, 2.2, 'E9DCC3')
+    box(0, .25, 0, 2.0, 1.05, 1.15, DEEP); box(0, .25, 1.13, 2.12, 1.17, .12, ORANGE, .04)
+    box(0, -.32, .78, 1.7, .14, .3, WHITE, .04); 
+    for i in range(9): ball(-.76 + i * .19, -.42, .83, .032, YELLOW); ball(-.76 + i * .19, -.42, 1.04, .032, YELLOW)
+    box(0, -.3, 0, .7, .08, .62, GLASS, .02); box(0, -.34, 0, .03, .08, .62, WHITE, .01)
+    for x, c in ((-.68, RED), (.68, TEAL)): box(x, -.29, .16, .34, .06, .5, YELLOW, .02); box(x, -.32, .2, .27, .05, .42, c, .01)
+    window(1.0, .25, .4, .5, .4, side=True)
+    # 팝콘 통
+    n = 12
+    cyl(-.38, .2, 1.25, .3, .62, WHITE, .02, r2=.42)
+    for i in range(n):
+        a = 2 * pi * i / n
+        if i % 2 == 0:
+            r0, r1, da = .306, .426, pi / n * .96
+            v = [(r * cos(a + s * da), r * sin(a + s * da), z) for r, z in ((r0, 0), (r1, .62)) for s in (-1, -.5, 0, .5, 1)]
+            me = bpy.data.meshes.new('s'); me.from_pydata(v, [], [(j, j + 1, j + 6, j + 5) for j in range(4)]); me.update(); o = bpy.data.objects.new('s', me); bpy.context.collection.objects.link(o); o.location = (-.38, .2, 1.25); done(o, RED, 0)
+    import random; random.seed(3)
+    for i in range(34):
+        a, r = random.uniform(0, 2 * pi), .38 * random.uniform(0, 1) ** .5
+        ball(-.38 + r * cos(a), .2 + r * sin(a), 1.88 + .24 * (1 - (r / .4) ** 2), random.uniform(.085, .12), random.choice(['FFF3CF', 'FFE08A', 'FFF8E4']))
+    # 슬레이트
+    box(.5, .2, 1.27, .72, .1, .44, DARK, .03); b = now(); box(0, 0, 0, .74, .1, .13, WHITE, .02)
+    for i in range(4): box(-.27 + i * .18, -.01, .0, .08, .1, .13, DARK, .005)
+    from mathutils import Matrix
+    o = since(b); bpy.context.view_layer.update()
+    for q in o: q.matrix_world = Matrix.Translation((.5, .2, 1.8)) @ Matrix.Rotation(-.24, 4, 'Y') @ q.matrix_world
+    bush(-1.15, -.7, .2)
+
+
+def hair():
+    shop('FFE9E2', TEAL, WHITE)
+    awning(0, -.38, .82, 1.9, TEAL, WHITE, 6)
+    door(-.55, -.39, .42, .7, ORANGE, False); window(.38, -.39, .22, .85, .42); window(1.0, .2, .4, .5, .4, side=True)
+    # 삼색등
+    cyl(-1.08, -.6, 0, .13, .1, GREY, .02); cyl(-1.08, -.6, .1, .095, .72, WHITE, .01); cyl(-1.08, -.6, .82, .13, .08, GREY, .02); ball(-1.08, -.6, .95, .1, WHITE)
+    for k, c in ((0, RED), (pi, BLUE)): tube([(-1.08 + .093 * cos(k + t * 9), -.6 + .093 * sin(k + t * 9), .13 + .66 * t) for t in (i / 40 for i in range(41))], .034, c)
+    # 지붕 위 가위
+    from mathutils import Matrix
+    b = now()
+    for k in (-1, 1):
+        q = now()
+        poly([(-.05, -.05), (.05, -.05), (.075, .5), (0, .95), (-.03, .5)], -.05 - .05 * k, .02 - .05 * k, 'C3CDD2', .02); ring(0, -.015 - .05 * k, -.4, .2, .065, ORANGE, (pi / 2, 0, 0)); box(0, -.015 - .05 * k, -.24, .1, .07, .24, ORANGE, .03)
+        bpy.context.view_layer.update()
+        for o in since(q): o.matrix_world = Matrix.Rotation(k * .42, 4, 'Y') @ o.matrix_world
+    cyl(0, -.02, -.05, .06, .26, YELLOW, .02, (pi / 2, 0, 0)).location.z = 0
+    bpy.context.view_layer.update()
+    for o in since(b): o.matrix_world = Matrix.Translation((0, .15, 1.93)) @ Matrix.Rotation(-.12, 4, 'X') @ o.matrix_world
+
+
+def pool():
+    slab(2.9, 2.3, 'F1E6D2')
+    box(0, 0, -.02, 2.45, 1.75, .09, WHITE, .04); box(0, 0, .02, 2.2, 1.5, .07, '46C3E6', .02)
+    for y in (-.28, .28):
+        for i in range(13): ball(-1.0 + i * .167, y, .11, .06, RED if i % 2 else WHITE)
+    for x, y, w in ((-.6, 0, .4), (.5, -.5, .34), (.35, .52, .4)): box(x, y, .085, w, .035, .015, WHITE, .01)
+    # 튜브와 물안경 쓴 아이 대신 노란 오리 튜브
+    ring(.45, 0, .2, .3, .15, YELLOW); ball(.45, -.32, .5, .19, YELLOW); ball(.45, -.52, .47, .08, ORANGE, (1.2, 1, .6))
+    for k in (-1, 1): ball(.45 + k * .1, -.47, .57, .035, DARK)
+    # 사다리와 다이빙대
+    for y in (.45, .75): tube([(-1.0, y, .08), (-1.0, y, .5), (-1.08, y, .58), (-1.2, y, .5), (-1.2, y, .02)], .035, GREY)
+    box(-1.22, -.35, 0, .3, .34, .62, TEAL, .04); box(-.9, -.35, .62, .95, .28, .06, ORANGE, .03)
+    for k in (-.14, .14): tube([(-1.32, -.35 + k, .65), (-1.32, -.35 + k, .95), (-1.05, -.35 + k, .95), (-1.05, -.35 + k, .65)], .02, GREY)
+    # 파라솔
+    cyl(1.12, .8, 0, .03, .95, WHITE, .01); cyl(1.12, .8, .85, .5, .28, TEAL, .03, r2=.03, n=12)
+
+
+def farm():
+    slab(3.0, 2.3, 'A9713F')
+    for i in range(4): box(.52, -.82 + i * .42, 0, 1.75, .24, .1, '7C4A28', .05)
+    for i in range(4):
+        for j in range(4):
+            x, y = -.12 + j * .43, -.82 + i * .42
+            if i == 0: ball(x, y, .19, .15, '8FCB4F', (1, 1, .8)); ball(x, y, .23, .1, 'C9E88C')
+            elif i == 1: ball(x, y, .14, .09, 'F07A2B'); [cyl(x + dx, y, .2, .035, .22, LEAF, .01, (0, dx * 5, 0), r2=.005) for dx in (-.05, 0, .05)]
+            elif i == 2: ball(x, y, .22, .16, LEAF, (1, 1, 1.1)); [ball(x + a, y - .13, .22 + c, .05, RED) for a, c in ((-.07, .04), (.07, -.02), (0, .1))]
+            else: [cyl(x + a, y, .08, .03, .4, GREEN, .01, r2=.01) for a in (-.08, 0, .08)]
+    box(-.92, .4, 0, .8, .95, .62, RED); gable(-.92, -.075, .875, .6, .4, .36, IVORY, .1, .1); poly([(-1.32, .58), (-.92, .94), (-.52, .58)], -.075, .875, RED, .02)
+    box(-.92, -.09, 0, .42, .06, .5, WHITE, .02); box(-.92, -.12, .03, .35, .05, .43, 'B8372A', .01); box(-.92, -.15, .22, .36, .03, .05, WHITE, .005, (0, .9, 0))
+    # 물뿌리개
+    cyl(-.95, -.72, 0, .17, .32, TEAL, .03, r2=.15); tube([(-.8, -.72, .1), (-.55, -.72, .36)], .035, TEAL); cyl(-.52, -.72, .33, .04, .09, TEAL, .01, (0, .8, 0), r2=.09); ring(-1.1, -.72, .22, .12, .025, TEAL, (pi / 2, 0, 0))
+
+
+def police():
+    slab(2.7, 2.2, 'CFE3C0')
+    box(0, .2, 0, 2.0, 1.1, 1.1, WHITE); box(0, .2, .0, 2.03, 1.13, .22, BLUE, .03); box(0, .2, 1.08, 2.12, 1.22, .16, BLUE, .05)
+    box(0, -.4, 0, .74, .14, 1.0, 'E6EEF6', .03); box(0, -.48, 0, .5, .05, .62, GLASS, .02); box(0, -.5, 0, .03, .05, .62, WHITE, .01); box(0, -.62, .68, .95, .5, .1, BLUE, .04)
+    for x in (-.7, .7): window(x, -.36, .42, .32, .36)
+    window(1.0, .2, .42, .5, .36, side=True)
+    # 지붕 위 방패 배지와 경광등
+    sh = [(0, -.5), (.3, -.32), (.43, -.02), (.43, .34), (.2, .32), (0, .45), (-.2, .32), (-.43, .34), (-.43, -.02), (-.3, -.32)]
+    poly([(x * 1.0, z + 1.72) for x, z in sh], .06, .2, YELLOW, .04); poly([(x * .8, z * .8 + 1.72) for x, z in sh], .0, .1, BLUE, .03)
+    poly([(x * .22, z * .22 + 1.72) for x, z in star5(1, .5)], -.06, .04, WHITE, .02)
+    for x, c in ((-.75, RED), (.75, BLUE)): cyl(x, -.1, 1.23, .15, .06, GREY, .02); cyl(x, -.1, 1.29, .12, .15, c, .05)
+    bush(-1.1, -.72, .2); bush(1.1, -.72, .2)
+
+
 
 def night():
     # 하룻밤 잔 곳: 달 아래 텐트
@@ -345,7 +687,8 @@ def night():
         poly([(x + (r if i % 2 == 0 else r * .5) * cos(pi / 2 + i * pi / 5), z + (r if i % 2 == 0 else r * .5) * sin(pi / 2 + i * pi / 5)) for i in range(10)], .1, .2, YELLOW, .02)
 
 
-ALL = dict(night=night, home=home, family=family, school=school, academy=academy, work=work, stop=stop, food=food, cafe=cafe, mart=mart, hospital=hospital, church=church, sport=sport, etc=etc)
+ALL = dict(night=night, home=home, family=family, school=school, academy=academy, work=work, stop=stop, food=food, cafe=cafe, mart=mart, hospital=hospital, church=church, sport=sport, etc=etc,
+           airport=airport, port=port, station=station, hotel=hotel, beach=beach, peak=peak, park=park, library=library, kids=kids, fuel=fuel, temple=temple, movie=movie, hair=hair, pool=pool, farm=farm, police=police)
 
 
 # ── 차 뒤로 날리는 꼬리 (앞에서 본 작은 그림) ──

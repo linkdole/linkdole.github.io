@@ -15,7 +15,8 @@ import { IconButton } from '../components/ui.jsx';
 import { useLive } from '../hooks/useLive.js';
 import { statusBar } from '../native/bridge.js';
 import { cellsAround, exploredPercent } from '../services/insights.js';
-import { POI_KIND } from '../services/poi.js';
+import { poiPlaceKind } from '../services/poi.js';
+import { kindFromName } from '../config.js';
 import { flatNights, groupNights } from '../services/nights.js';
 import { dayKey } from '../services/time.js';
 
@@ -163,7 +164,7 @@ export default function MapScreen({
         onSelectPlace={(p) => !draft && onOpenPlace(p)}
         onTap={() => { setSelected(null); setPoi(null); }}
         onLongPress={(p) => draft?.step !== 'spot' && onDraft(draft ? { ...draft, ...p } : { ...p, step: 'spot' })}
-        onSpot={({ name, ...p }) => onDraft({ ...draft, ...p, ...(!draft.id && { name: name ?? (draft.autoName ? '' : draft.name), autoName: Boolean(name) }) })}
+        onSpot={({ name, ...p }) => onDraft({ ...draft, ...p, ...(!draft.id && { name: name ?? (draft.autoName ? '' : draft.name), autoName: Boolean(name), ...(name && (draft.kind === 'etc' || draft.autoKind) && { kind: kindFromName(name) || 'etc', autoKind: true }) }) })}
         chase={member && !draft && chasing && locations[member.id]?.status !== 'still' ? member.id : null} onDrag={onDrag}
         onDraftMove={(p) => onDraft({ ...draft, ...p })}
         onPlaceName={setTown} onPoi={openPoi} pick={draft || member ? null : poi}
@@ -233,7 +234,7 @@ export default function MapScreen({
             ) : poi ? (
               <PoiPanel key={`${poi.name}${poi.lat}`} poi={poi} me={mine} onClose={() => setPoi(null)}
                 onAsk={() => { onAsk(`${poi.name.slice(0, 30)}, 여기 어때?`); setPoi(null); }}
-                onSave={() => { setPoi(null); onDraft({ lat: poi.lat, lng: poi.lng, name: poi.name.slice(0, 20), ...(POI_KIND[poi.kind]?.[1] && { kind: POI_KIND[poi.kind][1] }) }); }} />
+                onSave={() => { setPoi(null); onDraft({ lat: poi.lat, lng: poi.lng, name: poi.name.slice(0, 20), kind: poiPlaceKind(poi) }); }} />
             ) : null}
           </>
         )}
