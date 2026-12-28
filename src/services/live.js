@@ -5,7 +5,7 @@ import { isNewer } from './update.js';
 /**
  * 앱(아이폰·안드로이드)의 화면을 저절로 새것으로 바꾼다. 스토어나 설치 파일을 거치지 않는다.
  * 웹에 올린 kkiri/live.json(scripts/live-manifest.mjs)을 보고 바뀐 파일만 받아 두었다가,
- * 앱을 잠깐 닫았다 다시 볼 때 갈아 끼운다. 받는 일과 되돌리는 일은 네이티브(Live.swift·Live.java)가 한다.
+ * 앱을 잠깐 닫았다 다시 볼 때(돌아온 뒤 20초 안) 갈아 끼운다. 받는 일과 되돌리는 일은 네이티브(Live.swift·Live.java)가 한다.
  */
 const EVERY = 20 * 60_000;
 const AWAY = 15_000;
