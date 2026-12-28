@@ -1,6 +1,6 @@
 import { PlaceIcon } from './Emoji.jsx';
 import { useState } from 'react';
-import { PLACE_KINDS, PLACE_TABS, placeTab, RADIUS } from '../config.js';
+import { HOME_NAMES, PLACE_KINDS, PLACE_TABS, placeTab, RADIUS } from '../config.js';
 import { Button, TextField } from './ui.jsx';
 
 /** 지도 아래에 붙는 장소 등록·수정 칸. 반경과 핀 위치는 지도에 바로 보인다 */
@@ -29,7 +29,7 @@ export default function PlaceForm({ draft, others = [], onChange, onSave, onCanc
         <h2 className="text-xl font-bold">{draft.id ? '장소 수정' : '장소 추가'}</h2>
         <button type="button" onClick={() => onChange({ step: 'spot', near: [], jump: null })} className="-my-2 min-h-11 text-[15px] font-bold text-brand underline">위치 바꾸기</button>
       </div>
-      <div className="mb-2 grid grid-cols-3 gap-1 rounded-full bg-paper p-1">
+      <div className="mb-2 grid grid-cols-4 gap-1 rounded-full bg-paper p-1">
         {PLACE_TABS.map((t) => (
           <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)} className={`h-9 rounded-full text-[15px] font-bold ${tab === t.id ? 'bg-deep text-white' : 'text-muted'}`}>{t.label}</button>
         ))}
@@ -42,7 +42,12 @@ export default function PlaceForm({ draft, others = [], onChange, onSave, onCanc
           </button>
         ))}
       </div>
-      <TextField label="이름" maxLength={20} placeholder="예: 태권도 학원" value={draft.name} onChange={(e) => onChange({ name: e.target.value })} />
+      <TextField label="이름" maxLength={20} placeholder={tab === 'home' ? '예: 민지 집' : '예: 태권도 학원'} value={draft.name} onChange={(e) => onChange({ name: e.target.value })} />
+      {tab === 'home' && (
+        <div className="no-scrollbar -mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4">
+          {HOME_NAMES.map((n) => <button key={n} type="button" aria-pressed={draft.name === n} onClick={() => onChange({ name: n, ...(placeTab(draft.kind) !== 'home' && { kind: 'home', autoKind: false }) })} className={`h-10 shrink-0 rounded-full px-3.5 text-[15px] font-semibold ${draft.name === n ? 'bg-brand text-white' : 'bg-tint text-ink'}`}>{n}</button>)}
+        </div>
+      )}
       <label className="mt-3 block">
         <span className="flex items-baseline justify-between">
           <span className="text-xs font-semibold text-muted">반경</span>

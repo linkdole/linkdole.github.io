@@ -665,6 +665,132 @@ def police():
     bush(-1.1, -.72, .2); bush(1.1, -.72, .2)
 
 
+def label(txt, x, y, z, size, c):
+    """앞면에 붙는 글자"""
+    cu = bpy.data.curves.new('l', 'FONT'); cu.body = txt; cu.size = size; cu.extrude = .015; cu.offset = .006; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'
+    o = bpy.data.objects.new('l', cu); bpy.context.collection.objects.link(o); o.location = (x, y, z); o.rotation_euler = (pi / 2, 0, 0)
+    bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.convert(target='MESH')
+    return done(bpy.context.object, c, 0, False)
+
+
+def tower(x, y, h, no, c):
+    """베란다가 있는 아파트 한 동"""
+    w, d = 1.0, .74; f = int((h - .72) / .32)
+    box(x, y, 0, w, d, h, 'FFF6E6', .04); box(x, y, h - .36, w + .03, d + .03, .36, c, .04); box(x, y, h - .02, w - .16, d - .16, .1, GREY, .03); box(x + .2, y + .08, h + .06, .3, .3, .16, WHITE, .03)
+    label(no, x, y - d / 2 - .02, h - .18, .23, WHITE)
+    for i in range(f):
+        z = .42 + i * .32
+        for k in (-.23, .23):
+            box(x + k, y - d / 2 - .01, z, .36, .06, .21, GLASS, .02); box(x + k, y - d / 2 - .07, z - .03, .4, .14, .1, WHITE, .02)
+        for k in (-.17, .17): window(x + w / 2 + .005, y + k, z, .15, .15, side=True)
+    box(x, y - d / 2, 0, .3, .08, .3, TEAL, .02); box(x, y - d / 2 - .1, .3, .46, .26, .06, c, .02)
+
+
+def apt():
+    slab(2.9, 2.4, 'CFE3C0')
+    tower(-.62, .5, 2.75, '101', ORANGE); tower(.72, .2, 2.1, '102', ORANGE)
+    flat([(-1.4, -.72), (1.4, -.72), (1.4, -.46), (-1.4, -.46)], 0, .02, 'E8DDC4', .005)
+    tree(-1.1, -.92, .5); tree(-.45, -.95, .42); bush(.1, -.95, .17); tree(1.2, -.95, .5); bush(.75, -.98, .15)
+
+
+def house():
+    slab(2.9, 2.4)
+    # 네모난 이층 주택: 흰 벽, 나무 벽, 마당과 대문
+    box(-.25, .35, 0, 1.75, 1.1, .85, WHITE, .04); box(-.55, .4, .85, 1.15, 1.0, .78, 'C98F55', .04)
+    box(-.25, .35, .83, 1.9, 1.24, .1, DEEP, .03); box(-.55, .4, 1.61, 1.36, 1.2, .12, DEEP, .03)
+    for i in range(7): box(-1.06 + i * .17, -.115, .95, .018, .03, .66, 'A86F3A', .004)
+    window(-.55, -.13, 1.08, .62, .32); window(.06, .4, 1.08, .4, .32, side=True)
+    window(.18, -.21, .2, .52, .42); door(-.72, -.21, .34, .6, ORANGE); window(.65, .35, .24, .5, .34, side=True)
+    for x in (.14, .55): cyl(x, -.14, .93, .018, .24, GREY, .005)  # 테라스 난간
+    box(.36, -.14, 1.15, .5, .03, .03, GREY, .005); cyl(.57, .85, .93, .018, .24, GREY, .005); box(.57, .36, 1.15, .03, 1.0, .03, GREY, .005)
+    cyl(.32, .3, .93, .09, .12, ORANGE, .02); ball(.32, .3, 1.12, .13, LEAF)
+    # 담장·대문·잔디 마당
+    for x, w in ((-1.22, .3), (.45, 1.9)): box(x, -1.05, 0, w, .1, .34, IVORY, .02); box(x, -1.05, .33, w + .04, .15, .05, STONE, .015)
+    for x in (-1.02, -.55): box(x, -1.05, 0, .12, .15, .52, STONE, .02)
+    box(-.785, -1.05, .02, .33, .05, .4, TEAL, .015)
+    for i in range(3): cyl(-.75, -.86 + i * .2, 0, .1, .025, 'E8DDC4', .005)
+    tree(1.12, .1, 1.0); bush(1.1, -.72, .18); bush(.6, -.78, .14, 'FF9E8A')
+
+
+def villa():
+    slab(2.8, 2.3, 'D8D2C6')
+    # 기둥 위에 올린 빨간 벽돌 빌라
+    for x in (-.95, -.3, .95):
+        for y in (-.25, .75): box(x, y, 0, .14, .14, .5, 'E9DCC3', .02)
+    box(.32, .3, 0, 1.0, .9, .5, 'E9DCC3', .03); box(.32, -.17, 0, .34, .06, .42, GLASS, .02)
+    box(0, .25, .5, 2.15, 1.25, 1.4, 'C9614A', .04); box(0, .25, 1.88, 2.25, 1.35, .1, IVORY, .03)
+    for z in (.94, 1.38): box(0, .25, z, 2.17, 1.27, .05, IVORY, .01)
+    for z in (.6, 1.04, 1.48):
+        for x in (-.72, .72):
+            box(x, -.39, z + .03, .5, .06, .25, GLASS, .02); box(x, -.46, z, .56, .18, .11, WHITE, .02)
+        window(0, -.38, z + .02, .2, .2, IVORY)
+        for y in (0, .5): window(1.08, y, z + .02, .22, .2, IVORY, side=True)
+    box(-.6, .2, 1.98, .5, .5, .3, IVORY, .03); cyl(.45, .4, 1.98, .2, .34, '4FA3D9', .04)  # 옥탑과 물탱크
+    b = now()  # 주차한 차
+    box(0, 0, .1, .44, .85, .2, YELLOW, .08); box(0, .06, .27, .38, .48, .2, YELLOW, .08); box(0, .06, .3, .4, .4, .12, GLASS, .03); box(0, .06, .3, .3, .5, .12, GLASS, .03)
+    for x in (-.2, .2):
+        for y in (-.26, .26): cyl(x, y, 0, .1, .09, DARK, .02, (0, pi / 2, 0)).location.z = .1
+    for x in (-.13, .13): ball(x, -.42, .21, .04, WHITE)
+    turn_all(since(b), 0, (-.63, -.28, 0)); bush(1.15, -.8, .2); bush(.85, -.88, .14)
+
+
+def oneroom():
+    slab(2.3, 2.1, 'CFE3C0')
+    # 좁고 높은 원룸. 한 칸만 불이 켜져 있다
+    box(-.1, .2, 0, 1.25, 1.1, 2.25, 'A9D5D3', .06); box(-.1, .2, 2.23, 1.37, 1.22, .12, WHITE, .03); box(-.1, .2, 0, 1.28, 1.13, .5, WHITE, .03)
+    for i in range(4):
+        z = .66 + i * .4
+        for x in (-.4, .2):
+            on = (i, x) == (2, .2)
+            box(x, -.35, z - .03, .42, .07, .3, WHITE, .02); box(x, -.375, z, .34, .07, .24, 'FFD45C' if on else GLASS, .02)
+        for y in (.0, .42): window(.53, y, z - .02, .2, .22, side=True)
+    for x, i in ((-.4, 0), (.2, 1), (-.4, 3)): box(x + .02, -.47, .58 + i * .4, .2, .14, .1, GREY, .02)  # 실외기
+    box(-.1, -.37, 0, .4, .06, .42, ORANGE, .02); box(-.1, -.5, .46, .8, .34, .07, ORANGE, .03)
+    for i in range(3): box(.72 - .001, -.62, .0 + i * .14, .3, .2, .13, (IVORY, YELLOW, IVORY)[i], .02)  # 택배 상자
+    tree(-.95, -.62, .6); bush(.95, .75, .2)
+
+
+def dorm():
+    slab(3.0, 2.2)
+    box(0, .35, 0, 2.5, .8, 1.45, 'F3C58F', .05); box(0, .35, 1.43, 2.6, .9, .1, WHITE, .03); box(0, .3, 0, .62, 1.0, 1.72, DEEP, .04); box(0, .3, 1.7, .72, 1.1, .1, WHITE, .03)
+    for z in (.18, .6, 1.02):
+        for x in (-1.0, -.55, .55, 1.0): window(x, -.055, z, .24, .24)
+        for y in (.16, .54): window(1.26, y, z, .18, .24, side=True)
+    # 침대 표시
+    box(0, -.21, 1.08, .46, .05, .4, WHITE, .05); box(0, -.25, 1.18, .34, .04, .07, ORANGE, .01); box(-.16, -.25, 1.14, .035, .04, .24, ORANGE, .01); box(.16, -.25, 1.14, .035, .04, .12, ORANGE, .01); ball(-.09, -.26, 1.3, .045, ORANGE)
+    box(0, -.2, 0, .4, .06, .5, GLASS, .02); box(0, -.22, 0, .03, .06, .5, WHITE, .01); box(0, -.4, .55, .8, .5, .08, ORANGE, .03)
+    # 자전거 두 대
+    for x, c in ((.72, RED), (1.12, TEAL)):
+        for y in (-.88, -.52): ring(x, y, .15, .13, .022, DARK, (0, pi / 2, 0))
+        tube([(x, -.88, .15), (x, -.8, .34), (x, -.62, .3), (x, -.52, .15)], .02, c); tube([(x, -.8, .34), (x, -.7, .15), (x, -.62, .3)], .02, c); box(x, -.61, .33, .08, .13, .035, DARK, .01); tube([(x - .1, -.83, .42), (x + .1, -.83, .42)], .018, DARK); tube([(x, -.8, .34), (x, -.83, .42)], .018, c)
+    tree(-1.15, -.6, .75); bush(-.7, -.75, .19)
+
+
+def rural():
+    slab(2.9, 2.3, 'D9BE8C')
+    # 시골집: 마루와 파란 기와, 장독대
+    box(-.2, .3, 0, 2.1, 1.1, .2, STONE, .04); box(-.2, .42, .2, 1.8, .8, .68, IVORY, .03); box(-.2, -.08, .2, 1.8, .32, .07, WOOD, .02)
+    for x in (-1.06, -.48, .1, .66): box(x, -.2, .2, .08, .08, .72, WOOD, .015)
+    for x in (-.77, -.19, .38):
+        box(x, .01, .3, .4, .05, .48, WOOD, .015); box(x, -.02, .34, .33, .04, .4, 'FFF6E6', .01)
+        box(x, -.04, .34, .022, .03, .4, WOOD, .004); box(x, -.04, .53, .33, .03, .022, WOOD, .004)
+    v = []; hx, hy, rx, z0, h = 1.28, .84, .62, .0, .6
+    from mathutils import Matrix
+    v = [(-hx, -hy, 0), (hx, -hy, 0), (hx, hy, 0), (-hx, hy, 0), (-rx, 0, h), (rx, 0, h)]
+    me = bpy.data.meshes.new('h'); me.from_pydata(v, [], [(0, 1, 5, 4), (1, 2, 5), (2, 3, 4, 5), (3, 0, 4), (3, 2, 1, 0)]); me.update(); o = bpy.data.objects.new('h', me); bpy.context.collection.objects.link(o); o.location = (-.2, .3, .9); done(o, '3E7FB8', .03, False)
+    for i in range(12):
+        x = -hx + .1 + i * (2 * hx - .2) / 11; t = min(1, (hx - abs(x)) / (hx - rx)); tube([(x - .2, .3 - hy, .925), (x - .2, .3 - hy * (1 - t), .925 + h * t)], .03, '5B9AD0')
+    for i in range(7):
+        y = -hy + .12 + i * (2 * hy - .24) / 6; t = 1 - abs(y) / hy; tube([(hx - .2, .3 + y, .925), (hx - .2 - (hx - rx) * t, .3 + y, .925 + h * t)], .03, '5B9AD0')
+    tube([(-rx - .2, .3, 1.53), (rx - .2, .3, 1.53)], .055, '2C5F8E')
+    for a, b2 in (((hx, -hy), (rx, 0)), ((-hx, -hy), (-rx, 0)), ((hx, hy), (rx, 0))): tube([(a[0] - .2, a[1] + .3, .93), (b2[0] - .2, b2[1] + .3, 1.53)], .045, '2C5F8E')
+    # 장독대
+    cyl(1.05, -.62, 0, .42, .08, STONE, .03)
+    for x, y, k in ((.9, -.55, 1), (1.18, -.5, .85), (1.08, -.82, .72)): ball(x, y, .08 + .19 * k, .19 * k, '7A4526', (1, 1, 1.05)); cyl(x, y, .08 + .34 * k, .13 * k, .06, '5F341B', .02)
+    for x, y, c in ((-1.2, -.85, RED), (-1.02, -.95, YELLOW), (-.84, -.88, PINK)): cyl(x, y, 0, .015, .14, LEAF, .005); ball(x, y, .18, .08, c)
+    tree(1.15, .75, .95)
+
+
 
 def night():
     # 하룻밤 잔 곳: 달 아래 텐트
@@ -688,7 +814,8 @@ def night():
 
 
 ALL = dict(night=night, home=home, family=family, school=school, academy=academy, work=work, stop=stop, food=food, cafe=cafe, mart=mart, hospital=hospital, church=church, sport=sport, etc=etc,
-           airport=airport, port=port, station=station, hotel=hotel, beach=beach, peak=peak, park=park, library=library, kids=kids, fuel=fuel, temple=temple, movie=movie, hair=hair, pool=pool, farm=farm, police=police)
+           airport=airport, port=port, station=station, hotel=hotel, beach=beach, peak=peak, park=park, library=library, kids=kids, fuel=fuel, temple=temple, movie=movie, hair=hair, pool=pool, farm=farm, police=police,
+           apt=apt, house=house, villa=villa, oneroom=oneroom, dorm=dorm, rural=rural)
 
 
 # ── 차 뒤로 날리는 꼬리 (앞에서 본 작은 그림) ──
