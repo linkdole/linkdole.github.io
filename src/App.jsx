@@ -242,6 +242,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const [draft, setDraftState] = useState(null);
   const [searching, setSearching] = useState(false);
   const [inviting, setInviting] = useState(startInvite);
+  useEffect(() => { if (startInvite) setInviting(true); }, [startInvite]); // 저장이 끝났다는 소식보다 그룹이 먼저 뜰 때가 있다
   const [focus, setFocusState] = useState(null);
   const [denied, setDenied] = useState(false);
   const [wake, setWakeState] = useState(() => read('kkiri.wake') === '1');
