@@ -11,6 +11,7 @@ on:
       - android/**
       - src/native/**
       - src/services/tracker.js
+      - src/services/live.js
       - src/services/locationService.js
       - src/services/batteryService.js
       - src/services/selfFix.js

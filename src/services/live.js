@@ -43,14 +43,16 @@ export function startLive() {
   // 아이폰은 앱을 뒤로 보내자마자 화면을 재워, '숨겨짐'을 돌아온 뒤에야 알려 준다. 그래서 1초마다 뛰던 맥이 끊긴 길이로도 잰다
   let beat = Date.now();
   let away = false;
+  let due = 0; // 돌아온 뒤 이때까지는 바꿔도 된다. 받는 일이 조금 늦게 끝나도 때를 놓치지 않게
   const pulse = () => {
     const now = Date.now();
     if (now - beat > AWAY || (hidden && now - hidden > AWAY)) away = true;
     beat = now;
     if (document.hidden) { hidden ||= now; return; }
     hidden = 0;
-    if (away && ready && !busy()) { away = false; tracker.liveUse({ version: ready }).catch(() => { ready = ''; }); return; }
-    away = away && Boolean(ready) && busy(); // 창을 닫으면 그때 바꾼다
+    if (away || (now < due && ready && busy())) due = now + 20_000; // 창을 닫으면 그때 바꾼다
+    away = false;
+    if (now < due && ready && !busy()) { due = 0; tracker.liveUse({ version: ready }).catch(() => { ready = ''; last = 0; }); return; }
     look();
   };
   setInterval(pulse, 1000);

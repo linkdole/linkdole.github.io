@@ -7,7 +7,7 @@ async def main():
     os.makedirs('out', exist_ok=True)
     async with async_playwright() as pw:
         b = await pw.chromium.launch(args=['--enable-unsafe-swiftshader'])
-        c = await b.new_context(viewport={'width': 402, 'height': 804}, device_scale_factor=3, has_touch=True, is_mobile=True, geolocation={'latitude': 33.4996, 'longitude': 126.5312}, permissions=['geolocation'])
+        c = await b.new_context(viewport={'width': 402, 'height': 804}, device_scale_factor=3, has_touch=True, is_mobile=True, geolocation={'latitude': 33.4996, 'longitude': 126.5312}, permissions=['geolocation'], timezone_id='Asia/Seoul', locale='ko-KR')
         p = await c.new_page(); p.set_default_timeout(20000); B = lambda n, **k: p.get_by_role('button', name=n, **k); W = p.wait_for_timeout
         await p.goto('http://localhost:5199/?demo=1'); await W(2500); await B('새 그룹 만들기').first.click(); await W(800)
         ins = [i for i in await p.locator('[role=dialog] input:visible').all() if await i.get_attribute('type') in (None, 'text')]
@@ -28,6 +28,9 @@ async def main():
         await B('장소', exact=True).click(); await W(1500); await shot(4)
         await B('지도', exact=True).click(); await W(1500); await B('다녀온 동네 보기').click(); await W(9000); await shot(5)
         await B('지도', exact=True).click(); await W(800); await B('설정', exact=True).click(); await W(900)
+        # 체험판에만 있는 칸과 웹에서만 보이는 줄은 앱에 없으므로 뺀다
+        await p.evaluate('''() => { const up = (t, n) => { const e = [...document.querySelectorAll('h2,span')].find((x) => x.textContent.trim() === t); let k = e; while (k && !k.matches(n)) k = k.parentElement; return k; };
+          up('체험해 보기', 'main .space-y-2 > *')?.remove(); for (const t of ['화면 켜 두기', '폰 알림']) up(t, '.border-t')?.remove(); }''')
         await p.get_by_text('이 그룹에 내 위치 공유').evaluate("e=>e.scrollIntoView({block:'center'})"); await W(600); await shot(6)
         d = await (await b.new_context(viewport={'width': 1290, 'height': 2796})).new_page()
         for n, bg, ink, title in SHOTS:
