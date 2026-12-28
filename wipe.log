@@ -1,0 +1,51 @@
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+npm warn deprecated json-ptr@3.1.1: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-kkiri", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.23.0.jar...
+
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator was started in standard edition.
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mbash run.sh[22m
+false for 'create' @ L62
+
+[90mstderr[2m | tests/rules/rules.test.js[2m > [22m[2m남의 위치나 기록은 대신 쓸 수 없다
+[22m[39m[2026-12-28T08:21:47.625Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x2e45f5db error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L62
+
+[90mstderr[2m | tests/rules/rules.test.js[2m > [22m[2m남의 위치나 기록은 대신 쓸 수 없다
+[22m[39m[2026-12-28T08:21:47.636Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x2e45f5dc error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+
+[90mstderr[2m | tests/rules/rules.test.js[2m > [22m[2m남의 위치나 기록은 대신 쓸 수 없다
+[22m[39m[2026-12-28T08:21:47.667Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x2e45f5dd error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L39
+
+[90mstderr[2m | tests/rules/rules.test.js[2m > [22m[2m내보낸 사람은 코드를 바꾼 뒤 다시 들어오지 못한다
+[22m[39m[2026-12-28T08:21:47.807Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x2e45f5e0 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L48
+
+ [32m✓[39m tests/rules/rules.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 2057[2mms[22m[39m
+   [33m[2m✓[22m[39m 맞는 코드로만 입장하고, 입장한 뒤에만 읽을 수 있다[33m 632[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 08:21:45
+[2m   Duration [22m 2.26s[2m (tests 94%, import 5%, transform 1%)[22m
+
+아빠 링크클린 제주시점 / 링크클린 서귀포점 / 이케이클린 / 크림어스 / 100% / © © / 이도이동 / 아빠 / 9° / SOS /  / 아래 ‘장소’에서 집부터 등록해 보세요 /  / 장소 / 지도 / 이력 / 초대하기 / 끼리 우표 / 끼리 우체국 / 2026. 12. 28 /  / 보고 싶은 너에게 /  / ‘아빠’ 지도에 / 네 자리를 비워 뒀어. / 어서 들어와! /  / 너 /  / 아빠 보냄 /  / 받을 사람 (안 적어도 됩니다) / 초대장 보내기 /  / 카톡이나 문자를 골라 보내면, 받은 사람은 눌러서 들어옵니다 /  / 말로 알려 줄 때는 코드 CJE479
+엄마 링크클린 제주시점 / 링크클린 서귀포점 / 이케이클린 / 크림어스 / 2 / © © / 이도이동 / 아빠 / 9° / SOS /  / 아래 ‘장소’에서 집부터 등록해 보세요 /  / 장소 / 지도 / 이력
+탈퇴 전 엄마 것 {'members': 1, 'locations': 1, 'events': 1, 'memories': 1, 'tracks': 1, 'visited': 1, 'sos': 0, 'users': 1} 로그인 2
+  오류 Failed to load resource: net::ERR_HTTP2_SERVER_REFUSED_STREAM
+  오류 Failed to load resource: net::ERR_HTTP2_SERVER_REFUSED_STREAM
+탈퇴 뒤 엄마 것 {'members': 0, 'locations': 0, 'events': 0, 'memories': 0, 'tracks': 0, 'visited': 0, 'sos': 0, 'users': 0} 엄마 로그인 남음 False 첫 화면 1 아빠 그룹원 1
+결과 통과
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
