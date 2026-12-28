@@ -22,7 +22,7 @@ import { dayKey } from '../services/time.js';
 const shadow = 'shadow-lg shadow-deep/20';
 
 export default function MapScreen({
-  store, group, uid, members, locations, places, now, draft, onDraft, onSaveDraft, onDeleteDraft, onSearch, onSwitch, banner, focus, setFocus,
+  store, group, groups, uid, members, locations, places, now, draft, onDraft, onSaveDraft, onDeleteDraft, onSearch, onSwitch, banner, focus, setFocus,
   goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, toast,
 }) {
   const today = dayKey(now);
@@ -205,7 +205,7 @@ export default function MapScreen({
                   onDraft({ ...draft, step: null, jump: null, near: null });
                   setTimeout(() => setFocus({ lat: draft.lat, lng: draft.lng, zoom: 16.5 }), 80);
                 }} />
-            ) : <PlaceForm key={draft.id || 'new'} draft={draft} onChange={(patch) => onDraft({ ...draft, ...patch })} onSave={onSaveDraft} onDelete={onDeleteDraft} onCancel={() => onDraft(null)} />}
+            ) : <PlaceForm key={draft.id || 'new'} draft={draft} others={groups.filter((g) => g.id !== group.id)} onChange={(patch) => onDraft({ ...draft, ...patch })} onSave={onSaveDraft} onDelete={onDeleteDraft} onCancel={() => onDraft(null)} />}
           </div>
         ) : (
           <>

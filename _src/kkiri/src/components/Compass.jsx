@@ -119,9 +119,11 @@ export default function Compass({ aim, me, chase, chaseId, offsetY, setAim, toas
       cancelAnimationFrame(raf);
       ro.disconnect();
       if (!ready) return;
+      window.removeEventListener('pointerup', up);
+      // 나침반을 켠 채 다른 화면으로 가면 지도가 먼저 지워져 있다. 되돌릴 지도가 없으므로 여기서 끝낸다
+      if (!map._mapPane) return;
       frame.removeEventListener('pointerdown', down, true);
       frame.removeEventListener('pointermove', move, true);
-      window.removeEventListener('pointerup', up);
       map.mouseEventToContainerPoint = point;
       Object.assign(map.options, kept);
       map.dragging.enable();
