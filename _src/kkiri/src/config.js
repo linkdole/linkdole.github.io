@@ -1,8 +1,12 @@
 export const APP_NAME = '끼리';
 export const APP_NAME_EN = 'Kkiri';
 export const APP_TAGLINE = '우리끼리 실시간 위치·추억 지도';
-export const APP_VERSION = import.meta.env?.VITE_APP_VERSION || 'v9.8'; // 시험할 때만 낮은 버전으로 만든다
+export const APP_VERSION = import.meta.env?.VITE_APP_VERSION || 'v9.9'; // 시험할 때만 낮은 버전으로 만든다
 export const WEB_URL = 'https://linkdole.github.io/kkiri/'; // 앱에서 초대를 보낼 때 쓰는 주소
+
+export const PRIVACY_URL = `${WEB_URL}privacy.html`;
+export const CONTACT = 'linkdole@naver.com'; // 문의·신고를 받는 곳
+export const IS_STORE = import.meta.env?.VITE_STORE === '1'; // 앱스토어에 내는 판. 화면을 저절로 바꾸지 않는다
 
 export const SERVER_URL = 'https://kkiri-server.han0829.workers.dev'; // 아이폰에서 앱을 닫아도 알림을 보내 주는 서버 (server/README.md)
 

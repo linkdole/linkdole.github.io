@@ -20,7 +20,7 @@ function wants(e, alerts, kind) {
 
 /** uid 에게 보낼 한 줄. 알릴 것이 아니면 null */
 export function lineFor(e, uid, alerts) {
-  if (e.uid === uid) return null;
+  if (e.uid === uid || alerts?.blocked?.includes?.(e.uid)) return null; // 내가 한 일, 내가 차단한 사람
   switch (e.type) {
     case 'arrive': return wants(e, alerts, 'i') ? `${e.nickname} · ${e.placeName} 도착` : null;
     case 'leave': return wants(e, alerts, 'o') ? `${e.nickname} · ${e.placeName}에서 출발` : null;

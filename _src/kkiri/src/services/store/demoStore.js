@@ -314,6 +314,7 @@ export function createDemoStore() {
       return enter(at(found.groupId), profile);
     },
     async leaveGroup(_u, gid) { groups.delete(gid); myGroups = myGroups.filter((g) => g.id !== gid); bump(); },
+    async deleteMe(u, gids) { for (const g of gids) await this.leaveGroup(u, g); },
     async forgetGroup(u, gid) { return this.leaveGroup(u, gid); },
     async removeMember(gid, id, { newCode = false } = {}) {
       const g = at(gid);

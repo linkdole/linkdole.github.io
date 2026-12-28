@@ -242,6 +242,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const [draft, setDraftState] = useState(null);
   const [searching, setSearching] = useState(false);
   const [inviting, setInviting] = useState(startInvite);
+  useEffect(() => { if (startInvite) setInviting(true); }, [startInvite]); // 저장이 끝났다는 소식보다 그룹이 먼저 뜰 때가 있다
   const [focus, setFocusState] = useState(null);
   const [denied, setDenied] = useState(false);
   const [wake, setWakeState] = useState(() => read('kkiri.wake') === '1');
@@ -544,7 +545,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
           onEdit={() => { setOpenPlaceId(null); editPlace(openPlace); }}
           onShowMap={() => { setOpenPlaceId(null); setTab('map'); setSelected(null); setFocus({ lat: openPlace.lat, lng: openPlace.lng, zoom: 16 }); }} />
       )}
-      {memory && <MemoryViewer memory={memory} canDelete={memory.uid === uid || info?.ownerUid === uid} onDelete={deleteMemory} onClose={() => setMemory(null)} />}
+      {memory && <MemoryViewer memory={memory} mine={memory.uid === uid} groupId={gid} toast={toast} canDelete={memory.uid === uid || info?.ownerUid === uid} onDelete={deleteMemory} onClose={() => setMemory(null)} />}
       {quick && <QuickSheet to={quick.id === uid ? null : quick} onSend={(text) => sendQuick(quick, text)} onClose={() => setQuick(null)} />}
       {mooding && <MoodSheet current={activeMood(myself, now)} onPick={pickMood} onClose={() => setMooding(false)} />}
       {tripping && <TripSheet uid={uid} me={locations[uid]} places={places} members={members} locations={locations} onStart={startTrip} onClose={() => setTripping(false)} />}

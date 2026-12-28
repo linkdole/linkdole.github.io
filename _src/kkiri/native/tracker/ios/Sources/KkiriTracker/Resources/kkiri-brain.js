@@ -49,6 +49,7 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
 var kkiriBrainModule = (function (exports) {
     Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
     ({}).VITE_APP_VERSION;
+    ({}).VITE_STORE;
     ({}).VITE_VWORLD_KEY;
     var UPLOAD = {
         minIntervalMs: 1e4,

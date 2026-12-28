@@ -1,7 +1,7 @@
 /** 초대장 화면. 카톡에 붙여 넣으면 이 화면의 제목과 그림이 미리보기로 뜬다. 아무것도 저장하지 않는다 */
 const WEB = 'https://linkdole.github.io/kkiri/';
 const APK = 'https://linkdole.github.io/kkiri-app/';
-const IPHONE = ''; // 애플 시험판 심사를 통과하면 TestFlight 공개 주소를 넣는다
+const IPHONE = 'https://testflight.apple.com/join/PaTH6nYP'; // TestFlight 공개 주소 (50명까지)
 
 // 앱의 src/index.css 에 있는 엽서와 같은 모양
 const CARD = `.postcard { position: relative; border-radius: 10px; padding: 9px; box-shadow: 0 10px 24px rgb(11 40 44 / 0.22), 0 1px 2px rgb(11 40 44 / 0.25); background: repeating-linear-gradient(135deg, #0e5a60 0 14px, #fbf6ea 14px 24px, #d9691f 24px 38px, #fbf6ea 38px 48px); } .postcard-in { position: relative; overflow: hidden; border-radius: 4px; background: #fbf6ea; padding: 20px 18px 14px; color: #1d2f33; font-family: 'Nanum Pen Script', sans-serif; } .postcard-stamp { position: absolute; top: 14px; right: 14px; width: 92px; padding: 7px 7px 3px; rotate: 3deg; text-align: center; background: #fff; filter: drop-shadow(0 1px 2px rgb(11 40 44 / 0.35)); --hole: radial-gradient(circle 3px at 5px 5px, #0000 96%, #000) -5px -5px / 10px 10px, linear-gradient(#000 0 0) center / calc(100% - 10px) calc(100% - 10px) no-repeat; -webkit-mask: var(--hole); mask: var(--hole); } .postcard-stamp img { display: block; width: 100%; height: 66px; object-fit: contain; background: #dcedeb; } .postcard-stamp b { font: 700 10px/16px sans-serif; color: #0e5a60; } .postcard-mark { position: absolute; top: 82px; right: 74px; display: grid; place-content: center; width: 70px; height: 70px; border-radius: 50%; border: 2px solid #b04e0f; outline: 1px solid #b04e0f; outline-offset: -7px; rotate: -16deg; opacity: 0.62; text-align: center; color: #b04e0f; font: 700 9px/13px sans-serif; } .postcard-mark b { font-size: 10px; } .postcard-to { max-width: calc(100% - 100px); font-size: 34px; line-height: 38px; } .postcard-text { margin-top: 14px; font-size: 27px; line-height: 34px; } .postcard-seats { display: flex; align-items: center; gap: 6px; margin-top: 14px; } .postcard-seat { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 2.5px dashed #d9691f; color: #b04e0f; font-size: 20px; line-height: 1; } .postcard-from { margin-top: 2px; text-align: right; font-size: 25px; line-height: 30px; }`;
@@ -27,11 +27,11 @@ export function invitePage(code, packed, ua = '') {
   // 카톡 안의 작은 브라우저에서는 설치와 위치가 안 되므로 폰의 기본 브라우저로 연다
   const out = (url) => (/KAKAOTALK/i.test(ua) ? `kakaotalk://web/openExternal?url=${encodeURIComponent(url)}` : url);
   const app = android ? `intent://join?${q}#Intent;scheme=kkiri;package=kr.linkdole.kkiri;S.browser_fallback_url=${encodeURIComponent(APK)};end` : `kkiri://join?${q}`;
-  const store = android ? APK : IPHONE;
+  const store = android ? APK : iphone ? IPHONE : '';
   const web = `${WEB}?${q}`;
   const go = (href, big, small, cls = '') => `<a class="go ${cls}" href="${esc(href)}"><b>${big}</b><span>${small}</span></a>`;
   const steps = store
-    ? go(out(store), '1. 앱 설치하기', '이미 깔려 있으면 건너뛰세요', 'soft') + go(app, '2. 앱에서 들어가기', '설치한 뒤 이 화면으로 돌아와 누르세요') + `<a class="link" href="${esc(out(web))}">설치 없이 웹으로 들어가기</a>`
+    ? go(out(store), '1. 앱 설치하기', iphone ? 'TestFlight를 먼저 받고 끼리를 설치합니다. 깔려 있으면 건너뛰세요' : '이미 깔려 있으면 건너뛰세요', 'soft') + go(app, '2. 앱에서 들어가기', '설치한 뒤 이 화면으로 돌아와 누르세요') + `<a class="link" href="${esc(out(web))}">설치 없이 웹으로 보기<br>(화면이 꺼지면 내 위치가 멈춥니다)</a>`
     : go(out(web), '들어가기', '이름만 정하면 바로 지도가 열립니다') + (iphone ? `<a class="link" href="${esc(app)}">끼리 앱이 있으면 앱에서 들어가기</a>` : '');
   const d = new Date(Date.now() + 9 * 3600_000);
   const day = `${d.getUTCFullYear()}. ${d.getUTCMonth() + 1}. ${d.getUTCDate()}`;

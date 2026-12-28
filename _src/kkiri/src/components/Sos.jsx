@@ -38,7 +38,8 @@ function SosAsk({ onSend, onClose, isDemo }) {
         <p id="sos-d" className="mt-1.5 mb-5 leading-6">가족 모두에게 지금 위치를 보냅니다.{to && <><br /><b>{to.name || '정해 둔 번호'} {showTel(to.tel)}</b> 전화도 겁니다.</>}</p>
         {to && !isDemo ? <a href={`tel:${to.tel}`} onClick={go} className={yes}><PhoneCall size={24} />네, 도와주세요</a> : <button type="button" onClick={go} className={yes}>네, 도와주세요</button>}
         <button type="button" onClick={onClose} className="mt-2.5 min-h-14 w-full rounded-card bg-tint text-[17px] font-bold">아니요, 잘못 눌렀어요</button>
-        {!to && <p className="mt-3 text-[13px] text-muted">설정에서 번호를 정해 두면 전화도 바로 겁니다</p>}
+        <p className="mt-3 text-[13px] text-muted">가족에게 알리는 기능입니다. 경찰·소방에는 연결되지 않으니 급하면 112·119에 전화하세요.</p>
+        {!to && <p className="mt-1.5 text-[13px] text-muted">설정에서 번호를 정해 두면 전화도 바로 겁니다</p>}
         {to && isDemo && <p className="mt-3 text-[13px] text-muted">체험 모드라 전화는 걸리지 않습니다</p>}
       </div>
     </div>,

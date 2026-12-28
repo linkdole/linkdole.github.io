@@ -5,8 +5,9 @@ import { Check, KeyRound, Plus, RefreshCw, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { EditProfile } from '../components/ProfileFields.jsx';
 import { Avatar, Button, Card, Label, Sheet, TextField, Toggle, TopBar } from '../components/ui.jsx';
-import { APP_VERSION, TRACK_KEEP_DAYS } from '../config.js';
+import { APP_VERSION, CONTACT, PRIVACY_URL, TRACK_KEEP_DAYS } from '../config.js';
 import { isNative } from '../native/bridge.js';
+import { blockedIn, onBlock, unblock } from '../services/block.js';
 import { hasPush } from '../native/push.js';
 import { locationService } from '../services/locationService.js';
 import { notifyService } from '../services/notifyService.js';
@@ -112,6 +113,8 @@ export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, st
   const [sheet, setSheet] = useState(null);
   const [newCode, setNewCode] = useState(false);
   const [perm, setPerm] = useState(() => notifyService.permission());
+  const [blocked, setBlocked] = useState(() => blockedIn(group.id));
+  useEffect(() => onBlock(() => setBlocked(blockedIn(group.id))), [group.id]);
   const isOwner = info?.ownerUid === uid;
 
   const act = async (fn, done) => {
@@ -140,6 +143,21 @@ export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, st
           throw e;
         }
       },
+    },
+  };
+  confirmSheets.wipe = {
+    title: '탈퇴하고 모두 지우기', button: '모두 지우고 탈퇴',
+    text: `들어가 있는 그룹 ${groups.length}곳에서 모두 나가고 내 위치, 이동이력, 메시지, 사진과 메모를 지웁니다. 혼자 있는 그룹은 통째로 없어집니다. 되돌릴 수 없습니다.`,
+    run: async () => {
+      onLeaving(true);
+      try {
+        await store.deleteMe(uid, groups.map((g) => g.id));
+      } catch (e) {
+        onLeaving(false);
+        throw e;
+      }
+      try { localStorage.clear(); } catch { /* 이미 비어 있다 */ }
+      location.reload();
     },
   };
   const kick = sheet?.kick && members.find((m) => m.id === sheet.kick);
@@ -241,6 +259,12 @@ export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, st
               {isOwner && m.id !== uid && <button type="button" onClick={() => { setNewCode(false); setSheet({ kick: m.id }); }} className="min-h-11 px-2 text-sm font-semibold text-muted">내보내기</button>}
             </div>
           ))}
+          {Object.entries(blocked).map(([id, name]) => (
+            <div key={id} className="flex items-center gap-3 border-b border-line py-2 last:border-0">
+              <span className="min-w-0 flex-1 truncate font-semibold text-muted">{name} <span className="text-[13px]">차단함</span></span>
+              <button type="button" onClick={() => { unblock(group.id, id); toast('차단을 풀었습니다'); }} className="min-h-11 px-2 text-sm font-semibold text-brand">차단 풀기</button>
+            </div>
+          ))}
           {isOwner && (
             <div className="mt-2 grid grid-cols-2 gap-2">
               <Button tone="soft" className="!px-2" onClick={() => setSheet('rename')}>그룹 이름 바꾸기</Button>
@@ -251,10 +275,15 @@ export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, st
 
         <Card className="!py-1">
           <button type="button" onClick={() => setSheet('clear')} className="block w-full border-b border-line py-3 text-left font-semibold">내 이동이력 삭제<Label className="mt-0.5">경로는 {TRACK_KEEP_DAYS}일이 지나면 자동으로 지워집니다</Label></button>
-          <button type="button" onClick={() => setSheet('leave')} className="block min-h-12 w-full py-3 text-left font-semibold text-danger">그룹 나가기</button>
+          <button type="button" onClick={() => setSheet('leave')} className="block min-h-12 w-full border-b border-line py-3 text-left font-semibold text-danger">그룹 나가기</button>
+          <button type="button" onClick={() => setSheet('wipe')} className="block min-h-12 w-full py-3 text-left font-semibold text-danger">탈퇴하고 모두 지우기</button>
         </Card>
       </div>
-      <p className="mt-3 px-6 text-center text-[10px] leading-4 text-muted">지도 OpenFreeMap, OpenMapTiles, OpenStreetMap, 브이월드(국토교통부), EOxCloudless(Copernicus Sentinel 2024) · 이모티콘 끼리 냥이, 찍어찍어!, Microsoft Fluent Emoji<br />{APP_VERSION}</p>
+      <p className="mt-2 flex justify-center gap-5 text-[13px] font-semibold text-muted">
+        <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center underline">개인정보·위치정보 안내</a>
+        <a href={`mailto:${CONTACT}`} className="flex min-h-11 items-center underline">문의·신고</a>
+      </p>
+      <p className="px-6 text-center text-[10px] leading-4 text-muted">지도 OpenFreeMap, OpenMapTiles, OpenStreetMap, 브이월드(국토교통부), EOxCloudless(Copernicus Sentinel 2024) · 이모티콘 끼리 냥이, 찍어찍어!, Microsoft Fluent Emoji<br />{APP_VERSION}</p>
 
       {sheet === 'profile' && <EditProfile profile={group} onClose={close} onSave={(p) => { act(() => store.updateProfile(uid, group.id, p)); close(); }} />}
       {sheet === 'rename' && <Rename name={group.name} onClose={close} onSave={(n) => { act(() => store.renameGroup(group.id, n)); close(); }} />}
