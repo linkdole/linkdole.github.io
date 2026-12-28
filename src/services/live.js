@@ -59,7 +59,7 @@ export function startLive() {
   document.addEventListener('visibilitychange', pulse);
   // 화면이 실제로 그려졌을 때만 '잘 열렸다'고 알린다. 알리지 않으면 네이티브가 앞 화면으로 되돌린다
   const drawn = setInterval(() => {
-    if (!document.getElementById('root')?.firstElementChild) return;
+    if (!document.querySelector('#root > .contents > *')) return; // 오류 안내(Rescue)만 떠 있으면 잘 열린 것이 아니다
     clearInterval(drawn);
     tracker.liveOk({ version: here }).catch(() => {});
     setTimeout(look, 4000);

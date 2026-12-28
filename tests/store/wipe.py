@@ -11,14 +11,15 @@ last = lambda d: d['name'].split('/')[-1]
 users = lambda: len(call(f'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/{P}/accounts:query', {}).get('userInfo', []))
 async def enter(b, name, code=None):
     c = await b.new_context(viewport={'width': 402, 'height': 874}, has_touch=True, is_mobile=True, geolocation={'latitude': 33.4996, 'longitude': 126.5312}, permissions=['geolocation'])
-    p = await c.new_page(); p.set_default_timeout(15000)
+    p = await c.new_page(); p.on('console', lambda m: m.type == 'error' and print('  오류', m.text[:200])); p.on('pageerror', lambda e: print('  오류', str(e)[:200])); p.set_default_timeout(15000)
     await p.goto('http://localhost:5199/' + (f'?code={code}' if code else '')); await p.wait_for_timeout(3000)
     if not code: await p.get_by_role('button', name='새 그룹 만들기').first.click()
     await p.wait_for_timeout(800)
     for i in await p.locator('[role=dialog] input:visible').all():
         if await i.get_attribute('type') in (None, 'text') and not await i.input_value(): await i.fill(name)
     await p.locator('[role=dialog] input[type=checkbox]').check()
-    await p.locator('[role=dialog] button').last.click(); await p.wait_for_timeout(5000)
+    await p.locator('[role=dialog] button').last.click(); await p.wait_for_timeout(6000)
+    await p.screenshot(path=f'out/enter-{"mom" if code else "dad"}.png'); print(name, (await p.evaluate('document.body.innerText'))[:300].replace(chr(10), ' / '))
     return p
 async def main():
     async with async_playwright() as pw:
