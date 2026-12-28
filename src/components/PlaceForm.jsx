@@ -1,12 +1,13 @@
 import { PlaceIcon } from './Emoji.jsx';
 import { useState } from 'react';
-import { PLACE_KINDS, RADIUS } from '../config.js';
+import { PLACE_KINDS, PLACE_TABS, placeTab, RADIUS } from '../config.js';
 import { Button, TextField } from './ui.jsx';
 
 /** 지도 아래에 붙는 장소 등록·수정 칸. 반경과 핀 위치는 지도에 바로 보인다 */
 export default function PlaceForm({ draft, others = [], onChange, onSave, onCancel, onDelete }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [tab, setTab] = useState(() => placeTab(draft.kind));
   const [sure, setSure] = useState(false);
   const run = (fn) => async () => {
     setBusy(true);
@@ -20,7 +21,7 @@ export default function PlaceForm({ draft, others = [], onChange, onSave, onCanc
   };
   const pickKind = (k) => {
     const auto = !draft.name.trim() || PLACE_KINDS.some((x) => x.label === draft.name);
-    onChange({ kind: k.id, ...(auto && k.id !== 'etc' ? { name: k.label } : {}) });
+    onChange({ kind: k.id, autoKind: false, ...(auto && k.id !== 'etc' ? { name: k.label } : {}) });
   };
   return (
     <div className="bg-card px-4 pt-4 pb-4">
@@ -28,11 +29,16 @@ export default function PlaceForm({ draft, others = [], onChange, onSave, onCanc
         <h2 className="text-xl font-bold">{draft.id ? '장소 수정' : '장소 추가'}</h2>
         <button type="button" onClick={() => onChange({ step: 'spot', near: [], jump: null })} className="-my-2 min-h-11 text-[15px] font-bold text-brand underline">위치 바꾸기</button>
       </div>
-      <div className="no-scrollbar -mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4">
-        {PLACE_KINDS.map((k) => (
+      <div className="mb-2 grid grid-cols-3 gap-1 rounded-full bg-paper p-1">
+        {PLACE_TABS.map((t) => (
+          <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)} className={`h-9 rounded-full text-[15px] font-bold ${tab === t.id ? 'bg-deep text-white' : 'text-muted'}`}>{t.label}</button>
+        ))}
+      </div>
+      <div key={tab} className="no-scrollbar -mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4">
+        {PLACE_KINDS.filter((k) => placeTab(k.id) === tab).map((k) => (
           <button key={k.id} type="button" aria-pressed={draft.kind === k.id} onClick={() => pickKind(k)}
-            className={`flex w-[78px] shrink-0 flex-col items-center rounded-card pt-1 pb-2 text-[13px] font-semibold whitespace-nowrap ${draft.kind === k.id ? 'bg-brand text-white' : 'bg-paper'}`}>
-            <PlaceIcon kind={k.id} size={58} />{k.label}
+            className={`flex w-[78px] shrink-0 flex-col items-center rounded-card pb-1.5 text-[13px] font-semibold whitespace-nowrap ${draft.kind === k.id ? 'bg-brand text-white' : 'bg-paper'}`}>
+            <PlaceIcon kind={k.id} size={52} />{k.label}
           </button>
         ))}
       </div>
@@ -55,7 +61,7 @@ export default function PlaceForm({ draft, others = [], onChange, onSave, onCanc
           </div>
         </fieldset>
       )}
-      <p className="mt-2 mb-3 text-[13px] text-muted">{!draft.id && '저장하면 그룹 모두의 지도에 보입니다. '}누구의 도착·출발을 알림으로 받을지는 저장한 뒤 장소를 눌러 고릅니다</p>
+      <p className="mt-1 mb-2.5 text-[13px] text-muted">{!draft.id && '모두의 지도에 보입니다. '}도착·출발 알림은 저장한 뒤 고릅니다</p>
       {error && <p role="alert" className="mb-2 text-sm font-semibold text-danger">{error}</p>}
       <div className="flex gap-2">
         {draft.id && (

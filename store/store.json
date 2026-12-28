@@ -4,7 +4,7 @@
   "ref": "kkiri-store",
   "app_id": "6852109312",
   "version": "9.9",
-  "build": 0,
+  "build": 1069,
   "release_type": "MANUAL",
   "texts": {
     "ko": {
@@ -37,6 +37,10 @@
   },
   "review": {
     "demoAccountRequired": false,
-    "notes": "This app is intended for UNLISTED distribution: a small family shares location inside private, invite-only groups. We will submit the unlisted app request separately.\n\nNO LOGIN IS REQUIRED.\n1) To see the app with sample family members, scroll down on the first screen and tap the last link (\"가상 가족으로 먼저 둘러보기\" = explore with a virtual family), then create a group or enter code JEJU22.\n2) To use the real service, tap \"새 그룹 만들기\" (create a group), tick the consent box and enter any name.\n\nBACKGROUND LOCATION: group members see each other's current location and arrival/departure at registered places while the app is closed. The user turns this on explicitly and can turn it off in Settings (이 그룹에 내 위치 공유) at any time.\n\nUSER CONTENT (short messages, photos): tap a person or a photo, then \"신고·차단\" to report or block. Profanity is masked automatically. Reports reach us at linkdole@naver.com and are handled within 24 hours. The group owner can remove members.\n\nACCOUNT DELETION: Settings > bottom > \"탈퇴하고 모두 지우기\" deletes all of the user's data and the anonymous account.\n\nSOS only notifies the user's own group. It does not contact emergency services, and the app says so on that screen.\n\nNo ads, no purchases, no analytics or tracking."
+    "notes": "This app is intended for UNLISTED distribution: a small family shares location inside private, invite-only groups. We will submit the unlisted app request separately.\n\nNO LOGIN IS REQUIRED.\n1) To see the app with sample family members, scroll down on the first screen and tap the last link (\"가상 가족으로 먼저 둘러보기\" = explore with a virtual family), then create a group or enter code JEJU22.\n2) To use the real service, tap \"새 그룹 만들기\" (create a group), tick the consent box and enter any name.\n\nBACKGROUND LOCATION: group members see each other's current location and arrival/departure at registered places while the app is closed. The user turns this on explicitly and can turn it off in Settings (이 그룹에 내 위치 공유) at any time.\n\nUSER CONTENT (short messages, photos): tap a person or a photo, then \"신고·차단\" to report or block. Profanity is masked automatically. Reports reach us at linkdole@naver.com and are handled within 24 hours. The group owner can remove members.\n\nACCOUNT DELETION: Settings > bottom > \"탈퇴하고 모두 지우기\" deletes all of the user's data and the anonymous account.\n\nSOS only notifies the user's own group. It does not contact emergency services, and the app says so on that screen.\n\nNo ads, no purchases, no analytics or tracking.",
+    "contactFirstName": "Seungwoo",
+    "contactLastName": "Han",
+    "contactPhone": "+82-50-6520-0440",
+    "contactEmail": "linkdole@naver.com"
   }
 }

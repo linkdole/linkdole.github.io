@@ -1,13 +1,17 @@
 import { distanceM } from './geo.js';
 import { askMap, shortAddress } from './address.js';
 import { cleanName } from './names.js';
+import { kindFromName } from '../config.js';
 
 /** 지도 그림 갈래 → 부르는 이름, 내 장소로 저장할 때의 종류 */
 export const POI_KIND = {
-  sight: ['관광지'], old: ['유적지'], museum: ['박물관·미술관'], fun: ['놀거리'], show: ['공연·영화'], park: ['공원'], sport: ['운동 시설', 'sport'], school: ['학교', 'school'], book: ['도서관'], hospital: ['병원', 'hospital'],
-  clinic: ['의원', 'hospital'], pill: ['약국', 'hospital'], gov: ['관공서'], police: ['경찰서'], fire: ['소방서'], post: ['우체국'], bank: ['은행'], rail: ['역'], bus: ['버스', 'stop'], ship: ['선착장'], air: ['공항'], fuel: ['주유소'], parking: ['주차장'],
-  bed: ['숙소'], cart: ['마트·편의점', 'mart'], shop: ['가게', 'mart'], food: ['음식점', 'food'], cafe: ['카페', 'cafe'], bread: ['빵집', 'cafe'], church: ['종교 시설', 'church'], beach: ['해변'], fall: ['폭포'], peak: ['산·오름'],
+  sight: ['관광지'], old: ['유적지'], museum: ['박물관·미술관'], fun: ['놀거리'], show: ['공연·영화', 'movie'], park: ['공원', 'park'], sport: ['운동 시설', 'sport'], school: ['학교', 'school'], book: ['도서관', 'library'], hospital: ['병원', 'hospital'],
+  clinic: ['의원', 'hospital'], pill: ['약국', 'hospital'], gov: ['관공서'], police: ['경찰서', 'police'], fire: ['소방서'], post: ['우체국'], bank: ['은행'], rail: ['역', 'station'], bus: ['버스', 'stop'], ship: ['선착장', 'port'], air: ['공항', 'airport'], fuel: ['주유소', 'fuel'], parking: ['주차장'],
+  bed: ['숙소', 'hotel'], cart: ['마트·편의점', 'mart'], shop: ['가게', 'mart'], food: ['음식점', 'food'], cafe: ['카페', 'cafe'], bread: ['빵집', 'cafe'], church: ['종교 시설', 'church'], beach: ['해변', 'beach'], fall: ['폭포'], peak: ['산·오름', 'peak'],
 };
+
+/** 지도 그림을 장소로 저장할 때의 종류. 종교 시설은 이름으로 절을 가려낸다 */
+export const poiPlaceKind = (p) => (p.kind === 'church' && /[가-힣](사|암|선원|사찰)$/.test(p.name) ? 'temple' : POI_KIND[p.kind]?.[1] || kindFromName(p.name) || 'etc');
 
 /** 누른 자리에 있는 장소 그림. 손가락은 굵으므로 조금 넉넉히 찾고, 그중 가장 가까운 것을 고른다 */
 export function poiAt(gl, latlng, kindOf) {
