@@ -1,7 +1,7 @@
 export const APP_NAME = '끼리';
 export const APP_NAME_EN = 'Kkiri';
 export const APP_TAGLINE = '우리끼리 실시간 위치·추억 지도';
-export const APP_VERSION = import.meta.env?.VITE_APP_VERSION || 'v10.0'; // 시험할 때만 낮은 버전으로 만든다
+export const APP_VERSION = import.meta.env?.VITE_APP_VERSION || 'v10.1'; // 시험할 때만 낮은 버전으로 만든다
 export const WEB_URL = 'https://linkdole.github.io/kkiri/'; // 앱에서 초대를 보낼 때 쓰는 주소
 
 export const PRIVACY_URL = `${WEB_URL}privacy.html`;
@@ -51,16 +51,21 @@ export const MEMBER_COLORS = ['#0E5A60', '#D9691F', '#5B4B9A', '#B23A5E', '#2F6D
 export const MEMBER_EMOJIS = ['🧑', '👨', '👩', '👦', '👧', '👴', '👵', '👶', '🐶', '🐱', '🐰', '🐻', '🦊', '🐯', '🐧', '🐢', '🧔', '🐼', '🐹', '🐨', '🦁', '🐷', '🦄', '🐥'];
 /** 그림은 public/places/{id}.webp (scripts/places3d.py 로 만든 입체 건물) */
 export const PLACE_KINDS = [
-  { id: 'home', label: '집' }, { id: 'family', label: '친척 집' }, { id: 'school', label: '학교' }, { id: 'academy', label: '학원' }, { id: 'kids', label: '어린이집' }, { id: 'work', label: '회사' },
+  { id: 'home', label: '집', tab: 'home' }, { id: 'apt', label: '아파트', tab: 'home' }, { id: 'house', label: '단독주택', tab: 'home' }, { id: 'villa', label: '빌라', tab: 'home' }, { id: 'oneroom', label: '원룸', tab: 'home' },
+  { id: 'dorm', label: '기숙사', tab: 'home' }, { id: 'rural', label: '시골집', tab: 'home' }, { id: 'family', label: '친척 집', tab: 'home' },
+  { id: 'school', label: '학교' }, { id: 'academy', label: '학원' }, { id: 'kids', label: '어린이집' }, { id: 'work', label: '회사' },
   { id: 'mart', label: '마트' }, { id: 'hospital', label: '병원' }, { id: 'hair', label: '미용실' }, { id: 'library', label: '도서관' }, { id: 'church', label: '교회' }, { id: 'temple', label: '절' },
   { id: 'police', label: '경찰서' }, { id: 'farm', label: '밭' }, { id: 'etc', label: '기타' },
   { id: 'stop', label: '버스정류장', tab: 'move' }, { id: 'station', label: '기차역', tab: 'move' }, { id: 'airport', label: '공항', tab: 'move' }, { id: 'port', label: '항구', tab: 'move' }, { id: 'fuel', label: '주유소', tab: 'move' },
   { id: 'food', label: '맛집', tab: 'out' }, { id: 'cafe', label: '카페', tab: 'out' }, { id: 'hotel', label: '숙소', tab: 'out' }, { id: 'beach', label: '바다', tab: 'out' }, { id: 'peak', label: '산·오름', tab: 'out' },
   { id: 'park', label: '공원', tab: 'out' }, { id: 'movie', label: '영화관', tab: 'out' }, { id: 'sport', label: '운동', tab: 'out' }, { id: 'pool', label: '수영장', tab: 'out' },
 ];
-export const PLACE_TABS = [{ id: 'daily', label: '생활' }, { id: 'move', label: '교통' }, { id: 'out', label: '나들이' }];
+export const PLACE_TABS = [{ id: 'home', label: '집' }, { id: 'daily', label: '생활' }, { id: 'move', label: '교통' }, { id: 'out', label: '나들이' }];
 export const placeTab = (kind) => PLACE_KINDS.find((k) => k.id === kind)?.tab || 'daily';
+/** 집은 건물보다 누구 집인지가 중요하다. 눌러서 이름을 넣는다 */
+export const HOME_NAMES = ['우리 집', '딸 집', '아들 집', '부모님 집', '친구 집', '할머니 집', '이모 집', '삼촌 집'];
 const NAMED = {
+  apt: /아파트|푸르지오|래미안|힐스테이트|더샵|아이파크/, house: /단독주택|전원주택|타운하우스/, villa: /빌라|연립|맨션/, oneroom: /원룸|오피스텔/, dorm: /기숙사/,
   airport: /공항/, port: /여객터미널|선착장|항구|포구|[가-힣]항(?![가-힣])/, station: /기차역|[가-힣]역(?![가-힣])/, stop: /정류[장소]|버스터미널|시외버스|고속버스/, fuel: /주유소|충전소/,
   kids: /어린이집|유치원/, school: /학교|대학/, academy: /학원|교습소/, library: /도서관/, hospital: /병원|의원|치과|약국|보건소/, hair: /미용실|이발소|헤어/, church: /교회|성당/, police: /경찰서|파출소|지구대/, farm: /농장|텃밭|과수원/,
   mart: /마트|편의점|시장(?![가-힣])/, cafe: /카페|커피|스타벅스|베이커리|제과/, hotel: /호텔|리조트|펜션|모텔|게스트하우스|민박|콘도/, beach: /해수욕장|해변|비치/, peak: /오름|산봉|한라산|등산로/, park: /공원|수목원|휴양림/, movie: /영화관|시네마|CGV|메가박스/i, pool: /수영장|워터파크/, sport: /체육관|헬스|경기장|운동장|골프/,
