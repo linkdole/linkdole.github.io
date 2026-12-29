@@ -15,6 +15,9 @@ on:
       - src/services/locationService.js
       - src/services/batteryService.js
       - src/services/selfFix.js
+      - src/services/steady.js
+      - src/services/geofence.js
+      - src/services/motion.js
       - src/services/store/firestoreStore.js
       - tests/device/**
       - capacitor.config.*
