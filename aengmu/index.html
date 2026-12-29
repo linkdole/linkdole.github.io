@@ -42,9 +42,11 @@ section{flex:1;min-height:0;display:flex;flex-direction:column}
 nav{display:flex;flex:none;border-top:1px solid var(--line);padding-bottom:var(--sb)}
 nav button{flex:1;height:58px;font-size:17px;white-space:nowrap;color:var(--sub);text-align:center}
 nav button[aria-selected=true]{color:var(--blue)}
-.seg{display:flex;gap:22px;padding:0 20px 8px;flex:none;overflow-x:auto;scrollbar-width:none}
-.seg button{min-height:44px;font-weight:600;color:var(--sub);white-space:nowrap;border-bottom:3px solid transparent}
-.seg button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.seg{display:flex;gap:8px;padding:2px 20px 10px;flex:none}
+.seg button{flex:1 1 0;min-width:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:16px;font-size:min(14px,3.800vw);font-weight:600;color:var(--sub);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--soft);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 2px var(--ink)}
+.flag{display:block;width:36px;height:24px;border-radius:5px;box-shadow:0 0 0 1px #1d2b3a24,0 1px 3px #1d2b3a2e;flex:none}
+.trio{display:flex;height:24px;align-items:center}.trio .flag{width:24px;height:16px;border-radius:3px;box-shadow:0 0 0 1.500px #fff,0 0 0 2px #1d2b3a24}.trio .flag+.flag{margin-left:-6px}
 .chips{display:flex;gap:8px;margin-bottom:6px;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px;flex:none}
 .chips button{min-height:44px;padding:0 16px;border-radius:22px;background:var(--soft);font-weight:600;white-space:nowrap}
 .chips button[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -123,7 +125,7 @@ header h1{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap
 .man{pointer-events:none}.man img{display:block;width:auto;max-width:none;height:calc(var(--head-h)*var(--k));mix-blend-mode:multiply}
 .theme .man{--head-h:52px;position:absolute;right:6px;bottom:22px;min-width:76px;display:flex;justify-content:center}
 .strip .man{--head-h:38px;width:64px;height:62px;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}
-@media (max-width:379px){.theme .man{--head-h:46px;right:4px}}@media (max-width:350px){.theme .man{--head-h:35px;min-width:56px}.theme .pic.art{width:70px;height:70px}}
+@media (max-width:379px){.theme .man{--head-h:46px;right:4px}}@media (max-width:350px){.badge .flag{width:30px;height:20px}.trio .flag{width:20px;height:13.300px}.theme .man{--head-h:35px;min-width:56px}.theme .pic.art{width:70px;height:70px}}
 .strip .pic{object-fit:contain;width:62px;height:62px}.strip .txt{min-width:0}.strip b{font:700 18px/1.300 var(--head);font-synthesis:none;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .strip .peek{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .strip .bar{grid-column:1/-1;margin-top:5px}
@@ -170,8 +172,7 @@ header h1{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap
 .row+.row{margin-top:4px}
 .row.on{border-color:var(--ink)}
 .row .hear{flex:1;display:flex;align-items:center;gap:12px;min-width:0;min-height:56px}
-.badge{width:34px;height:34px;border-radius:50%;color:#fff;font:700 16px/34px var(--head);font-synthesis:none;text-align:center;flex:none}
-.ja .badge{background:var(--ja)}.zh .badge{background:var(--zh)}.en .badge{background:var(--en)}
+.badge{flex:none}
 .word{font-size:24px;line-height:1.300;display:block}
 .pron{font:400 15px/1.400 var(--body);display:block}
 .read{font-size:14px;color:var(--sub);display:block}
@@ -316,6 +317,9 @@ dialog a{color:var(--blue);font-weight:700;display:inline-block;padding:10px 0}
 </head>
 <body>
 <svg style="display:none">
+<symbol id="fl-ja" viewBox="0 0 30 20"><path d="M0 0h30v20H0z" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></symbol>
+<symbol id="fl-zh" viewBox="0 0 30 20"><path d="M0 0h30v20H0z" fill="#de2910"/><path d="M5.00 2.00L5.67 4.07L7.85 4.07L6.09 5.35L6.76 7.43L5.00 6.15L3.24 7.43L3.91 5.35L2.15 4.07L4.33 4.07zM9.14 2.51L9.62 1.97L9.25 1.34L9.91 1.63L10.39 1.08L10.33 1.80L11.00 2.09L10.29 2.25L10.22 2.97L9.85 2.35zM11.01 4.14L11.66 3.82L11.56 3.10L12.07 3.62L12.72 3.30L12.38 3.95L12.88 4.47L12.17 4.34L11.83 4.99L11.73 4.27zM11.04 6.73L11.76 6.70L11.96 6.00L12.21 6.68L12.94 6.66L12.37 7.10L12.62 7.79L12.01 7.38L11.44 7.83L11.64 7.13zM9.22 8.38L9.90 8.63L10.35 8.06L10.32 8.79L11.00 9.05L10.30 9.24L10.26 9.96L9.87 9.36L9.16 9.55L9.62 8.98z" fill="#ffde00"/></symbol>
+<symbol id="fl-en" viewBox="0 0 30 20"><path d="M0 0h30v20H0z" fill="#fff"/><path d="M0 0.000h30v1.538H0z" fill="#b22234"/><path d="M0 3.077h30v1.538H0z" fill="#b22234"/><path d="M0 6.154h30v1.538H0z" fill="#b22234"/><path d="M0 9.231h30v1.538H0z" fill="#b22234"/><path d="M0 12.308h30v1.538H0z" fill="#b22234"/><path d="M0 15.385h30v1.538H0z" fill="#b22234"/><path d="M0 18.462h30v1.538H0z" fill="#b22234"/><path d="M0 0h13.2v10.769H0z" fill="#3c3b6e"/><path d="M1.10 0.56L1.22 0.92L1.59 0.92L1.29 1.14L1.41 1.50L1.10 1.28L0.79 1.50L0.91 1.14L0.61 0.92L0.98 0.92zM3.30 0.56L3.42 0.92L3.79 0.92L3.49 1.14L3.61 1.50L3.30 1.28L2.99 1.50L3.11 1.14L2.81 0.92L3.18 0.92zM5.50 0.56L5.62 0.92L5.99 0.92L5.69 1.14L5.81 1.50L5.50 1.28L5.19 1.50L5.31 1.14L5.01 0.92L5.38 0.92zM7.70 0.56L7.82 0.92L8.19 0.92L7.89 1.14L8.01 1.50L7.70 1.28L7.39 1.50L7.51 1.14L7.21 0.92L7.58 0.92zM9.90 0.56L10.02 0.92L10.39 0.92L10.09 1.14L10.21 1.50L9.90 1.28L9.59 1.50L9.71 1.14L9.41 0.92L9.78 0.92zM12.10 0.56L12.22 0.92L12.59 0.92L12.29 1.14L12.41 1.50L12.10 1.28L11.79 1.50L11.91 1.14L11.61 0.92L11.98 0.92zM2.20 1.63L2.32 1.99L2.69 1.99L2.39 2.22L2.51 2.57L2.20 2.35L1.89 2.57L2.01 2.22L1.71 1.99L2.08 1.99zM4.40 1.63L4.52 1.99L4.89 1.99L4.59 2.22L4.71 2.57L4.40 2.35L4.09 2.57L4.21 2.22L3.91 1.99L4.28 1.99zM6.60 1.63L6.72 1.99L7.09 1.99L6.79 2.22L6.91 2.57L6.60 2.35L6.29 2.57L6.41 2.22L6.11 1.99L6.48 1.99zM8.80 1.63L8.92 1.99L9.29 1.99L8.99 2.22L9.11 2.57L8.80 2.35L8.49 2.57L8.61 2.22L8.31 1.99L8.68 1.99zM11.00 1.63L11.12 1.99L11.49 1.99L11.19 2.22L11.31 2.57L11.00 2.35L10.69 2.57L10.81 2.22L10.51 1.99L10.88 1.99zM1.10 2.71L1.22 3.07L1.59 3.07L1.29 3.29L1.41 3.65L1.10 3.43L0.79 3.65L0.91 3.29L0.61 3.07L0.98 3.07zM3.30 2.71L3.42 3.07L3.79 3.07L3.49 3.29L3.61 3.65L3.30 3.43L2.99 3.65L3.11 3.29L2.81 3.07L3.18 3.07zM5.50 2.71L5.62 3.07L5.99 3.07L5.69 3.29L5.81 3.65L5.50 3.43L5.19 3.65L5.31 3.29L5.01 3.07L5.38 3.07zM7.70 2.71L7.82 3.07L8.19 3.07L7.89 3.29L8.01 3.65L7.70 3.43L7.39 3.65L7.51 3.29L7.21 3.07L7.58 3.07zM9.90 2.71L10.02 3.07L10.39 3.07L10.09 3.29L10.21 3.65L9.90 3.43L9.59 3.65L9.71 3.29L9.41 3.07L9.78 3.07zM12.10 2.71L12.22 3.07L12.59 3.07L12.29 3.29L12.41 3.65L12.10 3.43L11.79 3.65L11.91 3.29L11.61 3.07L11.98 3.07zM2.20 3.79L2.32 4.15L2.69 4.15L2.39 4.37L2.51 4.73L2.20 4.51L1.89 4.73L2.01 4.37L1.71 4.15L2.08 4.15zM4.40 3.79L4.52 4.15L4.89 4.15L4.59 4.37L4.71 4.73L4.40 4.51L4.09 4.73L4.21 4.37L3.91 4.15L4.28 4.15zM6.60 3.79L6.72 4.15L7.09 4.15L6.79 4.37L6.91 4.73L6.60 4.51L6.29 4.73L6.41 4.37L6.11 4.15L6.48 4.15zM8.80 3.79L8.92 4.15L9.29 4.15L8.99 4.37L9.11 4.73L8.80 4.51L8.49 4.73L8.61 4.37L8.31 4.15L8.68 4.15zM11.00 3.79L11.12 4.15L11.49 4.15L11.19 4.37L11.31 4.73L11.00 4.51L10.69 4.73L10.81 4.37L10.51 4.15L10.88 4.15zM1.10 4.86L1.22 5.22L1.59 5.22L1.29 5.45L1.41 5.81L1.10 5.58L0.79 5.81L0.91 5.45L0.61 5.22L0.98 5.22zM3.30 4.86L3.42 5.22L3.79 5.22L3.49 5.45L3.61 5.81L3.30 5.58L2.99 5.81L3.11 5.45L2.81 5.22L3.18 5.22zM5.50 4.86L5.62 5.22L5.99 5.22L5.69 5.45L5.81 5.81L5.50 5.58L5.19 5.81L5.31 5.45L5.01 5.22L5.38 5.22zM7.70 4.86L7.82 5.22L8.19 5.22L7.89 5.45L8.01 5.81L7.70 5.58L7.39 5.81L7.51 5.45L7.21 5.22L7.58 5.22zM9.90 4.86L10.02 5.22L10.39 5.22L10.09 5.45L10.21 5.81L9.90 5.58L9.59 5.81L9.71 5.45L9.41 5.22L9.78 5.22zM12.10 4.86L12.22 5.22L12.59 5.22L12.29 5.45L12.41 5.81L12.10 5.58L11.79 5.81L11.91 5.45L11.61 5.22L11.98 5.22zM2.20 5.94L2.32 6.30L2.69 6.30L2.39 6.52L2.51 6.88L2.20 6.66L1.89 6.88L2.01 6.52L1.71 6.30L2.08 6.30zM4.40 5.94L4.52 6.30L4.89 6.30L4.59 6.52L4.71 6.88L4.40 6.66L4.09 6.88L4.21 6.52L3.91 6.30L4.28 6.30zM6.60 5.94L6.72 6.30L7.09 6.30L6.79 6.52L6.91 6.88L6.60 6.66L6.29 6.88L6.41 6.52L6.11 6.30L6.48 6.30zM8.80 5.94L8.92 6.30L9.29 6.30L8.99 6.52L9.11 6.88L8.80 6.66L8.49 6.88L8.61 6.52L8.31 6.30L8.68 6.30zM11.00 5.94L11.12 6.30L11.49 6.30L11.19 6.52L11.31 6.88L11.00 6.66L10.69 6.88L10.81 6.52L10.51 6.30L10.88 6.30zM1.10 7.02L1.22 7.38L1.59 7.38L1.29 7.60L1.41 7.96L1.10 7.74L0.79 7.96L0.91 7.60L0.61 7.38L0.98 7.38zM3.30 7.02L3.42 7.38L3.79 7.38L3.49 7.60L3.61 7.96L3.30 7.74L2.99 7.96L3.11 7.60L2.81 7.38L3.18 7.38zM5.50 7.02L5.62 7.38L5.99 7.38L5.69 7.60L5.81 7.96L5.50 7.74L5.19 7.96L5.31 7.60L5.01 7.38L5.38 7.38zM7.70 7.02L7.82 7.38L8.19 7.38L7.89 7.60L8.01 7.96L7.70 7.74L7.39 7.96L7.51 7.60L7.21 7.38L7.58 7.38zM9.90 7.02L10.02 7.38L10.39 7.38L10.09 7.60L10.21 7.96L9.90 7.74L9.59 7.96L9.71 7.60L9.41 7.38L9.78 7.38zM12.10 7.02L12.22 7.38L12.59 7.38L12.29 7.60L12.41 7.96L12.10 7.74L11.79 7.96L11.91 7.60L11.61 7.38L11.98 7.38zM2.20 8.10L2.32 8.45L2.69 8.45L2.39 8.68L2.51 9.04L2.20 8.81L1.89 9.04L2.01 8.68L1.71 8.45L2.08 8.45zM4.40 8.10L4.52 8.45L4.89 8.45L4.59 8.68L4.71 9.04L4.40 8.81L4.09 9.04L4.21 8.68L3.91 8.45L4.28 8.45zM6.60 8.10L6.72 8.45L7.09 8.45L6.79 8.68L6.91 9.04L6.60 8.81L6.29 9.04L6.41 8.68L6.11 8.45L6.48 8.45zM8.80 8.10L8.92 8.45L9.29 8.45L8.99 8.68L9.11 9.04L8.80 8.81L8.49 9.04L8.61 8.68L8.31 8.45L8.68 8.45zM11.00 8.10L11.12 8.45L11.49 8.45L11.19 8.68L11.31 9.04L11.00 8.81L10.69 9.04L10.81 8.68L10.51 8.45L10.88 8.45zM1.10 9.17L1.22 9.53L1.59 9.53L1.29 9.75L1.41 10.11L1.10 9.89L0.79 10.11L0.91 9.75L0.61 9.53L0.98 9.53zM3.30 9.17L3.42 9.53L3.79 9.53L3.49 9.75L3.61 10.11L3.30 9.89L2.99 10.11L3.11 9.75L2.81 9.53L3.18 9.53zM5.50 9.17L5.62 9.53L5.99 9.53L5.69 9.75L5.81 10.11L5.50 9.89L5.19 10.11L5.31 9.75L5.01 9.53L5.38 9.53zM7.70 9.17L7.82 9.53L8.19 9.53L7.89 9.75L8.01 10.11L7.70 9.89L7.39 10.11L7.51 9.75L7.21 9.53L7.58 9.53zM9.90 9.17L10.02 9.53L10.39 9.53L10.09 9.75L10.21 10.11L9.90 9.89L9.59 10.11L9.71 9.75L9.41 9.53L9.78 9.53zM12.10 9.17L12.22 9.53L12.59 9.53L12.29 9.75L12.41 10.11L12.10 9.89L11.79 10.11L11.91 9.75L11.61 9.53L11.98 9.53z" fill="#fff"/></symbol>
 <symbol id="gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.300"/><circle cx="9" cy="17" r="2.300"/></symbol>
 <symbol id="spk" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18.300 6.500a8 8 0 0 1 0 11"/></symbol>
 <symbol id="micIcon" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></symbol>
@@ -372,7 +376,7 @@ dialog a{color:var(--blue);font-weight:700;display:inline-block;padding:10px 0}
 </svg>
 
 <div id="app">
-  <header><h1><span id="title">글자</span><small>v11</small></h1><button class="icon" id="openSet" aria-label="설정"><svg class="i"><use href="#gear"/></svg></button></header>
+  <header><h1><span id="title">글자</span><small>v12</small></h1><button class="icon" id="openSet" aria-label="설정"><svg class="i"><use href="#gear"/></svg></button></header>
   <section id="start" hidden></section>
   <section id="home" hidden><div class="seg" id="langs"></div><div class="scroll" id="list"></div><button id="up" aria-label="맨 위로" hidden><svg viewBox="0 0 24 24"><path d="M12 19V5M5.500 11.500L12 5l6.500 6.500"/></svg></button></section>
   <section id="chat" hidden>
@@ -1527,6 +1531,7 @@ const grade = (heard, w) => Math.max(0, ...heard.flatMap(h => [w.t, ...(w.alt||[
 
 
 /* ───────── 자료 ───────── */
+const flag = k => { const f = document.createElementNS("http://www.w3.org/2000/svg","svg"), u = document.createElementNS("http://www.w3.org/2000/svg","use"); f.setAttribute("class","flag"); f.setAttribute("viewBox","0 0 30 20"); f.setAttribute("aria-hidden","true"); u.setAttribute("href","#fl-"+k); f.append(u); return f; };
 // 캐릭터 그림: 머리(머리카락 끝~턱)가 그림 높이에서 차지하는 비율. 이걸로 얼굴 크기를 똑같이 맞춤
 const HEAD = {"p9-5":.383,"p9-1":.383,"p10-1":.617,"p11-12":.567,"p8-9":.65,"p11-2":.583,"a12-08":.633,"p13-4":.567,"p13-6":.417,"p8-8":.617,"p8-7":.6,"p9-7":.517,"p9-12":.517,"p7-12":.483,"p9-6":.533,"p10-6":.617,"p10-8":.6,"p14-3":.583,"p9-10":.407};
 const man = n => { const i = el("img",{src:ART[n],alt:"",style:`--k:${(1/HEAD[n]).toFixed(3)}`}); return el("span",{cls:"man"},i); };
@@ -1571,7 +1576,7 @@ function drawHome(){
   if (tab === "start") return drawStart(); if (tab === "chat") return;
   $("title").textContent = {letter:"글자",word:"단어",phrase:"문장"}[tab];
   const L = tab === "letter", opts = [...(L ? [] : [["all","3개 함께"]]),...Object.entries(LANGS).map(([k,v]) => [k,v.name])], cur = L ? letLang : mode;
-  $("langs").replaceChildren(...opts.map(([k,n]) => el("button",{"aria-pressed":k===cur,on(){ if (L){ letLang = k; letGroup = 0; store.set("letLang",k); } else { mode = k; store.set("mode",k); } drawHome(); $("list").scrollTop = 0; }},n)));
+  $("langs").replaceChildren(...opts.map(([k,n]) => el("button",{"aria-pressed":k===cur,on(){ if (L){ letLang = k; letGroup = 0; store.set("letLang",k); } else { mode = k; store.set("mode",k); } drawHome(); $("list").scrollTop = 0; }},k === "all" ? el("span",{cls:"trio"},...Object.keys(LANGS).map(flag)) : flag(k),n)));
   $("list").replaceChildren(...(L ? letterHome() : tab === "word" ? wordHome() : phraseHome()));
 }
 function letterHome(){
@@ -1649,7 +1654,7 @@ function drawCard_(play){
   body.append(el("div",{cls:"rows"},...langs.map(l => { const w = it[l], k = it.id+l, on = memo.has(k), hid = hide && !R.shown.has(l);
     return el("div",{cls:`row ${l}${solo?" solo":""}${!solo && l===R.sel?" on":""}${hid?" hid":""}`},
       el("button",{cls:"hear","aria-label":`${LANGS[l].name} 듣기: ${w.t}`,on(){ R.sel = l; R.heard = true; if (hide) R.shown.add(l); R.res = null; drawCard_(true); }},
-        !solo && el("span",{cls:"badge"},LANGS[l].mark),
+        !solo && el("span",{cls:"badge"},flag(l)),
         el("span",{},el("span",{cls:"word"+(l !== "en" && w.t.length > 7 ? " long" : ""),lang:LANGS[l].code},...(l === "en" ? [w.t] : chunks(w))),el("span",{cls:"pron"},w.p),(solo || l===R.sel) && w.r && el("span",{cls:"read"},w.r))),
       el("button",{cls:"check","aria-label":LANGS[l].name+" 외웠어요","aria-pressed":on,on(e){ const n = !memo.has(k); n ? memo.add(k) : memo.delete(k); saveMemo(); e.currentTarget.setAttribute("aria-pressed",n); if (n && !store.get("tipMemo",0)){ store.set("tipMemo",1); toast("외운 걸로 표시했어요"); } }},el("i",{},icon("ckIcon")))); })));
   const l = R.sel, w = it[l];
@@ -1859,7 +1864,7 @@ function drawChat(){
   $("title").textContent = "AI 대화";
   $("app").classList.toggle("sky",!apiKey());
   const c = chat(), key = apiKey(), full = c.turns >= TURN_MAX;
-  $("chatLang").replaceChildren(...Object.entries(LANGS).map(([k,v]) => el("button",{"aria-pressed":k===chatLang,on(){ if (k===chatLang) return; stopSpeak(); activeRec?.cancel(); chatLang = k; store.set("chatLang",k); drawChat(); }},v.name)));
+  $("chatLang").replaceChildren(...Object.entries(LANGS).map(([k,v]) => el("button",{"aria-pressed":k===chatLang,on(){ if (k===chatLang) return; stopSpeak(); activeRec?.cancel(); chatLang = k; store.set("chatLang",k); drawChat(); }},flag(k),v.name)));
   $("turns").textContent = `${c.turns} / ${TURN_MAX}`; $("turnrow").hidden = !key || !c.turns; $("dock").hidden = !key;
   if (!key){ $("log").replaceChildren(el("div",{cls:"end",style:"padding-top:2vh"},hello(),el("h2",{},"저랑 말해 볼래요?"),el("p",{},"Gemini 키를 한 번만 넣으면 돼요"),el("button",{cls:"main",style:"margin-top:14px",on:openSettings},"키 넣기"))); return; }
   const was = c.items.find(m => m.node?.classList.contains("talking"));
