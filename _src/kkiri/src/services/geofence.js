@@ -8,6 +8,8 @@ const signature = (p) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)},${p.radius}`;
  * - 반경 경계에서 알림이 반복되지 않도록, 나갈 때는 여유 거리를 두고 2번 연속 확인한다.
  * - 장소를 막 등록했거나 위치·반경을 바꾼 직후 첫 판정은 상태만 기억하고 기록은 남기지 않는다.
  *
+ * - 차로 달리는 중에 반경을 지나가는 것은 도착이 아니다. 반경 안에서 느려지거나 멈췄을 때 도착으로 본다.
+ * - 반경 끝에 걸친 위치 하나로는 도착으로 보지 않는다. 두 번 이어지거나 확실히 안쪽이어야 한다.
  * - '곧 도착'(near)은 멀리서 반경 밖 1km 안으로 들어올 때 한 번만. 다시 울리려면 300m 더 멀어졌다 와야 한다.
  *
  * @param prev  { [placeId]: { inside, out, sig, since, near } } (since = 그 장소에 머물기 시작한 시각)
@@ -36,10 +38,11 @@ export function evaluateGeofences(prev, places, fix, now = Date.now()) {
     }
 
     if (!before.inside) {
-      const inside = d <= place.radius;
+      const seen = d <= place.radius && fix.status !== 'vehicle' ? (before.in || 0) + 1 : d <= place.radius + 15 ? before.in || 0 : 0;
+      const inside = (seen >= 2 && seen > (before.in || 0)) || (seen === 1 && d <= place.radius - Math.min(place.radius * 0.4, accuracy));
       if (inside) events.push({ type: 'arrive', place });
       else if (near && before.near === false) events.push({ type: 'near', place });
-      state[place.id] = { inside, out: 0, sig, since: now, near };
+      state[place.id] = { inside, in: inside ? 0 : seen, out: 0, sig, since: now, near };
       continue;
     }
 

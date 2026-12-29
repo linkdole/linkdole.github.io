@@ -305,6 +305,8 @@ public final class TrackerCore: NSObject, CLLocationManagerDelegate {
         if mode == "rest", let c = (state as? [String: Any])?["current"] as? [String: Any], let lat = c["lat"] as? Double, let lng = c["lng"] as? Double {
             wake = l.distance(from: CLLocation(latitude: lat, longitude: lng)) > max(120, l.horizontalAccuracy)
         }
+        // '사용하는 동안'만 허용한 폰은 쉴 때도 위치가 1초마다 온다. 그대로인데 거듭 계산하지 않는다
+        if mode == "rest", !wake, -lastProcessed.timeIntervalSinceNow < 20 { return }
         process(l, wake: wake)
     }
 

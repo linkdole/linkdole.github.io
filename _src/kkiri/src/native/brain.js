@@ -71,6 +71,12 @@ export function brain(input) {
   // 쉬는 동안 오는 대강의 위치(기지국·와이파이)는 오차 안이면 제자리로 본다
   if (fix && current && sent && sent.rest && !input.wake && fix.accuracy > 60 && distanceM(current, fix) <= fix.accuracy + HOLD_M) usable = false;
   if (fix && current && fix.accuracy > 200 && fix.accuracy > (current.accuracy || 0) * 2 && now - lastFixAt < 120_000) usable = false;
+  // 지하·건물 안에서 오는 아주 대강의 위치: 그 오차 안에 내가 있으면 옮긴 것이 아니다
+  if (fix && current && fix.accuracy > 100 && distanceM(current, fix) <= fix.accuracy * 2) usable = false;
+  // 방금 받은 것보다 앞선 때의 값이 늦게 도착하면 되돌아가지 않는다
+  const before = st.motion && st.motion.prev;
+  if (fix && before && before.time > fix.time && before.time - fix.time < 120_000) usable = false;
+  let settled = false;
   if (usable) {
     let m = motion.update(fix);
     if (m) {
@@ -88,6 +94,7 @@ export function brain(input) {
   } else if (current && current.status !== 'still' && now - lastFixAt > 60_000) {
     const m = motion.settle();
     current = { ...current, ...m, heading: null };
+    settled = true; // 멈추면 새 위치가 안 오는 폰(안드로이드)도 차에서 내린 것을 알아챈다
   }
 
   // 2) 제자리인지
@@ -104,7 +111,7 @@ export function brain(input) {
       const room = rooms[r.gid];
       const sinceBefore = room.stay && room.stay.since;
       // 새 위치가 없으면 '나감 2번 확인' 이 헛돌지 않게 판정하지 않는다
-      if (!usable && !room.isNew) return;
+      if (!usable && !settled && !room.isNew) return;
       const { state, events } = evaluateGeofences(room.fences, r.places, current, now);
       room.fences = state;
       const stay = currentStay(state, r.places);
