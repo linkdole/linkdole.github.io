@@ -186,6 +186,7 @@ export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, st
           </div>
           {!map.sat && <Toggle label="밤 지도" hint="저녁 7시부터 아침 6시까지는 저절로 켜집니다" checked={map.mode === 'night'} onChange={(v) => map.setMode(v ? 'night' : 'day')} />}
           <div className={map.sat ? '' : 'border-t border-line'}><Toggle label="오늘 발자취" hint="가족을 누르면 오늘 다닌 길을 그립니다" checked={map.path} onChange={map.setPath} /></div>
+          <div className="border-t border-line"><Toggle label="단속 카메라" hint="지도를 가까이 보면 과속·신호 카메라가 보입니다" checked={map.cams} onChange={map.setCams} /></div>
         </Card>
 
         <TrailCard me={{ ...group, ...members.find((m) => m.id === uid) }} onPick={(patch) => act(() => Promise.all(groups.map((g) => store.updateProfile(uid, g.id, patch))))} />

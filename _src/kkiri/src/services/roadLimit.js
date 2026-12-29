@@ -89,11 +89,11 @@ export const readZones = (text, x0, y0) => text.split('\n').filter(Boolean).map(
 /** 지금 지나는 보호구역. 구역의 끝은 자료에 없어서 '속도를 넘었다'고 하지 않고 표지판만 보인다 */
 export function zoneAt(zones, loc, road) {
   const hit = zones.filter((z) => (!z.road || z.road === road) && distanceM(z, loc) <= z.r);
-  return hit.find((z) => z.kind === 'c') || hit[0] || null;
+  return hit.find((z) => z.kind === 'c' && z.limit) || hit.find((z) => z.limit) || hit[0] || null; // 숫자를 아는 쪽을 먼저
 }
 
 /** 0.1도 칸 파일. 받는 중이거나 없는 칸은 빈 목록 */
-function tileCache(dir, read) {
+function tileCache(dir, read, onLoad) {
   const tiles = new Map();
   return (lat, lng) => {
     const [x, y] = [Math.floor(lng * 10), Math.floor(lat * 10)];
@@ -102,7 +102,7 @@ function tileCache(dir, read) {
       tiles.set(key, []);
       if (lat > 33 && lat < 39 && lng > 124 && lng < 132) {
         fetch(`${BASE}${dir}${key}.txt`).then((r) => (r.ok ? r.text() : r.status === 404 ? '' : Promise.reject(new Error(r.status))))
-          .then((t) => tiles.set(key, read(t, x, y))).catch(() => setTimeout(() => tiles.delete(key), 30_000));
+          .then((t) => { tiles.set(key, read(t, x, y)); onLoad?.(); }).catch(() => setTimeout(() => tiles.delete(key), 30_000));
       }
       if (tiles.size > 30) tiles.delete(tiles.keys().next().value);
     }
@@ -111,7 +111,28 @@ function tileCache(dir, read) {
 }
 const tile = tileCache('', readTile);
 const zoneTile = tileCache('zone/', readZones);
-export const zoneNow = (loc, road = roadLimit(loc)) => (loc.status === 'vehicle' && road ? zoneAt(zoneTile(loc.lat, loc.lng), loc, road.road) : null);
+export function zoneNow(loc, road = roadLimit(loc)) {
+  const z = loc.status === 'vehicle' && road ? zoneAt(zoneTile(loc.lat, loc.lng), loc, road.road) : null;
+  return z && !z.limit && road.limit >= 70 ? null : z; // 학교 옆을 지나는 큰길은 학교 자리만으로 보호구역이라 하지 않는다
+}
+export const zoneText = (z) => (!z.limit ? '학교 앞' : z.kind === 'c' ? '어린이' : '노인');
+
+/** 단속 카메라 자리. 한 줄 = '값(신호만 보면 0),경도,위도' */
+export const readCameras = (text, x0, y0) => text.split('\n').filter(Boolean).map((line) => {
+  const [limit, x, y] = line.split(',').map(Number);
+  return { id: `${x0}_${y0}_${x}_${y}_${limit}`, limit, lng: x0 / 10 + x / 1e5, lat: y0 / 10 + y / 1e5 };
+});
+let camerasReady = null;
+export const onCameras = (fn) => { camerasReady = fn; return () => { if (camerasReady === fn) camerasReady = null; }; };
+const cameraTile = tileCache('cam/', readCameras, () => camerasReady?.());
+/** 화면 안의 카메라. 좁은 화면만 묻는다(칸 넷 안팎) */
+export function camerasIn({ south, west, north, east }) {
+  const found = [];
+  for (let x = Math.floor(west * 10); x <= Math.floor(east * 10); x++) {
+    for (let y = Math.floor(south * 10); y <= Math.floor(north * 10); y++) found.push(...cameraTile((y + 0.5) / 10, (x + 0.5) / 10));
+  }
+  return found.filter((c) => c.lat > south && c.lat < north && c.lng > west && c.lng < east);
+}
 
 let family = []; // 가족이 고친 값들
 const LIMITS = [20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120];
