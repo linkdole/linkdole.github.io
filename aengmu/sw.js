@@ -1,5 +1,5 @@
-// 앱을 고쳐 올릴 때 숫자를 하나 올려 주세요 (v12 → v13)
-const CACHE = "aengmu-v12";
+// 앱을 고쳐 올릴 때 숫자를 하나 올려 주세요 (v13 → v14)
+const CACHE = "aengmu-v13";
 const FILES = ["./", "manifest.json", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-180.png"];
 
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
