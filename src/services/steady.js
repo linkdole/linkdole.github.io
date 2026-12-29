@@ -1,7 +1,30 @@
 import { distanceM } from './geo.js';
 
 const HOLD_MS = 25_000; // 이만큼 한자리에 있으면 그 자리를 붙잡는다
+const LOOK_MS = 60_000; // 걷는 중인지는 이만큼 거슬러 보고 판단한다
 const SHOWN_M = 6; // 붙잡은 동안 평균이 이보다 덜 옮겨 가면 화면의 자리는 그대로 둔다
+
+/**
+ * 최근 1분 동안 한쪽으로 꾸준히 나아갔는지. 제자리에서 튀는 값은 멀어져도 갔다 왔다 해서 걸러진다.
+ * 이것이 없으면 GPS 가 흐린 골목에서 걷는 사람을 '제자리'로 붙잡아 얼굴이 뒤처진다.
+ */
+function walking(hist, bar) {
+  const span = hist[hist.length - 1].t - hist[0].t;
+  if (hist.length < 4 || span < 24_000) return false;
+  const parts = [0, 0, 0, 0].map(() => ({ lat: 0, lng: 0, n: 0 }));
+  hist.forEach((h) => {
+    const p = parts[Math.min(3, Math.floor(((h.t - hist[0].t) / span) * 4))];
+    p.lat += h.lat; p.lng += h.lng; p.n += 1;
+  });
+  if (parts.some((p) => !p.n)) return false;
+  const c = parts.map((p) => ({ lat: p.lat / p.n, lng: p.lng / p.n }));
+  const total = distanceM(c[0], c[3]);
+  if (total < bar) return false;
+  const kx = Math.cos((c[0].lat * Math.PI) / 180) ** 2;
+  const [vy, vx] = [c[3].lat - c[0].lat, c[3].lng - c[0].lng];
+  const all = vy * vy + vx * vx * kx;
+  return [1, 2, 3].every((i) => ((c[i].lat - c[i - 1].lat) * vy + (c[i].lng - c[i - 1].lng) * vx * kx) / all > 0.12);
+}
 
 /**
  * 가만히 있을 때 GPS 가 이리저리 튀는 것을 잡아 준다 (순수 함수. 앱이 닫혀 있을 때도 같은 것을 쓴다).
@@ -11,12 +34,23 @@ const SHOWN_M = 6; // 붙잡은 동안 평균이 이보다 덜 옮겨 가면 화
  * @returns { state, lat, lng, accuracy, held }  held 면 속도·상태는 정지로 본다
  */
 export function steady(prev, fix, speedKmh) {
+  const now = fix.time || 0;
+  const old = ((prev && prev.hist) || []).filter((h) => h.t < now && now - h.t <= LOOK_MS);
+  const hist = old.length && now - old[old.length - 1].t < 3000 ? old : [...old, { lat: fix.lat, lng: fix.lng, t: now, a: Math.round(Math.max(4, fix.accuracy || 50)) }];
+  const spot = settle(prev, fix, speedKmh, hist);
+  return { ...spot, state: { ...spot.state, hist } };
+}
+
+function settle(prev, fix, speedKmh, hist) {
   const acc = Math.max(4, fix.accuracy || 50);
   const w = 1 / (acc * acc);
   const now = fix.time || 0;
   const slow = speedKmh < (acc > 20 ? 3 : 1.5);
   const start = { state: { lat: fix.lat, lng: fix.lng, w, best: acc, since: now, odd: 0 }, lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy, held: false };
-  if (!prev) return start;
+  // 한참 앉아 있던 자리는 더 뚜렷하게 나아가야 놓아 준다
+  const usual = hist.reduce((n, h) => n + h.a, 0) / hist.length;
+  const long = prev && now - (prev.since || now) > 90_000;
+  if (!prev || (speedKmh >= 1.5 && walking(hist, Math.max(25, usual * (long ? 2.6 : 1.6))))) return start;
   const since = prev.since === undefined ? now : prev.since;
   const held = Boolean(prev.show) || now - since >= HOLD_MS;
   const d = distanceM(prev, fix);

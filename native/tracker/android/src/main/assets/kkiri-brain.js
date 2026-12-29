@@ -84,6 +84,8 @@ var kkiriBrainModule = (function (exports) {
     * - 반경 경계에서 알림이 반복되지 않도록, 나갈 때는 여유 거리를 두고 2번 연속 확인한다.
     * - 장소를 막 등록했거나 위치·반경을 바꾼 직후 첫 판정은 상태만 기억하고 기록은 남기지 않는다.
     *
+    * - 차로 달리는 중에 반경을 지나가는 것은 도착이 아니다. 반경 안에서 느려지거나 멈췄을 때 도착으로 본다.
+    * - 반경 끝에 걸친 위치 하나로는 도착으로 보지 않는다. 두 번 이어지거나 확실히 안쪽이어야 한다.
     * - '곧 도착'(near)은 멀리서 반경 밖 1km 안으로 들어올 때 한 번만. 다시 울리려면 300m 더 멀어졌다 와야 한다.
     *
     * @param prev  { [placeId]: { inside, out, sig, since, near } } (since = 그 장소에 머물기 시작한 시각)
@@ -119,7 +121,8 @@ var kkiriBrainModule = (function (exports) {
                     continue;
                 }
                 if (!before.inside) {
-                    var inside_1 = d <= place.radius;
+                    var seen = d <= place.radius && fix.status !== "vehicle" ? (before.in || 0) + 1 : d <= place.radius + 15 ? before.in || 0 : 0;
+                    var inside_1 = seen >= 2 && seen > (before.in || 0) || seen === 1 && d <= place.radius - Math.min(place.radius * .4, accuracy);
                     if (inside_1)
                         events.push({
                             type: "arrive",
@@ -132,6 +135,7 @@ var kkiriBrainModule = (function (exports) {
                         });
                     state[place.id] = {
                         inside: inside_1,
+                        in: inside_1 ? 0 : seen,
                         out: 0,
                         sig: sig,
                         since: now,
@@ -283,7 +287,49 @@ var kkiriBrainModule = (function (exports) {
     }
     // src/services/steady.js
     var HOLD_MS = 25e3;
+    var LOOK_MS = 6e4;
     var SHOWN_M = 6;
+    /**
+    * 최근 1분 동안 한쪽으로 꾸준히 나아갔는지. 제자리에서 튀는 값은 멀어져도 갔다 왔다 해서 걸러진다.
+    * 이것이 없으면 GPS 가 흐린 골목에서 걷는 사람을 '제자리'로 붙잡아 얼굴이 뒤처진다.
+    */
+    function walking(hist, bar) {
+        var span = hist[hist.length - 1].t - hist[0].t;
+        if (hist.length < 4 || span < 24e3)
+            return false;
+        var parts = [
+            0,
+            0,
+            0,
+            0
+        ].map(function () { return ({
+            lat: 0,
+            lng: 0,
+            n: 0
+        }); });
+        hist.forEach(function (h) {
+            var p = parts[Math.min(3, Math.floor((h.t - hist[0].t) / span * 4))];
+            p.lat += h.lat;
+            p.lng += h.lng;
+            p.n += 1;
+        });
+        if (parts.some(function (p) { return !p.n; }))
+            return false;
+        var c = parts.map(function (p) { return ({
+            lat: p.lat / p.n,
+            lng: p.lng / p.n
+        }); });
+        if (distanceM(c[0], c[3]) < bar)
+            return false;
+        var kx = Math.pow(Math.cos(c[0].lat * Math.PI / 180), 2);
+        var _a = __read([c[3].lat - c[0].lat, c[3].lng - c[0].lng], 2), vy = _a[0], vx = _a[1];
+        var all = vy * vy + vx * vx * kx;
+        return [
+            1,
+            2,
+            3
+        ].every(function (i) { return ((c[i].lat - c[i - 1].lat) * vy + (c[i].lng - c[i - 1].lng) * vx * kx) / all > .12; });
+    }
     /**
     * 가만히 있을 때 GPS 가 이리저리 튀는 것을 잡아 준다 (순수 함수. 앱이 닫혀 있을 때도 같은 것을 쓴다).
     * 실내에서는 가만히 있어도 1~5km/h 로 잡히므로 속도를 믿지 않고, 한자리에 25초 있으면 붙잡는다(held).
@@ -292,6 +338,18 @@ var kkiriBrainModule = (function (exports) {
     * @returns { state, lat, lng, accuracy, held }  held 면 속도·상태는 정지로 본다
     */
     function steady(prev, fix, speedKmh) {
+        var now = fix.time || 0;
+        var old = (prev && prev.hist || []).filter(function (h) { return h.t < now && now - h.t <= LOOK_MS; });
+        var hist = old.length && now - old[old.length - 1].t < 3e3 ? old : __spreadArray(__spreadArray([], __read(old), false), [{
+                lat: fix.lat,
+                lng: fix.lng,
+                t: now,
+                a: Math.round(Math.max(4, fix.accuracy || 50))
+            }], false);
+        var spot = settle(prev, fix, speedKmh, hist);
+        return __assign(__assign({}, spot), { state: __assign(__assign({}, spot.state), { hist: hist }) });
+    }
+    function settle(prev, fix, speedKmh, hist) {
         var acc = Math.max(4, fix.accuracy || 50);
         var w = 1 / (acc * acc);
         var now = fix.time || 0;
@@ -310,7 +368,9 @@ var kkiriBrainModule = (function (exports) {
             accuracy: fix.accuracy,
             held: false
         };
-        if (!prev)
+        var usual = hist.reduce(function (n, h) { return n + h.a; }, 0) / hist.length;
+        var long = prev && now - (prev.since || now) > 9e4;
+        if (!prev || speedKmh >= 1.5 && walking(hist, Math.max(25, usual * (long ? 2.6 : 1.6))))
             return start;
         var since = prev.since === void 0 ? now : prev.since;
         var held = Boolean(prev.show) || now - since >= HOLD_MS;
@@ -658,6 +718,12 @@ var kkiriBrainModule = (function (exports) {
             usable = false;
         if (fix && current && fix.accuracy > 200 && fix.accuracy > (current.accuracy || 0) * 2 && now - lastFixAt < 12e4)
             usable = false;
+        if (fix && current && fix.accuracy > 100 && distanceM(current, fix) <= fix.accuracy * 2)
+            usable = false;
+        var before = st.motion && st.motion.prev;
+        if (fix && before && before.time > fix.time && before.time - fix.time < 12e4)
+            usable = false;
+        var settled = false;
         if (usable) {
             var m = motion.update(fix);
             if (m) {
@@ -691,6 +757,7 @@ var kkiriBrainModule = (function (exports) {
         else if (current && current.status !== "still" && now - lastFixAt > 6e4) {
             var m = motion.settle();
             current = __assign(__assign(__assign({}, current), m), { heading: null });
+            settled = true;
         }
         if (current) {
             var reach = Math.max(HOLD_M, Math.min(100, current.accuracy || 0));
@@ -707,7 +774,7 @@ var kkiriBrainModule = (function (exports) {
             config.rooms.forEach(function (r) {
                 var room = rooms[r.gid];
                 var sinceBefore = room.stay && room.stay.since;
-                if (!usable && !room.isNew)
+                if (!usable && !settled && !room.isNew)
                     return;
                 var _a = evaluateGeofences(room.fences, r.places, current, now), state = _a.state, events = _a.events;
                 room.fences = state;

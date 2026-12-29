@@ -132,6 +132,7 @@ export function createTracker({ store, uid, onSelf, onError }) {
   function onFix(fix) {
     // 이미 괜찮은 위치가 있는데 아주 부정확한 값이 들어오면 무시
     if (current && fix.accuracy > 200 && fix.accuracy > (current.accuracy || 0) * 2 && Date.now() - lastFixAt < 120_000) return;
+    if (current && fix.accuracy > 100 && distanceM(current, fix) <= fix.accuracy * 2) return; // 그 오차 안에 있으면 옮긴 것이 아니다
     let m = motion.update(fix);
     if (!m) return;
     lastFixAt = Date.now();
@@ -155,6 +156,7 @@ export function createTracker({ store, uid, onSelf, onError }) {
     if (current && current.status !== 'still' && Date.now() - lastFixAt > 60_000) {
       current = { ...current, ...motion.settle() };
       onSelf(current);
+      if (checkPlaces()) maybeUpload(true);
     }
     checkCity();
     maybeUpload();
