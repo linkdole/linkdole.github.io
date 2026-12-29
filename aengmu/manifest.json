@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "따라쌤 3개국어 회화",
-  "short_name": "따라쌤",
+  "name": "오늘 한마디 3개국어 회화",
+  "short_name": "오늘 한마디",
   "description": "일본어·중국어·영어 기초 회화 암기와 AI 실시간 대화",
   "lang": "ko",
   "start_url": "./",
