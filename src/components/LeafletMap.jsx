@@ -9,7 +9,7 @@ import { cellRing, outline } from '../services/hexGrid.js';
 import { fastParts } from '../services/insights.js';
 import { rideGroups } from '../services/rides.js';
 import { STATUS } from '../services/motion.js';
-import { noteRed, overLimit, roadLimit, zoneNow } from '../services/roadLimit.js';
+import { camerasIn, noteRed, onCameras, overLimit, roadLimit, zoneNow } from '../services/roadLimit.js';
 import { rollSpeed, showOver } from '../services/speedRoll.js';
 import { readSticker } from '../services/sticker.js';
 import { SHOPS } from '../shops.js';
@@ -220,6 +220,28 @@ function Shops({ onSelect }) {
   return SHOPS.map((s, i) => <Marker key={s.id} position={[s.lat, s.lng]} icon={SHOP_ICONS[i]} title={s.name} alt={s.name} zIndexOffset={-500} eventHandlers={{ click: () => onSelect?.(s) }} />);
 }
 
+/** 단속 카메라. 가까이 볼 때만 그린다. 멀리서는 도시가 카메라로 덮인다 */
+const CAM_ICONS = new Map();
+const camIcon = (limit) => {
+  if (!CAM_ICONS.has(limit)) CAM_ICONS.set(limit, L.divIcon({ html: `<div class="cam"><i></i>${limit || '신호'}</div>`, className: '', iconSize: [40, 20], iconAnchor: [20, 10] }));
+  return CAM_ICONS.get(limit);
+};
+function Cameras() {
+  const map = useMap();
+  const [list, setList] = useState([]);
+  useEffect(() => {
+    const draw = () => {
+      const b = map.getBounds().pad(0.1);
+      setList(map.getZoom() < 14.5 ? [] : camerasIn({ south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() }).slice(0, 80));
+    };
+    draw();
+    map.on('moveend', draw);
+    const off = onCameras(draw);
+    return () => { map.off('moveend', draw); off(); };
+  }, [map]);
+  return list.map((c) => <Marker key={c.id} position={[c.lat, c.lng]} icon={camIcon(c.limit)} interactive={false} keyboard={false} zIndexOffset={-600} />);
+}
+
 function DraftMarker({ draft, onMove }) {
   const html = `<div class="spot draft"><span>${building(draft.kind)}</span></div>`;
   const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [76, 76], iconAnchor: [38, 38] }), [html]);
@@ -345,7 +367,7 @@ function Camera({ focus, offsetY, compact, hold }) {
 }
 
 export default function LeafletMap({
-  members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), mode: light = 'day', sat = false, onSatFail,
+  members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), mode: light = 'day', sat = false, cams = false, onSatFail,
   offsetY = 0, compact = false, onSelectMember, onSign, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, onPoi, pick, nights, onNight, meId, aim = 'off', setAim, chase, onSpot, onDrag, toast, className = 'h-full w-full',
 }) {
   // 사진 위에서는 밤 지도처럼 밝은 글씨를 쓴다
@@ -364,6 +386,7 @@ export default function LeafletMap({
       <Camera hold={draft?.step === 'spot'} focus={focus} offsetY={offsetY} compact={compact} />
       {scratch && <Scratch cells={scratch.cells} color={scratch.color} night={mode === 'night'} />}
       {!compact && !scratch && !nights && draft?.step !== 'spot' && <Shops onSelect={onPoi} />}
+      {cams && !compact && !scratch && !nights && draft?.step !== 'spot' && <Cameras />}
       {nights && <Nights spots={nights} offsetY={offsetY} onSelect={onNight} />}
       {!nights && places.filter((p) => p.id !== draft?.id).map((p) => <PlaceMarker key={p.id} place={p} faint={Boolean(scratch)} busy={members.some((m) => locations[m.id]?.settled && locations[m.id].place?.id === p.id)} onSelect={() => onSelectPlace?.(p)} />)}
       {track && <Track points={track.points} color={track.color} items={track.items} />}

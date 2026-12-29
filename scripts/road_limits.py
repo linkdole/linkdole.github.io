@@ -1,4 +1,4 @@
-"""도로 제한 속도 자료 만들기. 쓰기: python3 scripts/road_limits.py <표준노드링크 폴더> <단속카메라.csv> <나갈 폴더>
+"""도로 제한 속도 자료 만들기. 쓰기: python3 scripts/road_limits.py <표준노드링크 폴더> <단속카메라.csv> <어린이보호구역.csv> <나갈 폴더>
 
 국토교통부 표준노드링크의 최고제한속도는 옛 값이 많다 (단속 카메라와 견주면 넷 중 하나가 다르다).
 그래서 경찰청 단속 카메라(전국무인교통단속카메라표준데이터)로 고치고, 카메라가 확인해 준 길만 '확실'로 표시한다.
@@ -14,7 +14,7 @@ def num(n):
     n = 2 * n if n >= 0 else -2 * n - 1; o = ''
     while n >= 32: o += D[32 + (n & 31)]; n >>= 5
     return o + D[n]
-src, cams, out = sys.argv[1:4]
+src, cams, schools, out = sys.argv[1:5]
 crs = CRS.from_wkt(open(f'{src}/MOCT_LINK.prj').read())
 fwd, back = (Transformer.from_crs(a, b, always_xy=True) for a, b in ((crs, 'EPSG:4326'), ('EPSG:4326', crs)))
 G, name, raw = [], [], []
@@ -76,6 +76,25 @@ os.makedirs(out, exist_ok=True); size = 0
 for (x, y), (names, lines) in tiles.items():
     t = '\n'.join(['\t'.join(names), *lines]); size += len(t.encode()); open(f'{out}/{x}_{y}.txt', 'w').write(t)
 print(f'칸 {len(tiles)}개, {size / 1e6:.1f}MB')
+
+# 학교·유치원 자리(전국어린이보호구역표준데이터). 제한 속도가 없는 자료라 값은 0: 앱은 숫자 없이 '학교 앞'이라고만 한다
+for r in csv.DictReader(open(schools, encoding='cp949', errors='replace')):
+    try: la, lo = float(r['위도']), float(r['경도'])
+    except ValueError: continue
+    if r['어린이보호구역지정여부'].strip() == 'N' or not (33 < la < 39 and 124 < lo < 132): continue
+    Z.append((0, 'c', lo, la, 180 if '학교' in r['시설종류'] else 120, ''))
+# 단속 카메라 자리: 값(신호만 보면 0),경도,위도. 같은 기둥에 여럿이면 하나로
+seen, spots = {}, collections.defaultdict(list)
+for r in csv.DictReader(open(cams, encoding='cp949', errors='replace')):
+    try: v, la, lo = int(r['제한속도'] or 0), float(r['위도']), float(r['경도'])
+    except ValueError: continue
+    if r['단속구분'].lstrip('0') in ('3', '4') or not (33 < la < 39 and 124 < lo < 132): continue   # 주정차 단속은 뺀다
+    v = v if 30 <= v <= 120 else 0; x, y = round(lo * 1e5), round(la * 1e5)
+    if any((v, x // 25 + a, y // 25 + b) in seen for a in (-1, 0, 1) for b in (-1, 0, 1)): continue
+    seen[v, x // 25, y // 25] = 1; spots[x // 10000, y // 10000].append(f'{v},{x % 10000},{y % 10000}')
+os.makedirs(f'{out}/cam', exist_ok=True)
+for (x, y), lines in spots.items(): open(f'{out}/cam/{x}_{y}.txt', 'w').write('\n'.join(lines))
+print('카메라 자리', sum(map(len, spots.values())))
 
 # 보호구역 표지판: 값,종류(c 어린이 s 노인),경도,위도(칸 안의 십만분의 1도),반경 m,도로 이름(비면 아무 길)
 zones = collections.defaultdict(set)

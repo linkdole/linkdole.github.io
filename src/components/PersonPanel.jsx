@@ -86,7 +86,7 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
           {loc.battery != null && <Stat value={<>{loc.charging && <span className="text-lg"><Emoji e="⚡" /></span>}{loc.battery}</>} unit="%" label={loc.charging ? '충전 중' : '배터리'} />}
         </div>
       )}
-      {zone && <p className="mt-1.5 rounded-card bg-[#ffd400] px-3 py-2 text-[13px] font-bold text-[#16282b]">{zone.kind === 'c' ? '어린이' : '노인'} 보호구역 근처 · 표지판 {zone.limit}</p>}
+      {zone && <p className="mt-1.5 rounded-card bg-[#ffd400] px-3 py-2 text-[13px] font-bold text-[#16282b]">{zone.limit ? `${zone.kind === 'c' ? '어린이' : '노인'} 보호구역 근처 · 표지판 ${zone.limit}` : '학교·유치원 앞 · 어린이 보호구역 근처'}</p>}
       {road && (
         <button type="button" onClick={() => onLimit(road)} className="mt-1.5 flex min-h-12 w-full items-center gap-2.5 rounded-card bg-paper px-3 py-1.5 text-left">
           <Sign limit={road.sure ? road.limit : 0} dim={!road.sure} />

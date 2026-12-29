@@ -1,3 +1,5 @@
+import { zoneText } from './roadLimit.js';
+
 /** 속도 숫자를 계기판처럼 한 칸씩 굴려 바꾼다. 빨라질수록 커지고 색이 달라진다. 빨강은 제한 속도를 넘었을 때만 쓴다(showOver) */
 export const speedLook = (kmh) => ({ tone: kmh >= 60 ? 'fast' : kmh >= 15 ? 'drive' : 'walk', size: Math.round(24 + Math.min(1, kmh / 90) * 16) });
 
@@ -33,9 +35,9 @@ export function showOver(box, state, zone) {
   if (zone) {   // 노란 보호구역 표지판. 자리만 알리고 튀지 않는다
     box.dataset.zone = zone.kind;
     const [name, num] = [document.createElement('u'), document.createElement('s')];
-    name.textContent = zone.kind === 'c' ? '어린이' : '노인';
+    name.textContent = zoneText(zone);
     num.textContent = zone.limit;
-    sign.replaceChildren(name, num);
+    sign.replaceChildren(name, ...(zone.limit ? [num] : []));
   } else {
     delete box.dataset.zone;
     sign.textContent = over ? state.limit : '';

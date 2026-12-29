@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { addFix, limitAt, overLimit, readTile, readZones, zoneAt } from '../../src/services/roadLimit.js';
+import { addFix, limitAt, overLimit, readCameras, readTile, readZones, zoneAt } from '../../src/services/roadLimit.js';
 
 // 북쪽으로 곧은 50 도로와, 그 위를 가로지르는 80 고가
 const D = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
@@ -41,9 +41,13 @@ test('확실하지 않은 길은 알리지 않고, 가족이 고치면 그 값�
 });
 
 test('보호구역은 그 길의 가까운 곳에서만, 어린이를 먼저 알린다', () => {
-  const z = readZones('30,s,5000,3000,150,연삼로\n30,c,5000,3050,150,연삼로\n30,c,9000,9000,80,', 1265, 334);
+  const z = readZones('30,s,5000,3000,150,연삼로\n30,c,5000,3050,150,연삼로\n0,c,5000,3000,180,\n30,c,9000,9000,80,', 1265, 334);
   expect(zoneAt(z, at(5000, 3000), '연삼로')).toMatchObject({ limit: 30, kind: 'c' });
-  expect(zoneAt(z, at(5000, 3000), '골목')).toBe(null);
+  expect(zoneAt(z, at(5000, 3000), '골목')).toMatchObject({ limit: 0 }); // 카메라가 없는 길에서도 학교 앞은 안다
   expect(zoneAt(z, at(5000, 3300), '연삼로')).toBe(null);
   expect(zoneAt(z, at(9000, 9050), '아무 길')).toMatchObject({ kind: 'c' });
+});
+
+test('카메라 자리 읽기', () => {
+  expect(readCameras('50,5000,3000\n0,1,2', 1265, 334)[0]).toMatchObject({ limit: 50, lat: 33.43, lng: 126.55 });
 });
