@@ -4,6 +4,7 @@ import LeafletMap from '../components/LeafletMap.jsx';
 import PersonPanel from '../components/PersonPanel.jsx';
 import PlaceForm from '../components/PlaceForm.jsx';
 import SpotPanel from '../components/SpotPanel.jsx';
+import LimitSheet from '../components/LimitSheet.jsx';
 import PoiPanel from '../components/PoiPanel.jsx';
 import NightsPanel from '../components/NightsPanel.jsx';
 import ScratchPanel from '../components/ScratchPanel.jsx';
@@ -17,6 +18,7 @@ import { statusBar } from '../native/bridge.js';
 import { cellsAround, exploredPercent } from '../services/insights.js';
 import { poiPlaceKind } from '../services/poi.js';
 import { kindFromName } from '../config.js';
+import { roadToFix, setFamilyLimits } from '../services/roadLimit.js';
 import { flatNights, groupNights } from '../services/nights.js';
 import { dayKey } from '../services/time.js';
 
@@ -24,12 +26,15 @@ const shadow = 'shadow-lg shadow-deep/20';
 
 export default function MapScreen({
   store, group, groups, uid, members, locations, places, now, draft, onDraft, onSaveDraft, onDeleteDraft, onSearch, onSwitch, banner, focus, setFocus,
-  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, toast,
+  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
 }) {
   const today = dayKey(now);
   const points = useLive((cb) => (selected ? store.subscribeDayTrack(group.id, selected, today, cb) : () => {}), [], [group.id, selected, today]);
   const visited = useLive((cb) => (view.scratch ? store.subscribeVisited(group.id, cb) : () => {}), {}, [group.id, view.scratch]);
   const member = members.find((m) => m.id === selected);
+  // 가족이 고친 제한 속도. 얼굴을 그리기 전에 넣어 둔다
+  useMemo(() => setFamilyLimits(members), [members]);
+  const [limiting, setLimiting] = useState(null);
   const [town, setTown] = useState('');
   const [poi, setPoi] = useState(null);
   const [who, setWho] = useState(null);
@@ -153,6 +158,7 @@ export default function MapScreen({
   };
   return (
     <div className="hero-map relative h-full overflow-hidden" style={{ '--dock': `${offsetY}px` }}>
+      {limiting && <LimitSheet road={limiting} onClose={() => setLimiting(null)} onPick={(n) => { setLimiting(null); onLimit(limiting, n); }} />}
       <LeafletMap
         members={members} locations={locations} places={places} now={now} mode={mode} sat={sat}
         onSatFail={() => { setSat(false); toast('위성 사진을 불러오지 못해 지도로 바꿨습니다'); }}
@@ -161,6 +167,7 @@ export default function MapScreen({
         scratch={view.scratch && !nightly ? scratch : null} nights={showNights ? nights : null} onNight={(g) => setFocus({ lat: g.lat, lng: g.lng, zoom: 15 })} sosIds={sosIds} bubbles={bubbles}
         draft={draft} focus={focus} selectedId={selected} offsetY={offsetY}
         onSelectMember={onPerson}
+        onSign={(id) => setLimiting(roadToFix(id, locations[id], now))}
         onSelectPlace={(p) => !draft && onOpenPlace(p)}
         onTap={() => { setSelected(null); setPoi(null); }}
         onLongPress={(p) => draft?.step !== 'spot' && onDraft(draft ? { ...draft, ...p } : { ...p, step: 'spot' })}
@@ -229,7 +236,7 @@ export default function MapScreen({
             ) : view.scratch ? (
               <ScratchPanel members={members} visited={visited} percent={percent} who={who} setWho={setWho} onTab={() => setNightly(true)} onClose={toggleScratch} />
             ) : member ? (
-              <PersonPanel key={member.id} store={store} groupId={group.id} member={member} loc={locations[member.id]} places={places} points={points} now={now} isMe={member.id === uid} self={members.find((m) => m.id === uid)} trip={trips.find((t) => t.member.id === member.id)} onTrip={onTrip} onEndTrip={onEndTrip} me={locations[uid]} onMood={onMood}
+              <PersonPanel key={member.id} store={store} groupId={group.id} member={member} loc={locations[member.id]} places={places} points={points} now={now} isMe={member.id === uid} self={members.find((m) => m.id === uid)} trip={trips.find((t) => t.member.id === member.id)} onTrip={onTrip} onEndTrip={onEndTrip} me={locations[uid]} onMood={onMood} onLimit={setLimiting}
                 onSend={(text) => onSend(member, text)} onClose={() => setSelected(null)} toast={toast} />
             ) : poi ? (
               <PoiPanel key={`${poi.name}${poi.lat}`} poi={poi} me={mine} onClose={() => setPoi(null)}

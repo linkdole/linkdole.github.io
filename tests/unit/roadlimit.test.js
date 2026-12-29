@@ -1,21 +1,22 @@
 import { expect, test } from 'vitest';
-import { limitAt, overLimit, readTile } from '../../src/services/roadLimit.js';
+import { addFix, limitAt, overLimit, readTile } from '../../src/services/roadLimit.js';
 
 // 북쪽으로 곧은 50 도로와, 그 위를 가로지르는 80 고가
 const D = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
 const num = (v) => { let n = v >= 0 ? v * 2 : -v * 2 - 1; let o = ''; while (n >= 32) { o += D[32 + (n & 31)]; n >>= 5; } return o + D[n]; };
-const road = (v, ...p) => { let [x, y] = [0, 0]; return `${v},${p.map(([a, b]) => { const s = num(a - x) + num(b - y); [x, y] = [a, b]; return s; }).join('')}`; };
-const links = readTile([road(50, [5000, 1000], [5000, 9000]), road(80, [1000, 5000], [9000, 5000]), road(0, [7000, 1000], [7000, 4000])].join('\n'), 1265, 334);
+const road = (v, name, sure, ...p) => { let [x, y] = [0, 0]; return `${v},${sure},${name},${p.map(([a, b]) => { const s = num(a - x) + num(b - y); [x, y] = [a, b]; return s; }).join('')}`; };
+const links = readTile(['연삼로\t\t골목', road(50, 0, 1, [5000, 1000], [5000, 9000]), road(80, 1, 1, [1000, 5000], [9000, 5000]), road(0, 2, 0, [7000, 1000], [7000, 4000]), road(60, 2, 0, [8000, 1000], [8000, 4000])].join('\n'), 1265, 334);
+const lim = (...a) => { const r = limitAt(links, ...a); return r && (r.sure ? r.limit : 0); };
 const at = (x, y, heading) => ({ lng: 126.5 + x / 1e5, lat: 33.4 + y / 1e5, heading });
 
 test('가까운 도로 중 가는 방향이 맞는 것의 제한 속도', () => {
-  expect(limitAt(links, at(5005, 3000, 2))).toBe(50);
-  expect(limitAt(links, at(5005, 5003, 358))).toBe(50); // 고가와 겹친 곳에서도 방향으로 가린다
-  expect(limitAt(links, at(3000, 5005, 91))).toBe(80);
-  expect(limitAt(links, at(5005, 3000, 90))).toBe(null);
-  expect(limitAt(links, at(5060, 3000, 0))).toBe(null); // 도로에서 멀다
-  expect(limitAt(links, at(7000, 2000, 0))).toBe(null); // 값을 모르는 길
-  expect(limitAt(links, at(5005, 3000, null))).toBe(null);
+  expect(lim(at(5005, 3000, 2))).toBe(50);
+  expect(lim(at(5005, 5003, 358))).toBe(50); // 고가와 겹친 곳에서도 방향으로 가린다
+  expect(lim(at(3000, 5005, 91))).toBe(80);
+  expect(lim(at(5005, 3000, 90))).toBe(null);
+  expect(lim(at(5060, 3000, 0))).toBe(null); // 도로에서 멀다
+  expect(lim(at(7000, 2000, 0))).toBe(0); // 값을 모르는 길
+  expect(lim(at(5005, 3000, null))).toBe(null);
 });
 test('3초 이어서 넘어야 켜지고, 밑으로 내려오면 바로 꺼진다', () => {
   let s = null; const go = (limit, v, t) => { s = overLimit(s, limit, v, t); return s?.over ?? null; };
@@ -25,4 +26,16 @@ test('3초 이어서 넘어야 켜지고, 밑으로 내려오면 바로 꺼진�
   // 80 도로에서 50 도로로 들어오면 줄일 틈 3초를 준다
   s = null; go(80, 78, 0);
   expect([go(50, 70, 1000), go(50, 65, 2500), go(50, 62, 4100)]).toEqual([false, false, true]);
+});
+
+test('확실하지 않은 길은 알리지 않고, 가족이 고치면 그 값을 쓴다', () => {
+  const here = at(8000, 2000, 0);
+  expect(limitAt(links, here)).toMatchObject({ road: '골목', limit: 60, sure: false });
+  const fix = (limit, t, p = here, road = '골목') => ({ road, limit, lat: p.lat, lng: p.lng, at: t });
+  expect(limitAt(links, here, [fix(30, 1), fix(40, 2)])).toMatchObject({ limit: 40, sure: true, fixed: true });
+  expect(limitAt(links, here, [fix(40, 2), fix(null, 3)])).toMatchObject({ limit: 60, sure: false }); // 원래대로
+  expect(lim(here, [fix(40, 2, at(8000, 2000, 0), '연삼로')])).toBe(0); // 다른 길
+  expect(lim(here, [fix(40, 2, at(3000, 5000, 0))])).toBe(0); // 이름은 같아도 멀다
+  expect(overLimit({ limit: 50, since: 1, at: 900, over: true }, 0, 80, 1000)).toBe(null);
+  expect(addFix([fix(40, 2), fix(50, 1, here, '연삼로')], fix(30, 5)).map((f) => f.limit)).toEqual([30, 50]);
 });

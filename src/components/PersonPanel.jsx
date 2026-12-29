@@ -7,6 +7,7 @@ import { eventText } from '../services/eventText.js';
 import { distanceM, pathLengthM, splitByGap } from '../services/geo.js';
 import { travelMinutes } from '../services/insights.js';
 import { STATUS } from '../services/motion.js';
+import { roadToFix } from '../services/roadLimit.js';
 import { ago, clock, dayStart, distanceLabel } from '../services/time.js';
 import { whereText } from './MemberCard.jsx';
 import { Emoji, EmojiText } from './Emoji.jsx';
@@ -15,6 +16,7 @@ import FamilyLetter, { LetterButton } from './FamilyLetter.jsx';
 import { EditProfile } from './ProfileFields.jsx';
 import { QuickButtons } from './QuickSheet.jsx';
 import TalkScreen from './TalkScreen.jsx';
+import { Sign } from './LimitSheet.jsx';
 import Report from './Report.jsx';
 import { Avatar, IconButton } from './ui.jsx';
 
@@ -28,7 +30,7 @@ function Stat({ value, unit, label }) {
 }
 
 /** 가족을 누르면 지도 아래에 열리는 상세 창 */
-export default function PersonPanel({ store, groupId, member, loc, places, points, now, isMe, self, trip, onTrip, onEndTrip, me, onMood, onSend, onClose, toast }) {
+export default function PersonPanel({ store, groupId, member, loc, places, points, now, isMe, self, trip, onTrip, onEndTrip, me, onMood, onSend, onLimit, onClose, toast }) {
   const [edit, setEdit] = useState(false);
   const [letter, setLetter] = useState(false);
   const [talk, setTalk] = useState(false);
@@ -52,6 +54,7 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
   const away = !isMe && loc && me ? distanceM(me, loc) : 0;
   const eta = away > 150 && away < 200_000 ? travelMinutes(away) : null;
   const stale = loc && isStale(loc, now);
+  const road = stale ? null : roadToFix(member.id, loc, now);
   return (
     <section aria-label={`${member.nickname} 상세`} className="sheet-in pointer-events-auto relative isolate mx-2">
       {!isMe && self && <LetterButton member={member} onOpen={() => setLetter(true)} />}
@@ -81,6 +84,13 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
           <Stat value={km} unit="km" label="오늘 이동" />
           {loc.battery != null && <Stat value={<>{loc.charging && <span className="text-lg"><Emoji e="⚡" /></span>}{loc.battery}</>} unit="%" label={loc.charging ? '충전 중' : '배터리'} />}
         </div>
+      )}
+      {road && (
+        <button type="button" onClick={() => onLimit(road)} className="mt-1.5 flex min-h-12 w-full items-center gap-2.5 rounded-card bg-paper px-3 py-1.5 text-left">
+          <Sign limit={road.sure ? road.limit : 0} dim={!road.sure} />
+          <span className="min-w-0 flex-1 truncate text-[13px] font-bold">{road.now ? '' : '방금 지난 '}{road.road || '이 길'}<span className="ml-1.5 font-semibold text-muted">{road.fixed ? '가족이 고침' : road.sure ? '' : '확실하지 않음'}</span></span>
+          <span className="shrink-0 text-[13px] font-bold text-brand">{road.sure ? '고치기' : '알려 주기'}</span>
+        </button>
       )}
       {eta && (
         <div aria-label="나와의 거리" className="mt-1.5 flex items-center gap-3 rounded-card bg-tint px-3 py-2 text-[13px] font-bold">
