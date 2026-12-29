@@ -117,14 +117,38 @@ export function zoneNow(loc, road = roadLimit(loc)) {
 }
 export const zoneText = (z) => (!z.limit ? '학교 앞' : z.kind === 'c' ? '어린이' : '노인');
 
-/** 단속 카메라 자리. 한 줄 = '값(신호만 보면 0),경도,위도' */
+/** 단속 카메라 자리. 한 줄 = '값(신호만 보면 0),경도,위도,도로 이름' */
 export const readCameras = (text, x0, y0) => text.split('\n').filter(Boolean).map((line) => {
-  const [limit, x, y] = line.split(',').map(Number);
-  return { id: `${x0}_${y0}_${x}_${y}_${limit}`, limit, lng: x0 / 10 + x / 1e5, lat: y0 / 10 + y / 1e5 };
+  const [a, b, c, ...name] = line.split(',');
+  const [limit, x, y] = [a, b, c].map(Number);
+  return { id: `${x0}_${y0}_${x}_${y}_${limit}`, limit, road: name.join(','), lng: x0 / 10 + x / 1e5, lat: y0 / 10 + y / 1e5 };
 });
 let camerasReady = null;
 export const onCameras = (fn) => { camerasReady = fn; return () => { if (camerasReady === fn) camerasReady = null; }; };
 const cameraTile = tileCache('cam/', readCameras, () => camerasReady?.());
+const AHEAD = 500;
+/** 가는 길 앞쪽의 가장 가까운 카메라 (순수 함수). 같은 이름의 길에 있는 것만 본다. 이름을 모르면 거의 정면일 때만 */
+export function aheadOf(cameras, { lat, lng, heading }, road) {
+  let best = null;
+  for (const c of cameras) {
+    const m = distanceM(c, { lat, lng });
+    if (m > AHEAD || (best && m >= best.m)) continue;
+    const known = road && c.road;
+    if (known && c.road !== road) continue;
+    const to = (Math.atan2((c.lng - lng) * Math.cos((lat * Math.PI) / 180), c.lat - lat) * 180) / Math.PI;
+    const turn = Math.abs(((to - heading + 540) % 360) - 180);
+    if (turn > (known ? (m < 80 ? 60 : 40) : 12) || (!known && m > 300)) continue;
+    best = { ...c, m };
+  }
+  return best;
+}
+export function cameraAhead(loc, now) {
+  if (!loc || loc.status !== 'vehicle' || !Number.isFinite(loc.heading) || now - loc.updatedAt > 20_000) return null;
+  const road = roadLimit(loc);
+  if (!road) return null;
+  const d = AHEAD / 88_000;
+  return aheadOf(camerasIn({ south: loc.lat - d, north: loc.lat + d, west: loc.lng - d, east: loc.lng + d }), loc, road.road);
+}
 /** 화면 안의 카메라. 좁은 화면만 묻는다(칸 넷 안팎) */
 export function camerasIn({ south, west, north, east }) {
   const found = [];

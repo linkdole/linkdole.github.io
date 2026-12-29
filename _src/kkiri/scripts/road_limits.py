@@ -83,7 +83,7 @@ for r in csv.DictReader(open(schools, encoding='cp949', errors='replace')):
     except ValueError: continue
     if r['어린이보호구역지정여부'].strip() == 'N' or not (33 < la < 39 and 124 < lo < 132): continue
     Z.append((0, 'c', lo, la, 180 if '학교' in r['시설종류'] else 120, ''))
-# 단속 카메라 자리: 값(신호만 보면 0),경도,위도. 같은 기둥에 여럿이면 하나로
+# 단속 카메라 자리: 값(신호만 보면 0),경도,위도,도로 이름. 같은 기둥에 여럿이면 하나로
 seen, spots = {}, collections.defaultdict(list)
 for r in csv.DictReader(open(cams, encoding='cp949', errors='replace')):
     try: v, la, lo = int(r['제한속도'] or 0), float(r['위도']), float(r['경도'])
@@ -91,7 +91,9 @@ for r in csv.DictReader(open(cams, encoding='cp949', errors='replace')):
     if r['단속구분'].lstrip('0') in ('3', '4') or not (33 < la < 39 and 124 < lo < 132): continue   # 주정차 단속은 뺀다
     v = v if 30 <= v <= 120 else 0; x, y = round(lo * 1e5), round(la * 1e5)
     if any((v, x // 25 + a, y // 25 + b) in seen for a in (-1, 0, 1) for b in (-1, 0, 1)): continue
-    seen[v, x // 25, y // 25] = 1; spots[x // 10000, y // 10000].append(f'{v},{x % 10000},{y % 10000}')
+    seen[v, x // 25, y // 25] = 1; p = shapely.Point(*back.transform(lo, la)); hit = sorted((shapely.distance(p, G[j]), j) for j in tree.query(p, predicate='dwithin', distance=30))
+    want = r['도로노선명'].strip(); near = next((name[j] for _, j in hit if want and name[j] == want), name[hit[0][1]] if hit else '')
+    spots[x // 10000, y // 10000].append(f'{v},{x % 10000},{y % 10000},{near}')
 os.makedirs(f'{out}/cam', exist_ok=True)
 for (x, y), lines in spots.items(): open(f'{out}/cam/{x}_{y}.txt', 'w').write('\n'.join(lines))
 print('카메라 자리', sum(map(len, spots.values())))
