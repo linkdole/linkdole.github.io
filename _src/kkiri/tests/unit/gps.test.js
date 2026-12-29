@@ -3,6 +3,7 @@ import { brain } from '../../src/native/brain.js';
 import { distanceM } from '../../src/services/geo.js';
 
 const at = (x, y = 0) => ({ lat: 33.4996 + y / 111195, lng: 126.5312 + x / (111195 * 0.83389) });
+// '곧 도착'(near)은 저장할 때 msg 로 싼다 (packNear)
 /** path(초) → { x, v(m/s), acc }. 앱이 닫혀 있을 때의 판단을 그대로 돌린다 */
 function go(path, sec, { step = 6, radius = 100, foreground = false } = {}) {
   let seed = 11; const r = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647 - 0.5; };
@@ -21,10 +22,10 @@ function go(path, sec, { step = 6, radius = 100, foreground = false } = {}) {
   return { events, far, moving: moving / sec, state };
 }
 test('차로 지나가기만 하면 도착·출발을 알리지 않는다', () => {
-  for (const v of [8, 14, 22]) expect(go((s) => ({ x: -1500 + v * s, v }), 3000 / v).events).toEqual(['near']);
+  for (const v of [8, 14, 22]) expect(go((s) => ({ x: -1500 + v * s, v }), 3000 / v).events).toEqual(['msg']);
 });
 test('차로 와서 멈추거나 걸어 들어오면 도착', () => {
-  expect(go((s) => ({ x: Math.min(0, -1500 + 14 * s), v: s < 107 ? 14 : 0 }), 300).events).toEqual(['near', 'arrive']);
+  expect(go((s) => ({ x: Math.min(0, -1500 + 14 * s), v: s < 107 ? 14 : 0 }), 300).events).toEqual(['msg', 'arrive']);
   expect(go((s) => ({ x: Math.min(0, -300 + 1.3 * s), v: s < 230 ? 1.3 : 0 }), 400).events).toEqual(['arrive']);
 });
 test('GPS 가 흐린 골목에서 걸어도 제자리로 붙잡지 않는다', () => {

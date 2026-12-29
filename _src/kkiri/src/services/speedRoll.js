@@ -1,5 +1,5 @@
-/** 속도 숫자를 계기판처럼 한 칸씩 굴려 바꾼다. 빨라질수록 커지고 색이 달라진다 */
-export const speedLook = (kmh) => ({ tone: kmh >= 100 ? 'hot' : kmh >= 60 ? 'fast' : kmh >= 15 ? 'drive' : 'walk', size: Math.round(24 + Math.min(1, kmh / 90) * 16) });
+/** 속도 숫자를 계기판처럼 한 칸씩 굴려 바꾼다. 빨라질수록 커지고 색이 달라진다. 빨강은 제한 속도를 넘었을 때만 쓴다(showOver) */
+export const speedLook = (kmh) => ({ tone: kmh >= 60 ? 'fast' : kmh >= 15 ? 'drive' : 'walk', size: Math.round(24 + Math.min(1, kmh / 90) * 16) });
 
 export function rollSpeed(box, shown, to) {
   const num = box.firstChild;
@@ -23,4 +23,17 @@ export function rollSpeed(box, shown, to) {
     if (k < 1) raf = requestAnimationFrame(tick);
   });
   return () => cancelAnimationFrame(raf);
+}
+
+/** 제한 속도를 넘으면 빨갛게 바뀌며 한 번 튄다. 넘는 동안은 빨간 채로 둔다. 운전 중에 자꾸 눈이 가지 않게 */
+export function showOver(box, state) {
+  const over = Boolean(state?.over);
+  const was = box.dataset.over;
+  const sign = box.lastChild;
+  sign.textContent = over ? state.limit : '';
+  if (over) box.dataset.over = state.limit;
+  else delete box.dataset.over;
+  if (!over || was) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  box.animate([{ translate: '0 0', scale: 1 }, { translate: '0 -16px', scale: 1.5, offset: 0.22 }, { translate: '0 0', scale: 0.92, offset: 0.45 }, { translate: '0 -7px', scale: 1.2, offset: 0.65 }, { translate: '0 0', scale: 0.98, offset: 0.84 }, { translate: '0 0', scale: 1 }], { duration: 950, easing: 'ease-out' });
 }

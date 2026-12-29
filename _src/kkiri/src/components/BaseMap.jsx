@@ -4,7 +4,7 @@ import { useMap } from 'react-leaflet';
 import { serveIcons } from '../mapIcons.js';
 import { loadSpots, mapStyle } from '../mapStyle.js';
 
-const ATTR = '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://openmaptiles.org">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const ATTR = '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://openmaptiles.org">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &middot; 제한 속도 국토교통부(참고용)';
 const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 
 /** 큰 제목으로 쓸 동네 이름: 화면 가운데에서 가장 가까운 지명 */
