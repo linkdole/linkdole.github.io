@@ -7,7 +7,7 @@ import { eventText } from '../services/eventText.js';
 import { distanceM, pathLengthM, splitByGap } from '../services/geo.js';
 import { travelMinutes } from '../services/insights.js';
 import { STATUS } from '../services/motion.js';
-import { roadToFix } from '../services/roadLimit.js';
+import { roadToFix, zoneNow } from '../services/roadLimit.js';
 import { ago, clock, dayStart, distanceLabel } from '../services/time.js';
 import { whereText } from './MemberCard.jsx';
 import { Emoji, EmojiText } from './Emoji.jsx';
@@ -55,6 +55,7 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
   const eta = away > 150 && away < 200_000 ? travelMinutes(away) : null;
   const stale = loc && isStale(loc, now);
   const road = stale ? null : roadToFix(member.id, loc, now);
+  const zone = road?.now ? zoneNow(loc) : null;
   return (
     <section aria-label={`${member.nickname} 상세`} className="sheet-in pointer-events-auto relative isolate mx-2">
       {!isMe && self && <LetterButton member={member} onOpen={() => setLetter(true)} />}
@@ -85,6 +86,7 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
           {loc.battery != null && <Stat value={<>{loc.charging && <span className="text-lg"><Emoji e="⚡" /></span>}{loc.battery}</>} unit="%" label={loc.charging ? '충전 중' : '배터리'} />}
         </div>
       )}
+      {zone && <p className="mt-1.5 rounded-card bg-[#ffd400] px-3 py-2 text-[13px] font-bold text-[#16282b]">{zone.kind === 'c' ? '어린이' : '노인'} 보호구역 근처 · 표지판 {zone.limit}</p>}
       {road && (
         <button type="button" onClick={() => onLimit(road)} className="mt-1.5 flex min-h-12 w-full items-center gap-2.5 rounded-card bg-paper px-3 py-1.5 text-left">
           <Sign limit={road.sure ? road.limit : 0} dim={!road.sure} />

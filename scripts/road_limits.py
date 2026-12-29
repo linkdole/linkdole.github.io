@@ -24,7 +24,7 @@ for sr in shapefile.Reader(f'{src}/MOCT_LINK.shp', encoding='cp949').iterShapeRe
     G.append(shapely.LineString(sr.shape.points)); name.append('' if n == '-' else n); raw.append(v if 20 <= v <= 120 and v % 10 == 0 else 0)
 G = np.array(G); tree = shapely.STRtree(G)
 
-C, near = [], []   # 카메라: 값, 자리, 그 도로의 이름·원래 숫자
+C, Z = [], []   # 카메라: 값, 자리, 그 도로의 이름·원래 숫자 / 보호구역: 값, 종류, 자리, 반경, 도로 이름
 for r in csv.DictReader(open(cams, encoding='cp949', errors='replace')):
     try: v, la, lo = int(r['제한속도']), float(r['위도']), float(r['경도'])
     except ValueError: continue
@@ -32,6 +32,10 @@ for r in csv.DictReader(open(cams, encoding='cp949', errors='replace')):
     p = shapely.Point(*back.transform(lo, la)); hit = sorted((shapely.distance(p, G[j]), j) for j in tree.query(p, predicate='dwithin', distance=25))
     if not hit: continue
     want = r['도로노선명'].strip(); j = next((j for _, j in hit if want and name[j] == want), hit[0][1])
+    zone = r['보호구역구분'].lstrip('0')
+    if zone in ('1', '2') and v <= 50:   # 1 = 노인, 2 = 어린이. 잘못 적은 곳이 있어 설치장소 글로 한 번 더 본다
+        w = r['설치장소']; old = '노인' in w or zone == '1' and not any(k in w for k in ('초교', '초등', '유치원', '어린이'))
+        Z.append((v, 's' if old else 'c', lo, la, 150 if name[j] else 80, name[j]))
     C.append((v, p.x, p.y, name[j], raw[j], r['보호구역구분'].lstrip('0') in ('1', '2'), j))
 print('쓴 카메라', len(C))
 sure = {}
@@ -72,3 +76,13 @@ os.makedirs(out, exist_ok=True); size = 0
 for (x, y), (names, lines) in tiles.items():
     t = '\n'.join(['\t'.join(names), *lines]); size += len(t.encode()); open(f'{out}/{x}_{y}.txt', 'w').write(t)
 print(f'칸 {len(tiles)}개, {size / 1e6:.1f}MB')
+
+# 보호구역 표지판: 값,종류(c 어린이 s 노인),경도,위도(칸 안의 십만분의 1도),반경 m,도로 이름(비면 아무 길)
+zones = collections.defaultdict(set)
+for v, kind, lo, la, r, n in Z:
+    x, y = round(lo * 1e5), round(la * 1e5)
+    for tx in range((x - 350) // 10000, (x + 350) // 10000 + 1):
+        for ty in range((y - 350) // 10000, (y + 350) // 10000 + 1): zones[tx, ty].add(f'{v},{kind},{x - tx * 10000},{y - ty * 10000},{r},{n}')
+os.makedirs(f'{out}/zone', exist_ok=True)
+for (x, y), lines in zones.items(): open(f'{out}/zone/{x}_{y}.txt', 'w').write('\n'.join(sorted(lines)))
+print('보호구역 자리', len(Z), '어린이', sum(z[1] == 'c' for z in Z), '칸', len(zones))

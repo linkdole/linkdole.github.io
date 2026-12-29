@@ -26,11 +26,20 @@ export function rollSpeed(box, shown, to) {
 }
 
 /** 제한 속도를 넘으면 빨갛게 바뀌며 한 번 튄다. 넘는 동안은 빨간 채로 둔다. 운전 중에 자꾸 눈이 가지 않게 */
-export function showOver(box, state) {
+export function showOver(box, state, zone) {
   const over = Boolean(state?.over);
   const was = box.dataset.over;
   const sign = box.lastChild;
-  sign.textContent = over ? state.limit : '';
+  if (zone) {   // 노란 보호구역 표지판. 자리만 알리고 튀지 않는다
+    box.dataset.zone = zone.kind;
+    const [name, num] = [document.createElement('u'), document.createElement('s')];
+    name.textContent = zone.kind === 'c' ? '어린이' : '노인';
+    num.textContent = zone.limit;
+    sign.replaceChildren(name, num);
+  } else {
+    delete box.dataset.zone;
+    sign.textContent = over ? state.limit : '';
+  }
   if (over) box.dataset.over = state.limit;
   else delete box.dataset.over;
   if (!over || was) return;
