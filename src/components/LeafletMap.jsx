@@ -9,7 +9,8 @@ import { cellRing, outline } from '../services/hexGrid.js';
 import { fastParts } from '../services/insights.js';
 import { rideGroups } from '../services/rides.js';
 import { STATUS } from '../services/motion.js';
-import { rollSpeed } from '../services/speedRoll.js';
+import { overLimit, roadLimit } from '../services/roadLimit.js';
+import { rollSpeed, showOver } from '../services/speedRoll.js';
 import { readSticker } from '../services/sticker.js';
 import { SHOPS } from '../shops.js';
 import { pickTrail, trailHtml } from '../services/trail.js';
@@ -39,7 +40,7 @@ const faceOf = (m) => (isPhoto(m.photo) ? `<img src="${m.photo}" alt="">` : em(m
 function MemberMarker({ me, trail, stack, ride, far, member, loc, stale, selected, sos, bubble, mood, shift, snap, onSelect }) {
   const moving = !stale && loc.status !== 'still';
   // 이름과 머문 시간은 얼굴을 누르면 나온다. 지도에는 움직일 때의 속도만 큼직하게 붙인다
-  const speed = !far && moving ? '<div class="pin-speed"><b></b><i>KM/H</i></div>' : '';
+  const speed = !far && moving ? '<div class="pin-speed"><b></b><i>KM/H</i><em></em></div>' : '';
   const low = loc.battery != null && loc.battery <= 20 && !loc.charging;
   const battery = loc.battery == null || stack || (speed && !low) ? '' : `<div class="pin-battery ${low ? 'low' : ''}">${loc.charging ? em('⚡') : ''}${Number(loc.battery)}%</div>`;
   const label = stack ? `${member.nickname} 외 ${stack.length}명${ride ? ', 함께 이동 중' : '. 누르면 펼쳐집니다'}` : `${member.nickname}, ${sos ? 'SOS, ' : ''}${stale ? '연결 끊김' : STATUS[loc.status]?.label}`;
@@ -65,6 +66,17 @@ function MemberMarker({ me, trail, stack, ride, far, member, loc, stale, selecte
     if (!box) { shownKmh.current = 0; return undefined; }
     return rollSpeed(box, shownKmh, Math.round(loc.speedKmh));
   }, [icon, loc.speedKmh]);
+  // 제한 속도를 넘었는지. 도로 자료가 없는 길에서는 아무것도 하지 않는다
+  const over = useRef(null);
+  const wasOver = useRef(false);
+  useEffect(() => {
+    const box = ref.current?.getElement()?.querySelector('.pin-speed');
+    if (!box) { over.current = null; wasOver.current = false; return; }
+    over.current = overLimit(over.current, roadLimit(loc), loc.speedKmh, loc.updatedAt);
+    if (wasOver.current) box.dataset.over = '1'; // 얼굴을 새로 그린 것뿐이면 다시 튀지 않는다
+    showOver(box, over.current);
+    wasOver.current = Boolean(over.current?.over);
+  }, [icon, loc]);
   const [initial] = useState([loc.lat, loc.lng]);
   const last = useRef(initial);
   const at = useRef(0);

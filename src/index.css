@@ -111,7 +111,10 @@
 .pin-speed i { font: 800 0.27em/1 var(--font-sans); font-style: normal; writing-mode: vertical-rl; letter-spacing: 0.02em; padding-bottom: 0.25em; -webkit-text-stroke-width: 0.5em; }
 .pin-speed[data-tone="drive"] { color: #0e5a60; }
 .pin-speed[data-tone="fast"] { color: #d9691f; }
-.pin-speed[data-tone="hot"] { color: #c0392b; }
+.pin-speed[data-over] { color: #e0191f; }
+/* 넘은 길의 제한 속도: 도로 표지판 모양 */
+.pin-speed em { display: none; align-self: center; margin-left: 0.15em; font: 800 13px/1 var(--font-sans); letter-spacing: -0.04em; color: #16282b; -webkit-text-stroke: 0; }
+.pin-speed[data-over] em { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; border: 4px solid #e0191f; background: #fff; }
 /* 차로 달릴 때 뒤로 남는 꼬리 */
 /* 차 뒤로 날리는 꼬리: 상자는 가는 방향의 반대로 놓이고, 그림은 늘 바로 서 있다 (services/trail.js) */
 .pin-tail { position: absolute; left: 9px; top: 29px; width: 40px; height: 112px; transform-origin: 50% 0; transform: rotate(calc(var(--h, 0deg) - var(--spin, 0deg))); }
