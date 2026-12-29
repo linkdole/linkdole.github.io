@@ -72,6 +72,8 @@ nav button[aria-selected=true]{color:var(--blue)}
 .port u{position:absolute;z-index:1;inset:0;background:linear-gradient(#cbb799,#e8dac0 82%,#f5ecd9 93%,#a8937a);box-shadow:0 3px 7px #20150c66;border-radius:0 0 40% 40%/0 0 7% 7%;transform:translateY(-91%);animation:shade 1.300s cubic-bezier(.5,0,.2,1) both}
 .port u::after{content:"";position:absolute;left:32%;right:32%;bottom:4%;height:2.500%;border-radius:9px;background:#9a8468}
 .city:nth-child(1) u{animation-delay:.25s}.city:nth-child(2) u{animation-delay:.5s}.city:nth-child(3) u{animation-delay:.75s}
+.city.tap u{animation:blink 1.450s cubic-bezier(.45,0,.25,1) both;animation-delay:0s}
+@keyframes blink{32%,46%{transform:translateY(-3%)}100%{transform:translateY(-91%)}}
 @keyframes shade{from{transform:translateY(-6%)}to{transform:translateY(-91%)}}
 .city b{font-size:min(18px,4.600vw);line-height:1.250;white-space:nowrap;margin-top:8px}
 .city .nm{font-size:13px;font-weight:600;line-height:1.300}
@@ -369,7 +371,7 @@ dialog a{color:var(--blue);font-weight:700;display:inline-block;padding:10px 0}
 </svg>
 
 <div id="app">
-  <header><h1><span id="title">글자</span><small>v9</small><svg class="deco" width="88" height="36" viewBox="0 0 88 36" fill="none" aria-hidden="true"><path d="M18 16C28 32 48 32 60 18" stroke="#8C7B6E" stroke-width="1.8" stroke-dasharray="3 3" stroke-linecap="round"/><rect x="4" y="6" width="22" height="16" rx="7" fill="#FFF8F0" stroke="#7A6A5E" stroke-width="1.8"/><path d="M10 21L7 26L15 22" fill="#FFF8F0" stroke="#7A6A5E" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11" cy="14" r="1.4" fill="#7A6A5E"/><circle cx="15" cy="14" r="1.4" fill="#7A6A5E"/><circle cx="19" cy="14" r="1.4" fill="#7A6A5E"/><path d="M40 4L41.5 8.5L46 10L41.5 11.5L40 16L38.5 11.5L34 10L38.5 8.5Z" fill="#F2B84B"/><g transform="translate(56 6) rotate(-12)"><path d="M4 10L18 4L18 20L4 14Z" fill="#FFE5D4" stroke="#7A6A5E" stroke-width="1.8" stroke-linejoin="round"/><rect x="1" y="10" width="4" height="4" rx="1" fill="#7A6A5E"/><path d="M22 7L26 5M23 12L27 12M22 17L26 19" stroke="#7A6A5E" stroke-width="1.8" stroke-linecap="round"/></g></svg></h1><button class="icon" id="openSet" aria-label="설정"><svg class="i"><use href="#gear"/></svg></button></header>
+  <header><h1><span id="title">글자</span><small>v10</small><svg class="deco" width="88" height="36" viewBox="0 0 88 36" fill="none" aria-hidden="true"><path d="M18 16C28 32 48 32 60 18" stroke="#8C7B6E" stroke-width="1.8" stroke-dasharray="3 3" stroke-linecap="round"/><rect x="4" y="6" width="22" height="16" rx="7" fill="#FFF8F0" stroke="#7A6A5E" stroke-width="1.8"/><path d="M10 21L7 26L15 22" fill="#FFF8F0" stroke="#7A6A5E" stroke-width="1.8" stroke-linejoin="round"/><circle cx="11" cy="14" r="1.4" fill="#7A6A5E"/><circle cx="15" cy="14" r="1.4" fill="#7A6A5E"/><circle cx="19" cy="14" r="1.4" fill="#7A6A5E"/><path d="M40 4L41.5 8.5L46 10L41.5 11.5L40 16L38.5 11.5L34 10L38.5 8.5Z" fill="#F2B84B"/><g transform="translate(56 6) rotate(-12)"><path d="M4 10L18 4L18 20L4 14Z" fill="#FFE5D4" stroke="#7A6A5E" stroke-width="1.8" stroke-linejoin="round"/><rect x="1" y="10" width="4" height="4" rx="1" fill="#7A6A5E"/><path d="M22 7L26 5M23 12L27 12M22 17L26 19" stroke="#7A6A5E" stroke-width="1.8" stroke-linecap="round"/></g></svg></h1><button class="icon" id="openSet" aria-label="설정"><svg class="i"><use href="#gear"/></svg></button></header>
   <section id="start" hidden></section>
   <section id="home" hidden><div class="seg" id="langs"></div><div class="scroll" id="list"></div><button id="up" aria-label="맨 위로" hidden><svg viewBox="0 0 24 24"><path d="M12 19V5M5.500 11.500L12 5l6.500 6.500"/></svg></button></section>
   <section id="chat" hidden>
@@ -1558,8 +1560,8 @@ function drawStart(){
     bub = el("div",{cls:"sign","aria-hidden":"true"},words); let t = 0;
   bub.insertAdjacentHTML("beforeend",`<svg class="arr" viewBox="0 0 40 34"><path d="M0 12.500h23L13.500 0H25l15 17-15 17H13.500L23 21.500H0z"/></svg><svg class="qt l" viewBox="0 0 24 20"><path d="M10 0C4 2 0 7 0 13v7h10v-9H6c0-3 1.500-5 4-6zM24 0c-6 2-10 7-10 13v7h10v-9h-4c0-3 1.500-5 4-6z"/></svg><svg class="qt r" viewBox="0 0 24 20"><path d="M10 0C4 2 0 7 0 13v7h10v-9H6c0-3 1.500-5 4-6zM24 0c-6 2-10 7-10 13v7h10v-9h-4c0-3 1.500-5 4-6z"/></svg><svg class="tl" viewBox="0 0 34 24"><path d="M8 0L2 22L32 0" fill="#ffdc00" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`);
   const cities = Object.keys(HI).map(l => el("button",{cls:"city","aria-label":LANGS[l].name+" 배우기",on(e){
-    if (t) return; cities.forEach(c => c.classList.toggle("on",c === e.currentTarget));
-    words.className = "said"; words.replaceChildren(el("b",{lang:LANGS[l].code},HI[l].t),el("small",{},HI[l].p)); talk(b,[HI[l].t],l,1); t = setTimeout(() => go(l),1700); }},el("span",{cls:"port"},el("i",{},el("img",{src:CITY[l],alt:""}),el("u"))),el("b",{lang:LANGS[l].code},HI[l].t),el("span",{cls:"nm"},LANGS[l].name)));
+    if (t) return; cities.forEach(c => c.classList.toggle("on",c === e.currentTarget)); e.currentTarget.classList.add("tap");
+    words.className = "said"; words.replaceChildren(el("b",{lang:LANGS[l].code},HI[l].t),el("small",{},HI[l].p)); talk(b,[HI[l].t],l,1); t = setTimeout(() => go(l),2000); }},el("span",{cls:"port"},el("i",{},el("img",{src:CITY[l],alt:""}),el("u"))),el("b",{lang:LANGS[l].code},HI[l].t),el("span",{cls:"nm"},LANGS[l].name)));
   $("start").replaceChildren(el("h2",{},"따라 하면 말이 돼요"),el("p",{},"일본어 · 중국어 · 영어 첫걸음"),el("div",{cls:"cities"},...cities),el("div",{cls:"stage"},el("button",{"aria-label":"시작하기",on(){ clearTimeout(t); go(); }},b,bub)));
 }
 
