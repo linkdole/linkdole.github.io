@@ -81,20 +81,38 @@ export function limitAt(links, { lat, lng, heading }, fixes = []) {
   return { road: near.road, limit: top.limit, sure: top.sure && close.every((f) => f.limit), fixed: false };
 }
 
-const tiles = new Map(); // '1265_334' -> 도로들. 받는 중이거나 없는 칸은 빈 목록
-function tile(lat, lng) {
-  const [x, y] = [Math.floor(lng * 10), Math.floor(lat * 10)];
-  const key = `${x}_${y}`;
-  if (!tiles.has(key)) {
-    tiles.set(key, []);
-    if (lat > 33 && lat < 39 && lng > 124 && lng < 132) {
-      fetch(`${BASE}${key}.txt`).then((r) => (r.ok ? r.text() : r.status === 404 ? '' : Promise.reject(new Error(r.status))))
-        .then((t) => tiles.set(key, readTile(t, x, y))).catch(() => setTimeout(() => tiles.delete(key), 30_000));
-    }
-    if (tiles.size > 30) tiles.delete(tiles.keys().next().value);
-  }
-  return tiles.get(key);
+/** 보호구역 자리들. 한 줄 = '값,종류,경도,위도,반경,도로 이름' */
+export const readZones = (text, x0, y0) => text.split('\n').filter(Boolean).map((line) => {
+  const [limit, kind, x, y, r, ...name] = line.split(',');
+  return { limit: Number(limit), kind, lng: x0 / 10 + x / 1e5, lat: y0 / 10 + y / 1e5, r: Number(r), road: name.join(',') };
+});
+/** 지금 지나는 보호구역. 구역의 끝은 자료에 없어서 '속도를 넘었다'고 하지 않고 표지판만 보인다 */
+export function zoneAt(zones, loc, road) {
+  const hit = zones.filter((z) => (!z.road || z.road === road) && distanceM(z, loc) <= z.r);
+  return hit.find((z) => z.kind === 'c') || hit[0] || null;
 }
+
+/** 0.1도 칸 파일. 받는 중이거나 없는 칸은 빈 목록 */
+function tileCache(dir, read) {
+  const tiles = new Map();
+  return (lat, lng) => {
+    const [x, y] = [Math.floor(lng * 10), Math.floor(lat * 10)];
+    const key = `${x}_${y}`;
+    if (!tiles.has(key)) {
+      tiles.set(key, []);
+      if (lat > 33 && lat < 39 && lng > 124 && lng < 132) {
+        fetch(`${BASE}${dir}${key}.txt`).then((r) => (r.ok ? r.text() : r.status === 404 ? '' : Promise.reject(new Error(r.status))))
+          .then((t) => tiles.set(key, read(t, x, y))).catch(() => setTimeout(() => tiles.delete(key), 30_000));
+      }
+      if (tiles.size > 30) tiles.delete(tiles.keys().next().value);
+    }
+    return tiles.get(key);
+  };
+}
+const tile = tileCache('', readTile);
+const zoneTile = tileCache('zone/', readZones);
+export const zoneNow = (loc, road = roadLimit(loc)) => (loc.status === 'vehicle' && road ? zoneAt(zoneTile(loc.lat, loc.lng), loc, road.road) : null);
+
 let family = []; // 가족이 고친 값들
 const LIMITS = [20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120];
 export const SIGNS = LIMITS.slice(1, 10);

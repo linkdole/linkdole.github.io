@@ -9,7 +9,7 @@ import { cellRing, outline } from '../services/hexGrid.js';
 import { fastParts } from '../services/insights.js';
 import { rideGroups } from '../services/rides.js';
 import { STATUS } from '../services/motion.js';
-import { noteRed, overLimit, roadLimit } from '../services/roadLimit.js';
+import { noteRed, overLimit, roadLimit, zoneNow } from '../services/roadLimit.js';
 import { rollSpeed, showOver } from '../services/speedRoll.js';
 import { readSticker } from '../services/sticker.js';
 import { SHOPS } from '../shops.js';
@@ -75,7 +75,7 @@ function MemberMarker({ me, trail, stack, ride, far, member, loc, stale, selecte
     const road = roadLimit(loc);
     over.current = overLimit(over.current, road && (road.sure ? road.limit : 0), loc.speedKmh, loc.updatedAt);
     if (wasOver.current) box.dataset.over = '1'; // 얼굴을 새로 그린 것뿐이면 다시 튀지 않는다
-    showOver(box, over.current);
+    showOver(box, over.current, zoneNow(loc, road));
     wasOver.current = Boolean(over.current?.over);
     if (wasOver.current) noteRed(member.id, loc);
   }, [icon, loc, member.id]);
@@ -94,7 +94,7 @@ function MemberMarker({ me, trail, stack, ride, far, member, loc, stale, selecte
     if (el) el.style.transition = snap || far0 > 3000 ? 'none' : `transform ${Math.min(14, Math.max(1.1, loc.status === 'still' ? Math.min(gap, 2.5) : gap * 1.08)).toFixed(2)}s linear`;
     ref.current.setLatLng([loc.lat, loc.lng]);
   }, [loc.lat, loc.lng, loc.status, snap]);
-  return <Marker ref={ref} position={initial} icon={icon} title={label} alt={label} zIndexOffset={sos ? 1500 : selected ? 1000 : 500} eventHandlers={{ click: (e) => (onSign && e.originalEvent?.target?.closest?.('.pin-speed em') ? onSign() : onSelect()) }} />;
+  return <Marker ref={ref} position={initial} icon={icon} title={label} alt={label} zIndexOffset={sos ? 1500 : selected ? 1000 : 500} eventHandlers={{ click: (e) => (onSign && e.originalEvent?.target?.closest?.('.pin-speed:not([data-zone]) em') ? onSign() : onSelect()) }} />;
 }
 
 const FAR = 12.5; // 이보다 멀리서 보면 옆으로 펼치지 않는다. 1cm 가 수십 km 라 엉뚱한 곳에 있는 것처럼 보인다
