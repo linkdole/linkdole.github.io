@@ -9,7 +9,7 @@ import { cellRing, outline } from '../services/hexGrid.js';
 import { fastParts } from '../services/insights.js';
 import { rideGroups } from '../services/rides.js';
 import { STATUS } from '../services/motion.js';
-import { overLimit, roadLimit } from '../services/roadLimit.js';
+import { noteRed, overLimit, roadLimit } from '../services/roadLimit.js';
 import { rollSpeed, showOver } from '../services/speedRoll.js';
 import { readSticker } from '../services/sticker.js';
 import { SHOPS } from '../shops.js';
@@ -37,7 +37,7 @@ const FACE = 58;
 const faceOf = (m) => (isPhoto(m.photo) ? `<img src="${m.photo}" alt="">` : em(m.emoji));
 
 /** stack: 멀리서 볼 때 이 얼굴 뒤에 겹쳐 둔 사람들 */
-function MemberMarker({ me, trail, stack, ride, far, member, loc, stale, selected, sos, bubble, mood, shift, snap, onSelect }) {
+function MemberMarker({ me, trail, stack, ride, far, member, loc, stale, selected, sos, bubble, mood, shift, snap, onSelect, onSign }) {
   const moving = !stale && loc.status !== 'still';
   // 이름과 머문 시간은 얼굴을 누르면 나온다. 지도에는 움직일 때의 속도만 큼직하게 붙인다
   const speed = !far && moving ? '<div class="pin-speed"><b></b><i>KM/H</i><em></em></div>' : '';
@@ -72,11 +72,13 @@ function MemberMarker({ me, trail, stack, ride, far, member, loc, stale, selecte
   useEffect(() => {
     const box = ref.current?.getElement()?.querySelector('.pin-speed');
     if (!box) { over.current = null; wasOver.current = false; return; }
-    over.current = overLimit(over.current, roadLimit(loc), loc.speedKmh, loc.updatedAt);
+    const road = roadLimit(loc);
+    over.current = overLimit(over.current, road && (road.sure ? road.limit : 0), loc.speedKmh, loc.updatedAt);
     if (wasOver.current) box.dataset.over = '1'; // 얼굴을 새로 그린 것뿐이면 다시 튀지 않는다
     showOver(box, over.current);
     wasOver.current = Boolean(over.current?.over);
-  }, [icon, loc]);
+    if (wasOver.current) noteRed(member.id, loc);
+  }, [icon, loc, member.id]);
   const [initial] = useState([loc.lat, loc.lng]);
   const last = useRef(initial);
   const at = useRef(0);
@@ -92,7 +94,7 @@ function MemberMarker({ me, trail, stack, ride, far, member, loc, stale, selecte
     if (el) el.style.transition = snap || far0 > 3000 ? 'none' : `transform ${Math.min(14, Math.max(1.1, loc.status === 'still' ? Math.min(gap, 2.5) : gap * 1.08)).toFixed(2)}s linear`;
     ref.current.setLatLng([loc.lat, loc.lng]);
   }, [loc.lat, loc.lng, loc.status, snap]);
-  return <Marker ref={ref} position={initial} icon={icon} title={label} alt={label} zIndexOffset={sos ? 1500 : selected ? 1000 : 500} eventHandlers={{ click: onSelect }} />;
+  return <Marker ref={ref} position={initial} icon={icon} title={label} alt={label} zIndexOffset={sos ? 1500 : selected ? 1000 : 500} eventHandlers={{ click: (e) => (onSign && e.originalEvent?.target?.closest?.('.pin-speed em') ? onSign() : onSelect()) }} />;
 }
 
 const FAR = 12.5; // 이보다 멀리서 보면 옆으로 펼치지 않는다. 1cm 가 수십 km 라 엉뚱한 곳에 있는 것처럼 보인다
@@ -140,7 +142,7 @@ function useLayout(members, locations, rides, rank, opened) {
   }, [map, zoom, far, members, locations, rides, rank, opened]);
 }
 
-function Members({ homes, meId, members, locations, now, selectedId, sosIds, bubbles, offsetY, onSelect }) {
+function Members({ homes, meId, members, locations, now, selectedId, sosIds, bubbles, offsetY, onSelect, onSign }) {
   const map = useMap();
   const shown = members.filter((m) => locations[m.id]);
   // 겹칠 때 맨 앞에 올 사람: SOS, 방금 말한 사람, 고른 사람, 나, 연결된 사람 순서
@@ -168,7 +170,7 @@ function Members({ homes, meId, members, locations, now, selectedId, sosIds, bub
     const stale = isStale(loc, now);
     return (
       <MemberMarker key={m.id} me={m.id === meId} trail={pickTrail(m, ride && stack ? stack.length + 1 : 1, homes)} far={far} stack={stack} ride={Boolean(ride)} member={m} loc={loc} stale={stale} shift={shift} selected={selectedId === m.id}
-        sos={sosIds.includes(m.id)} bubble={bubbles[m.id]} mood={far ? null : activeMood(m, now)} onSelect={() => (stack ? open([m, ...stack], ride) : onSelect?.(m.id))} />
+        sos={sosIds.includes(m.id)} bubble={bubbles[m.id]} mood={far ? null : activeMood(m, now)} onSign={onSign && (() => onSign(m.id))} onSelect={() => (stack ? open([m, ...stack], ride) : onSelect?.(m.id))} />
     );
   });
 }
@@ -344,7 +346,7 @@ function Camera({ focus, offsetY, compact, hold }) {
 
 export default function LeafletMap({
   members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), mode: light = 'day', sat = false, onSatFail,
-  offsetY = 0, compact = false, onSelectMember, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, onPoi, pick, nights, onNight, meId, aim = 'off', setAim, chase, onSpot, onDrag, toast, className = 'h-full w-full',
+  offsetY = 0, compact = false, onSelectMember, onSign, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, onPoi, pick, nights, onNight, meId, aim = 'off', setAim, chase, onSpot, onDrag, toast, className = 'h-full w-full',
 }) {
   // 사진 위에서는 밤 지도처럼 밝은 글씨를 쓴다
   const mode = sat ? 'night' : light;
@@ -366,7 +368,7 @@ export default function LeafletMap({
       {!nights && places.filter((p) => p.id !== draft?.id).map((p) => <PlaceMarker key={p.id} place={p} faint={Boolean(scratch)} busy={members.some((m) => locations[m.id]?.settled && locations[m.id].place?.id === p.id)} onSelect={() => onSelectPlace?.(p)} />)}
       {track && <Track points={track.points} color={track.color} items={track.items} />}
       {trips.map((t) => <TripLine key={t.member.id} from={locations[t.member.id]} to={t.goal} color={t.member.color} night={mode === 'night'} />)}
-      {!nights && <Members homes={places.filter((p) => p.kind === 'home')} offsetY={offsetY} meId={meId} members={members} locations={locations} now={now} selectedId={selectedId} sosIds={sosIds} bubbles={bubbles} onSelect={onSelectMember} />}
+      {!nights && <Members homes={places.filter((p) => p.kind === 'home')} offsetY={offsetY} meId={meId} members={members} locations={locations} now={now} selectedId={selectedId} sosIds={sosIds} bubbles={bubbles} onSelect={onSelectMember} onSign={onSign} />}
       {runner && <Runner {...runner} />}
       {draft && draft.step !== 'spot' && <DraftMarker draft={draft} onMove={onDraftMove} />}
     </MapContainer>

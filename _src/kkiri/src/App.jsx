@@ -28,6 +28,7 @@ import PlacesScreen, { peopleAt } from './screens/PlacesScreen.jsx';
 import SettingsScreen from './screens/SettingsScreen.jsx';
 import Welcome from './screens/Welcome.jsx';
 import { eventText, shouldToast } from './services/eventText.js';
+import { addFix } from './services/roadLimit.js';
 import { talking } from './services/talk.js';
 import { gatherAtPlaces, gatherNear, together } from './services/insights.js';
 import { meeting } from './services/meeting.js';
@@ -386,6 +387,17 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     }
     setTripping(false);
   };
+  // 제한 속도 고치기: 내 프로필에 붙여 두면 가족 모두가 읽는다. 내가 든 모든 그룹에 똑같이 넣는다
+  const fixLimit = async ({ road, lat, lng }, limit) => {
+    const mine = groups.map((g) => g.limits || []).reduce((a, b) => (b.length > a.length ? b : a), []);
+    const limits = addFix(mine, { road, limit, lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)), at: Date.now() });
+    try {
+      const r = await settle(Promise.all(groups.map((g) => store.updateProfile(uid, g.id, { limits }))), 6000);
+      toast(r === 'queued' ? '인터넷이 이어지면 가족에게 적용됩니다' : limit ? `${road || '이 길'}을 ${limit}으로 고쳤습니다` : '원래대로 되돌렸습니다');
+    } catch {
+      toast('고치지 못했습니다. 다시 눌러 주세요.');
+    }
+  };
   // 지금 뭐 해
   const [mooding, setMooding] = useState(false);
   const pickMood = async (mood) => {
@@ -512,7 +524,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
             draft={draft} onDraft={setDraft} onSaveDraft={saveDraft} onDeleteDraft={deleteDraft}
             onSearch={() => setSearching(true)} onSwitch={onSwitch} banner={banner} focus={focus} setFocus={setFocus}
             onAsk={(text) => sendQuick({ id: uid }, text)} goMe={goMe} onWentMe={() => setGoMe(false)} onFamily={() => setFamily(true)} selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}
-            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} toast={toast}
+            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
           />
         )}
         {tab === 'places' && (

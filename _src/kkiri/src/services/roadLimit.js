@@ -1,47 +1,61 @@
 /**
- * 지금 달리는 도로의 제한 속도. 국토교통부 표준노드링크(최고제한속도)를 0.1도 칸으로 잘라 둔 것을 쓴다 (scripts/road_limits.py).
- * 참고용이다. 어린이 보호구역이나 최근에 바뀐 길은 실제 표지판과 다를 수 있다.
+ * 지금 달리는 도로의 제한 속도. 국토교통부 도로 자료를 경찰청 단속 카메라로 고쳐 0.1도 칸으로 잘라 둔 것을 쓴다 (scripts/road_limits.py).
+ * 카메라가 확인해 준 길(sure)과 가족이 직접 고친 길에서만 초과를 알린다. 그래도 참고용이고, 실제 표지판이 먼저다.
  * 자료는 kkiri 폴더 밖에 둔다. 안에 두면 앱이 '저절로 업데이트' 때 전국 것을 다 받는다.
  */
-const BASE = 'https://linkdole.github.io/kkiri-speed/';
+import { distanceM } from './geo.js';
+
+const BASE = 'https://linkdole.github.io/kkiri-speed/v2/';
 const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
 const NEAR = 22; // 도로 가운데에서 이만큼 안이어야 그 도로로 본다 (넓은 길의 폭 + GPS 오차)
 const TURN = 30; // 가는 방향과 도로 방향이 이보다 벌어지면 다른 길(교차로·고가)이다
 
-/** 한 줄 = '제한속도,점들'. 점은 십만분의 1도 단위의 차이값 */
+/** 첫 줄 = 도로 이름들, 그다음 줄 = '제한속도,확실한지,이름 번호,점들'. 점은 십만분의 1도 단위의 차이값 */
 export function readTile(text, x0, y0) {
-  return text.split('\n').filter(Boolean).map((line) => {
-    const cut = line.indexOf(',');
+  const [head, ...rows] = text.split('\n');
+  const names = head.split('\t');
+  return rows.filter(Boolean).map((line) => {
+    const [limit, sure, name, code] = line.split(',');
     const pts = [];
-    let [i, x, y] = [cut + 1, 0, 0];
+    let [i, x, y] = [0, 0, 0];
     const num = () => {
       let [n, shift] = [0, 1];
       for (;;) {
-        const d = DIGITS.indexOf(line[i++]);
+        const d = DIGITS.indexOf(code[i++]);
         n += (d & 31) * shift;
         shift *= 32;
         if (d < 32) return n % 2 ? -(n + 1) / 2 : n / 2;
       }
     };
     const box = [Infinity, Infinity, -Infinity, -Infinity];
-    while (i < line.length) {
+    while (i < code.length) {
       x += num(); y += num();
       const p = { lng: x0 / 10 + x / 1e5, lat: y0 / 10 + y / 1e5 };
       pts.push(p);
       box[0] = Math.min(box[0], p.lng); box[1] = Math.min(box[1], p.lat); box[2] = Math.max(box[2], p.lng); box[3] = Math.max(box[3], p.lat);
     }
-    return { limit: Number(line.slice(0, cut)), pts, box };
+    return { limit: Number(limit), sure: sure === '1', road: names[name] || '', pts, box };
   });
 }
 
-/** 그 자리·그 방향의 도로 제한 속도. 모르면 null. 고가 아래처럼 여러 길이 겹치면 헛빨강이 없도록 높은 쪽을 고른다 */
-export function limitAt(links, { lat, lng, heading }) {
+/** 가족이 고친 값 중 이 길에 맞는 가장 새것. 이름 있는 길은 3km, 이름 없는 길은 300m 안에서만 같은 길로 본다 */
+export function fixFor(fixes, road, at) {
+  let best = null;
+  for (const f of fixes) if (f.road === road && (!best || f.at > best.at) && distanceM(f, at) < (road ? 3000 : 300)) best = f;
+  return best?.limit ? best : null; // limit 이 null 이면 '원래대로'
+}
+
+/**
+ * 그 자리·그 방향의 도로. 못 찾으면 null.
+ * @returns {{ road: string, limit: number, sure: boolean, fixed: boolean }} 고가 아래처럼 여러 길이 겹치면 헛빨강이 없도록 높은 쪽
+ */
+export function limitAt(links, { lat, lng, heading }, fixes = []) {
   if (!Number.isFinite(heading)) return null;
   const kx = 111195 * Math.cos((lat * Math.PI) / 180);
   const ky = 111195;
   const [px, py] = [NEAR / kx, NEAR / ky];
   const found = [];
-  for (const { limit, pts, box } of links) {
+  for (const { limit, sure, road, pts, box } of links) {
     if (lng < box[0] - px || lng > box[2] + px || lat < box[1] - py || lat > box[3] + py) continue;
     let best = Infinity;
     for (let i = 1; i < pts.length; i++) {
@@ -55,12 +69,16 @@ export function limitAt(links, { lat, lng, heading }) {
       const turn = Math.abs(((Math.atan2(dx, dy) * 180) / Math.PI - heading + 540) % 360 - 180);
       if (turn <= TURN) best = d;
     }
-    if (best <= NEAR) found.push({ limit, d: best });
+    if (best <= NEAR) found.push({ limit, sure, road, d: best });
   }
   if (!found.length) return null;
-  const close = Math.min(...found.map((f) => f.d)) + 10;
-  const limits = found.filter((f) => f.d <= close).map((f) => f.limit);
-  return limits.includes(0) ? null : Math.max(...limits); // 하나라도 값을 모르면 말하지 않는다
+  found.sort((a, b) => a.d - b.d);
+  const [near] = found;
+  const fix = fixFor(fixes, near.road, { lat, lng });
+  if (fix) return { road: near.road, limit: fix.limit, sure: true, fixed: true };
+  const close = found.filter((f) => f.d <= near.d + 10);
+  const top = close.reduce((a, b) => (b.limit > a.limit || (b.limit === a.limit && b.sure) ? b : a));
+  return { road: near.road, limit: top.limit, sure: top.sure && close.every((f) => f.limit), fixed: false };
 }
 
 const tiles = new Map(); // '1265_334' -> 도로들. 받는 중이거나 없는 칸은 빈 목록
@@ -77,14 +95,35 @@ function tile(lat, lng) {
   }
   return tiles.get(key);
 }
-export const roadLimit = (loc) => (loc.status === 'vehicle' ? limitAt(tile(loc.lat, loc.lng), loc) : null);
+let family = []; // 가족이 고친 값들
+const LIMITS = [20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120];
+export const SIGNS = LIMITS.slice(1, 10);
+export function setFamilyLimits(members) {
+  family = members.flatMap((m) => (Array.isArray(m.limits) ? m.limits : [])).filter((f) => f && typeof f.road === 'string' && (f.limit === null || LIMITS.includes(f.limit)) && [f.lat, f.lng, f.at].every(Number.isFinite));
+}
+/** 내가 고친 목록에 하나를 더한다. 같은 길의 옛것은 버리고 새것부터 80개까지만 둔다 */
+export const addFix = (mine, fix) => [fix, ...(mine || []).filter((f) => f.road !== fix.road || distanceM(f, fix) > (fix.road ? 1500 : 150))].slice(0, 80);
+
+export const roadLimit = (loc) => (loc.status === 'vehicle' ? limitAt(tile(loc.lat, loc.lng), loc, family) : null);
+
+/** 마지막으로 빨개졌던 길. 운전 중에는 만지지 않고 차를 세운 뒤에 고칠 수 있게 30분 동안 기억한다 */
+const reds = new Map();
+export const noteRed = (id, loc) => { const r = roadLimit(loc); if (r) reds.set(id, { ...r, lat: loc.lat, lng: loc.lng, at: loc.updatedAt }); };
+export function roadToFix(id, loc, now) {
+  const r = loc && roadLimit(loc);
+  if (r) return { ...r, lat: loc.lat, lng: loc.lng, now: true };
+  const red = reds.get(id);
+  return red && loc?.status !== 'vehicle' && now - red.at < 30 * 60_000 ? red : null;
+}
 
 const HOLD_MS = 3000; // 잠깐 튄 속도로 빨개지지 않게 이만큼 이어질 때만
 /**
  * 제한 속도를 넘었는지 (순수 함수). 넘는 상태가 3초 이어지면 켜지고, 제한 속도 밑으로 내려오면 바로 꺼진다.
+ * limit: 숫자 = 확실한 제한 속도, 0 = 길은 알지만 확실하지 않음(바로 끈다), null = 길을 못 찾음
  * @returns { limit, since, over }
  */
 export function overLimit(prev, limit, kmh, now) {
+  if (limit === 0) return null;
   // 교차로처럼 잠깐 도로를 못 찾는 틈에는 조금 전 값을 이어 쓴다
   const seen = limit ? { limit, at: now } : prev && now - prev.at < 6000 ? { limit: prev.limit, at: prev.at } : null;
   if (!seen) return null;
