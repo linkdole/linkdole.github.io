@@ -275,6 +275,9 @@ header h1{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap
 .again svg.i{width:20px;height:20px}
 .me{align-self:flex-end;max-width:88%;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .me .msg{background:var(--blue);color:#fff;border-bottom-right-radius:4px;font-size:20px}
+.redo{min-height:40px;padding:4px 2px;margin:-4px 0;color:var(--blue);font-size:15px;font-weight:600}
+.said,.mpron,.mko{display:block}.mpron{font-size:15px;line-height:1.4;margin-top:3px;color:#e3edff}.mko{font-size:17px;line-height:1.4;font-weight:700;margin-top:5px;padding-top:6px;border-top:1px solid #ffffff4d}
+.ai .word:lang(ja),.ai .word:lang(zh),.said:lang(ja),.said:lang(zh){word-break:normal;overflow-wrap:break-word;line-break:strict}
 .fix{align-self:stretch;font-size:17px;padding:2px 4px}
 .fix .r{display:flex;gap:10px}
 .fix .m{font:900 21px/1.250 Arial,sans-serif;width:20px;text-align:center;flex:none}
@@ -380,7 +383,7 @@ dialog a{color:var(--blue);font-weight:700;display:inline-block;padding:10px 0}
 </svg>
 
 <div id="app">
-  <header><h1><span id="title">글자</span><small>v16</small></h1><button class="icon" id="openSet" aria-label="설정"><svg class="i"><use href="#gear"/></svg></button></header>
+  <header><h1><span id="title">글자</span><small>v17</small></h1><button class="icon" id="openSet" aria-label="설정"><svg class="i"><use href="#gear"/></svg></button></header>
   <section id="start" hidden></section>
   <section id="home" hidden><div class="seg" id="langs"></div><div class="scroll" id="list"></div><button id="up" aria-label="맨 위로" hidden><svg viewBox="0 0 24 24"><path d="M12 19V5M5.500 11.500L12 5l6.500 6.500"/></svg></button></section>
   <section id="chat" hidden>
@@ -1819,6 +1822,8 @@ const apiKey = () => store.get("key","");
 function sysPrompt(l){ const n = {ja:"Japanese",zh:"Mandarin Chinese (simplified characters)",en:"English"}[l]; return `You are a friendly ${n} conversation partner for a Korean absolute beginner.
 Reply in ${n} only, 1-2 very short, very easy sentences (polite everyday speech). Keep the chat going naturally, usually with one easy question.
 Return JSON:
+- myPron: how the user's last message sounds, written ONLY in Korean Hangul; "" if it is Korean
+- myKo: natural Korean meaning of the user's last message exactly as said; "" if it is Korean
 - reply: your reply in ${n}
 - pron: how reply sounds, written ONLY in Korean Hangul
 - ko: natural Korean meaning of reply
@@ -1826,8 +1831,8 @@ Return JSON:
 - better: if needsFix, the user's message said naturally in simple ${n}; else ""
 - betterPron: better written in Korean Hangul; else ""
 - why: if needsFix, one short easy reason in Korean; else ""
-The user's text comes from speech recognition: ignore punctuation, spacing, capitalization and kanji/kana choice. Do not mark a correct, natural sentence as wrong. If the user wrote Korean, put its ${n} translation in better and respond to its meaning.`; }
-const SCHEMA = {type:"OBJECT",properties:{needsFix:{type:"BOOLEAN"},better:{type:"STRING"},betterPron:{type:"STRING"},why:{type:"STRING"},reply:{type:"STRING"},pron:{type:"STRING"},ko:{type:"STRING"}},required:["needsFix","better","betterPron","why","reply","pron","ko"]};
+The user's text comes from speech recognition: ignore punctuation, spacing, capitalization and kanji/kana choice. Do not mark a correct, natural sentence as wrong. But if it is an odd fragment that nobody would say, needsFix is true: put the most likely intended sentence in better and say in why that it may have been heard wrong. If the user wrote Korean, put its ${n} translation in better and respond to its meaning.`; }
+const SCHEMA = {type:"OBJECT",properties:{myPron:{type:"STRING"},myKo:{type:"STRING"},needsFix:{type:"BOOLEAN"},better:{type:"STRING"},betterPron:{type:"STRING"},why:{type:"STRING"},reply:{type:"STRING"},pron:{type:"STRING"},ko:{type:"STRING"}},required:["myPron","myKo","needsFix","better","betterPron","why","reply","pron","ko"]};
 
 async function callModel(model, key, body, withThinking = true){
   const cfg = {...body.generationConfig};
@@ -1847,9 +1852,12 @@ async function askGemini(c){
   const body = {systemInstruction:{parts:[{text:sysPrompt(c.lang)}]},contents,generationConfig:{responseMimeType:"application/json",responseSchema:SCHEMA,maxOutputTokens:2048}};
   return askJson(body, o => o?.reply);
 }
-async function askJson(body, good){
-  const key = apiKey(), saved = store.get("model",null), order = MODELS.includes(saved) ? [saved,...MODELS.filter(m => m !== saved)] : MODELS;
-  for (const model of order){
+async function askJson(body, good, prefer){
+  const key = apiKey(), saved = store.get("model",null), order = prefer ? prefer : MODELS.includes(saved) ? [saved,...MODELS.filter(m => m !== saved)] : MODELS;
+  const dead = new Set(); let busy = 0;
+  for (const model of [...order,...order]){
+    if (dead.has(model)) continue;
+    if (busy >= order.length-dead.size) await new Promise(f => setTimeout(f,1500));
     let r;
     try{ r = await callModel(model,key,body); }
     catch(e){ throw new Error(e.name === "AbortError" ? "답이 너무 늦어요. 다시 보내 주세요." : "인터넷 연결을 확인해 주세요."); }
@@ -1858,9 +1866,10 @@ async function askJson(body, good){
       const cand = r.data.candidates?.[0], text = (cand?.content?.parts||[]).filter(p => !p.thought).map(p => p.text||"").join("");
       let o; try{ o = JSON.parse(text.replace(/^```(?:json)?|```$/g,"").trim()); }catch{}
       if (!good(o)) throw new Error("답을 제대로 받지 못했어요. 다시 보내 주세요.");
-      store.set("model",model); return o;
+      if (!prefer) store.set("model",model); return o;
     }
-    if (r.status === 404 || (r.status === 400 && !/api key/i.test(msg) && model !== order.at(-1))) continue; // 이 키로 쓸 수 없는 모델
+    if (r.status === 404 || (r.status === 400 && !/api key/i.test(msg) && dead.size < order.length-1)){ dead.add(model); continue; }
+    if ((r.status >= 500 || r.status === 429) && ++busy < (order.length-dead.size)*2) continue; // 이 키로 쓸 수 없는 모델
     if (/api key/i.test(msg) || r.status === 401) throw new Error("API 키가 맞지 않아요. 설정에서 키를 확인해 주세요.");
     if (r.status === 403) throw new Error("이 키로는 쓸 권한이 없어요. 구글 AI 스튜디오에서 키 설정을 확인해 주세요.");
     if (r.status === 429) throw new Error("사용 한도에 닿았어요. 잠시 뒤 다시 보내 주세요.");
@@ -1868,23 +1877,27 @@ async function askJson(body, good){
   }
   throw new Error("이 키로 쓸 수 있는 Gemini 모델을 찾지 못했어요.");
 }
-async function send(text){
+const tidy = t => String(t||"").replace(/(^|\s)[—–ー-]+(?=\s|$)/g,"$1").replace(/\s{2,}/g," ").trim(); // 발음에 섞여 오는 줄표 지우기
+async function send(text, mine){
   text = text.trim(); const c = chat();
   if (!text || c.busy || c.turns >= TURN_MAX) return;
   c.items = c.items.filter(m => !m.error);  // 실패한 말은 새 말로 대체
-  const me = {role:"me",text,kor:/[가-힣]/.test(text)}; c.items.push(me); await run(c,me);
+  const me = {role:"me",text,kor:/[가-힣]/.test(text),mine}; c.items.push(me); await run(c,me);
 }
 async function run(c,me){
   me.error = null; c.busy = true; drawChat();
   try{
-    const o = await askGemini(c);
-    me.fix = o.needsFix && o.better && norm(o.better) !== norm(me.text) ? {better:o.better,pron:o.betterPron,why:o.why} : "ok";
-    const ai = {role:"ai",reply:o.reply,pron:o.pron,ko:o.ko}; c.items.push(ai); c.turns++; c.busy = false; drawChat();
+    const o = await askGemini(c); if (!me.kor && !me.mine?.ko) me.mine = {pron:tidy(o.myPron),ko:o.myKo};
+    me.fix = o.needsFix && o.better && norm(o.better) !== norm(me.text) ? {better:o.better,pron:tidy(o.betterPron),why:o.why} : "ok";
+    const ai = {role:"ai",reply:o.reply,pron:tidy(o.pron),ko:o.ko}; c.items.push(ai); c.turns++; c.busy = false; drawChat();
     if (c === chats[chatLang] && !$("chat").hidden && !activeRec) sayAI(ai,1);
   }catch(e){ me.error = e.message; c.busy = false; drawChat(); }
 }
 function sayAI(m,rate){ const set = on => m.node?.classList.toggle("talking",on); speak([m.reply],chatLang,rate,() => set(true),() => set(false)); }
 
+
+// 앱이 잘못 들었을 때: 방금 말과 답을 지우고 바로 다시 듣기
+function redo(m){ const c = chat(), i = c.items.indexOf(m); if (c.busy || activeRec || i < 0) return; if (c.items[i+1]) c.turns = Math.max(0,c.turns-1); c.items.splice(i); stopSpeak(); drawChat(); $("mic").click(); }
 /* ───────── 아이폰용 듣기: 직접 녹음해서 Gemini가 받아 적기 ─────────
    아이폰은 자체 음성 인식이 켜진 채 아무 말도 못 알아듣고 멈추는 일이 있어, 키가 있으면 이쪽을 씁니다. */
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -1894,13 +1907,18 @@ function listen(code, onText, onEnd){
   if ((IOS || !SR) && canRecord()) return recordListen(code, onText, onEnd);
   listenSR(code, onText, onEnd);
 }
-const HEAR_SCHEMA = {type:"OBJECT",properties:{text:{type:"STRING"},others:{type:"ARRAY",items:{type:"STRING"}}},required:["text","others"]};
+const HEAR_SCHEMA = {type:"OBJECT",propertyOrdering:["spoken","text","others","pron","ko"],properties:{spoken:{type:"STRING",enum:["korean","target","none"]},text:{type:"STRING"},others:{type:"ARRAY",items:{type:"STRING"}},pron:{type:"STRING"},ko:{type:"STRING"}},required:["spoken","text","others","pron","ko"]};
 async function transcribe(data, code, mimeType){
+  const last = $("chat").hidden ? "" : chat().items.filter(m => m.role === "ai").at(-1)?.reply || ""; // 앞말을 알려 주면 덜 헷갈림
   const n = {"ja-JP":"Japanese","zh-CN":"Mandarin Chinese","en-US":"English","ko-KR":"Korean"}[code];
   const extra = {"ja-JP":" In others, include the same words written only in hiragana.","zh-CN":" Use simplified characters. In others, include other characters with the same sound."}[code] || "";
-  const o = await askJson({contents:[{role:"user",parts:[{inlineData:{mimeType,data}},{text:`A Korean beginner is speaking ${n}. Write down exactly what you hear in ${n}. Do not correct mistakes, do not add words, do not answer. If there is no speech, return an empty text.${extra} others: at most 3 other likely spellings of the same sounds.`}]}],
-    generationConfig:{responseMimeType:"application/json",responseSchema:HEAR_SCHEMA,maxOutputTokens:2048,temperature:0}}, o => typeof o?.text === "string");
-  return o.text.trim() ? [o.text,...(o.others||[])].map(t => String(t).trim()).filter(Boolean).slice(0,4) : [];
+  const o = await askJson({contents:[{role:"user",parts:[{inlineData:{mimeType,data}},{text:`The speaker is a Korean person practising ${n}. They may speak ${n} with a strong Korean accent, or they may simply speak Korean.${last ? ` In the conversation they were just told: "${last}". Use this only to understand unclear sounds.` : ""}
+First listen and decide spoken: "korean" if the words are Korean, "target" if they are ${n}, "none" if nobody speaks.
+text: write exactly what was said, in the language that was really spoken. If it is Korean, write Korean in Hangul and NEVER translate it. Do not correct mistakes, do not add words, do not answer. If "none", leave text empty.${extra} others: at most 3 other likely spellings of the same sounds. pron: how text sounds, written ONLY in Korean Hangul. ko: the natural Korean meaning of text (translate what was really said, even if it is odd).`}]}],
+    generationConfig:{responseMimeType:"application/json",responseSchema:HEAR_SCHEMA,maxOutputTokens:2048,temperature:0}}, o => typeof o?.text === "string", [...MODELS].reverse()); // 듣기는 더 똑똑한 모델부터
+  if (o.spoken === "none") o.text = "";
+  const a = o.text.trim() ? [o.text,...(o.others||[])].map(t => String(t).trim()).filter(Boolean).slice(0,4) : [];
+  a.mine = {pron:tidy(o.pron),ko:o.ko}; return a;
 }
 function toWav(chunks, rate){
   const all = new Float32Array(chunks.reduce((a,c) => a+c.length,0)); let p = 0; for (const c of chunks){ all.set(c,p); p += c.length; }
@@ -1967,7 +1985,7 @@ const MIC_MORE = {
 function micMsg(err){
   const used = (IOS || !SR) && canRecord();
   const m = err.startsWith("msg:") ? err.slice(4) : used && MIC_MORE[err] || (IOS && !apiKey() && err !== "not-allowed" ? "아이폰 음성 인식이 멈췄어요. 설정에 Gemini 키를 넣으면 더 잘 알아들어요." : MIC_ERR[err] || "음성 인식이 잠깐 끊겼어요. 다시 눌러 주세요.");
-  return used ? `${m} (${micStep})` : m;
+  return used && !/^(msg:|no-speech)/.test(err) ? `${m} (${micStep})` : m;
 }
 
 const face_ = () => el("div",{cls:"face"},bird("headshot"));
@@ -1992,7 +2010,8 @@ function drawChat(){
     if (m.role === "ai"){ m.node = face_(); if (m === was) m.node.classList.add("talking");
       return el("div",{cls:"ai"},m.node,el("div",{cls:"msg"},el("span",{cls:"word",lang:LANGS[chatLang].code},m.reply),el("span",{cls:"pron"},m.pron||""),el("div",{cls:"mean"},m.ko||""),
         el("button",{cls:"again",on(){ sayAI(m,1); }},icon("spk"),"듣기"),el("button",{cls:"again",on(){ sayAI(m,.7); }},"느리게"))); }
-    return el("div",{cls:"me"},drawFix(m),el("div",{cls:"msg",lang:m.kor?"ko":LANGS[chatLang].code},m.text),
+    return el("div",{cls:"me"},drawFix(m),el("div",{cls:"msg"},el("span",{cls:"said",lang:m.kor?"ko":LANGS[chatLang].code},m.text),!m.kor && m.mine?.pron && el("span",{cls:"mpron"},m.mine.pron),!m.kor && m.mine?.ko && el("span",{cls:"mko"},m.mine.ko)),
+      !c.busy && !m.error && m === c.items.filter(x => x.role === "me").at(-1) && el("button",{cls:"redo",on(){ redo(m); }},"잘못 들었으면 다시 말하기"),
       m.error && el("div",{cls:"err",role:"alert"},m.error,el("br"),el("button",{cls:"link",on(){ if (!c.busy){ unlockAudio(); run(c,m); } }},"다시 보내기")));
   });
   if (c.busy) nodes.push(el("div",{cls:"ai"},face_(),el("div",{cls:"msg dots","aria-label":"답을 생각하는 중"},el("i"),el("i"),el("i"))));
@@ -2012,8 +2031,8 @@ $("mic").onclick = () => {
   listen(koSpeak ? "ko-KR" : LANGS[chatLang].code, t => $("live").textContent = t, (heard,err) => {
     b.classList.remove("rec"); b.setAttribute("aria-label","눌러서 말하기"); idleText();
     if (err === "cancelled" || c !== chat()) return;
-    if (err){ toast(micMsg(err),9000); if (err !== 'no-speech') $("typing").hidden = false; return; }
-    send(heard[0]);
+    if (err){ toast(micMsg(err),9000); if (/mic|allowed|capture|unsupported/.test(err)) $("typing").hidden = false; return; }
+    send(heard[0],heard.mine);
   });
   if (activeRec){ b.classList.add("rec"); b.setAttribute("aria-label","말하기 끝내기"); $("live").textContent = "듣고 있어요…"; }
 };
