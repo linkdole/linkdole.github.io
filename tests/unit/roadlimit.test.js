@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { addFix, limitAt, overLimit, readCameras, readTile, readZones, zoneAt } from '../../src/services/roadLimit.js';
+import { addFix, aheadOf, limitAt, overLimit, readCameras, readTile, readZones, zoneAt } from '../../src/services/roadLimit.js';
 
 // 북쪽으로 곧은 50 도로와, 그 위를 가로지르는 80 고가
 const D = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
@@ -50,4 +50,12 @@ test('보호구역은 그 길의 가까운 곳에서만, 어린이를 먼저 알
 
 test('카메라 자리 읽기', () => {
   expect(readCameras('50,5000,3000\n0,1,2', 1265, 334)[0]).toMatchObject({ limit: 50, lat: 33.43, lng: 126.55 });
+});
+
+test('앞쪽의 같은 길 카메라만 알린다', () => {
+  const c = readCameras('50,5000,3300,연삼로\n30,5000,3200,골목\n60,5000,2800,연삼로\n80,5000,3900,연삼로', 1265, 334);
+  expect(aheadOf(c, at(5000, 3000, 0), '연삼로')).toMatchObject({ limit: 50 }); // 옆 골목 것과 지나온 것은 뺀다
+  expect(aheadOf(c, at(5000, 3000, 180), '연삼로')).toMatchObject({ limit: 60 });
+  expect(aheadOf(c, at(5000, 3310, 0), '연삼로')).toBe(null); // 지나쳤고, 다음 것은 500m 밖
+  expect(aheadOf(c, at(5000, 3000, 0), '')).toMatchObject({ limit: 30 });
 });

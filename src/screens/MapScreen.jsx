@@ -4,6 +4,7 @@ import LeafletMap from '../components/LeafletMap.jsx';
 import PersonPanel from '../components/PersonPanel.jsx';
 import PlaceForm from '../components/PlaceForm.jsx';
 import SpotPanel from '../components/SpotPanel.jsx';
+import CameraAhead from '../components/CameraAhead.jsx';
 import LimitSheet from '../components/LimitSheet.jsx';
 import PoiPanel from '../components/PoiPanel.jsx';
 import NightsPanel from '../components/NightsPanel.jsx';
@@ -190,6 +191,7 @@ export default function MapScreen({
             </button>
             <WeatherChip at={locations[uid] || live.map((m) => locations[m.id])[0]} now={now} className={shadow} />
             </div>
+            {!draft && cams && <CameraAhead loc={locations[uid]} now={now} className={shadow} />}
             {!draft && banner}
             <UpdateNote />
           </div>
