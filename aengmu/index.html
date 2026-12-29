@@ -161,8 +161,12 @@ nav button[aria-selected=true]{color:var(--blue)}
 .check i{width:28px;height:28px;border-radius:50%;border:2px solid #b8c3cd;display:grid;place-items:center;color:transparent}
 .check[aria-pressed=true] i{background:var(--green);border-color:var(--green);color:#fff}
 .check svg.i{width:16px;height:16px;stroke-width:3.500}
+#home{position:relative}#list{padding-bottom:84px}
+#up{position:absolute;right:16px;bottom:16px;width:52px;height:52px;border-radius:26px;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 4px 14px #0003;z-index:3}
+#up[hidden]{display:none}#up svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .tools{display:flex;justify-content:center;gap:10px;margin:14px 0 4px;flex:none}
 .tools button{min-height:52px;padding:0 20px;border-radius:26px;background:var(--soft);font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tools.three{gap:8px}.tools.three button{padding:0 15px;gap:6px}
 .tools .on{background:var(--ink);color:#fff}
 .tools .rec{background:var(--red);color:#fff}
 .foot{flex:none;padding:10px 20px calc(14px + var(--sb));display:flex;gap:10px;align-items:center}
@@ -285,7 +289,7 @@ dialog a{color:var(--blue);font-weight:700;display:inline-block;padding:10px 0}
 #toast{position:fixed;left:50%;bottom:calc(170px + var(--sb));transform:translateX(-50%);width:max-content;max-width:min(88vw,480px);background:var(--ink);color:#fff;padding:13px 18px;border-radius:16px;font-size:16px;z-index:9}
 @media (max-height:700px){.words{margin-top:0}.words button{min-height:48px;padding:4px 10px}.words b{font-size:16px}.words span{display:none}.bub .pic.art{width:62px;height:62px}.bub:has(.art){padding:5px 16px;font-size:21px}.opt .pic.art{width:62px;height:62px}.say{margin-bottom:8px}.say{--h:clamp(112px,20.5dvh,142px)}.bub{font-size:23px;margin-bottom:14px}.row{padding-block:3px}.row .hear{min-height:50px}.word{font-size:21px}.pron{font-size:14px}.read{font-size:13px}.tools{margin:4px 0 0}.tools button{min-height:46px}.foot{padding-top:8px;padding-bottom:calc(10px + var(--sb))}.glyph{width:min(230px,40dvh)}.ex{margin-top:8px}}
 @media (max-height:600px){.words:not(.wrap){display:none}}
-@media (max-width:350px){.tools{gap:6px}.tools button{padding:0 13px;font-size:16px}}
+@media (max-width:350px){.tools{gap:6px}.tools button{padding:0 13px;font-size:16px}.tools.three{gap:6px}.tools.three button{padding:0 10px;font-size:15px;gap:4px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.face.talking{box-shadow:0 0 0 6px #0f845066}}
 </style>
 </head>
@@ -347,9 +351,9 @@ dialog a{color:var(--blue);font-weight:700;display:inline-block;padding:10px 0}
 </svg>
 
 <div id="app">
-  <header><h1><span id="title">글자</span><small>v4</small></h1><button class="pill" id="memoPill" hidden></button><button class="icon" id="openSet" aria-label="설정"><svg class="i"><use href="#gear"/></svg></button></header>
+  <header><h1><span id="title">글자</span><small>v5</small></h1><button class="pill" id="memoPill" hidden></button><button class="icon" id="openSet" aria-label="설정"><svg class="i"><use href="#gear"/></svg></button></header>
   <section id="start" hidden></section>
-  <section id="home" hidden><div class="seg" id="langs"></div><div class="scroll" id="list"></div></section>
+  <section id="home" hidden><div class="seg" id="langs"></div><div class="scroll" id="list"></div><button id="up" aria-label="맨 위로" hidden><svg viewBox="0 0 24 24"><path d="M12 19V5M5.500 11.500L12 5l6.500 6.500"/></svg></button></section>
   <section id="chat" hidden>
     <div class="seg" id="chatLang"></div>
     <div class="turnrow" id="turnrow"><span id="turns"></span><button class="link" id="newChat">새 대화</button></div>
@@ -1580,6 +1584,9 @@ function phraseHome(){
     el("div",{style:"height:14px"})];
 }
 
+$("list").addEventListener("scroll",() => { $("up").hidden = $("list").scrollTop < 300; },{passive:true});
+$("up").addEventListener("click",() => $("list").scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}));
+
 /* ───────── 한 화면에 하나: 단어·문장 ───────── */
 let run_ = null; // 지금 열린 공부
 const box = $("lesson");
@@ -1616,15 +1623,16 @@ function drawCard_(play){
   body.append(el("div",{cls:"say"},b,el("div",{cls:"bub"+(it.pic?" pic-in":"")},it.pic && pic(it.pic),it.ko)));
   body.append(el("div",{cls:"rows"},...langs.map(l => { const w = it[l], k = it.id+l, on = memo.has(k), hid = hide && !R.shown.has(l);
     return el("div",{cls:`row ${l}${solo?" solo":""}${!solo && l===R.sel?" on":""}${hid?" hid":""}`},
-      el("button",{cls:"hear","aria-label":`${LANGS[l].name} 듣기: ${w.t}`,on(){ R.sel = l; if (hide) R.shown.add(l); R.res = null; drawCard_(true); }},
+      el("button",{cls:"hear","aria-label":`${LANGS[l].name} 듣기: ${w.t}`,on(){ R.sel = l; R.heard = true; if (hide) R.shown.add(l); R.res = null; drawCard_(true); }},
         !solo && el("span",{cls:"badge"},LANGS[l].mark),
         el("span",{},el("span",{cls:"word"+(l !== "en" && w.t.length > 7 ? " long" : ""),lang:LANGS[l].code},...(l === "en" ? [w.t] : chunks(w))),el("span",{cls:"pron"},w.p),(solo || l===R.sel) && w.r && el("span",{cls:"read"},w.r))),
       el("button",{cls:"check","aria-label":LANGS[l].name+" 외웠어요","aria-pressed":on,on(e){ const n = !memo.has(k); n ? memo.add(k) : memo.delete(k); saveMemo(); e.currentTarget.setAttribute("aria-pressed",n); if (n && !store.get("tipMemo",0)){ store.set("tipMemo",1); toast("외운 걸로 표시했어요"); } }},el("i",{},icon("ckIcon")))); })));
   const l = R.sel, w = it[l];
   if (w.w) body.append(el("div",{cls:`words ${l}`+(solo?" wrap":""),role:"group","aria-label":"단어 풀이"},...w.w.map(x => el("button",{cls:x.k.startsWith("~")||x.k[0]==="("?"tail":"","aria-label":`${x.t}, ${x.k}`,on(e){ const t = e.currentTarget; if (t.classList.contains("on")) return stopSpeak(); talk(null,[x.s||x.t],l,.9,t); }},
     el("b",{lang:LANGS[l].code},x.t),!(hide && !R.shown.has(l)) && el("span",{},x.p),el("em",{},x.k)))));
-  body.append(el("div",{cls:"tools"},
-    el("button",{"aria-label":LANGS[l].name+" 0.7배속으로 듣기",on(e){ const t = e.currentTarget; if (t.classList.contains("on")) return stopSpeak(); talk(b,[w.say||w.t],l,.7,t); }},icon("spk"),"느리게"),
+  body.append(el("div",{cls:"tools three"},
+    el("button",{"aria-label":LANGS[l].name+" 듣기",on(e){ const t = e.currentTarget; if (t.classList.contains("on")) return stopSpeak(); R.heard = true; if (hide && !R.shown.has(l)){ R.shown.add(l); return drawCard_(true); } talk(b,[w.say||w.t],l,1,t); }},icon("spk"),"듣기"),
+    el("button",{"aria-label":LANGS[l].name+" 0.7배속으로 듣기",on(e){ const t = e.currentTarget; if (t.classList.contains("on")) return stopSpeak(); R.heard = true; talk(b,[w.say||w.t],l,.7,t); }},"느리게"),
     el("button",{"aria-label":LANGS[l].name+" 따라 말하기",on(e){ practice(e.currentTarget,it,l,b); }},icon("micIcon"),"따라 말하기")));
   const last = R.i === R.items.length-1;
   box.replaceChildren(track(R.i,R.items.length,eye),body);
@@ -1632,7 +1640,7 @@ function drawCard_(play){
   box.append(el("div",{cls:"foot"},backBtn(() => step(-1)),el("button",{cls:"main",on(){ step(1); }},last?"끝내기":"다음")));
   for (const c of ["tight","tight2","tight3"]) if (body.scrollHeight > body.clientHeight+1) body.classList.add(c);
   if (R.res) pose(b,R.res.ok ? "good" : "think"); if (R.res?.ok) b.classList.add("happy");
-  if (play) talk(b,[w.say||w.t],l,1);
+  if (play && R.heard) talk(b,[w.say||w.t],l,1); // 처음 열 때는 조용히, 한 번 들은 뒤부터 이어서 읽어 줌
 }
 const backBtn = f => el("button",{cls:"back",on(){ run_?.i > 0 ? f() : closeLesson(); }},"이전");
 const RESTS = [["restDrink","물 한 모금 마셔요"],["restMusic","귀도 좀 쉬어요"],["restEat","먹고 힘내요"],["restSleep","잠깐 눈 좀 붙여요"]];
