@@ -1,5 +1,5 @@
 import { EmojiText } from './components/Emoji.jsx';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import AlwaysGuide, { useAlwaysOn } from './components/AlwaysGuide.jsx';
 import BottomNav from './components/BottomNav.jsx';
 import FamilySheet from './components/FamilySheet.jsx';
@@ -28,6 +28,7 @@ import PlacesScreen, { peopleAt } from './screens/PlacesScreen.jsx';
 import SettingsScreen from './screens/SettingsScreen.jsx';
 import Welcome from './screens/Welcome.jsx';
 import { eventText, shouldToast } from './services/eventText.js';
+import { addGone, goneFrom } from './services/gonePlaces.js';
 import { addFix } from './services/roadLimit.js';
 import { talking } from './services/talk.js';
 import { gatherAtPlaces, gatherNear, together } from './services/insights.js';
@@ -393,16 +394,21 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     setTripping(false);
   };
   // 제한 속도 고치기: 내 프로필에 붙여 두면 가족 모두가 읽는다. 내가 든 모든 그룹에 똑같이 넣는다
-  const fixLimit = async ({ road, lat, lng }, limit) => {
-    const mine = groups.map((g) => g.limits || []).reduce((a, b) => (b.length > a.length ? b : a), []);
-    const limits = addFix(mine, { road, limit, lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)), at: Date.now() });
+  const shareMine = async (key, change, said) => {
+    const mine = groups.map((g) => g[key] || []).reduce((a, b) => (b.length > a.length ? b : a), []);
     try {
-      const r = await settle(Promise.all(groups.map((g) => store.updateProfile(uid, g.id, { limits }))), 6000);
-      toast(r === 'queued' ? '인터넷이 이어지면 가족에게 적용됩니다' : limit ? `${road || '이 길'}을 ${limit}으로 고쳤습니다` : '원래대로 되돌렸습니다');
+      const r = await settle(Promise.all(groups.map((g) => store.updateProfile(uid, g.id, { [key]: change(mine) }))), 6000);
+      toast(r === 'queued' ? '인터넷이 이어지면 가족에게 적용됩니다' : said);
     } catch {
-      toast('고치지 못했습니다. 다시 눌러 주세요.');
+      toast('바꾸지 못했습니다. 다시 눌러 주세요.');
     }
   };
+  const stamp = ({ lat, lng }) => ({ lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)), at: Date.now() });
+  const fixLimit = (r, limit) => shareMine('limits', (mine) => addFix(mine, { road: r.road, limit, ...stamp(r) }), limit ? `${r.road || '이 길'}을 ${limit}으로 고쳤습니다` : '원래대로 되돌렸습니다');
+  // 없어진 곳: 가족 모두의 지도에서 뺀다. 설정에서 되돌린다. 목록이 그대로면 지도를 다시 그리지 않는다
+  const goneKey = JSON.stringify(goneFrom(members));
+  const gone = useMemo(() => JSON.parse(goneKey), [goneKey]);
+  const markGone = (p, back = false) => shareMine('gone', (mine) => addGone(mine, { name: (p.raw || p.name).slice(0, 80), ...stamp(p), ...(back && { back }) }), back ? `${p.name}, 다시 보입니다` : '지도에서 뺐습니다. 설정에서 되돌릴 수 있습니다');
   // 지금 뭐 해
   const [mooding, setMooding] = useState(false);
   const pickMood = async (mood) => {
@@ -529,7 +535,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
             draft={draft} onDraft={setDraft} onSaveDraft={saveDraft} onDeleteDraft={deleteDraft}
             onSearch={() => setSearching(true)} onSwitch={onSwitch} banner={banner} focus={focus} setFocus={setFocus}
             onAsk={(text) => sendQuick({ id: uid }, text)} goMe={goMe} onWentMe={() => setGoMe(false)} onFamily={() => setFamily(true)} selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}
-            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
+            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} gone={gone} onGone={markGone} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
           />
         )}
         {tab === 'places' && (
@@ -540,7 +546,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
         )}
         {tab === 'history' && <HistoryScreen onAddPlace={(p) => { setTab('map'); setDraft(p); }} store={store} group={group} uid={uid} members={members} places={places} />}
         {tab === 'settings' && (
-          <SettingsScreen onInvite={() => setInviting(true)} onMeet={onMeet} onCity={onCity} push={push} map={{ at: locations[uid] || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }, cams, setCams, sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
+          <SettingsScreen onInvite={() => setInviting(true)} onMeet={onMeet} onCity={onCity} push={push} map={{ at: locations[uid] || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }, cams, setCams, gone, onBack: (p) => markGone(p, true), sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
             wake={wake} setWake={(v) => { setWakeState(v); write('kkiri.wake', v ? '1' : '0'); }} />
         )}
       </main>

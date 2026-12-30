@@ -23,8 +23,9 @@ export function poiAt(gl, latlng, kindOf) {
       const [lng, lat] = f.geometry.coordinates;
       const p = gl.project([lng, lat]);
       const d = Math.hypot(p.x - q.x, p.y - q.y);
-      const name = cleanName(f.properties['name:ko'] || f.properties.name);
-      if (name && !(best?.d <= d)) best = { d, name, lat, lng, kind: f.properties.kind || (f.layer.id === 'peak' ? 'peak' : kindOf(f.properties.class)), osm: f.source === 'omt' ? f.id : null };
+      const raw = f.properties['name:ko'] || f.properties.name;
+      const name = cleanName(raw);
+      if (name && !(best?.d <= d)) best = { d, name, raw, lat, lng, kind: f.properties.kind || (f.layer.id === 'peak' ? 'peak' : kindOf(f.properties.class)), osm: f.source === 'omt' ? f.id : null };
     }
     return best;
   } catch { return null; } // 기본 그림 지도에는 이름 정보가 없다

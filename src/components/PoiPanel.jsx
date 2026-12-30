@@ -1,4 +1,4 @@
-import { BookmarkPlus, Clock, Globe, Navigation, Phone, Search, Send, X } from 'lucide-react';
+import { BookmarkPlus, CircleOff, Clock, Globe, Navigation, Phone, Search, Send, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { MAP_ICONS } from '../mapIcons.data.js';
 import { distanceM } from '../services/geo.js';
@@ -23,7 +23,7 @@ function Badge({ poi }) {
 }
 
 /** 지도에서 관광지·식당·호텔이나 우리 가게를 눌렀을 때. 지도는 위에 그대로 보인다 */
-export default function PoiPanel({ poi, me, onSave, onAsk, onClose }) {
+export default function PoiPanel({ poi, me, onSave, onAsk, onGone, onClose }) {
   const own = Boolean(poi.icon); // 우리 가게는 정보를 이미 갖고 있다
   const [got, setGot] = useState(null);
   const [story, setStory] = useState(poi.about ? { text: poi.about } : null);
@@ -68,6 +68,9 @@ export default function PoiPanel({ poi, me, onSave, onAsk, onClose }) {
           <button type="button" onClick={onAsk} className="flex min-h-12 items-center justify-center gap-1.5 rounded-card bg-deep px-2 font-bold text-white"><Send size={17} />여기 어때? 보내기</button>
           <button type="button" onClick={onSave} className="flex min-h-12 items-center justify-center gap-1.5 rounded-card bg-paper px-2 font-bold"><BookmarkPlus size={18} />우리 장소로 저장</button>
         </div>
+      )}
+      {!own && poi.raw && onGone && (
+        <button type="button" onClick={onGone} className="mx-auto mt-1.5 flex min-h-11 items-center gap-1.5 px-3 text-[13px] font-semibold text-muted"><CircleOff size={15} />없어진 곳이에요</button>
       )}
     </section>
   );

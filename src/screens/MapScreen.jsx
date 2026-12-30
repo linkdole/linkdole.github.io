@@ -27,7 +27,7 @@ const shadow = 'shadow-lg shadow-deep/20';
 
 export default function MapScreen({
   store, group, groups, uid, members, locations, places, now, draft, onDraft, onSaveDraft, onDeleteDraft, onSearch, onSwitch, banner, focus, setFocus,
-  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, cams, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
+  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, cams, gone, onGone, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
 }) {
   const today = dayKey(now);
   const points = useLive((cb) => (selected ? store.subscribeDayTrack(group.id, selected, today, cb) : () => {}), [], [group.id, selected, today]);
@@ -161,7 +161,7 @@ export default function MapScreen({
     <div className="hero-map relative h-full overflow-hidden" style={{ '--dock': `${offsetY}px` }}>
       {limiting && <LimitSheet road={limiting} onClose={() => setLimiting(null)} onPick={(n) => { setLimiting(null); onLimit(limiting, n); }} />}
       <LeafletMap
-        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} sat={sat}
+        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} gone={gone} sat={sat}
         onSatFail={() => { setSat(false); toast('위성 사진을 불러오지 못해 지도로 바꿨습니다'); }}
         trips={view.scratch ? [] : trips}
         track={view.path && member && points.length > 1 ? { points, color: member.color } : null}
@@ -241,7 +241,7 @@ export default function MapScreen({
               <PersonPanel key={member.id} store={store} groupId={group.id} member={member} loc={locations[member.id]} places={places} points={points} now={now} isMe={member.id === uid} self={members.find((m) => m.id === uid)} trip={trips.find((t) => t.member.id === member.id)} onTrip={onTrip} onEndTrip={onEndTrip} me={locations[uid]} onMood={onMood} onLimit={setLimiting}
                 onSend={(text) => onSend(member, text)} onClose={() => setSelected(null)} toast={toast} />
             ) : poi ? (
-              <PoiPanel key={`${poi.name}${poi.lat}`} poi={poi} me={mine} onClose={() => setPoi(null)}
+              <PoiPanel key={`${poi.name}${poi.lat}`} poi={poi} me={mine} onClose={() => setPoi(null)} onGone={() => { onGone(poi); setPoi(null); }}
                 onAsk={() => { onAsk(`${poi.name.slice(0, 30)}, 여기 어때?`); setPoi(null); }}
                 onSave={() => { setPoi(null); onDraft({ lat: poi.lat, lng: poi.lng, name: poi.name.slice(0, 20), kind: poiPlaceKind(poi) }); }} />
             ) : null}

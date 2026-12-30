@@ -1,3 +1,5 @@
+import { goneFilter } from './services/gonePlaces.js';
+
 /**
  * '끼리' 전용 지도 색. OpenFreeMap(무료, 키 없음) 벡터 지도에 우리 색을 입힌다.
  * 색만 바꾸고 싶으면 PALETTE 만 고치면 된다.
@@ -55,7 +57,7 @@ const ON_PHOTO = { ...PALETTE.night, road: '#FFFFFF', major: '#FBDDBB', highway:
 const SEA = '#21495F';
 const PHOTO_ROADS = { small: 0.35, mid: 0.5, big: 0.6, highway: 0.65 };
 
-export function mapStyle(mode, sat = false) {
+export function mapStyle(mode, sat = false, gone = []) {
   const c = sat ? ON_PHOTO : PALETTE[mode];
   const src = (layer) => ({ source: 'omt', 'source-layer': layer });
   const fill = (id, layer, color, filter, extra = {}) => ({ id, type: 'fill', ...src(layer), ...(filter && { filter }), paint: { 'fill-color': color, ...extra } });
@@ -147,6 +149,8 @@ export function mapStyle(mode, sat = false) {
       label('country', 'place', isClass('country'), by(2, 12, 6, 20), c.strong, 'Noto Sans Bold', { maxzoom: 5.2, layout: { 'text-field': SHORT } }),
     ],
   };
+  // 가족이 '없어진 곳'이라고 한 곳은 그리지 않는다
+  if (gone.length) for (const l of style.layers) if (/^(poi|spots|peak)/.test(l.id)) l.filter = ['all', l.filter, ...goneFilter(gone, NAME)];
   if (!sat) return style;
   // 면은 모두 빼고 길과 이름표만 남긴다
   const layers = style.layers
