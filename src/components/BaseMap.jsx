@@ -28,12 +28,12 @@ function nearestPlace(gl, map, offsetY, anchor) {
 }
 
 /** 우리 색 벡터 지도. WebGL 을 못 쓰거나 서버가 응답하지 않으면 기본 그림 지도로 바꾼다 */
-export default function BaseMap({ mode, sat = false, offsetY, anchor, onPlaceName, gone, glRef }) {
+export default function BaseMap({ mode, sat = false, offsetY, anchor, onPlaceName, gone, pins, glRef }) {
   const map = useMap();
   const own = useRef(null);
   const gl = glRef || own;
   const live = useRef({});
-  live.current = { offsetY, anchor, onPlaceName, mode, sat, gone };
+  live.current = { offsetY, anchor, onPlaceName, mode, sat, gone, pins };
   const raster = useRef(null);
 
   useEffect(() => {
@@ -67,7 +67,7 @@ export default function BaseMap({ mode, sat = false, offsetY, anchor, onPlaceNam
       if (!document.createElement('canvas').getContext('webgl2')) throw new Error('webgl2');
       const { createGlLayer } = await import('./glLayer.js');
       if (gone) return;
-      layer = createGlLayer({ style: mapStyle(live.current.mode, live.current.sat, live.current.gone), attribution: ATTR });
+      layer = createGlLayer({ style: mapStyle(live.current.mode, live.current.sat, live.current.gone, live.current.pins), attribution: ATTR });
       layer.addTo(map);
       const m = layer.getMaplibreMap();
       gl.current = m;
@@ -110,9 +110,9 @@ export default function BaseMap({ mode, sat = false, offsetY, anchor, onPlaceNam
   useEffect(() => {
     if (first.current) first.current = false;
     else {
-      gl.current?.setStyle(mapStyle(mode, sat, gone));
+      gl.current?.setStyle(mapStyle(mode, sat, gone, pins));
       raster.current?.setOpacity(sat ? 0 : 1);
     }
-  }, [mode, sat, gone]);
+  }, [mode, sat, gone, pins]);
   return null;
 }

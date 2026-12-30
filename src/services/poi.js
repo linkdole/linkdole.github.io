@@ -1,5 +1,6 @@
 import { distanceM } from './geo.js';
 import { askMap, shortAddress } from './address.js';
+import { menuIcon } from './menuIcon.js';
 import { cleanName } from './names.js';
 import { kindFromName } from '../config.js';
 
@@ -7,7 +8,7 @@ import { kindFromName } from '../config.js';
 export const POI_KIND = {
   sight: ['관광지'], old: ['유적지'], museum: ['박물관·미술관'], fun: ['놀거리'], show: ['공연·영화', 'movie'], park: ['공원', 'park'], sport: ['운동 시설', 'sport'], school: ['학교', 'school'], book: ['도서관', 'library'], hospital: ['병원', 'hospital'],
   clinic: ['의원', 'hospital'], pill: ['약국', 'hospital'], gov: ['관공서'], police: ['경찰서', 'police'], fire: ['소방서'], post: ['우체국'], bank: ['은행'], rail: ['역', 'station'], bus: ['버스', 'stop'], ship: ['선착장', 'port'], air: ['공항', 'airport'], fuel: ['주유소', 'fuel'], parking: ['주차장'],
-  bed: ['숙소', 'hotel'], cart: ['마트·편의점', 'mart'], shop: ['가게', 'mart'], food: ['음식점', 'food'], cafe: ['카페', 'cafe'], bread: ['빵집', 'cafe'], church: ['종교 시설', 'church'], beach: ['해변', 'beach'], fall: ['폭포'], peak: ['산·오름', 'peak'],
+  bed: ['숙소', 'hotel'], cart: ['마트·편의점', 'mart'], shop: ['가게', 'mart'], food: ['음식점', 'food'], cafe: ['카페', 'cafe'], burger: ['햄버거', 'food'], chicken: ['치킨', 'food'], pizza: ['피자', 'food'], ice: ['아이스크림', 'cafe'], donut: ['도넛', 'cafe'], bread: ['빵집', 'cafe'], church: ['종교 시설', 'church'], beach: ['해변', 'beach'], fall: ['폭포'], peak: ['산·오름', 'peak'],
 };
 
 /** 지도 그림을 장소로 저장할 때의 종류. 종교 시설은 이름으로 절을 가려낸다 */
@@ -25,7 +26,7 @@ export function poiAt(gl, latlng, kindOf) {
       const d = Math.hypot(p.x - q.x, p.y - q.y);
       const raw = f.properties['name:ko'] || f.properties.name;
       const name = cleanName(raw);
-      if (name && !(best?.d <= d)) best = { d, name, raw, lat, lng, kind: f.properties.kind || (f.layer.id === 'peak' ? 'peak' : kindOf(f.properties.class)), osm: f.source === 'omt' ? f.id : null };
+      if (name && !(best?.d <= d)) best = { d, name, raw, lat, lng, kind: f.properties.kind || (f.layer.id === 'peak' ? 'peak' : menuIcon(name, kindOf(f.properties.class))), pin: f.properties.pin, osm: f.source === 'omt' ? f.id : null };
     }
     return best;
   } catch { return null; } // 기본 그림 지도에는 이름 정보가 없다
@@ -97,7 +98,7 @@ export function shortIntro(text) {
   }
   return out.trim();
 }
-const NO_STORY = ['food', 'cafe', 'bread', 'cart', 'shop', 'fuel', 'parking', 'pill', 'clinic', 'bank', 'post', 'police', 'fire', 'bus'];
+const NO_STORY = ['burger', 'chicken', 'pizza', 'ice', 'donut', 'food', 'cafe', 'bread', 'cart', 'shop', 'fuel', 'parking', 'pill', 'clinic', 'bank', 'post', 'police', 'fire', 'bus'];
 const stories = new Map();
 /** 위키백과(CC BY-SA) 소개 글. 없으면 null */
 export function poiStory(p) {
