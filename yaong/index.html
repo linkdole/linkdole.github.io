@@ -421,6 +421,14 @@ html[lang=ja] .post{width:78px;font-size:11px}html[lang=ja] .phase{font-size:17p
 .more{width:100%}
 
 /* ── 모달 ── */
+.plan.one{border-color:var(--ink,#3f3028);cursor:default}.plan.one strong{font-size:24px}#payD{width:min(390px,calc(100vw - 24px));border-radius:30px;overflow:hidden auto;overscroll-behavior:contain}@media(max-height:900px){.box.pay .pimg{height:150px}.box.pay .pcat{width:84px}.box.pay .pf{margin:8px 24px 2px}.box.pay .pf li{padding-block:3px}.box.pay .plan{padding:9px 14px}}@media(max-height:760px){.box.pay .pimg{height:112px}.box.pay .pcat{width:64px}.box.pay h2{font-size:22px}.box.pay .pf li{font-size:15px;padding:2px 0 2px 28px}.box.pay .pf li::before{top:3px;width:18px;height:18px;line-height:18px;font-size:10px}.box.pay .plan{margin-top:8px;padding:7px 12px}}@media(max-width:340px){.box.pay .pf{margin-inline:16px}.box.pay .ps{font-size:14px;letter-spacing:-.04em;margin-inline:8px}}.box.pay{position:relative;padding:0 0 16px;overflow:visible;text-align:center}.box.pay .pimg,.box.pay .pimg img:first-child{margin:0}.box.pay .pimg img:first-child{display:block}.box.pay .pn{margin:10px 22px 0}.box.pay .cta{position:sticky;bottom:10px;z-index:1}.box.pay .cta:disabled{opacity:1;background:#8b889b}.pay .px{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border-radius:50%;background:#fffdf8e6;font-size:22px;line-height:1;color:var(--ink)}
+.pimg{position:relative;height:190px}.pimg>img:first-child{width:100%;height:100%;object-fit:cover;-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}.pcat{position:absolute;left:50%;bottom:-6px;width:104px;transform:translateX(-50%)}
+.pay h2{margin:6px 0 0;font:26px/1.2 var(--fd)}.ps{margin:4px 18px 0;font:15px/1.4 var(--fb);color:var(--sub)}.pf{list-style:none;margin:12px 26px 6px;padding:0;text-align:left}.pf li{position:relative;padding:5px 0 5px 32px;font:16px/1.35 var(--fb)}.pf li::before{content:"✓";position:absolute;left:0;top:5px;width:22px;height:22px;border-radius:50%;background:#ffc08a;color:#fff;font-size:12px;line-height:22px;text-align:center}
+#payP{margin:8px 18px 0}.plan{position:relative;display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:12px 16px;border-radius:18px;background:var(--paper);border:2px solid var(--line);text-align:left}.plan[aria-pressed=true]{border-color:#3b2a1c;border-width:2.5px}.plan span{flex:1}.plan b{display:block;font:18px/1.2 var(--fd)}.plan small{display:block;margin-top:3px;font:13px/1.3 var(--fb);color:var(--sub)}.plan strong{font:20px/1 var(--fd)}.plan em{position:absolute;top:-11px;right:14px;padding:3px 9px;border-radius:10px;background:#c4541f;color:#fff;font:600 12px/1.2 var(--fb);font-style:normal}
+.pay .cta{width:calc(100% - 36px);margin:12px 18px 0}.pay .cta:disabled{opacity:.55}.pn{margin:10px 20px 0;font:12px/1.5 var(--fb);color:var(--sub)}.pe{min-height:0;margin:8px 18px 0;font:14px/1.4 var(--fb);color:#a3361c}.pe:empty{display:none}.pl{margin:8px 0 0;font:13px/1.4 var(--fb);color:var(--sub)}.pl button,.pl a{display:inline-block;min-height:36px;line-height:36px;padding:0 4px;color:var(--sub);text-decoration:underline;text-underline-offset:3px}
+.pweb{margin:14px 0 0;font:18px/1.35 var(--fd)}.pstores{display:flex;gap:10px;margin-top:12px}.pstores a{flex:1;display:grid;place-items:center;text-decoration:none;color:var(--ink)}
+.pin .w{position:relative}.lkb{display:none;position:absolute;inset:0;place-items:center;background:#20150c66;font-style:normal;font-size:calc(var(--pw,40px)*.36)}.pin.lk .lkb{display:grid}.pin.lk .t{opacity:.7}.pin.lk.org .lkb{display:none}.pin.lk.org .t{opacity:1}
+#seg .lk span::after,#sounds .lk::after{content:" 🔒";font-size:.8em}
 dialog{border:0;padding:0;background:none;color:inherit;width:min(360px,calc(100vw - 40px));max-height:calc(100dvh - 24px);margin:auto}
 dialog:focus{outline:0}dialog::backdrop{background:#43352b8c}
 dialog[open]{animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
@@ -504,6 +512,8 @@ html[lang=ja] .alb figcaption,html[lang=ja] .alb button em{font-size:11px;letter
   <button class="cta" id="askNo">계속 비행하기</button><button class="ghost" id="askYes">여기서 내리기</button></div></dialog>
 <dialog id="fromD"><div class="box" style="padding-top:22px"><h2>어디에서 출발할까요?</h2><div class="pickers" id="fromL"></div><button class="ghost" id="fromX">닫기</button></div></dialog>
 <dialog id="sndD"><div class="box" style="padding-top:22px"><h2>어떤 소리를 들을까요?</h2><div class="tabs" id="sTab"></div><div class="seg" id="seg" aria-label="배경 소리"></div><button class="nxt" id="sNext" aria-pressed="true"></button><p id="sndN" aria-live="polite"></p><button class="lang" id="sndW" style="margin:0 auto 6px">소리가 안 들리나요?</button><button class="cta" id="sndX">닫기</button></div></dialog>
+<dialog id="payD"><div class="box pay"><button class="px" id="payX" aria-label="닫기">×</button><div class="pimg"><img id="payImg" alt=""><img class="pcat" id="payCat" alt=""></div><h2 id="payH"></h2><p class="ps" id="payS"></p><ul class="pf" id="payF"></ul><div id="payP"></div><p class="pe" id="payE" aria-live="polite"></p><button class="cta" id="payGo"></button><p class="pn" id="payN"></p><p class="pl" id="payL"><button id="payR"></button> · <a id="payT" target="_blank" rel="noopener"></a> · <a id="payV"></a></p></div></dialog>
+<dialog id="noteD"><div class="box"><h2 id="noteH" style="padding-top:24px"></h2><p id="noteP" style="margin:12px 0 16px;line-height:1.55"></p><button class="cta" id="noteGo"></button><button class="ghost" id="noteX"></button></div></dialog>
 <dialog id="album"><div class="box"><h2 id="albH"></h2><p class="albT">스티커를 모아서 캐리어에 붙이세요<small>누르면 붙고, 다시 누르면 떨어져요</small></p><div id="albL"></div><button class="cta" id="albX">닫기</button></div></dialog>
 <dialog id="view"><div id="viewT"></div><button class="ghost savebtn" id="viewS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19.500h14"/></svg><span>티켓 이미지 저장하기</span></button><p class="saved" id="viewM" aria-live="polite"></p><button class="ghost" id="viewX">닫기</button></dialog>
 </div>
@@ -722,7 +732,7 @@ const WORDS = {
   jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
 };
 
-const VERSION = 'v56';
+const VERSION = 'v61';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -1358,6 +1368,26 @@ function hold(q, left){ // 15초도 안 탄 비행과 시험 비행은 남기지
 }
 const persist = () => write(KEY, {logs:DB.logs, last:pick});
 
+/* ═══════════ 플러스(유료) ═══════════
+   무료: 도시 10곳·음악 15곡·자연 소리·타이머 전부. 이미 다녀온 도시(기록·타다 만 항공권)와 쓰던 음악 1곡은 계속 열림.
+   앱: 스토어에 상품을 등록하고 SELL을 켠 빌드부터 잠김. 웹: WEB_LOCK을 true로 바꾸는 날부터 잠김(앱 1.2.0 출시일과 같은 날).
+   주소 끝에 ?paytest=1 을 붙이면 미리 잠가 볼 수 있고, ?paytest=0 이면 풀림 */
+const WEB_LOCK = false, FREE_CITY = ['CJU','SEL','TYO','OSA','TPE','BKK','HNL','CDG','LHR','JFK'], FREE_SONG = ['gymnopedie','moonlight','air','elise','nocturne','turca','entertainer','minute','king','fantaisie','arirang','sakura','avignon','greens','aloha'];
+{ const t = new URLSearchParams(location.search).get('paytest'); if (t) write('yaong-paytest', t === '1' || null) }
+const STORE = window.YaongApp?.store, LOCK = (STORE ? STORE.ready : WEB_LOCK) || !!read('yaong-paytest', false);
+let plus = !!(STORE && read('yaong-plus', false)); // 마지막으로 확인한 구매 상태(인터넷이 없어도 열리게)
+if (LOCK && read('yaong-old-song', undefined) === undefined) write('yaong-old-song', SOUNDS[pick.sound]?.music ? pick.sound : ''); // 잠기기 전에 듣던 곡은 계속 열어 둠
+const oldSong = read('yaong-old-song', '');
+const been = () => new Set([...DB.logs.map(r => r.city), ...holds.map(h => h.city)]);
+const cityOK = k => !LOCK || plus || FREE_CITY.includes(k) || been().has(k);
+const songOK = k => !LOCK || plus || !SOUNDS[k]?.music || FREE_SONG.includes(k) || k === oldSong;
+const openCity = (not) => [...FREE_CITY, ...been()].find(k => CITIES[k] && k !== not) || 'CJU';
+function lockFix(){ // 고른 도착지·음악이 잠겨 있으면 열린 것으로
+  if (!cityOK(pick.city)){ pick.city = openCity(pick.from); if (pick.city === pick.from) pick.from = CITIES[pick.city].from; if (pick.mode === 'focus') pick.min = CITIES[pick.city].min }
+  if (!songOK(pick.sound)) pick.sound = 'off';
+}
+lockFix();
+
 /* ═══════════ 도우미 ═══════════ */
 const $ = id => document.getElementById(id);
 const p2 = n => String(n).padStart(2,'0');
@@ -1707,7 +1737,7 @@ for (const n of ['pointerup','pointercancel']) addEventListener(n, () => drag = 
 const onPick = (box,fn) => $(box).addEventListener('click', e => { const b = e.target.closest('button'); if (b){ fn(b.dataset.v); persist() } });
 onPick('cats', v => { pick.cat = v; drawHome(true) });
 $('hero').onclick = $('toB').onclick = () => nav('#map');
-$('any').onclick = () => { const L = Object.keys(CITIES).filter(k => k !== pick.from && k !== pick.city); pick.city = L[Math.random()*L.length|0]; drawHome(); persist() }; // 고양이가 아무 데나 골라 줌
+$('any').onclick = () => { const L = Object.keys(CITIES).filter(k => k !== pick.from && k !== pick.city && cityOK(k)); if (!L.length) return openPay(); pick.city = L[Math.random()*L.length|0]; drawHome(); persist() }; // 고양이가 아무 데나 골라 줌
 
 $('qS').onclick = () => openSnd();
 onPick('mode', v => { if (v === pick.mode) return; pick.mode = v; pick.min = v === 'rest' ? 10 : CITIES[pick.city].min; drawHome(true) });
@@ -1717,7 +1747,7 @@ $('from').onclick = () => { press($('fromL'), pick.from); openD($('fromD')) };
 $('fromX').onclick = () => $('fromD').close();
 onPick('fromL', v => {
   if (v === pick.city){ pick.city = CITIES[pick.from] && pick.from !== v ? pick.from : Object.keys(CITIES).find(k => k !== v) } // 출발지와 도착지가 같아지면 서로 바꿈
-  pick.from = v; $('fromD').close(); drawHome(); if (!$('map').hidden) mapFrom();
+  pick.from = v; lockFix(); $('fromD').close(); drawHome(); if (!$('map').hidden) mapFrom();
 });
 const setMin = n => { pick.min = Math.max(5, Math.min(120, n)); drawHome(); persist() };
 onPick('chips', v => setMin(+v));
@@ -1780,7 +1810,7 @@ async function musicFile(k){
   for (const [o,u] of MU){ if (MU.size <= 3) break; if (o === k || o === bed?.k) continue; MU.delete(o); u.then(v => { if (T.bed.src !== v) URL.revokeObjectURL(v) }).catch(() => {}) }
   return p;
 }
-const nextSong = (k, d = 1) => { const L = inGroup(groupOf(k)); return L[(L.indexOf(k)+d+L.length)%L.length] };
+const nextSong = (k, d = 1) => { const L = inGroup(groupOf(k)).filter(s => s === k || songOK(s)); return L[(L.indexOf(k)+d+L.length)%L.length] };
 function skipSong(d){ if (!bed?.tag || !SOUNDS[bed.k].music) return; const n = nextSong(bed.k, d); pick.sound = n; persist(); drawSound(); if ($('sndD').open) drawSeg(); return playMusic(n) }
 function bedEvents(a){
   a.addEventListener('timeupdate', () => { if (chain && bed?.tag && SOUNDS[bed.k].music && a.duration-a.currentTime < 45) musicFile(nextSong(bed.k)).catch(() => {}) });
@@ -2266,6 +2296,7 @@ function endRun(){ vilStop(); VOX?.cancel(); phr = null; clearInterval(timer); s
 // 같은 노선(출발지·도착지)의 타다 만 항공권이 있으면 이어서 탈지 먼저 물어봄. 여러 장이면 같은 목적(집중·멍때리기), 그다음 최근 것
 let kept = null;
 $('go').onclick = () => {
+  if (!cityOK(pick.city)) return openPay(pick.city);
   const same = holds.filter(h => h.from === pick.from && h.city === pick.city); kept = same.find(h => h.mode === pick.mode) || same[0];
   if (!kept) return takeoff();
   $('keepP').textContent = `${flownText(kept)}${LANG === 'ja' ? '。' : '. '}${tr('{0}분 남았어요.', Math.max(1, kept.min-Math.max(1, Math.floor((kept.ms-kept.left)/60000))))}`; $('keepT').replaceChildren(); paintHold($('keepT'), kept); openD($('keepD'));
@@ -2288,7 +2319,7 @@ $('sTab').innerHTML = GROUPS.map(([g,n]) => `<button data-g="${g}">${tr(n)}</but
 function drawSeg(top){ // 고른 칸의 소리만 보여 줌. 세계 음악은 도착지 음악을 맨 위에
   const here = k => (SOUNDS[k].at || '').split(' ').includes(run ? run.city : pick.city), L = inGroup(sTab); if (sTab === 'world') L.sort((a,b) => here(b)-here(a));
   $('sTab').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === sTab)); const mus = sTab !== 'nature'; $('seg').classList.toggle('mus', mus); $('sNext').hidden = !mus;
-  $('seg').innerHTML = `<button data-v="off">${tr('조용히')}</button>` + L.map(k => `<button data-v="${k}"><span>${tr(SOUNDS[k].name)}</span>${mus ? `<small>${tr(SOUNDS[k].by)}${sTab === 'world' && here(k) ? `<b>${tr('도착지')}</b>` : ''}</small>` : ''}</button>`).join('');
+  $('seg').innerHTML = `<button data-v="off">${tr('조용히')}</button>` + L.map(k => `<button data-v="${k}"${songOK(k) ? '' : ' class="lk"'}><span>${tr(SOUNDS[k].name)}</span>${mus ? `<small>${tr(SOUNDS[k].by)}${sTab === 'world' && here(k) ? `<b>${tr('도착지')}</b>` : ''}</small>` : ''}</button>`).join('');
   press($('seg'), pick.sound); if (top){ $('seg').scrollTop = 0; $('seg').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'}) }
 }
 $('sTab').onclick = e => { const g = e.target.closest('button')?.dataset.g; if (g){ sTab = g; drawSeg(); $('seg').scrollTop = 0 } };
@@ -2296,18 +2327,19 @@ const openSnd = () => { $('sndN').textContent = ''; sTab = groupOf(pick.sound); 
 function drawNext(){ $('sNext').setAttribute('aria-pressed', chain); $('sNext').textContent = tr(chain ? '다음 곡으로 이어 듣기' : '한 곡만 반복') }
 $('sNext').onclick = () => { chain = !chain; write('yaong-chain', chain); drawNext(); T.bed.loop = !(chain && SOUNDS[pick.sound]?.music) };
 document.querySelectorAll('#sounds button').forEach(b => b.className = 'chip'); press($('sounds'), pick.sound);
-// 홈에서 소리를 누르면 5초 동안 미리 들려줌 (이륙하면 끊기지 않고 이어짐)
+// 소리 창을 여는 동안은 계속 들려주고, 창을 닫으면 멈춤 (이륙하면 끊기지 않고 이어짐)
 let tasteT; const untaste = () => { clearTimeout(tasteT); taste = false; $('sounds').querySelector('.play')?.classList.remove('play'); if (!run) hush() };
 onPick('sounds', async v => {
+  if (!songOK(v)) return openPay();
   untaste(); pick.sound = v; drawSound(); if (v === 'off') return;
   taste = true; const b = $('sounds').querySelector(`[data-v=${v}]`); b.classList.add('play'); await playBed();
-  if (pick.sound !== v){ if (!run){ $('sounds').querySelector('.play')?.classList.remove('play') } return } if (!run && taste){ clearTimeout(tasteT); tasteT = setTimeout(untaste, 5000) }
+  if (pick.sound !== v){ if (!run){ $('sounds').querySelector('.play')?.classList.remove('play') } return } if (!run && taste && !$('sndD').open){ clearTimeout(tasteT); tasteT = setTimeout(untaste, 5000) }
 });
 $('sndW').onclick = () => { // 재생 방식을 바꿔 봄
   hush(); if (isIOS){ T.bed.pause(); T.bed = new Audio(); T.bed.loop = true; bedEvents(T.bed) } else { TAG = !TAG; write('yaong-sound-way', TAG ? 'tag' : 'web') } if (TAG){ T.open = false; unlockTag() } else { try { AC?.close() } catch {} AC = null; clips.clear() }
   if (pick.sound === 'off'){ pick.sound = 'rain'; drawSound() } persist(); playBed(); say(tr('다른 방식으로 틀었어요. 휴대폰 소리 크기도 확인해 주세요.'), 7000);
 };
-onPick('seg', v => { if (!run) return $('sounds').querySelector(`[data-v=${v}]`).click(); pick.sound = v; drawSound(); playBed() });
+onPick('seg', v => { if (!songOK(v)) return openPay(run?.city); if (!run) return $('sounds').querySelector(`[data-v=${v}]`).click(); pick.sound = v; drawSound(); playBed() });
 $('sndD').addEventListener('close', () => { if (!run) untaste() });
 $('snd').onclick = () => openSnd(); $('sndX').onclick = () => $('sndD').close();
 drawVil();
@@ -2765,6 +2797,7 @@ function mapRegion(i){
 }
 function mapPick(k){
   if (k === pick.from){ press($('fromL'), pick.from); return openD($('fromD')) }
+  if (!cityOK(k)) return openPay(k);
   mapSel = pick.city = k; const g = REGIONS[regionOf(k)]; if (pick.mode === 'focus' && (pick.min < g.rec[0] || pick.min > g.rec[1])) pick.min = g.rec[0]; persist(); mapCard(); $('mHint').style.opacity = 0; mapSee();
 }
 function mapSee(){ // 출발지와 도착지가 한눈에 들어오게
@@ -2810,10 +2843,85 @@ async function openMap(){
 }
 
 
+/* ═══════════ 플러스 결제 화면 ═══════════ */
+Object.assign(JA, {
+  '모든 도시로 떠나요':'すべての街へ出発', '{0}와 {1}곳 전부':'{0}と{1}都市へ', '도시 {0}곳 전부 열기':'{0}都市すべて解放', '음악 {0}곡 전부 듣기':'音楽{0}曲すべて',
+  '스티커북·여권 도장 전부':'ステッカー帳・スタンプ全部', '다녀온 도시·도장은 그대로':'これまでの記録はそのまま', '평생 이용권':'買い切り',
+  '한 번 결제로 계속':'一度の購入でずっと', 
+  '평생 이용권 구매하기':'買い切りで購入する', '준비 중이에요':'準備中です',
+  '한 번만 결제해요. 자동 결제가 없어요.':'一度だけのお支払いです。自動更新はありません。',
+  '구매 복원':'購入を復元', '이용약관':'利用規約', '개인정보':'プライバシー', '결제를 마치지 못했어요. 잠시 뒤 다시 해 주세요.':'購入を完了できませんでした。しばらくしてからもう一度お試しください。',
+  '복원할 구매가 없어요.':'復元できる購入がありません。', '플러스가 열렸어요! 어디로 떠나 볼까요?':'プラスが使えるようになりました！どこへ行きましょう？',
+  '구매를 복원했어요.':'購入を復元しました。', '가격을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.':'価格を読み込めませんでした。インターネット接続をご確認ください。',
+  '{0}곳 전부는 앱에서 열 수 있어요':'{0}都市すべてはアプリで楽しめます', '웹에서는 제주·도쿄·파리 등 10곳을 계속 무료로 다닐 수 있어요.':'ウェブでは済州・東京・パリなど10都市をこれからも無料で楽しめます。',
+  '새 소식이 있어요':'お知らせ', '그동안 다녀온 도시와 도장, 듣던 음악은 그대로예요. 새로운 도시 {0}곳과 음악 전부는 플러스로 열 수 있어요.':'これまでに行った都市とスタンプ、聴いていた音楽はそのままです。まだ行っていない{0}都市と音楽すべては「プラス」で楽しめます。',
+  '둘러보기':'見てみる', '확인':'OK', '잠김':'ロック中',
+});
+const PRICE0 = LANG === 'ja' ? {life:['¥1,200',1200]} : {life:['9,900원',9900]};
+const LINKS = {ios:'https://apps.apple.com/app/id6851908588', android:'https://play.google.com/store/apps/details?id=com.linkclean.yaong'};
+let offers = null, payBusy = false;
+const money = (n, cur) => { try { return new Intl.NumberFormat(LANG === 'ja' ? 'ja-JP' : 'ko-KR', {style:'currency', currency:cur, maximumFractionDigits:0}).format(n) } catch { return String(Math.round(n)) } };
+const plan = k => { const o = offers?.find(o => o.kind === k); return o ? {price:o.price, amount:o.amount, cur:o.cur, trial:o.trial} : {price:PRICE0[k][0], amount:PRICE0[k][1], cur:LANG === 'ja' ? 'JPY' : 'KRW', trial:k === 'year' ? 7 : 0} };
+function drawPay(){ // 한 번 사면 계속 쓰는 이용권 하나뿐 (구독 없음)
+  const l = plan('life');
+  $('payP').innerHTML = STORE ? `<div class="plan one"><span><b>${tr('평생 이용권')}</b><small>${tr('한 번 결제로 계속')}</small></span><strong>${l.price}</strong></div>`
+    : `<p class="pweb">${tr('{0}곳 전부는 앱에서 열 수 있어요', Object.keys(CITIES).length)}</p><div class="pstores"><a class="ghost" href="${LINKS.ios}" target="_blank" rel="noopener">App Store</a><a class="ghost" href="${LINKS.android}" target="_blank" rel="noopener">Google Play</a></div><p class="pn">${tr('웹에서는 제주·도쿄·파리 등 10곳을 계속 무료로 다닐 수 있어요.')}</p>`;
+  const go = $('payGo'); go.hidden = !STORE; $('payL').hidden = !STORE;
+  go.disabled = payBusy || !STORE?.ready || (STORE.ready && !offers);
+  go.textContent = tr(STORE?.ready ? '평생 이용권 구매하기' : '준비 중이에요');
+  $('payN').textContent = STORE ? tr('한 번만 결제해요. 자동 결제가 없어요.') : '';
+}
+function openPay(k){
+  const c = CITY_BACKGROUNDS[k] ? k : CITY_BACKGROUNDS[pick.city] ? pick.city : 'CDG', n = Object.keys(CITIES).length, songs = Object.values(SOUNDS).filter(s => s.music).length;
+  $('payImg').src = CITY_BACKGROUNDS[c].file; $('payImg').style.objectPosition = (CITY_BACKGROUNDS[c].spot ?? 50)+'% 50%'; $('payCat').src = CAT_IMAGES[pick.cat];
+  $('payH').textContent = tr('모든 도시로 떠나요'); $('payS').textContent = tr('{0}와 {1}곳 전부', Object.values(CATS).map(c => c.name).join('·'), n);
+  $('payF').innerHTML = [tr('도시 {0}곳 전부 열기', n), tr('음악 {0}곡 전부 듣기', songs), tr('스티커북·여권 도장 전부'), tr('다녀온 도시·도장은 그대로')].map(t => `<li>${t}</li>`).join('');
+  $('payE').textContent = ''; drawPay(); openD($('payD'));
+  if (STORE?.ready && !offers) STORE.offers().then(o => { offers = o.length ? o : null; if (!offers) $('payE').textContent = tr('가격을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); drawPay() }).catch(() => { $('payE').textContent = tr('가격을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); drawPay() });
+}
+function setPlus(v){
+  v = !!v; if (v === plus) return; plus = v; write('yaong-plus', v); lockFix(); persist(); paintLocks();
+  if (!$('home').hidden) drawHome(); if ($('sndD').open) drawSeg();
+}
+function paintLocks(){
+  for (const k in PIN) if (CITIES[k]) PIN[k].classList.toggle('lk', !cityOK(k));
+  $('sounds').querySelectorAll('button').forEach(b => b.classList.toggle('lk', !songOK(b.dataset.v)));
+  if (!$('map').hidden) mapPaint();
+}
+for (const k in PIN) if (CITIES[k]) PIN[k].querySelector('.w')?.insertAdjacentHTML('beforeend', `<i class="lkb" aria-label="${tr('잠김')}">🔒</i>`);
+$('payX').onclick = () => $('payD').close();
+$('payGo').onclick = async () => {
+  if (payBusy || !STORE?.ready) return; payBusy = true; $('payE').textContent = ''; drawPay();
+  try { if (await STORE.buy('life')){ setPlus(true); $('payD').close(); say(tr('플러스가 열렸어요! 어디로 떠나 볼까요?'), 5000) } }
+  catch { $('payE').textContent = tr('결제를 마치지 못했어요. 잠시 뒤 다시 해 주세요.') }
+  payBusy = false; drawPay();
+};
+$('payR').onclick = async () => {
+  if (payBusy || !STORE?.ready) return; payBusy = true; $('payE').textContent = ''; drawPay();
+  try { const ok = await STORE.restore(); setPlus(ok); if (ok){ $('payD').close(); say(tr('구매를 복원했어요.'), 4000) } else $('payE').textContent = tr('복원할 구매가 없어요.') }
+  catch { $('payE').textContent = tr('결제를 마치지 못했어요. 잠시 뒤 다시 해 주세요.') }
+  payBusy = false; drawPay();
+};
+$('payT').href = STORE?.platform === 'ios' ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' : LANG === 'ja' ? 'terms.html#ja' : 'terms.html';
+$('payV').href = LANG === 'ja' ? 'ja/privacy.html' : 'privacy.html';
+$('payR').textContent = tr('구매 복원'); $('payT').textContent = tr('이용약관'); $('payV').textContent = tr('개인정보');
+paintLocks();
+if (STORE?.ready && plus) STORE.init(setPlus).catch(() => {}); // 플러스인 사람만 켤 때 확인(만료·해지 반영). 아니면 결제 화면을 열 때까지 아무것도 보내지 않음
+// 원래 쓰던 사람에게 한 번만: 다녀온 곳은 그대로라고 먼저 알려 줌
+if (LOCK && !plus && DB.logs.length && !read('yaong-plus-note', false)) setTimeout(() => {
+  if ($('home').hidden || document.querySelector('dialog[open]')) return; write('yaong-plus-note', true);
+  $('noteH').textContent = tr('새 소식이 있어요'); $('noteP').textContent = tr('그동안 다녀온 도시와 도장, 듣던 음악은 그대로예요. 새로운 도시 {0}곳과 음악 전부는 플러스로 열 수 있어요.', Object.keys(CITIES).filter(k => !cityOK(k)).length);
+  $('noteGo').textContent = tr('둘러보기'); $('noteX').textContent = tr('확인'); openD($('noteD'));
+}, 1500);
+$('noteGo').onclick = () => { $('noteD').close(); openPay() }; $('noteX').onclick = () => $('noteD').close();
+
 /* ═══════════ 시작 ═══════════ */
 // 홈의 '야옹 비행' 제목을 5번 누르면 10초 시험 비행 (기록 안 됨, 도착 화면에 버전이 보임)
 let taps = 0, tapT; document.querySelector('#home h1').onclick = () => { clearTimeout(tapT); tapT = setTimeout(() => taps = 0, 1500); if (++taps >= 5){ taps = 0; takeoff(true) } };
 
+if (!STORE?.ready){ let n = 0, t; const el = document.querySelector('#home h1 + p'); if (el) el.onclick = () => { clearTimeout(t); t = setTimeout(() => n = 0, 1500); if (++n < 5) return; n = 0;
+  const on = !read('yaong-paytest', false); write('yaong-paytest', on || null); if (!on) for (const k of ['yaong-old-song','yaong-plus-note']) localStorage.removeItem(k);
+  $('noteH').textContent = on ? '플러스 화면 시험 켜짐' : '플러스 화면 시험 꺼짐'; $('noteP').textContent = on ? '잠긴 도시와 음악에 자물쇠가 보여요.' : '모두 다시 열렸어요.'; $('noteGo').textContent = '확인'; $('noteX').hidden = true; $('noteGo').onclick = () => location.reload(); openD($('noteD')) } }
 addEventListener('pagehide', e => { if (run && run.left == null && !run.done && !e.persisted) write(RUN, {...run, out:Date.now()}) });
 let prev = read(RUN, null);
 if (prev?.out){ const gone = Date.now()-prev.out; if (gone > 10000){ hold(prev, prev.end-prev.out); write(RUN, null); prev = null } else { delete prev.out; write(RUN, prev) } } // 10초 안에 돌아오면(새로고침 등) 그대로 이어짐
