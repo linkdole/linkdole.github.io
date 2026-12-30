@@ -393,7 +393,7 @@ function Camera({ focus, offsetY, compact, hold }) {
 
 export default function LeafletMap({
   members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), mode: light = 'day', sat = false, cams = false, gone, pins, onSatFail,
-  offsetY = 0, compact = false, onSelectMember, onSign, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, onPoi, pick, nights, onNight, meId, aim = 'off', setAim, chase, onSpot, onDrag, toast, className = 'h-full w-full',
+  offsetY = 0, compact = false, onSelectMember, onSign, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, onPoi, pick, nights, onNight, meId, aim = 'off', setAim, chase, aimId, onSpot, onDrag, toast, className = 'h-full w-full',
 }) {
   // 사진 위에서는 밤 지도처럼 밝은 글씨를 쓴다
   const mode = sat ? 'night' : light;
@@ -404,7 +404,7 @@ export default function LeafletMap({
     <MapContainer center={DEFAULT_CENTER} zoom={14} minZoom={3} zoomSnap={0.25} zoomControl={false} tapHold={IOS} className="h-full w-full" style={{ background: 'none' }}>
       {sat && <SatLayer onFail={onSatFail} />}
       <BaseMap mode={light} sat={sat} offsetY={offsetY} anchor={locations[meId] || Object.values(locations)[0]} onPlaceName={onPlaceName} gone={gone} pins={pins} glRef={glRef} />
-      {setAim && <Compass aim={aim} me={locations[meId]} chase={chase && locations[chase]} chaseId={chase} offsetY={offsetY} setAim={setAim} toast={toast} glRef={glRef} />}
+      {setAim && <Compass aim={aim} me={locations[aimId || meId]} chase={chase && locations[chase]} chaseId={chase} offsetY={offsetY} setAim={setAim} toast={toast} glRef={glRef} />}
       <Events onLongPress={onLongPress} onTap={onTap} onDrag={onDrag} onPoi={!draft && !scratch && !nights ? onPoi : null} glRef={glRef} />
       {pick && !pick.icon && <Marker position={[pick.lat, pick.lng]} icon={PICK} interactive={false} zIndexOffset={-400} />}
       {draft?.step === 'spot' && <SpotPicker draft={draft} offsetY={offsetY} glRef={glRef} onSpot={onSpot} />}

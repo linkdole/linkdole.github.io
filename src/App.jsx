@@ -491,7 +491,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     setSelected(id);
     const loc = locations[id];
     // 상세 창이 열린 높이에 맞춰 이동하도록 한 박자 뒤에
-    if (loc) setTimeout(() => setFocus({ lat: loc.lat, lng: loc.lng, zoom: 16 }), 60);
+    if (loc) setTimeout(() => setFocus({ lat: loc.lat, lng: loc.lng, zoom: 16, who: id }), 60);
   };
   // '지도에 표시만'은 장소가 아니라 내 프로필에 붙여 둔다. 그래서 도착 알림에 걸리지 않는다
   const putPin = (g, pin) => settle(store.updateProfile(uid, g, { pins: addPin(groups.find((x) => x.id === g)?.pins, pin) }), 6000);
