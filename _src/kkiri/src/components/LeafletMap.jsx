@@ -330,6 +330,8 @@ function Runner({ member, lat, lng, v, plane }) {
 /** 오늘의 발자취: 흰 테두리를 두른 한 줄 + 출발점 */
 function Track({ points: raw, color, items = [] }) {
   const points = useRoads(raw);
+  const zoom = useZoom(useMap());
+  const w = zoom >= 14 ? 6 : zoom >= 11 ? 4.5 : 3.5; // 멀리서 볼 때 굵으면 지도 글씨를 가린다
   const c = safeColor(color);
   const segs = splitByGap(points, 3 * 3600_000).filter((s) => s.length > 1);
   const air = items.filter((x) => x.type === 'flight').map((x) => arc(x.points[0], x.points[1]));
@@ -339,9 +341,9 @@ function Track({ points: raw, color, items = [] }) {
   const round = { lineCap: 'round', lineJoin: 'round' };
   return (
     <>
-      <Polyline positions={lines} interactive={false} pathOptions={{ color: '#fff', weight: 10, opacity: 0.95, ...round }} />
-      <Polyline positions={lines} interactive={false} pathOptions={{ color: c, weight: 6, ...round }} />
-      {fast.map((f) => <Polyline key={f.end} positions={f.line.map((p) => [p.lat, p.lng])} interactive={false} pathOptions={{ color: f.color, weight: 6, ...round }} />)}
+      <Polyline positions={lines} interactive={false} pathOptions={{ color: '#fff', weight: w + 3.5, opacity: 0.95, ...round }} />
+      <Polyline positions={lines} interactive={false} pathOptions={{ color: c, weight: w, ...round }} />
+      {fast.map((f) => <Polyline key={f.end} positions={f.line.map((p) => [p.lat, p.lng])} interactive={false} pathOptions={{ color: f.color, weight: w, ...round }} />)}
       {air.map((line) => <Polyline key={line[0].join()} positions={line} interactive={false} pathOptions={{ color: '#82578d', weight: 5, dashArray: '2 11', ...round }} />)}
       <CircleMarker center={(lines[0] || air[0])[0]} radius={6} interactive={false} pathOptions={{ color: c, weight: 4, fillColor: '#fff', fillOpacity: 1 }} />
     </>

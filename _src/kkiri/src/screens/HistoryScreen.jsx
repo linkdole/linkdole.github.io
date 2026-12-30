@@ -5,7 +5,7 @@ import MonthSheet from '../components/MonthSheet.jsx';
 import Replay from '../components/Replay.jsx';
 import ToTop from '../components/ToTop.jsx';
 import TogetherCard from '../components/TogetherCard.jsx';
-import { Avatar, Button, Card, IconButton, Label, TopBar } from '../components/ui.jsx';
+import { Avatar, Button, Card, IconButton, TopBar } from '../components/ui.jsx';
 import { TRACK_KEEP_DAYS } from '../config.js';
 import { useAddress } from '../hooks/useAddress.js';
 import { useLive } from '../hooks/useLive.js';
@@ -164,16 +164,13 @@ export default function HistoryScreen({ store, group, uid, members, places, onAd
       {month && <MonthSheet store={store} group={group} members={members} places={places} oldest={oldest} onClose={() => setMonth(false)} />}
       {!member && <TogetherCard store={store} gid={group.id} uid={uid} members={members} />}
       {member && (<>
-      <div className="grid grid-cols-2 gap-2">
-        <section className="col-span-2 rounded-sheet bg-brand p-4 text-white">
-          <div className="text-xs font-semibold">{member?.nickname} 이동 거리</div>
-          <div className="font-number text-5xl leading-[52px]">{stats.km}<span className="ml-1 font-sans text-[13px] font-semibold">km</span></div>
-        </section>
-        <Card><Label>움직인 시간</Label><div className="mt-1 font-number text-[28px] leading-8">{stats.min}<span className="ml-1 font-sans text-[13px] font-semibold">분</span></div></Card>
-        <Card><Label>최고 속도</Label><div className="mt-1 font-number text-[28px] leading-8">{stats.top}<span className="ml-1 font-sans text-[13px] font-semibold">km/h</span></div></Card>
-      </div>
+      <section aria-label={`${member.nickname} 하루`} className="grid grid-cols-[1.35fr_1fr_1fr] items-end gap-2 rounded-card bg-brand px-4 py-2.5 text-white">
+        {[[stats.km, 'km', '이동 거리', 'text-[34px] leading-10'], [stats.min, '분', '움직인 시간', 'text-[24px] leading-8'], [stats.top, 'km/h', '최고 속도', 'text-[24px] leading-8']].map(([v, u, l, size]) => (
+          <div key={l}><div className={`font-number whitespace-nowrap ${size}`}>{v}<span className="ml-0.5 font-sans text-[12px] font-semibold">{u}</span></div><div className="text-[12px] leading-4 font-semibold text-white/85">{l}</div></div>
+        ))}
+      </section>
       {track?.length ? (
-        <Replay key={`${who}${day}`} member={member} places={places} points={track} items={items} focus={focus} />
+        <Replay key={`${who}${day}`} title={dayLabel(day)} member={member} places={places} points={track} items={items} focus={focus} />
       ) : (
         <p className="mt-2 grid h-56 place-items-center rounded-card bg-card px-6 text-center text-muted">{loaded ? '이 날은 저장된 이동 경로가 없습니다' : '불러오는 중'}</p>
       )}
