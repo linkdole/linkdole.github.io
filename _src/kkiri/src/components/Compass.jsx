@@ -24,15 +24,22 @@ export default function Compass({ aim, me, chase, chaseId, offsetY, setAim, toas
     const key = goal ? `${goal.lat},${goal.lng}` : '';
     const was = go.current;
     const t = performance.now();
-    if (!key || key === was.key) { if (!key) was.key = ''; return; }
+    if (!key || key === was.key) { if (!key) was.key = ''; return undefined; }
     go.current = { at: t, key, who };
-    if (!was.key || was.who !== who) return;   // 막 켰을 때는 화면이 이미 그리로 가고 있다
+    if (!was.key || was.who !== who) return undefined;   // 막 켰을 때는 화면이 이미 그리로 가고 있다
+    const follow = (quick) => {
     const size = map.getSize();
     const mid = on ? size.divideBy(2) : L.point(size.x / 2, (size.y - offsetY) / 2 + 40);
     const off = map.latLngToContainerPoint([goal.lat, goal.lng]).subtract(mid);
     if (off.distanceTo([0, 0]) < 1) return;
     if (off.distanceTo([0, 0]) > size.x) { map.panBy(off, { animate: false }); return; }
-    map.panBy(off, { animate: true, duration: Math.min(5, Math.max(1.1, ((t - was.at) / 1000) * 1.08)), easeLinearity: 1, noMoveStart: true });
+    map.panBy(off, { animate: true, duration: quick ? 0.6 : Math.min(14, Math.max(1.1, ((t - was.at) / 1000) * 1.08)), easeLinearity: 1, noMoveStart: true });
+    };
+    // 그 사람에게 날아가는 중에 새 위치가 오면, 다 간 뒤에 마저 맞춘다
+    const wait = (map.flying || 0) - t;
+    if (wait <= 0) { follow(false); return undefined; }
+    const later = setTimeout(() => follow(true), wait);
+    return () => clearTimeout(later);
   }, [goal?.lat, goal?.lng, who, on, map, goal, offsetY]);
 
   useEffect(() => {
