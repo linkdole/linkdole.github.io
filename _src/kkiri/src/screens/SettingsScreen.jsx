@@ -186,7 +186,7 @@ export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, st
           </div>
           {!map.sat && <Toggle label="밤 지도" hint="저녁 7시부터 아침 6시까지는 저절로 켜집니다" checked={map.mode === 'night'} onChange={(v) => map.setMode(v ? 'night' : 'day')} />}
           <div className={map.sat ? '' : 'border-t border-line'}><Toggle label="오늘 발자취" hint="가족을 누르면 오늘 다닌 길을 그립니다" checked={map.path} onChange={map.setPath} /></div>
-          <div className="border-t border-line"><Toggle label="단속 카메라" hint="지도에 보이고, 달릴 때 500m 앞부터 알려 줍니다" checked={map.cams} onChange={map.setCams} /></div>
+          <div className="border-t border-line"><Toggle label="단속 카메라" hint="고정식과 이동식 출몰지역. 달릴 때 500m 앞부터 알려 줍니다" checked={map.cams} onChange={map.setCams} /></div>
           {map.gone.length > 0 && (
             <details className="border-t border-line py-3">
               <summary className="cursor-pointer font-bold">지도에서 뺀 곳 {map.gone.length}</summary>

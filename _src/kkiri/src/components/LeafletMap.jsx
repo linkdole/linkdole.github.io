@@ -268,6 +268,13 @@ function Cameras() {
   return list.map((c) => <Marker key={c.id} position={[c.lat, c.lng]} icon={camIcon(c.limit)} interactive={false} keyboard={false} zIndexOffset={-600} />);
 }
 
+/** 가족이 표시한 이동식 단속 자리. 몇 곳 안 되므로 고정식보다 멀리서도 보이고, 누르면 안내가 열린다 */
+const TRAP_ICON = L.divIcon({ html: '<div class="trap"><i></i>이동식</div>', className: 'trap-box', iconSize: [64, 44], iconAnchor: [32, 22] });
+function Traps({ list, onSelect }) {
+  const near = useZoom(useMap()) >= 11;
+  return near ? list.map((t) => <Marker key={t.id} position={[t.lat, t.lng]} icon={TRAP_ICON} title="카메라 출몰지역" alt="카메라 출몰지역" zIndexOffset={-450} eventHandlers={{ click: () => onSelect?.(t) }} />) : null;
+}
+
 function DraftMarker({ draft, onMove }) {
   const small = asPin(draft);
   const { color, node } = MAP_ICONS[pinIcon(draft.kind, draft.name)];
@@ -392,7 +399,7 @@ function Camera({ focus, offsetY, compact, hold }) {
 }
 
 export default function LeafletMap({
-  members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), mode: light = 'day', sat = false, cams = false, gone, pins, onSatFail,
+  members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), mode: light = 'day', sat = false, cams = false, gone, pins, traps = [], onTrap, onSatFail,
   offsetY = 0, compact = false, onSelectMember, onSign, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, onPoi, pick, nights, onNight, meId, aim = 'off', setAim, chase, aimId, nearId, onSpot, onDrag, toast, className = 'h-full w-full',
 }) {
   // 사진 위에서는 밤 지도처럼 밝은 글씨를 쓴다
@@ -412,6 +419,7 @@ export default function LeafletMap({
       {scratch && <Scratch cells={scratch.cells} color={scratch.color} night={mode === 'night'} />}
       {!compact && !scratch && !nights && draft?.step !== 'spot' && <Shops onSelect={onPoi} />}
       {cams && !compact && !scratch && !nights && draft?.step !== 'spot' && <Cameras />}
+      {cams && !compact && !scratch && !nights && <Traps list={traps} onSelect={draft ? null : onTrap} />}
       {nights && <Nights spots={nights} offsetY={offsetY} onSelect={onNight} />}
       {!nights && places.filter((p) => p.id !== draft?.id).map((p) => <PlaceMarker key={p.id} place={p} faint={Boolean(scratch)} busy={members.some((m) => locations[m.id]?.settled && locations[m.id].place?.id === p.id)} onSelect={() => onSelectPlace?.(p)} />)}
       {track && <Track points={track.points} color={track.color} items={track.items} />}

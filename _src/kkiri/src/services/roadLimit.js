@@ -142,12 +142,36 @@ export function aheadOf(cameras, { lat, lng, heading }, road) {
   }
   return best;
 }
-export function cameraAhead(loc, now) {
+/** 손으로 찍은 자리가 놓인 길 이름들 (순수 함수). 갓길·건너편에 찍기도 하므로 넓게 보고, 비슷하게 가까운 길은 모두 친다 */
+export function roadsNear(links, { lat, lng }) {
+  const [kx, ky] = [111195 * Math.cos((lat * Math.PI) / 180), 111195];
+  const found = [];
+  for (const { road, pts, box } of links) {
+    if (lng < box[0] - 45 / kx || lng > box[2] + 45 / kx || lat < box[1] - 45 / ky || lat > box[3] + 45 / ky) continue;
+    let best = Infinity;
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, ay] = [(pts[i - 1].lng - lng) * kx, (pts[i - 1].lat - lat) * ky];
+      const [dx, dy] = [(pts[i].lng - pts[i - 1].lng) * kx, (pts[i].lat - pts[i - 1].lat) * ky];
+      const len = dx * dx + dy * dy;
+      const k = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
+      best = Math.min(best, Math.hypot(ax + dx * k, ay + dy * k));
+    }
+    if (best <= 45) found.push({ road, d: best });
+  }
+  const near = Math.min(...found.map((f) => f.d));
+  return [...new Set(found.filter((f) => f.d <= near + 12).map((f) => f.road))];
+}
+/** 고정식과 가족이 표시한 이동식 자리(traps) 중 앞쪽의 가장 가까운 것. 이동식은 이 길의 제한 속도를 함께 준다 */
+export function cameraAhead(loc, now, traps = []) {
   if (!loc || loc.status !== 'vehicle' || !Number.isFinite(loc.heading) || now - loc.updatedAt > 20_000) return null;
   const road = roadLimit(loc);
   if (!road) return null;
   const d = AHEAD / 88_000;
-  return aheadOf(camerasIn({ south: loc.lat - d, north: loc.lat + d, west: loc.lng - d, east: loc.lng + d }), loc, road.road);
+  const moving = traps.filter((t) => distanceM(t, loc) <= AHEAD).map((t) => {
+    const roads = roadsNear(tile(t.lat, t.lng), t);
+    return { ...t, trap: true, limit: road.sure ? road.limit : 0, road: roads.includes(road.road) ? road.road : roads[0] || '' };
+  });
+  return aheadOf([...camerasIn({ south: loc.lat - d, north: loc.lat + d, west: loc.lng - d, east: loc.lng + d }), ...moving], loc, road.road);
 }
 /** 화면 안의 카메라. 좁은 화면만 묻는다(칸 넷 안팎) */
 export function camerasIn({ south, west, north, east }) {

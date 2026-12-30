@@ -1,5 +1,6 @@
 import { menuIcon } from './menuIcon.js';
 import { placeTab } from '../config.js';
+import { distanceM } from './geo.js';
 
 /** '지도에 표시만': 새로 생긴 가게처럼 이름만 보이는 곳. 장소가 아니라서 도착·출발 알림이 없다 */
 const ICON = {
@@ -22,3 +23,12 @@ export function pinsFrom(members) {
 }
 export const addPin = (mine, p) => [p, ...(mine || []).filter((o) => o.id !== p.id)].slice(0, 150);
 export const pinData = (pins) => ({ type: 'FeatureCollection', features: pins.map((p) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lng, p.lat] }, properties: { pin: p.id, name: p.name, kind: pinIcon(p.kind, p.name) } })) });
+
+/** 이동식 단속이 나오던 자리. 공개된 자료가 없어 가족이 본 곳을 모은다. at = 마지막으로 본 때 */
+export const TRAP = 'cam';
+export const splitTraps = (pins) => ({ shops: pins.filter((p) => p.kind !== TRAP), traps: pins.filter((p) => p.kind === TRAP) });
+/** 이미 표시한 자리 둘레(80m)면 새로 만들지 않고 그 자리의 '마지막으로 본 날'만 바꾼다 */
+export function trapAt(traps, p, id) {
+  const old = traps.filter((t) => distanceM(t, p) < 80).sort((a, b) => distanceM(a, p) - distanceM(b, p))[0];
+  return { id: old?.id || id, name: '카메라 출몰지역', kind: TRAP, lat: old?.lat ?? p.lat, lng: old?.lng ?? p.lng, at: p.at };
+}

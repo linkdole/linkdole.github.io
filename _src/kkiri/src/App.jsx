@@ -29,7 +29,7 @@ import SettingsScreen from './screens/SettingsScreen.jsx';
 import Welcome from './screens/Welcome.jsx';
 import { eventText, shouldToast } from './services/eventText.js';
 import { addGone, goneFrom } from './services/gonePlaces.js';
-import { addPin, asPin, pinsFrom } from './services/pins.js';
+import { addPin, asPin, pinsFrom, splitTraps, trapAt } from './services/pins.js';
 import { addFix } from './services/roadLimit.js';
 import { talking } from './services/talk.js';
 import { gatherAtPlaces, gatherNear, together } from './services/insights.js';
@@ -410,7 +410,10 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const goneKey = JSON.stringify(goneFrom(members));
   const gone = useMemo(() => JSON.parse(goneKey), [goneKey]);
   const pinsKey = JSON.stringify(pinsFrom(members));
-  const pins = useMemo(() => JSON.parse(pinsKey), [pinsKey]);
+  const { shops: pins, traps } = useMemo(() => splitTraps(JSON.parse(pinsKey)), [pinsKey]);
+  // 이동식 단속을 본 자리. 카메라 표시를 꺼 두었으면 방금 넣은 것이 안 보이므로 함께 켠다
+  const markTrap = (p) => { setCams(true); return shareMine('pins', (mine) => addPin(mine, trapAt(traps, { ...p, ...stamp(p) }, crypto.randomUUID())), '카메라 출몰지역으로 표시했습니다. 그룹 모두에게 보입니다'); };
+  const dropTrap = (t) => shareMine('pins', (mine) => addPin(mine, { ...t, at: Date.now(), off: true }), '카메라 출몰지역에서 뺐습니다');
   const markGone = (p, back = false) => shareMine('gone', (mine) => addGone(mine, { name: (p.raw || p.name).slice(0, 80), ...stamp(p), ...(back && { back }) }), back ? `${p.name}, 다시 보입니다` : '지도에서 뺐습니다. 설정에서 되돌릴 수 있습니다');
   // 지금 뭐 해
   const [mooding, setMooding] = useState(false);
@@ -556,7 +559,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
             draft={draft} onDraft={setDraft} onSaveDraft={saveDraft} onDeleteDraft={deleteDraft}
             onSearch={() => setSearching(true)} onSwitch={onSwitch} banner={banner} focus={focus} setFocus={setFocus}
             onAsk={(text) => sendQuick({ id: uid }, text)} goMe={goMe} onWentMe={() => setGoMe(false)} onFamily={() => setFamily(true)} selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}
-            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} gone={gone} onGone={markGone} pins={pins} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
+            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} gone={gone} onGone={markGone} pins={pins} traps={traps} onTrap={markTrap} onDropTrap={dropTrap} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
           />
         )}
         {tab === 'places' && (

@@ -4,6 +4,7 @@ import LeafletMap from '../components/LeafletMap.jsx';
 import PersonPanel from '../components/PersonPanel.jsx';
 import PlaceForm from '../components/PlaceForm.jsx';
 import SpotPanel from '../components/SpotPanel.jsx';
+import TrapPanel from '../components/TrapPanel.jsx';
 import CameraAhead from '../components/CameraAhead.jsx';
 import LimitSheet from '../components/LimitSheet.jsx';
 import PoiPanel from '../components/PoiPanel.jsx';
@@ -27,7 +28,7 @@ const shadow = 'shadow-lg shadow-deep/20';
 
 export default function MapScreen({
   store, group, groups, uid, members, locations, places, now, draft, onDraft, onSaveDraft, onDeleteDraft, onSearch, onSwitch, banner, focus, setFocus,
-  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, cams, gone, onGone, pins, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
+  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, cams, gone, onGone, pins, traps, onTrap, onDropTrap, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
 }) {
   const today = dayKey(now);
   const points = useLive((cb) => (selected ? store.subscribeDayTrack(group.id, selected, today, cb) : () => {}), [], [group.id, selected, today]);
@@ -38,6 +39,8 @@ export default function MapScreen({
   const [limiting, setLimiting] = useState(null);
   const [town, setTown] = useState('');
   const [poi, setPoi] = useState(null);
+  const [trapId, setTrapId] = useState(null);
+  const trap = cams && traps.find((t) => t.id === trapId);
   const [who, setWho] = useState(null);
 
   // 한 사람을 고르면 그 사람 색, 아니면 가족 전체를 한 가지 색으로 합친다
@@ -161,10 +164,11 @@ export default function MapScreen({
   const openPoi = (p) => {
     if (draft) return;
     setSelected(null);
+    setTrapId(null);
     setPoi(p);
     setTimeout(() => setFocus({ lat: p.lat, lng: p.lng }), 80);
   };
-  useEffect(() => { if (selected || view.scratch || draft || goMe) setPoi(null); }, [selected, view.scratch, Boolean(draft), goMe]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (selected || view.scratch || draft || goMe) { setPoi(null); setTrapId(null); } }, [selected, view.scratch, Boolean(draft), goMe]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleScratch = () => {
     setWho(null);
@@ -176,7 +180,8 @@ export default function MapScreen({
     <div className="hero-map relative h-full overflow-hidden" style={{ '--dock': `${offsetY}px` }}>
       {limiting && <LimitSheet road={limiting} onClose={() => setLimiting(null)} onPick={(n) => { setLimiting(null); onLimit(limiting, n); }} />}
       <LeafletMap
-        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} gone={gone} pins={shownPins} sat={sat}
+        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} gone={gone} pins={shownPins} traps={traps} sat={sat}
+        onTrap={(t) => { setSelected(null); setPoi(null); setTrapId(t.id); setTimeout(() => setFocus({ lat: t.lat, lng: t.lng }), 80); }}
         onSatFail={() => { setSat(false); toast('위성 사진을 불러오지 못해 지도로 바꿨습니다'); }}
         trips={view.scratch ? [] : trips}
         track={view.path && member && points.length > 1 ? { points, color: member.color } : null}
@@ -185,7 +190,7 @@ export default function MapScreen({
         onSelectMember={onPerson}
         onSign={(id) => setLimiting(roadToFix(id, locations[id], now))}
         onSelectPlace={(p) => !draft && onOpenPlace(p)}
-        onTap={() => { setSelected(null); setPoi(null); }}
+        onTap={() => { setSelected(null); setPoi(null); setTrapId(null); }}
         onLongPress={(p) => draft?.step !== 'spot' && onDraft(draft ? { ...draft, ...p } : { ...p, step: 'spot', fresh: true })}
         onSpot={({ name, ...p }) => onDraft({ ...draft, ...p, ...(!draft.id && !draft.pinId && { name: name ?? (draft.autoName ? '' : draft.name), autoName: Boolean(name), ...(name && (draft.kind === 'etc' || draft.autoKind) && { kind: kindFromName(name) || 'etc', autoKind: true }) }) })}
         chase={chaseId && locations[chaseId]?.status !== 'still' ? chaseId : null} aimId={watched ? watch : uid} nearId={chaseId} onDrag={onDrag}
@@ -206,7 +211,7 @@ export default function MapScreen({
             </button>
             <WeatherChip at={locations[uid] || live.map((m) => locations[m.id])[0]} now={now} className={shadow} />
             </div>
-            {!draft && cams && <CameraAhead loc={locations[uid]} now={now} className={shadow} />}
+            {!draft && cams && <CameraAhead loc={locations[uid]} now={now} traps={traps} className={shadow} />}
             {!draft && banner}
             <UpdateNote />
           </div>
@@ -226,6 +231,7 @@ export default function MapScreen({
           <div className={`sheet-in mx-2 overflow-hidden rounded-[28px] ${shadow}`}>
             {draft.step === 'spot' ? (
               <SpotPanel draft={draft} demo={store.isDemo} me={mine} onJump={(jump) => onDraft({ ...draft, jump })} onCancel={() => onDraft(null)}
+                onTrap={!draft.id && !draft.pinId ? () => { onTrap(draft); onDraft(null); } : null}
                 onDone={() => {
                   onDraft({ ...draft, step: null, jump: null, near: null });
                   setTimeout(() => setFocus({ lat: draft.lat, lng: draft.lng, zoom: 16.5 }), 80);
@@ -234,7 +240,7 @@ export default function MapScreen({
           </div>
         ) : (
           <>
-            {!view.scratch && !member && !poi && (
+            {!view.scratch && !member && !poi && !trap && (
               <div className="flex flex-col items-center gap-2 pb-2">
                 {trips.length > 0 && (
                   <div className="w-full space-y-2 px-2">
@@ -263,6 +269,8 @@ export default function MapScreen({
             ) : member ? (
               <PersonPanel key={member.id} store={store} groupId={group.id} member={member} loc={locations[member.id]} places={places} points={points} now={now} isMe={member.id === uid} self={members.find((m) => m.id === uid)} trip={trips.find((t) => t.member.id === member.id)} onTrip={onTrip} onEndTrip={onEndTrip} me={locations[uid]} onMood={onMood} onLimit={setLimiting}
                 onSend={(text) => onSend(member, text)} onClose={() => setSelected(null)} toast={toast} />
+            ) : trap ? (
+              <TrapPanel key={trap.id} trap={trap} now={now} onSeen={() => { onTrap(trap); setTrapId(null); }} onDrop={() => { onDropTrap(trap); setTrapId(null); }} onClose={() => setTrapId(null)} />
             ) : poi ? (
               <PoiPanel key={`${poi.name}${poi.lat}`} poi={poi} me={mine} onClose={() => setPoi(null)} onGone={() => { onGone(poi); setPoi(null); }}
                 onEdit={() => { const p = pins.find((x) => x.id === poi.pin); setPoi(null); if (p) onDraft({ pinId: p.id, pin: true, name: p.name, kind: p.kind, lat: p.lat, lng: p.lng }); }}
