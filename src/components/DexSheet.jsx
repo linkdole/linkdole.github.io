@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react';
+import { ArrowUp, Map as MapIcon, Star } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cellStyle, isLost, monster, monstersAround, MONSTERS, REACH, readMon } from '../services/monsters.js';
@@ -39,6 +39,16 @@ function Peek({ id, n }) {
 export default function DexSheet({ members, uid, mon, me, why, now, onClose }) {
   const mine = readMon(mon, now);
   const [peek, press] = usePeek();
+  // 조금 내려가면 '맨 위로' 가 나온다
+  const list0 = useRef(null);
+  const [deep, setDeep] = useState(false);
+  useEffect(() => {
+    const box = list0.current.closest('[role=dialog]');
+    const on = () => setDeep(box.scrollTop > 420);
+    box.addEventListener('scroll', on, { passive: true });
+    return () => box.removeEventListener('scroll', on);
+  }, []);
+  const goTop = () => list0.current.closest('[role=dialog]').scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   const rank = members.map((m) => {
     const { n, rares } = m.id === uid ? mine : readMon(m.mon, now);
     return { m, n, rares };
@@ -48,7 +58,7 @@ export default function DexSheet({ members, uid, mon, me, why, now, onClose }) {
   return (
     <Sheet title="몬스터 도감" onClose={onClose} tall>
       <div className="mb-3 flex items-center gap-4">
-        <img src="./rank/badge.webp" alt="" className="-my-1 h-[128px] w-auto shrink-0 drop-shadow-[0_6px_8px_rgb(43_24_51/0.25)]" />
+        <img src="./rank/badge.webp" alt="" className="mt-1 h-[124px] w-auto shrink-0 drop-shadow-[0_6px_8px_rgb(43_24_51/0.25)]" />
         <div className="min-w-0">
           <p className="font-number text-[34px] leading-9">{mine.kinds}<span className="font-sans text-[15px] font-bold text-muted"> / {MONSTERS.length}종류</span></p>
           <p className="mt-1 text-[15px] leading-[21px] font-semibold text-muted">{why || (next ? next.m <= REACH ? next.rare ? '희귀가 가까이 있어요. 도망가니 빠르게 일곱 번 누르세요' : '가까이에 있어요. 지도에서 세 번 누르면 잡힙니다' : `가장 가까운 몬스터까지 ${distanceLabel(next.m)}` : '세 시간마다 새로 나옵니다')}</p>
@@ -56,7 +66,7 @@ export default function DexSheet({ members, uid, mon, me, why, now, onClose }) {
       </div>
       <RankChart rank={rank} month={new Date(now).getMonth() + 1} />
       <h3 className="mt-5 mb-2 font-bold">내가 모은 것<span className="ml-2 text-[13px] font-semibold text-muted">누르고 있으면 모습이 보여요</span></h3>
-      <ul {...press} className="dex-list grid grid-cols-4 gap-1.5">
+      <ul ref={list0} {...press} className="dex-list grid grid-cols-4 gap-1.5">
         {list.map((m) => {
           const n = mine.all[m.id];
           return (
@@ -69,6 +79,10 @@ export default function DexSheet({ members, uid, mon, me, why, now, onClose }) {
           );
         })}
       </ul>
+      <div className="pointer-events-none sticky bottom-[calc(4px+env(safe-area-inset-bottom))] z-10 mt-3 flex justify-center gap-2">
+        {deep && <button type="button" onClick={goTop} className="pointer-events-auto flex h-[52px] items-center gap-1.5 rounded-full bg-card px-5 font-bold shadow-lg shadow-deep/30"><ArrowUp size={19} />맨 위로</button>}
+        <button type="button" onClick={onClose} className="pointer-events-auto flex h-[52px] items-center gap-1.5 rounded-full bg-deep px-6 font-bold text-white shadow-lg shadow-deep/30"><MapIcon size={19} />지도로</button>
+      </div>
       {peek != null && <Peek id={peek} n={mine.all[peek]} />}
     </Sheet>
   );
