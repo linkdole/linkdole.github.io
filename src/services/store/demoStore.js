@@ -54,7 +54,7 @@ const SCENES = [
     cast: [
       { nickname: '엄마', emoji: '👩', color: '#D9691F', route: 'bus', battery: 82, offset: 240 },
       { nickname: '민지', emoji: '👧', color: '#B23A5E', stay: [33.5023, 126.5203], stayMin: 45, battery: 37 },
-      { nickname: '아들', emoji: '👦', color: '#2F6DB5', route: 'walk', battery: 64, offset: 60 },
+      { nickname: '아들', emoji: '👦', color: '#82578d', route: 'walk', battery: 64, offset: 60 },
       { nickname: '할머니', emoji: '👵', color: '#5B4B9A', stay: [33.4992, 126.5308], stayMin: 135, battery: 58, charging: true },
       { nickname: '할아버지', emoji: '👴', color: '#8A5A2B', stay: [33.4993, 126.5310], stayMin: 40, battery: 91 },
     ],
@@ -67,7 +67,7 @@ const SCENES = [
     ],
     memories: [
       { place: 'pier', by: 0, art: ['#f7b267', '#b4506a', '🌅'], memo: '다 같이 본 노을', days: 6 },
-      { place: 'school', by: 2, art: ['#bfe3f2', '#6fae7c', '🏃'], memo: '운동회 계주 1등', days: 21 },
+      { place: 'school', by: 2, art: ['#decfe2', '#6fae7c', '🏃'], memo: '운동회 계주 1등', days: 21 },
       { place: 'home', by: 3, art: ['#f6e3c5', '#d98a4b', '🎂'], memo: '할머니 생신', days: 12 },
       { place: 'academy', by: 1, emoji: '🎵', memo: '피아노 한 곡 끝낸 날', days: 3 },
     ],
@@ -76,7 +76,7 @@ const SCENES = [
     cast: [
       { nickname: '이모', emoji: '🐰', color: '#4E7D2A', route: 'east', battery: 61, offset: 90 },
       { nickname: '외할아버지', emoji: '👴', color: '#8A5A2B', stay: [33.5170, 126.5562], stayMin: 320, battery: 91, charging: true },
-      { nickname: '사촌', emoji: '🐻', color: '#2F6DB5', stay: [33.5100, 126.5470], stayMin: 0, battery: 12, stale: true },
+      { nickname: '사촌', emoji: '🐻', color: '#82578d', stay: [33.5100, 126.5470], stayMin: 0, battery: 12, stale: true },
     ],
     places: [
       { id: 'home', name: '외갓집', kind: 'home', lat: 33.5170, lng: 126.5560, radius: 120 },

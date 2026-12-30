@@ -1,7 +1,7 @@
 export const APP_NAME = '끼리';
 export const APP_NAME_EN = 'Kkiri';
 export const APP_TAGLINE = '우리끼리 실시간 위치·추억 지도';
-export const APP_VERSION = import.meta.env?.VITE_APP_VERSION || 'v10.9'; // 시험할 때만 낮은 버전으로 만든다
+export const APP_VERSION = import.meta.env?.VITE_APP_VERSION || 'v11.0'; // 시험할 때만 낮은 버전으로 만든다
 export const WEB_URL = 'https://linkdole.github.io/kkiri/'; // 앱에서 초대를 보낼 때 쓰는 주소
 
 export const PRIVACY_URL = `${WEB_URL}privacy.html`;
@@ -47,7 +47,10 @@ export const MEMORY_EMOJIS = ['🌅', '🌊', '🌸', '🌷', '🎂', '🍜', '�
 
 export const RADIUS = { min: 50, max: 500, step: 10, initial: 100 };
 
-export const MEMBER_COLORS = ['#0E5A60', '#D9691F', '#5B4B9A', '#B23A5E', '#2F6DB5', '#4E7D2A', '#8A5A2B', '#3C4A4D'];
+export const MEMBER_COLORS = ['#C4921B', '#D9691F', '#5B4B9A', '#B23A5E', '#D77A9A', '#4E7D2A', '#8A5A2B', '#5A535F'];
+/** 청록·파랑·청회색을 쓰던 때 고른 색은 새 색으로 보여 준다 */
+const OLD_COLORS = { '#0E5A60': '#C4921B', '#2F6DB5': '#D77A9A', '#3C4A4D': '#5A535F' };
+export const freshColor = (m) => (OLD_COLORS[m.color] ? { ...m, color: OLD_COLORS[m.color] } : m);
 export const MEMBER_EMOJIS = ['🧑', '👨', '👩', '👦', '👧', '👴', '👵', '👶', '🐶', '🐱', '🐰', '🐻', '🦊', '🐯', '🐧', '🐢', '🧔', '🐼', '🐹', '🐨', '🦁', '🐷', '🦄', '🐥'];
 /** 그림은 public/places/{id}.webp (scripts/places3d.py 로 만든 입체 건물) */
 export const PLACE_KINDS = [

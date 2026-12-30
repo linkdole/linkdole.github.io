@@ -4,7 +4,7 @@ import { Button, Sheet } from './ui.jsx';
 /** 도로 표지판 모양의 제한 속도. 모르면 ? */
 export function Sign({ limit, size = 36, dim }) {
   return (
-    <span className={`grid shrink-0 place-items-center rounded-full bg-white font-extrabold tracking-tighter text-[#16282b] ${dim ? 'opacity-60' : ''}`}
+    <span className={`grid shrink-0 place-items-center rounded-full bg-white font-extrabold tracking-tighter text-[#231c25] ${dim ? 'opacity-60' : ''}`}
       style={{ width: size, height: size, border: `${Math.round(size * 0.13)}px solid #e0191f`, fontSize: size * 0.4 }}>{limit || '?'}</span>
   );
 }

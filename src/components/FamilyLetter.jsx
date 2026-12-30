@@ -25,7 +25,7 @@ function Envelope({ paper }) {
           <g>
             <rect x="13" y="-34" width="154" height="110" rx="2" fill="#fffdf6" />
             <circle cx="29" cy="-18" r="8" fill="none" stroke="#c2452d" strokeWidth="2" /><g transform="translate(29 -19) scale(.62)" fill="#c2452d"><path d={pad} /></g>
-            <path d="M45-21h58M45-13h34" stroke="#c9c2b2" strokeWidth="4" strokeLinecap="round" /><path d="M22-1h136" stroke="#3c4a4d" strokeWidth="1.6" /><path d="M22 9h84M22 19h60" stroke="#d6d0c2" strokeWidth="4" strokeLinecap="round" />
+            <path d="M45-21h58M45-13h34" stroke="#c9c2b2" strokeWidth="4" strokeLinecap="round" /><path d="M22-1h136" stroke="#474148" strokeWidth="1.6" /><path d="M22 9h84M22 19h60" stroke="#d6d0c2" strokeWidth="4" strokeLinecap="round" />
           </g>
         </>
       )}
@@ -35,8 +35,8 @@ function Envelope({ paper }) {
       <g fill="none" stroke="#6f6a5e" strokeWidth="1.3" opacity=".75"><circle cx="29" cy="73" r="15" /><circle cx="29" cy="73" r="11.5" strokeWidth=".7" /><path d="M44 66q5-4 10 0t10 0M44 73q5-4 10 0t10 0M44 80q5-4 10 0t10 0" /></g>
       <text x="29" y="76" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#57534a" transform="rotate(-12 29 73)">{new Date().getFullYear()}</text>
       <path d="M70 68c1-10 11-15 21-14 11 0 20 6 20 16 1 9-6 18-18 18-13 1-24-8-23-20z" fill="#b9402a" /><circle cx="90.5" cy="71" r="12.5" fill="#cf5136" stroke="#9c3220" strokeWidth="1.2" /><g transform="translate(90.5 69)" fill="#ffe9dc"><path d={pad} /></g>
-      <g transform="rotate(3 150 66)"><rect x="134" y="46" width="33" height="39" fill="#fff" stroke="#fff" strokeWidth="3" strokeDasharray="3 2.200" /><rect x="136.5" y="48.5" width="28" height="34" fill="#fff" stroke="#0e5a60" strokeWidth=".8" /><image href="./invite-cat.webp" x="137" y="51" width="27" height="31" preserveAspectRatio="xMidYMax meet" /></g>
-      <text x="168" y="106" textAnchor="end" fontSize="16.5" fontWeight="800" letterSpacing="-.3" fill="#23383b">가정통신문</text>
+      <g transform="rotate(3 150 66)"><rect x="134" y="46" width="33" height="39" fill="#fff" stroke="#fff" strokeWidth="3" strokeDasharray="3 2.200" /><rect x="136.5" y="48.5" width="28" height="34" fill="#fff" stroke="#6f4f7f" strokeWidth=".8" /><image href="./invite-cat.webp" x="137" y="51" width="27" height="31" preserveAspectRatio="xMidYMax meet" /></g>
+      <text x="168" y="106" textAnchor="end" fontSize="16.5" fontWeight="800" letterSpacing="-.3" fill="#322a34">가정통신문</text>
     </svg>
   );
 }

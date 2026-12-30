@@ -10,12 +10,12 @@ const PALETTE = {
   day: {
     land: '#F3EEE3', home: '#EDE6D8', water: '#B9DAD9', river: '#A9CFCE', park: '#D9E5C6', wood: '#CCDDBB', school: '#F1E0C8',
     building: '#E2D8C6', buildingEdge: '#D6CAB4', casing: '#E0D5C1', road: '#FFFFFF', major: '#FBDDBB', highway: '#F3BE8B', rail: '#CDBFA8',
-    text: '#5B6A6B', border: '#A89A80', state: '#8A6A3C', strong: '#1D4347', halo: '#F8F4EB', waterText: '#4C8587',
+    text: '#656066', border: '#A89A80', state: '#8A6A3C', strong: '#372a3a', halo: '#F8F4EB', waterText: '#4C8587',
   },
   night: {
-    land: '#0F2D31', home: '#123439', water: '#071B1F', river: '#0A2327', park: '#15403A', wood: '#123A35', school: '#1C3D3F',
-    building: '#1A4146', buildingEdge: '#24525777', casing: '#0C2529', road: '#275357', major: '#3C6F70', highway: '#B06A33', rail: '#2B5256',
-    text: '#8FB0AF', border: '#5E8486', state: '#D9B98C', strong: '#E9E2D2', halo: '#0B2529', waterText: '#4F8587',
+    land: '#241927', home: '#2a1e2d', water: '#071B1F', river: '#0A2327', park: '#302233', wood: '#2b1e2e', school: '#322734',
+    building: '#352739', buildingEdge: '#44334877', casing: '#1e1520', road: '#453549', major: '#5c4c60', highway: '#B06A33', rail: '#463849',
+    text: '#a399a6', border: '#776a7a', state: '#D9B98C', strong: '#E9E2D2', halo: '#1e1420', waterText: '#4F8587',
   },
 };
 export const landColor = (mode) => PALETTE[mode].land;
@@ -55,7 +55,7 @@ const has = (t) => ['in', t, NAME];
 const isClass = (...c) => ['match', ['get', 'class'], c, true, false];
 
 // 위성 사진 위에 얹는 색: 길은 옅게, 글씨는 밝게
-const ON_PHOTO = { ...PALETTE.night, road: '#FFFFFF', major: '#FBDDBB', highway: '#F3BE8B', text: '#F4F1EA', border: '#FFFFFF', state: '#FBDDBB', strong: '#FFFFFF', halo: '#0B2529', waterText: '#CFE6E5' };
+const ON_PHOTO = { ...PALETTE.night, road: '#FFFFFF', major: '#FBDDBB', highway: '#F3BE8B', text: '#F4F1EA', border: '#FFFFFF', state: '#FBDDBB', strong: '#FFFFFF', halo: '#1e1420', waterText: '#CFE6E5' };
 const SEA = '#21495F';
 const PHOTO_ROADS = { small: 0.35, mid: 0.5, big: 0.6, highway: 0.65 };
 
