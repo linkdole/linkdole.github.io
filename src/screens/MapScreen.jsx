@@ -5,7 +5,7 @@ import PersonPanel from '../components/PersonPanel.jsx';
 import PlaceForm from '../components/PlaceForm.jsx';
 import SpotPanel from '../components/SpotPanel.jsx';
 import DexSheet from '../components/DexSheet.jsx';
-import { cellStyle, hiddenWhy, readMon, REACH } from '../services/monsters.js';
+import { cellStyle, hiddenWhy, readMon, REACH, tooFast } from '../services/monsters.js';
 import TrapPanel from '../components/TrapPanel.jsx';
 import CameraAhead from '../components/CameraAhead.jsx';
 import LimitSheet from '../components/LimitSheet.jsx';
@@ -149,9 +149,12 @@ export default function MapScreen({
   }, [goMe]); // eslint-disable-line react-hooks/exhaustive-deps
   // 차로 이동하는 동안에는 나침반을 켜지 않아도 지도가 나를 따라온다
   const mine = locations[uid];
-  // 몬스터: 10km/h 이상이거나 밤이면 모두 숨는다
+  // 몬스터: 10km/h 이상이면 보이기만 하고, 밤이면 쉰다
   const [dex, setDex] = useState(false);
   const why = hiddenWhy(mine, now);
+  const ride = tooFast(mine, now);
+  const told = useRef(0);
+  const tellFar = (text) => { if (Date.now() - told.current > 2500) { told.current = Date.now(); toast(text); } }; // 여러 번 눌러도 안내는 하나만
   const bag = readMon(mon, now);
   useEffect(() => {
     if (aim !== 'off' || selected || watched || draft || view.scratch || mine?.status !== 'vehicle' || Date.now() - mine.updatedAt > 30_000 || Date.now() < restUntil.current) return;
@@ -185,9 +188,9 @@ export default function MapScreen({
   return (
     <div className="hero-map relative h-full overflow-hidden" style={{ '--dock': `${offsetY}px` }}>
       {limiting && <LimitSheet road={limiting} onClose={() => setLimiting(null)} onPick={(n) => { setLimiting(null); onLimit(limiting, n); }} />}
-      {dex && <DexSheet members={members} uid={uid} mon={mon} me={mine} why={why} now={now} onClose={() => setDex(false)} />}
+      {dex && <DexSheet members={members} uid={uid} mon={mon} me={mine} why={why || (ride ? '달릴 때는 구경만 할 수 있어요. 걸으면서 잡아요' : null)} now={now} onClose={() => setDex(false)} />}
       <LeafletMap
-        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} gone={gone} mons={mons && !why ? { got: bag.got, onCatch, onFar: (m) => toast(`${m.name}까지 ${Math.round(m.m / 10) * 10}m. ${REACH}m 안으로 가면 잡을 수 있어요`) } : null}
+        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} gone={gone} mons={mons && !why ? { got: bag.got, ride, onCatch, onFar: (m) => tellFar(ride ? `${m.name}, 걸으면서 잡아요` : `${m.name}까지 ${Math.round(m.m / 10) * 10}m. ${REACH}m 안으로 가면 잡을 수 있어요`) } : null}
         pins={shownPins} traps={traps} sat={sat}
         onTrap={(t) => { setSelected(null); setPoi(null); setTrapId(t.id); setTimeout(() => setFocus({ lat: t.lat, lng: t.lng }), 80); }}
         onSatFail={() => { setSat(false); toast('위성 사진을 불러오지 못해 지도로 바꿨습니다'); }}
