@@ -20,8 +20,8 @@ const BY_ID = new Map(MONSTERS.map((m) => [m.id, m]));
 export const monster = (id) => BY_ID.get(Number(id));
 const POOL = [CUTE, WILD].map((l) => [l.filter((m) => !m.rare), l.filter((m) => m.rare)]);
 
-export const HIDE_KMH = 10; // 이 속도부터는 모두 숨는다. 운전 중에 보지 않게
-const REST_MS = 60_000; // 신호에 잠깐 선 사이에 나오지 않게, 다시 느려지고도 이만큼 기다린다
+export const FAST_KMH = 10; // 이 속도부터는 보이기만 하고 잡히지 않는다. 운전 중에 누르지 않게
+const REST_MS = 60_000; // 신호에 잠깐 선 사이에 잡지 않게, 다시 느려지고도 이만큼 기다린다
 export const REACH = 80; // 이만큼 가까이 가야 잡힌다 (GPS 오차까지)
 const SEE = 350;
 const STEP = 0.0011; // 한 칸 약 120m. 1km 걸으면 열 마리쯤 만난다
@@ -52,11 +52,14 @@ export function monstersAround({ lat, lng }, now) {
 }
 
 let fastAt = 0;
+/** 달리는 중(또는 막 멈춘 참)인지. 이때는 구경만 한다 */
+export function tooFast(loc, now) {
+  if (loc && (loc.speedKmh >= FAST_KMH || loc.status === 'vehicle')) fastAt = now;
+  return now - fastAt < REST_MS;
+}
 /** 지금 왜 안 나오는지. 나올 때면 null */
 export function hiddenWhy(loc, now) {
   if (!loc || now - loc.updatedAt > 15 * 60_000) return '내 위치가 잡히면 나옵니다';
-  if (loc.speedKmh >= HIDE_KMH || loc.status === 'vehicle') fastAt = now;
-  if (now - fastAt < REST_MS) return `${HIDE_KMH}km/h 이상이면 숨습니다. 멈추고 1분 뒤에 나옵니다`;
   const h = new Date(now).getHours();
   return h >= 22 || h < 6 ? '밤 10시부터 아침 6시까지는 쉽니다' : null;
 }

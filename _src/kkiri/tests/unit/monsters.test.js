@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { catchOne, hiddenWhy, MONSTERS, monstersAround, monthOf, readMon } from '../../src/services/monsters.js';
+import { catchOne, hiddenWhy, MONSTERS, monstersAround, monthOf, readMon, tooFast } from '../../src/services/monsters.js';
 
 const T = new Date(2026, 11, 30, 14).getTime();
 test('세계 어디서나 나오고, 같은 때 같은 곳이면 가족에게 똑같다', () => {
@@ -22,12 +22,13 @@ test('여러 종류가 고루 나오고 이름이 겹치지 않는다', () => {
   expect(rare).toBeGreaterThan(0.05);
   expect(rare).toBeLessThan(0.11);
 });
-test('10km/h 이상이면 숨고, 멈춘 뒤 1분이 지나야 나온다. 밤에는 쉰다', () => {
+test('10km/h 이상이면 구경만 하고, 멈춘 뒤 1분이 지나야 잡힌다. 밤에는 쉰다', () => {
   const at = (speedKmh, now) => ({ speedKmh, status: speedKmh >= 15 ? 'vehicle' : 'walk', updatedAt: now });
-  expect(hiddenWhy(at(9, T), T)).toBe(null);
-  expect(hiddenWhy(at(10, T), T)).toMatch('10km/h');
-  expect(hiddenWhy(at(0, T + 30_000), T + 30_000)).toMatch('10km/h');
-  expect(hiddenWhy(at(0, T + 61_000), T + 61_000)).toBe(null);
+  expect(tooFast(at(9, T), T)).toBe(false);
+  expect(tooFast(at(10, T), T)).toBe(true);
+  expect(hiddenWhy(at(40, T), T)).toBe(null);
+  expect(tooFast(at(0, T + 30_000), T + 30_000)).toBe(true);
+  expect(tooFast(at(0, T + 61_000), T + 61_000)).toBe(false);
   const night = new Date(2026, 11, 30, 23).getTime();
   expect(hiddenWhy(at(3, night), night)).toMatch('밤');
   expect(hiddenWhy(null, T)).toBeTruthy();

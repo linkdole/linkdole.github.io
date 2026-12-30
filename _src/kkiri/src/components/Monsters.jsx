@@ -5,9 +5,9 @@ import { cell, monstersAround, REACH } from '../services/monsters.js';
 
 const SIZE = 64;
 const css = (id) => { const c = cell(id, SIZE); return `background-image:${c.backgroundImage};background-size:${c.backgroundSize};background-position:${c.backgroundPosition}`; };
-const icon = (m, hits, near, push) => L.divIcon({
+const icon = (m, hits, near, push, ride) => L.divIcon({
   className: 'mon-box', iconSize: [SIZE, SIZE], iconAnchor: [SIZE / 2 - push[0], SIZE / 2 - push[1]],
-  html: `<div class="mon ${near ? 'near' : 'far'} ${m.rare ? 'rare' : ''} ${hits > 2 ? 'got' : ''}"><i class="${hits ? 'hit' : ''}" style="${css(m.id)}"></i>${hits ? `<b>${[1, 2, 3].map((n) => `<u class="${n <= hits ? 'on' : ''}"></u>`).join('')}</b>` : ''}</div>`,
+  html: `<div class="mon ${ride ? 'ride' : near ? 'near' : 'far'} ${m.rare ? 'rare' : ''} ${hits > 2 ? 'got' : ''}"><i class="${hits ? 'hit' : ''}" style="${css(m.id)}"></i>${hits ? `<b>${[1, 2, 3].map((n) => `<u class="${n <= hits ? 'on' : ''}"></u>`).join('')}</b>` : ''}</div>`,
 });
 
 /** 물 위나 큰 찻길에 선 것은 그리지 않는다. 지도가 아직 안 왔으면 모른다(null) */
@@ -21,10 +21,10 @@ function badSpot(gl, m) {
   } catch { return null; }
 }
 
-function One({ m, push, onCatch, onFar }) {
+function One({ m, push, ride, onCatch, onFar }) {
   const [hits, setHits] = useState(0);
-  const near = m.m <= REACH;
-  const look = useMemo(() => icon(m, hits, near, push), [m.key, hits, near, push[0], push[1]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const near = !ride && m.m <= REACH;
+  const look = useMemo(() => icon(m, hits, near, push, ride), [m.key, hits, near, ride, push[0], push[1]]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (hits !== 3) return undefined;
     const t = setTimeout(() => onCatch(m), 420);
@@ -34,7 +34,7 @@ function One({ m, push, onCatch, onFar }) {
 }
 
 /** 내 둘레에 나온 몬스터. 가까이 볼 때만 그린다 */
-export default function Monsters({ me, now, got, glRef, onCatch, onFar }) {
+export default function Monsters({ me, now, got, ride, glRef, onCatch, onFar }) {
   const map = useMap();
   const [, redraw] = useState(0);
   const [bad] = useState(() => new Map());
@@ -52,14 +52,14 @@ export default function Monsters({ me, now, got, glRef, onCatch, onFar }) {
     if (bad.get(m.key) == null) { const b = badSpot(glRef.current, m); if (b != null) bad.set(m.key, b); }
     if (bad.get(m.key)) return false;
     const p = map.latLngToLayerPoint([m.lat, m.lng]);
-    if (m.m > REACH && (p.distanceTo(mine) < 60 || placed.some((q) => q.distanceTo(p) < 46))) return false;
+    if ((ride || m.m > REACH) && (p.distanceTo(mine) < 60 || placed.some((q) => q.distanceTo(p) < 46))) return false;
     placed.push(p);
     return true;
   }).map((m) => {
     // 내 얼굴에 가려 누를 수 없는 것은 옆으로 비켜 그린다
     const p = map.latLngToLayerPoint([m.lat, m.lng]).subtract(mine);
     const d = Math.hypot(p.x, p.y);
-    const push = d >= 62 ? [0, 0] : d < 1 ? [62, 0] : [Math.round((p.x / d) * (62 - d)), Math.round((p.y / d) * (62 - d))];
-    return <One key={m.key} m={m} push={push} onCatch={onCatch} onFar={onFar} />;
+    const push = ride || d >= 62 ? [0, 0] : d < 1 ? [62, 0] : [Math.round((p.x / d) * (62 - d)), Math.round((p.y / d) * (62 - d))];
+    return <One key={m.key} m={m} push={push} ride={ride} onCatch={onCatch} onFar={onFar} />;
   });
 }

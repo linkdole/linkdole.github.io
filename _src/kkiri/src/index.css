@@ -230,6 +230,7 @@
 .mon.near > i { animation: mon-hop 1.7s ease-in-out infinite; }
 .mon.near > i.hit { animation: mon-hit 0.26s; }
 .mon.far { opacity: 0.55; scale: 0.72; }
+.mon.ride { opacity: 0.9; scale: 0.8; }
 .mon.got { scale: 0; opacity: 0; transition: scale 0.3s 0.12s, opacity 0.3s 0.12s; }
 .mon > b { position: absolute; left: 0; right: 0; top: -9px; display: flex; justify-content: center; gap: 4px; }
 .mon u { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #4d385b; background: #fff; }
