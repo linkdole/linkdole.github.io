@@ -5,7 +5,7 @@ import PersonPanel from '../components/PersonPanel.jsx';
 import PlaceForm from '../components/PlaceForm.jsx';
 import SpotPanel from '../components/SpotPanel.jsx';
 import DexSheet from '../components/DexSheet.jsx';
-import { cellStyle, HARD, hiddenWhy, miss, readMon, REACH, tooFast } from '../services/monsters.js';
+import { HARD, hiddenWhy, miss, readMon, REACH, tooFast } from '../services/monsters.js';
 import { CRUISE } from '../components/Compass.jsx';
 import TrapPanel from '../components/TrapPanel.jsx';
 import CameraAhead from '../components/CameraAhead.jsx';
@@ -267,7 +267,7 @@ export default function MapScreen({
                 <div className="flex w-full items-center gap-2 px-3">
                   {mons && (
                     <button type="button" aria-label={`몬스터 도감, ${bag.kinds}종류`} onClick={() => setDex(true)} className={`pointer-events-auto relative grid size-[52px] shrink-0 place-items-center rounded-full bg-card transition-transform active:scale-90 ${why ? 'opacity-70' : ''} ${shadow}`}>
-                      <span style={cellStyle(1086, 42)} />
+                      <img src="./rank/monster.webp" alt="" className="h-[38px] w-auto" />
                       {bag.kinds > 0 && <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[12px] font-bold">{bag.kinds}</span>}
                     </button>
                   )}
