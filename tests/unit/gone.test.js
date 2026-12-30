@@ -24,7 +24,7 @@ test('지도에서 그 자리의 그 이름만 빠진다', () => {
     const [x, y] = [((lng + 180) / 360) * n, ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n];
     const canonical = { z: 14, x: Math.floor(x), y: Math.floor(y) };
     const at = { x: Math.round((x % 1) * 8192), y: Math.round((y % 1) * 8192) };
-    return featureFilter(layer.filter).filter({ zoom: 17 }, { type: 1, properties: { name, class: 'fuel' }, geometry: [[at]] }, canonical);
+    return featureFilter(layer.filter, 'layers[0].filter').filter({ zoom: 17 }, { type: 1, properties: { name, class: 'fuel' }, geometry: [[at]] }, canonical);
   };
   expect(shown('신시가지주유소', 126.518, 33.2482)).toBe(false);
   expect(shown('다른주유소', 126.518, 33.2482)).toBe(true);
