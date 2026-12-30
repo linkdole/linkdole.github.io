@@ -4,6 +4,8 @@ import LeafletMap from '../components/LeafletMap.jsx';
 import PersonPanel from '../components/PersonPanel.jsx';
 import PlaceForm from '../components/PlaceForm.jsx';
 import SpotPanel from '../components/SpotPanel.jsx';
+import DexSheet from '../components/DexSheet.jsx';
+import { cellStyle, hiddenWhy, readMon, REACH } from '../services/monsters.js';
 import TrapPanel from '../components/TrapPanel.jsx';
 import CameraAhead from '../components/CameraAhead.jsx';
 import LimitSheet from '../components/LimitSheet.jsx';
@@ -28,7 +30,7 @@ const shadow = 'shadow-lg shadow-deep/20';
 
 export default function MapScreen({
   store, group, groups, uid, members, locations, places, now, draft, onDraft, onSaveDraft, onDeleteDraft, onSearch, onSwitch, banner, focus, setFocus,
-  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, cams, gone, onGone, pins, traps, onTrap, onDropTrap, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
+  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, cams, gone, onGone, pins, traps, onTrap, onDropTrap, mons, mon, onCatch, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
 }) {
   const today = dayKey(now);
   const points = useLive((cb) => (selected ? store.subscribeDayTrack(group.id, selected, today, cb) : () => {}), [], [group.id, selected, today]);
@@ -147,6 +149,10 @@ export default function MapScreen({
   }, [goMe]); // eslint-disable-line react-hooks/exhaustive-deps
   // 차로 이동하는 동안에는 나침반을 켜지 않아도 지도가 나를 따라온다
   const mine = locations[uid];
+  // 몬스터: 10km/h 이상이거나 밤이면 모두 숨는다
+  const [dex, setDex] = useState(false);
+  const why = hiddenWhy(mine, now);
+  const bag = readMon(mon, now);
   useEffect(() => {
     if (aim !== 'off' || selected || watched || draft || view.scratch || mine?.status !== 'vehicle' || Date.now() - mine.updatedAt > 30_000 || Date.now() < restUntil.current) return;
     aimKey.current = 'next';
@@ -179,8 +185,10 @@ export default function MapScreen({
   return (
     <div className="hero-map relative h-full overflow-hidden" style={{ '--dock': `${offsetY}px` }}>
       {limiting && <LimitSheet road={limiting} onClose={() => setLimiting(null)} onPick={(n) => { setLimiting(null); onLimit(limiting, n); }} />}
+      {dex && <DexSheet members={members} uid={uid} mon={mon} me={mine} why={why} now={now} onClose={() => setDex(false)} />}
       <LeafletMap
-        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} gone={gone} pins={shownPins} traps={traps} sat={sat}
+        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} gone={gone} mons={mons && !why ? { got: bag.got, onCatch, onFar: (m) => toast(`${m.name}까지 ${Math.round(m.m / 10) * 10}m. ${REACH}m 안으로 가면 잡을 수 있어요`) } : null}
+        pins={shownPins} traps={traps} sat={sat}
         onTrap={(t) => { setSelected(null); setPoi(null); setTrapId(t.id); setTimeout(() => setFocus({ lat: t.lat, lng: t.lng }), 80); }}
         onSatFail={() => { setSat(false); toast('위성 사진을 불러오지 못해 지도로 바꿨습니다'); }}
         trips={view.scratch ? [] : trips}
@@ -248,7 +256,14 @@ export default function MapScreen({
                   </div>
                 )}
                 {!places.length && <p className="rounded-md bg-deep px-3 py-1.5 text-[13px] font-semibold text-white">아래 ‘장소’에서 집부터 등록해 보세요</p>}
-                <div className="mr-3 flex max-w-[calc(100%-12px)] items-center gap-2 self-end">
+                <div className="flex w-full items-center gap-2 px-3">
+                  {mons && (
+                    <button type="button" aria-label={`몬스터 도감, ${bag.kinds}종류`} onClick={() => setDex(true)} className={`pointer-events-auto relative grid size-[52px] shrink-0 place-items-center rounded-full bg-card transition-transform active:scale-90 ${why ? 'opacity-70' : ''} ${shadow}`}>
+                      <span style={cellStyle(1086, 42)} />
+                      {bag.kinds > 0 && <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[12px] font-bold">{bag.kinds}</span>}
+                    </button>
+                  )}
+                  <span className="flex-1" />
                   {watched && (
                     <div className={`pointer-events-auto flex min-w-0 items-center rounded-full bg-card pl-1.5 ${shadow}`}>
                       <button type="button" onClick={() => onPerson(watch)} className="flex min-h-11 min-w-0 items-center gap-1.5 text-[13px] font-bold"><Avatar member={watched} size={32} /><span className="truncate">{watched.nickname}</span><span className="shrink-0 font-semibold text-muted">{chasing ? '따라가는 중' : '다시 따라가기'}</span></button>

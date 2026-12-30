@@ -1,0 +1,43 @@
+import { expect, test } from 'vitest';
+import { catchOne, hiddenWhy, MONSTERS, monstersAround, monthOf, readMon } from '../../src/services/monsters.js';
+
+const T = new Date(2026, 11, 30, 14).getTime();
+test('세계 어디서나 나오고, 같은 때 같은 곳이면 가족에게 똑같다', () => {
+  for (const [lat, lng] of [[33.25, 126.5], [47.92, 106.92], [35.68, 139.76], [-33.87, 151.2], [40.7, -74], [64.1, -21.9], [0, 0], [-0.0001, 179.9999]]) {
+    const a = monstersAround({ lat, lng }, T);
+    expect(a.length, `${lat},${lng}`).toBeGreaterThan(8);
+    expect(a.length).toBeLessThan(40);
+    const b = monstersAround({ lat: lat + 0.0004, lng }, T + 60_000);
+    for (const x of a.filter((m) => m.m < 300)) expect(b.find((y) => y.key === x.key)).toMatchObject({ id: x.id, lat: x.lat, lng: x.lng });
+  }
+  const keys = (t) => monstersAround({ lat: 33.25, lng: 126.5 }, t).map((m) => m.id).join();
+  expect(keys(T)).not.toBe(keys(T + 3 * 3600_000));
+});
+test('여러 종류가 고루 나오고 이름이 겹치지 않는다', () => {
+  expect(new Set(MONSTERS.map((m) => m.name)).size).toBe(MONSTERS.length);
+  const seen = [];
+  for (let d = 0; d < 400; d++) seen.push(...monstersAround({ lat: 33.25, lng: 126.5 }, T + d * 3 * 3600_000));
+  expect(new Set(seen.map((m) => m.id)).size).toBeGreaterThan(600);
+  const rare = seen.filter((m) => m.rare).length / seen.length;
+  expect(rare).toBeGreaterThan(0.05);
+  expect(rare).toBeLessThan(0.11);
+});
+test('10km/h 이상이면 숨고, 멈춘 뒤 1분이 지나야 나온다. 밤에는 쉰다', () => {
+  const at = (speedKmh, now) => ({ speedKmh, status: speedKmh >= 15 ? 'vehicle' : 'walk', updatedAt: now });
+  expect(hiddenWhy(at(9, T), T)).toBe(null);
+  expect(hiddenWhy(at(10, T), T)).toMatch('10km/h');
+  expect(hiddenWhy(at(0, T + 30_000), T + 30_000)).toMatch('10km/h');
+  expect(hiddenWhy(at(0, T + 61_000), T + 61_000)).toBe(null);
+  const night = new Date(2026, 11, 30, 23).getTime();
+  expect(hiddenWhy(at(3, night), night)).toMatch('밤');
+  expect(hiddenWhy(null, T)).toBeTruthy();
+});
+test('같은 자리는 한 번만 잡고, 달이 바뀌면 순위만 새로 센다', () => {
+  const [x, y] = monstersAround({ lat: 33.25, lng: 126.5 }, T);
+  const a = catchOne(null, x, T);
+  expect(catchOne(a, x, T)).toBe(null);
+  const b = catchOne(a, y, T);
+  expect(readMon(b, T)).toMatchObject({ n: 2, total: 2, m: monthOf(T) });
+  expect(readMon(b, T + 5 * 86400_000)).toMatchObject({ n: 0, total: 2 });
+  expect(readMon({ all: { 0: 5, 99999: 1, 5: 'x', 6: 3 }, n: 'z', got: 7 }, T)).toMatchObject({ total: 3, n: 0, got: [] });
+});
