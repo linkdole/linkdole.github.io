@@ -83,7 +83,7 @@ export function brain(input) {
       lastFixAt = now;
       const spot = steady(calm, fix, m.speedKmh);
       calm = spot.state;
-      if (spot.held) m = { speedKmh: 0, status: 'still' };
+      if (!spot.real) m = { speedKmh: 0, status: 'still' };
       let heading = m.status === 'still' ? null : (current && current.heading !== undefined ? current.heading : null);
       if (m.status !== 'still') {
         if (typeof fix.heading === 'number' && fix.heading >= 0) heading = Math.round(fix.heading);

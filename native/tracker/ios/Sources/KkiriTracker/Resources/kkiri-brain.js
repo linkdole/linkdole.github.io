@@ -330,12 +330,44 @@ var kkiriBrainModule = (function (exports) {
             3
         ].every(function (i) { return ((c[i].lat - c[i - 1].lat) * vy + (c[i].lng - c[i - 1].lng) * vx * kx) / all > .12; });
     }
+    var RODE_MS = 9e4;
+    /**
+    * 폰이 말하는 속도가 진짜인지, 실제로 옮겨 간 거리로 확인한다.
+    * 건물 안에서는 가만히 있어도 속도가 잡히고 자리가 한 번씩 껑충 뛴다. 이어서 한쪽으로 나아갔을 때만 믿는다.
+    */
+    function truly(prev, old, fix, kmh, hist) {
+        var now = fix.time || 0;
+        var acc = Math.max(4, fix.accuracy || 50);
+        var v = kmh / 3.6;
+        var fast = kmh >= 15;
+        var list = old.filter(function (h) { return now - h.t >= 2e3; });
+        if (!list.length || now - list[0].t < 5e3)
+            return fast && acc <= 12;
+        var near = list[list.length - 1];
+        var gone = function (a, b, sec) { return distanceM(a, b) >= v * sec * .3; };
+        if (now - near.t > 12e3)
+            return distanceM(near, fix) > Math.max(10, acc) && (!fast || gone(near, fix, Math.min(20, (now - near.t) / 1e3)));
+        var back = list.find(function (h) { return now - h.t <= (fast ? 13e3 : 22e3); }) || near;
+        var mid = list.reduce(function (m, h) { return Math.abs(h.t - (back.t + now) / 2) < Math.abs(m.t - (back.t + now) / 2) ? h : m; }, near);
+        if (fast && acc <= 20 && prev && now - (prev.rode || 0) < RODE_MS && gone(near, fix, (now - near.t) / 1e3))
+            return true;
+        if (back === mid || !fast && now - back.t < 9e3)
+            return false;
+        if (!fast && walking(hist, Math.max(20, acc * 1.2)))
+            return true;
+        if (distanceM(back, fix) < Math.max(8, acc * .9) || !gone(back, fix, (now - back.t) / 1e3))
+            return false;
+        var kx = Math.pow(Math.cos(fix.lat * Math.PI / 180), 2);
+        var _a = __read([fix.lat - back.lat, fix.lng - back.lng], 2), vy = _a[0], vx = _a[1];
+        var part = ((mid.lat - back.lat) * vy + (mid.lng - back.lng) * vx * kx) / (vy * vy + vx * vx * kx);
+        return part > .12 && part < .88;
+    }
     /**
     * 가만히 있을 때 GPS 가 이리저리 튀는 것을 잡아 준다 (순수 함수. 앱이 닫혀 있을 때도 같은 것을 쓴다).
     * 실내에서는 가만히 있어도 1~5km/h 로 잡히므로 속도를 믿지 않고, 한자리에 25초 있으면 붙잡는다(held).
     * 붙잡은 뒤에는 벗어난 값이 이어지면서 점점 멀어지거나, 차 속도로 벗어날 때만 놓아 준다.
     * @param prev  앞서 돌려준 state (없으면 null)
-    * @returns { state, lat, lng, accuracy, held }  held 면 속도·상태는 정지로 본다
+    * @returns { state, lat, lng, accuracy, held, real }  held 이거나 real 이 아니면 속도·상태는 정지로 본다
     */
     function steady(prev, fix, speedKmh) {
         var now = fix.time || 0;
@@ -347,7 +379,9 @@ var kkiriBrainModule = (function (exports) {
                 a: Math.round(Math.max(4, fix.accuracy || 50))
             }], false);
         var spot = settle(prev, fix, speedKmh, hist);
-        return __assign(__assign({}, spot), { state: __assign(__assign({}, spot.state), { hist: hist }) });
+        var real = !spot.held && truly(prev, old, fix, speedKmh, hist);
+        var rode = real && speedKmh >= 15 ? now : prev && prev.rode || 0;
+        return __assign(__assign({}, spot), { real: real, state: __assign(__assign({}, spot.state), { hist: hist, rode: rode }) });
     }
     function settle(prev, fix, speedKmh, hist) {
         var acc = Math.max(4, fix.accuracy || 50);
@@ -730,7 +764,7 @@ var kkiriBrainModule = (function (exports) {
                 lastFixAt = now;
                 var spot = steady(calm, fix, m.speedKmh);
                 calm = spot.state;
-                if (spot.held)
+                if (!spot.real)
                     m = {
                         speedKmh: 0,
                         status: "still"

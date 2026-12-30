@@ -26,19 +26,53 @@ function walking(hist, bar) {
   return [1, 2, 3].every((i) => ((c[i].lat - c[i - 1].lat) * vy + (c[i].lng - c[i - 1].lng) * vx * kx) / all > 0.12);
 }
 
+const RODE_MS = 90_000; // 방금까지 차를 탔으면 신호등에서 다시 출발할 때 바로 믿는다
+
+/**
+ * 폰이 말하는 속도가 진짜인지, 실제로 옮겨 간 거리로 확인한다.
+ * 건물 안에서는 가만히 있어도 속도가 잡히고 자리가 한 번씩 껑충 뛴다. 이어서 한쪽으로 나아갔을 때만 믿는다.
+ */
+function truly(prev, old, fix, kmh, hist) {
+  const now = fix.time || 0;
+  const acc = Math.max(4, fix.accuracy || 50);
+  const v = kmh / 3.6;
+  const fast = kmh >= 15;
+  const list = old.filter((h) => now - h.t >= 2000);
+  // 견줄 것이 없을 때(막 켰을 때)는 하늘이 잘 보이는 차만 믿는다
+  if (!list.length || now - list[0].t < 5000) return fast && acc <= 12;
+  const near = list[list.length - 1];
+  const gone = (a, b, sec) => distanceM(a, b) >= v * sec * 0.3;
+  // 드문드문 받는 때(앱이 닫혀 있을 때)는 지난번 자리에서 옮겨 간 거리로 본다
+  if (now - near.t > 12_000) return distanceM(near, fix) > Math.max(10, acc) && (!fast || gone(near, fix, Math.min(20, (now - near.t) / 1000)));
+  const back = list.find((h) => now - h.t <= (fast ? 13_000 : 22_000)) || near;
+  const mid = list.reduce((m, h) => (Math.abs(h.t - (back.t + now) / 2) < Math.abs(m.t - (back.t + now) / 2) ? h : m), near);
+  if (fast && acc <= 20 && prev && now - (prev.rode || 0) < RODE_MS && gone(near, fix, (now - near.t) / 1000)) return true;
+  if (back === mid || (!fast && now - back.t < 9000)) return false;
+  if (!fast && walking(hist, Math.max(20, acc * 1.2))) return true; // 하늘이 좁은 골목: 1분 동안 꾸준히 나아갔다
+  const total = distanceM(back, fix);
+  if (total < Math.max(8, acc * 0.9) || !gone(back, fix, (now - back.t) / 1000)) return false;
+  // 한 번에 껑충 뛴 것이 아니라 앞뒤로 고르게 나아갔는지
+  const kx = Math.cos((fix.lat * Math.PI) / 180) ** 2;
+  const [vy, vx] = [fix.lat - back.lat, fix.lng - back.lng];
+  const part = ((mid.lat - back.lat) * vy + (mid.lng - back.lng) * vx * kx) / (vy * vy + vx * vx * kx);
+  return part > 0.12 && part < 0.88;
+}
+
 /**
  * 가만히 있을 때 GPS 가 이리저리 튀는 것을 잡아 준다 (순수 함수. 앱이 닫혀 있을 때도 같은 것을 쓴다).
  * 실내에서는 가만히 있어도 1~5km/h 로 잡히므로 속도를 믿지 않고, 한자리에 25초 있으면 붙잡는다(held).
  * 붙잡은 뒤에는 벗어난 값이 이어지면서 점점 멀어지거나, 차 속도로 벗어날 때만 놓아 준다.
  * @param prev  앞서 돌려준 state (없으면 null)
- * @returns { state, lat, lng, accuracy, held }  held 면 속도·상태는 정지로 본다
+ * @returns { state, lat, lng, accuracy, held, real }  held 이거나 real 이 아니면 속도·상태는 정지로 본다
  */
 export function steady(prev, fix, speedKmh) {
   const now = fix.time || 0;
   const old = ((prev && prev.hist) || []).filter((h) => h.t < now && now - h.t <= LOOK_MS);
   const hist = old.length && now - old[old.length - 1].t < 3000 ? old : [...old, { lat: fix.lat, lng: fix.lng, t: now, a: Math.round(Math.max(4, fix.accuracy || 50)) }];
   const spot = settle(prev, fix, speedKmh, hist);
-  return { ...spot, state: { ...spot.state, hist } };
+  const real = !spot.held && truly(prev, old, fix, speedKmh, hist);
+  const rode = real && speedKmh >= 15 ? now : (prev && prev.rode) || 0;
+  return { ...spot, real, state: { ...spot.state, hist, rode } };
 }
 
 function settle(prev, fix, speedKmh, hist) {
