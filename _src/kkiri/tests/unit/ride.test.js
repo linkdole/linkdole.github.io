@@ -27,6 +27,7 @@ test('내 위치: 방금 잡은 것이 더 새것일 때만 덮는다', () => {
   expect(f).toMatchObject({ speedKmh: 30, status: 'vehicle', heading: 92 });
   const l = { me: car(0, { updatedAt: now - 5000, battery: 80, place: null }), x: car(0) };
   expect(withSelf(l, 'me', f).me).toMatchObject({ lat: 33.3, battery: 80, updatedAt: now });
-  expect(withSelf(l, 'me', { ...f, updatedAt: now - 9000 })).toBe(l);
+  expect(withSelf(l, 'me', { ...f, updatedAt: now - 9000, speedKmh: 0, status: 'still' }).me).toMatchObject({ lat: 33.25, speedKmh: 0, status: 'still' }); // 자리는 서버 것, 속도는 내 폰 것
+  expect(withSelf(l, 'me', { ...f, updatedAt: now - 90_000 })).toBe(l);
   expect(withSelf({ x: car(0) }, 'me', f).me).toBeUndefined();
 });

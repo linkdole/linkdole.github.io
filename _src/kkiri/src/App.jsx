@@ -34,6 +34,7 @@ import { catchOne, monster, readMon } from './services/monsters.js';
 import { addPin, asPin, pinsFrom, splitTraps, trapAt } from './services/pins.js';
 import { addFix } from './services/roadLimit.js';
 import { talking } from './services/talk.js';
+import { nextStop, stopOld } from './services/stopped.js';
 import { gatherAtPlaces, gatherNear, together } from './services/insights.js';
 import { meeting } from './services/meeting.js';
 import { setSelfFix, useSelfFix, withSelf } from './services/selfFix.js';
@@ -301,7 +302,16 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const openPlace = places.find((p) => p.id === openPlaceId);
 
   // SOS 위치가 평소 위치보다 새것이면(공유를 꺼 둔 경우 포함) 그 위치를 지도에 보여 준다
-  const locations = gatherNear(gatherAtPlaces(group.sharing ? withSelf(liveLocations, uid, selfFix) : liveLocations, places), now, sosList.map((x) => x.id));
+  const heardLocations = group.sharing ? withSelf(liveLocations, uid, selfFix) : liveLocations;
+  // 위치가 끊긴 채 남은 속도는 지운다. 새 위치가 안 와도 제때 다시 그리도록 시간을 맞춰 둔다
+  const [, wake0] = useState(0);
+  const untilStop = nextStop(heardLocations, Date.now());
+  useEffect(() => {
+    if (untilStop == null) return undefined;
+    const t = setTimeout(() => wake0((n) => n + 1), untilStop + 50);
+    return () => clearTimeout(t);
+  });
+  const locations = gatherNear(gatherAtPlaces(stopOld(heardLocations, Date.now()), places), now, sosList.map((x) => x.id));
   for (const x of sosList) {
     const loc = locations[x.id];
     if (x.lat != null && (!loc || (x.locAt || x.at) > loc.updatedAt)) {

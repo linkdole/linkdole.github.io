@@ -8,6 +8,7 @@ import { distanceM, splitByGap } from '../services/geo.js';
 import { cellRing, outline } from '../services/hexGrid.js';
 import { fastParts } from '../services/insights.js';
 import { rideGroups } from '../services/rides.js';
+import { leadOf } from '../services/stopped.js';
 import { STATUS } from '../services/motion.js';
 import { camerasIn, noteRed, onCameras, overLimit, roadLimit, zoneNow } from '../services/roadLimit.js';
 import { rollSpeed, showOver } from '../services/speedRoll.js';
@@ -154,7 +155,7 @@ function useLayout(members, locations, rides, rank, opened) {
     const put = ([m, ...rest], ride) => (rest.length && [m, ...rest].some((x) => opened.includes(x.id)) ? fan([m, ...rest], ride) : [{ m, far, shift: 0, stack: rest.length ? rest : null, ride }]);
     const cars = rides.flatMap((ids) => {
       const list = members.filter((m) => ids.includes(m.id)).sort((a, b) => rank(b) - rank(a));
-      const best = list.map((m) => locations[m.id]).sort((a, b) => b.updatedAt - a.updatedAt)[0];
+      const best = leadOf(list.map((m) => locations[m.id]));
       return put(list, best);
     });
     const groups = [];
