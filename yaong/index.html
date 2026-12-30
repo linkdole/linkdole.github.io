@@ -432,6 +432,11 @@ button.post{border:0;cursor:pointer}button.post:active{transform:scale(.95)}.pos
 #keepD h2{padding-top:24px}#keepD .mini{margin:16px 0 0}#keepD .mini:empty{aspect-ratio:700/236}#keepD p{margin:12px 0 16px}.box .cta{min-height:54px;font-size:19px}.box .ghost{width:100%;margin-top:10px}
 #view{width:min(430px,calc(100vw - 20px))}#view .ghost{width:100%;margin-top:14px}#view #viewX{display:block;margin-top:10px}#view .saved{color:#fff}
 html[lang=ja] .alb figcaption,html[lang=ja] .alb button em{font-size:11px;letter-spacing:-.09em;white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0 0}.tabs button{min-height:46px;padding:4px 0;border-radius:14px;white-space:nowrap;letter-spacing:-.03em;font:15px/1.15 var(--fb);color:#6a5445;text-wrap:balance;word-break:keep-all}.tabs button[aria-pressed=true]{background:#4a3023;color:#fff8ec}
+#seg{margin-top:8px;max-height:min(46vh,430px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#seg.mus{grid-template-columns:repeat(2,minmax(0,1fr))}#seg.mus button{min-height:58px;padding:6px 6px;font-size:16px;line-height:1.2;white-space:normal;word-break:keep-all;text-wrap:balance}#seg.mus button small{display:block;margin-top:3px;font-size:13px;color:#7a6252}#seg.mus small b{margin-left:5px;padding:1px 6px;border-radius:8px;background:#d9702f;color:#fff;font-weight:400;font-size:12px}#seg.mus [data-v=off]{grid-column:1/-1;min-height:46px}
+.nxt{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:6px auto 0;padding:0 12px;font:15.5px/1 var(--fb);color:#5a4334}.nxt[hidden]{display:none}.nxt::before{content:"";width:20px;height:20px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3'/%3E%3Cpath d='M11 10l1.500-1v6'/%3E%3C/svg%3E")}.nxt[aria-pressed=true]::before{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h12M3 12h12M3 18h7M16 14l5 3.500-5 3.500z'/%3E%3C/svg%3E")}
+.langB.cr{display:flex;align-items:center;justify-content:center;width:max-content;margin-bottom:-14px}html[lang=ja] .tabs button{font-size:12.5px;letter-spacing:-.05em}html[lang=ja] #seg.mus button{font-size:14px}
+@media(max-width:374px){.tabs button{font-size:13.5px}#seg.mus button{font-size:14.5px;min-height:54px}#seg{max-height:42vh}}
 </style>
 </head>
 <body>
@@ -498,7 +503,7 @@ html[lang=ja] .alb figcaption,html[lang=ja] .alb button em{font-size:11px;letter
 <dialog id="ask"><div class="box"><img id="askCat" alt=""><h2>여기서 비행을 멈출까요?</h2><p id="askP"></p>
   <button class="cta" id="askNo">계속 비행하기</button><button class="ghost" id="askYes">여기서 내리기</button></div></dialog>
 <dialog id="fromD"><div class="box" style="padding-top:22px"><h2>어디에서 출발할까요?</h2><div class="pickers" id="fromL"></div><button class="ghost" id="fromX">닫기</button></div></dialog>
-<dialog id="sndD"><div class="box" style="padding-top:22px"><h2>어떤 소리를 들을까요?</h2><div class="seg" id="seg" aria-label="배경 소리"></div><p id="sndN" aria-live="polite"></p><button class="lang" id="sndW" style="margin:0 auto 6px">소리가 안 들리나요?</button><button class="cta" id="sndX">닫기</button></div></dialog>
+<dialog id="sndD"><div class="box" style="padding-top:22px"><h2>어떤 소리를 들을까요?</h2><div class="tabs" id="sTab"></div><div class="seg" id="seg" aria-label="배경 소리"></div><button class="nxt" id="sNext" aria-pressed="true"></button><p id="sndN" aria-live="polite"></p><button class="lang" id="sndW" style="margin:0 auto 6px">소리가 안 들리나요?</button><button class="cta" id="sndX">닫기</button></div></dialog>
 <dialog id="album"><div class="box"><h2 id="albH"></h2><p class="albT">스티커를 모아서 캐리어에 붙이세요<small>누르면 붙고, 다시 누르면 떨어져요</small></p><div id="albL"></div><button class="cta" id="albX">닫기</button></div></dialog>
 <dialog id="view"><div id="viewT"></div><button class="ghost savebtn" id="viewS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19.500h14"/></svg><span>티켓 이미지 저장하기</span></button><p class="saved" id="viewM" aria-live="polite"></p><button class="ghost" id="viewX">닫기</button></dialog>
 </div>
@@ -590,12 +595,80 @@ const SOUNDS = {
   crickets:    {name:'풀벌레',   file:SOUND_DIR+'crickets.mp3',    loud:.025},
   brown:       {name:'브라운 노이즈', file:SOUND_DIR+'brown.mp3',   loud:.079}, // 낮고 고른 소리
   // 클래식 음악: 곡 전체를 처음부터 끝까지 반복 재생. MUSIC_DIR 폴더에 아래 이름으로 mp3를 넣으면 바로 나옴. 파일이 없으면 고른 채로 조용히 기다림
-  gymnopedie:  {name:'짐노페디',     file:MUSIC_DIR+'gymnopedie.mp3',  music:true}, // 사티
-  moonlight:   {name:'달빛',        file:MUSIC_DIR+'clairdelune.mp3', music:true}, // 드뷔시
-  goldberg:    {name:'골드베르크',   file:MUSIC_DIR+'goldberg.mp3',    music:true}, // 바흐
-  nocturne:    {name:'녹턴',        file:MUSIC_DIR+'nocturne.mp3',    music:true}, // 쇼팽
-  air:         {name:'G선상의 아리아', file:MUSIC_DIR+'air.mp3',       music:true}, // 바흐
-  traumerei:   {name:'트로이메라이', file:MUSIC_DIR+'traumerei.mp3',   music:true}, // 슈만
+  gymnopedie:  {name:'짐노페디', by:'사티', g:'quiet',     file:MUSIC_DIR+'gymnopedie.mp3',  music:true}, // 사티
+  moonlight:   {name:'달빛', by:'드뷔시', g:'quiet',        file:MUSIC_DIR+'clairdelune.mp3', music:true}, // 드뷔시
+  goldberg:    {name:'골드베르크', by:'바흐', g:'quiet',   file:MUSIC_DIR+'goldberg.mp3',    music:true}, // 바흐
+  nocturne:    {name:'녹턴', by:'쇼팽', g:'quiet',        file:MUSIC_DIR+'nocturne.mp3',    music:true}, // 쇼팽
+  air:         {name:'G선상의 아리아', by:'바흐', g:'quiet', file:MUSIC_DIR+'air.mp3',       music:true}, // 바흐
+  traumerei:   {name:'트로이메라이', by:'슈만', g:'quiet', file:MUSIC_DIR+'traumerei.mp3',   music:true}, // 슈만
+  gymno2: {name:'짐노페디 2번', by:'사티', g:'quiet', file:MUSIC_DIR+'gymno2.m4a', music:true},
+  gymno3: {name:'짐노페디 3번', by:'사티', g:'quiet', file:MUSIC_DIR+'gymno3.m4a', music:true},
+  elise: {name:'엘리제를 위하여', by:'베토벤', g:'quiet', file:MUSIC_DIR+'elise.m4a', music:true},
+  pathetique: {name:'비창 2악장', by:'베토벤', g:'quiet', file:MUSIC_DIR+'pathetique.m4a', music:true},
+  arabesque: {name:'아라베스크 1번', by:'드뷔시', g:'quiet', file:MUSIC_DIR+'arabesque.m4a', music:true},
+  raindrop: {name:'빗방울 전주곡', by:'쇼팽', g:'quiet', file:MUSIC_DIR+'raindrop.m4a', music:true},
+  harp: {name:'에올리언 하프', by:'쇼팽', g:'quiet', file:MUSIC_DIR+'harp.m4a', music:true},
+  waltz692: {name:'왈츠 10번', by:'쇼팽', g:'quiet', file:MUSIC_DIR+'waltz692.m4a', music:true},
+  pre4: {name:'전주곡 4번', by:'쇼팽', g:'quiet', file:MUSIC_DIR+'pre4.m4a', music:true},
+  pre7: {name:'전주곡 7번', by:'쇼팽', g:'quiet', file:MUSIC_DIR+'pre7.m4a', music:true},
+  wtc1: {name:'평균율 전주곡 1번', by:'바흐', g:'quiet', file:MUSIC_DIR+'wtc1.m4a', music:true},
+  siciliano: {name:'시칠리아노', by:'바흐', g:'quiet', file:MUSIC_DIR+'siciliano.m4a', music:true},
+  sarabande: {name:'사라반드', by:'바흐', g:'quiet', file:MUSIC_DIR+'sarabande.m4a', music:true},
+  prel999: {name:'작은 전주곡', by:'바흐', g:'quiet', file:MUSIC_DIR+'prel999.m4a', music:true},
+  k331: {name:'소나타 11번 주제', by:'모차르트', g:'quiet', file:MUSIC_DIR+'k331.m4a', music:true},
+  imp3: {name:'즉흥곡 3번', by:'슈베르트', g:'quiet', file:MUSIC_DIR+'imp3.m4a', music:true},
+  song19: {name:'무언가 1번', by:'멘델스존', g:'quiet', file:MUSIC_DIR+'song19.m4a', music:true},
+  brahms39: {name:'왈츠 15번', by:'브람스', g:'quiet', file:MUSIC_DIR+'brahms39.m4a', music:true},
+  brahms118: {name:'간주곡 2번', by:'브람스', g:'quiet', file:MUSIC_DIR+'brahms118.m4a', music:true},
+  lullaby: {name:'브람스의 자장가', by:'브람스', g:'quiet', file:MUSIC_DIR+'lullaby.m4a', music:true},
+  dolly: {name:'돌리의 자장가', by:'포레', g:'quiet', file:MUSIC_DIR+'dolly.m4a', music:true},
+  tchai39: {name:'아침 기도', by:'차이콥스키', g:'quiet', file:MUSIC_DIR+'tchai39.m4a', music:true},
+  french: {name:'옛 프랑스 노래', by:'차이콥스키', g:'quiet', file:MUSIC_DIR+'french.m4a', music:true},
+  burg3: {name:'전원', by:'부르크뮐러', g:'quiet', file:MUSIC_DIR+'burg3.m4a', music:true},
+  turca: {name:'터키 행진곡', by:'모차르트', g:'lively', file:MUSIC_DIR+'turca.m4a', music:true},
+  entertainer: {name:'엔터테이너', by:'조플린', g:'lively', file:MUSIC_DIR+'entertainer.m4a', music:true},
+  minute: {name:'강아지 왈츠', by:'쇼팽', g:'lively', file:MUSIC_DIR+'minute.m4a', music:true},
+  maple: {name:'메이플 리프 래그', by:'조플린', g:'lively', file:MUSIC_DIR+'maple.m4a', music:true},
+  king: {name:'산속 마왕의 궁전', by:'그리그', g:'lively', file:MUSIC_DIR+'king.m4a', music:true},
+  fantaisie: {name:'즉흥환상곡', by:'쇼팽', g:'lively', file:MUSIC_DIR+'fantaisie.m4a', music:true},
+  grandvalse: {name:'화려한 대왈츠', by:'쇼팽', g:'lively', file:MUSIC_DIR+'grandvalse.m4a', music:true},
+  revolution: {name:'혁명', by:'쇼팽', g:'lively', file:MUSIC_DIR+'revolution.m4a', music:true},
+  pathetique3: {name:'비창 3악장', by:'베토벤', g:'lively', file:MUSIC_DIR+'pathetique3.m4a', music:true},
+  winners: {name:'이지 위너스', by:'조플린', g:'lively', file:MUSIC_DIR+'winners.m4a', music:true},
+  peacherine: {name:'피처린 래그', by:'조플린', g:'lively', file:MUSIC_DIR+'peacherine.m4a', music:true},
+  bethena: {name:'베테나 왈츠', by:'조플린', g:'lively', file:MUSIC_DIR+'bethena.m4a', music:true},
+  troll: {name:'트롤의 행진', by:'그리그', g:'lively', file:MUSIC_DIR+'troll.m4a', music:true},
+  wedding: {name:'트롤하우겐의 결혼식', by:'그리그', g:'lively', file:MUSIC_DIR+'wedding.m4a', music:true},
+  toccata: {name:'토카타', by:'바흐', g:'lively', file:MUSIC_DIR+'toccata.m4a', music:true},
+  gigue: {name:'지그', by:'바흐', g:'lively', file:MUSIC_DIR+'gigue.m4a', music:true},
+  gavotte: {name:'가보트', by:'바흐', g:'lively', file:MUSIC_DIR+'gavotte.m4a', music:true},
+  bourree: {name:'부레', by:'바흐', g:'lively', file:MUSIC_DIR+'bourree.m4a', music:true},
+  inv8: {name:'인벤션 8번', by:'바흐', g:'lively', file:MUSIC_DIR+'inv8.m4a', music:true},
+  inv13: {name:'인벤션 13번', by:'바흐', g:'lively', file:MUSIC_DIR+'inv13.m4a', music:true},
+  moment3: {name:'악흥의 순간', by:'슈베르트', g:'lively', file:MUSIC_DIR+'moment3.m4a', music:true},
+  burg2: {name:'아라베스크', by:'부르크뮐러', g:'lively', file:MUSIC_DIR+'burg2.m4a', music:true},
+  burg15: {name:'발라드', by:'부르크뮐러', g:'lively', file:MUSIC_DIR+'burg15.m4a', music:true},
+  clementi: {name:'소나티네 1번', by:'클레멘티', g:'lively', file:MUSIC_DIR+'clementi.m4a', music:true},
+  kuhlau: {name:'소나티네 1번', by:'쿨라우', g:'lively', file:MUSIC_DIR+'kuhlau.m4a', music:true},
+  arirang: {name:'아리랑', by:'한국', g:'world', file:MUSIC_DIR+'arirang.m4a', music:true, at:'SEL CJU'},
+  sakura: {name:'사쿠라 사쿠라', by:'일본', g:'world', file:MUSIC_DIR+'sakura.m4a', music:true, at:'TYO OSA UKY FUK CTS'},
+  edo: {name:'오에도 니혼바시', by:'일본', g:'world', file:MUSIC_DIR+'edo.m4a', music:true},
+  molihua: {name:'모리화', by:'중국', g:'world', file:MUSIC_DIR+'molihua.m4a', music:true},
+  avignon: {name:'아비뇽 다리 위에서', by:'프랑스', g:'world', file:MUSIC_DIR+'avignon.m4a', music:true, at:'CDG'},
+  greens: {name:'그린슬리브스', by:'영국', g:'world', file:MUSIC_DIR+'greens.m4a', music:true, at:'LHR'},
+  danny: {name:'런던데리 에어', by:'아일랜드', g:'world', file:MUSIC_DIR+'danny.m4a', music:true},
+  auld: {name:'올드 랭 사인', by:'스코틀랜드', g:'world', file:MUSIC_DIR+'auld.m4a', music:true},
+  funiculi: {name:'푸니쿨리 푸니쿨라', by:'이탈리아', g:'world', file:MUSIC_DIR+'funiculi.m4a', music:true, at:'FCO'},
+  santalucia: {name:'산타 루치아', by:'이탈리아', g:'world', file:MUSIC_DIR+'santalucia.m4a', music:true},
+  venice: {name:'베네치아의 사육제', by:'이탈리아', g:'world', file:MUSIC_DIR+'venice.m4a', music:true, at:'VCE'},
+  paloma: {name:'라 팔로마', by:'스페인', g:'world', file:MUSIC_DIR+'paloma.m4a', music:true, at:'BCN'},
+  moisikos: {name:'오 무시코스', by:'그리스', g:'world', file:MUSIC_DIR+'moisikos.m4a', music:true, at:'ATH JTR'},
+  uskudar: {name:'우스크다라', by:'튀르키예', g:'world', file:MUSIC_DIR+'uskudar.m4a', music:true, at:'IST'},
+  panenky: {name:'길을 가던 아가씨들', by:'체코', g:'world', file:MUSIC_DIR+'panenky.m4a', music:true, at:'PRG'},
+  zilver: {name:'은빛 함대', by:'네덜란드', g:'world', file:MUSIC_DIR+'zilver.m4a', music:true, at:'AMS'},
+  shenandoah: {name:'셰넌도어', by:'미국', g:'world', file:MUSIC_DIR+'shenandoah.m4a', music:true, at:'JFK LAX SFO LAS'},
+  aloha: {name:'알로하 오에', by:'하와이', g:'world', file:MUSIC_DIR+'aloha.m4a', music:true, at:'HNL'},
+  cucaracha: {name:'라 쿠카라차', by:'멕시코', g:'world', file:MUSIC_DIR+'cucaracha.m4a', music:true},
 };
 
 // 비행 중에 고양이를 누르면 하는 말. up: 이륙 직후, fly: 순항, down: 도착 직전, rest: 일시정지, 고양이 이름: 그 고양이만 하는 말 ({0}은 도착 도시)
@@ -649,7 +722,7 @@ const WORDS = {
   jeju: {name:['제주어','済州語'], at:'CJU', own:true, list:[['혼저 옵서예','어서 오세요'],['펜안하우꽈?','편안하십니까?'],['고맙수다','고맙습니다'],['폭싹 속았수다','정말 수고하셨어요'],['이게 얼마꽈?','이거 얼마예요?'],['혼저 왕 먹읍서','어서 와서 드세요'],['하영','많이'],['몬딱','모두, 전부'],['강생이','강아지'],['고냉이','고양이']]},
 };
 
-const VERSION = 'v55';
+const VERSION = 'v56';
 
 // say: 집중할 때 하는 말, rest: 멍때릴 때 하는 말, born: 여권에 나오는 생년월일, c: 버튼색, on: 버튼 글자색, soft: 배경색, stamp: 도장색
 const CATS = {
@@ -868,7 +941,113 @@ const JA = {
   "새소리": "鳥の声",
   "풀벌레": "虫の音",
   "브라운 노이즈": "ブラウンノイズ",
-  "클래식 음악": "クラシック音楽",
+  "짐노페디 2번": "ジムノペディ 第2番",
+  "사티": "サティ",
+  "짐노페디 3번": "ジムノペディ 第3番",
+  "엘리제를 위하여": "エリーゼのために",
+  "베토벤": "ベートーヴェン",
+  "비창 2악장": "悲愴 第2楽章",
+  "아라베스크 1번": "アラベスク 第1番",
+  "드뷔시": "ドビュッシー",
+  "빗방울 전주곡": "雨だれの前奏曲",
+  "쇼팽": "ショパン",
+  "에올리언 하프": "エオリアン・ハープ",
+  "왈츠 10번": "ワルツ 第10番",
+  "전주곡 4번": "前奏曲 第4番",
+  "전주곡 7번": "前奏曲 第7番",
+  "평균율 전주곡 1번": "平均律 前奏曲 第1番",
+  "바흐": "バッハ",
+  "시칠리아노": "シチリアーノ",
+  "사라반드": "サラバンド",
+  "작은 전주곡": "小さな前奏曲",
+  "소나타 11번 주제": "ソナタ 第11番 主題",
+  "모차르트": "モーツァルト",
+  "즉흥곡 3번": "即興曲 第3番",
+  "슈베르트": "シューベルト",
+  "무언가 1번": "無言歌 第1番",
+  "멘델스존": "メンデルスゾーン",
+  "왈츠 15번": "ワルツ 第15番",
+  "브람스": "ブラームス",
+  "간주곡 2번": "間奏曲 第2番",
+  "브람스의 자장가": "ブラームスの子守歌",
+  "돌리의 자장가": "ドリーの子守歌",
+  "포레": "フォーレ",
+  "아침 기도": "朝の祈り",
+  "차이콥스키": "チャイコフスキー",
+  "옛 프랑스 노래": "古いフランスの歌",
+  "전원": "牧歌",
+  "부르크뮐러": "ブルグミュラー",
+  "터키 행진곡": "トルコ行進曲",
+  "엔터테이너": "エンターテイナー",
+  "조플린": "ジョプリン",
+  "강아지 왈츠": "子犬のワルツ",
+  "메이플 리프 래그": "メープルリーフ・ラグ",
+  "산속 마왕의 궁전": "山の魔王の宮殿にて",
+  "그리그": "グリーグ",
+  "즉흥환상곡": "幻想即興曲",
+  "화려한 대왈츠": "華麗なる大円舞曲",
+  "혁명": "革命",
+  "비창 3악장": "悲愴 第3楽章",
+  "이지 위너스": "イージー・ウィナーズ",
+  "피처린 래그": "ピーチェリン・ラグ",
+  "베테나 왈츠": "ベシーナ",
+  "트롤의 행진": "トロルの行進",
+  "트롤하우겐의 결혼식": "トロルドハウゲンの婚礼",
+  "토카타": "トッカータ",
+  "지그": "ジーグ",
+  "가보트": "ガヴォット",
+  "부레": "ブーレ",
+  "인벤션 8번": "インヴェンション 第8番",
+  "인벤션 13번": "インヴェンション 第13番",
+  "악흥의 순간": "楽興の時",
+  "아라베스크": "アラベスク",
+  "발라드": "バラード",
+  "소나티네 1번": "ソナチネ 第1番",
+  "클레멘티": "クレメンティ",
+  "쿨라우": "クーラウ",
+  "아리랑": "アリラン",
+  "한국": "韓国",
+  "사쿠라 사쿠라": "さくらさくら",
+  "일본": "日本",
+  "오에도 니혼바시": "お江戸日本橋",
+  "모리화": "茉莉花",
+  "중국": "中国",
+  "아비뇽 다리 위에서": "アヴィニョンの橋の上で",
+  "프랑스": "フランス",
+  "그린슬리브스": "グリーンスリーブス",
+  "영국": "イギリス",
+  "런던데리 에어": "ロンドンデリーの歌",
+  "아일랜드": "アイルランド",
+  "올드 랭 사인": "蛍の光",
+  "스코틀랜드": "スコットランド",
+  "푸니쿨리 푸니쿨라": "フニクリ・フニクラ",
+  "이탈리아": "イタリア",
+  "산타 루치아": "サンタ・ルチア",
+  "베네치아의 사육제": "ヴェニスの謝肉祭",
+  "라 팔로마": "ラ・パロマ",
+  "스페인": "スペイン",
+  "오 무시코스": "オ・ムシコス",
+  "그리스": "ギリシャ",
+  "우스크다라": "ウスクダラ",
+  "튀르키예": "トルコ",
+  "길을 가던 아가씨들": "道を行く娘たち",
+  "체코": "チェコ",
+  "은빛 함대": "銀の艦隊",
+  "네덜란드": "オランダ",
+  "셰넌도어": "シェナンドー",
+  "미국": "アメリカ",
+  "알로하 오에": "アロハ・オエ",
+  "하와이": "ハワイ",
+  "라 쿠카라차": "ラ・クカラーチャ",
+  "멕시코": "メキシコ",
+  "슈만": "シューマン",
+  "자연": "自然",
+  "조용한 곡": "しずか",
+  "신나는 곡": "にぎやか",
+  "세계 음악": "世界",
+  "다음 곡으로 이어 듣기": "次の曲へつづけて聴く",
+  "한 곡만 반복": "この曲をくり返す",
+  "음악 정보": "音楽について",
   "짐노페디": "ジムノペディ",
   "달빛": "月の光",
   "골드베르크": "ゴルトベルク",
@@ -1530,7 +1709,7 @@ onPick('cats', v => { pick.cat = v; drawHome(true) });
 $('hero').onclick = $('toB').onclick = () => nav('#map');
 $('any').onclick = () => { const L = Object.keys(CITIES).filter(k => k !== pick.from && k !== pick.city); pick.city = L[Math.random()*L.length|0]; drawHome(); persist() }; // 고양이가 아무 데나 골라 줌
 
-$('qS').onclick = () => { $('sndN').textContent = ''; openD($('sndD')) };
+$('qS').onclick = () => openSnd();
 onPick('mode', v => { if (v === pick.mode) return; pick.mode = v; pick.min = v === 'rest' ? 10 : CITIES[pick.city].min; drawHome(true) });
 const fromBtn = k => `<button data-v="${k}"${PLACES[k].name.length > 5 ? ' class="ln"' : ''}>${PLACES[k].name}<small>${k}</small></button>`;
 $('fromL').innerHTML = REGIONS.map((g,i) => `<p class="rh">${tr2(g.name)}</p>`+[...g.list, ...(i ? [] : Object.keys(DEPARTS))].map(fromBtn).join('')).join('');
@@ -1588,25 +1767,36 @@ function unlockTag(){ // 손가락으로 누른 순간 한 번 재생해 두면 
 }
 const restBed = () => setTimeout(() => { if (!bed && T.bed.src === SILENT) T.bed.pause() }, 4000); // 고른 소리가 없으면 무음 재생도 멈춤
 const bedVol = (k,b) => VOLUME*Math.min(10, SOUNDS[k].loud/(b.rms || 1), 1/(b.peak || 1));
-const nowPlaying = k => { try { navigator.mediaSession.metadata = new MediaMetadata({title:tr(SOUNDS[k].name), artist:tr('야옹 비행'), artwork:[{src:new URL('assets/icon-512.png', location.href).href, sizes:'512x512', type:'image/png'}]}) } catch {} };
+const nowPlaying = k => { try { navigator.mediaSession.metadata = new MediaMetadata({title:tr(SOUNDS[k].name), artist:SOUNDS[k].by ? tr(SOUNDS[k].by) : tr('야옹 비행'), artwork:[{src:new URL('assets/icon-512.png', location.href).href, sizes:'512x512', type:'image/png'}]}) } catch {} };
 // 클래식 음악(아이폰은 모든 소리): 파일을 통째로 받아 <audio loop>로 재생. 잠시 멈췄다 켜면 듣던 곳부터 이어짐
-const M = {k:null, url:null}, gotFile = r => r.ok || (!!APP && r.status === 0); // 아이폰 앱 안에서는 소리·음악 파일이 상태 번호 없이(0) 옴
+const MU = new Map(), gotFile = r => r.ok || (!!APP && r.status === 0); // 아이폰 앱 안에서는 소리·음악 파일이 상태 번호 없이(0) 옴
+let chain = read('yaong-chain', true); // 음악: 한 곡이 끝나면 같은 칸의 다음 곡으로
 async function musicFile(k){
-  if (M.k === k && M.url) return M.url;
-  const res = await fetch(bedFile(k)); if (!gotFile(res)) throw new Error(res.status);
-  const b = await res.blob(); if (b.size < 1000 || /html|json/.test(b.type)) throw new Error('음악 파일이 아님');
-  const old = M.url; M.url = URL.createObjectURL(b.type ? b : new Blob([b], {type:'audio/mpeg'})); M.k = k; if (old) setTimeout(() => URL.revokeObjectURL(old), 4000);
-  return M.url;
+  if (MU.has(k)) return MU.get(k);
+  const p = (async () => { const res = await fetch(bedFile(k)); if (!gotFile(res)) throw new Error(res.status);
+    const b = await res.blob(); if (b.size < 1000 || /html|json/.test(b.type)) throw new Error('음악 파일이 아님');
+    return URL.createObjectURL(/audio/.test(b.type) ? b : new Blob([b], {type:/m4a/.test(bedFile(k)) ? 'audio/mp4' : 'audio/mpeg'})) })();
+  MU.set(k,p); p.catch(() => MU.delete(k));
+  for (const [o,u] of MU){ if (MU.size <= 3) break; if (o === k || o === bed?.k) continue; MU.delete(o); u.then(v => { if (T.bed.src !== v) URL.revokeObjectURL(v) }).catch(() => {}) }
+  return p;
 }
+const nextSong = (k, d = 1) => { const L = inGroup(groupOf(k)); return L[(L.indexOf(k)+d+L.length)%L.length] };
+function skipSong(d){ if (!bed?.tag || !SOUNDS[bed.k].music) return; const n = nextSong(bed.k, d); pick.sound = n; persist(); drawSound(); if ($('sndD').open) drawSeg(); return playMusic(n) }
+function bedEvents(a){
+  a.addEventListener('timeupdate', () => { if (chain && bed?.tag && SOUNDS[bed.k].music && a.duration-a.currentTime < 45) musicFile(nextSong(bed.k)).catch(() => {}) });
+  a.addEventListener('ended', async () => { if (!bed?.tag || !SOUNDS[bed.k].music) return; for (let i=0;i<4;i++){ await skipSong(1); if (bed) return } }); // 못 받은 곡은 건너뜀
+}
+bedEvents(T.bed);
+try { navigator.mediaSession.setActionHandler('nexttrack', () => skipSong(1)); navigator.mediaSession.setActionHandler('previoustrack', () => skipSong(-1)) } catch {}
 async function playMusic(k){
   if (bed?.k === k && !T.bed.paused) return;
   hush(); const my = want, btn = $('seg').querySelector(`[data-v=${k}]`); btn?.classList.add('wait');
   let url; try { url = await musicFile(k) } catch { url = null }
   btn?.classList.remove('wait'); if (my !== want) return;
   if (!url) return say(tr('{0}: 아직 준비 중이에요', tr(SOUNDS[k].name))); // 음원이 아직 없음: 고른 채로 조용히 기다림
-  T.open = true; if (T.bed.src !== url) T.bed.src = url; bed = {k, tag:true};
+  T.open = true; T.bed.loop = !(chain && SOUNDS[k].music); if (T.bed.src !== url) T.bed.src = url; else if (T.bed.ended) T.bed.currentTime = 0; bed = {k, tag:true};
   try { await T.bed.play(); nowPlaying(k) }
-  catch (e){ if (my !== want) return; if (e.name === 'NotAllowedError') tapFirst(); else if (e.name !== 'AbortError'){ bed = null; M.k = null; say(tr('{0}: 아직 준비 중이에요', tr(SOUNDS[k].name))) } }
+  catch (e){ if (my !== want) return; if (e.name === 'NotAllowedError') tapFirst(); else if (e.name !== 'AbortError'){ bed = null; MU.delete(k); say(tr('{0}: 아직 준비 중이에요', tr(SOUNDS[k].name))) } }
 }
 
 const FADE = .5, clips = new Map(); // clips: 최근에 쓴 소리 2개까지 기억(메모리 절약)
@@ -2091,7 +2281,20 @@ $('pause').onclick = () => {
 $('stop').onclick = () => { if (!run || run.done) return; $('askP').textContent = run.test || goneMs() < 15000 ? tr('지금 내리면 탑승권은 남지 않아요.') : tr('탑승권은 아직이에요. 여기까지 온 만큼 내 여권에 남겨 둘 테니, 이어서 비행하면 받을 수 있어요.'); openD($('ask')) };
 $('askNo').onclick = () => $('ask').close();
 $('askYes').onclick = () => { if (run?.done) return $('ask').close(); if (run) hold(run, run.left ?? run.end-Date.now()); endRun(); goHome(); document.querySelector('#home .scroll').scrollTop = 0 };
-$('sounds').innerHTML = $('seg').innerHTML = [['off','조용히'], ...Object.entries(SOUNDS).map(([k,c]) => [k,c.name])].map(([v,n]) => `${v === 'gymnopedie' ? `<p class="cls">${tr('클래식 음악')}</p>` : ''}<button data-v="${v}">${tr(n)}</button>`).join('');
+const GROUPS = [['nature','자연'],['quiet','조용한 곡'],['lively','신나는 곡'],['world','세계 음악']], groupOf = k => SOUNDS[k]?.g || 'nature'; let sTab = groupOf(pick.sound);
+const inGroup = g => Object.keys(SOUNDS).filter(k => groupOf(k) === g);
+$('sounds').innerHTML = ['off', ...Object.keys(SOUNDS)].map(k => `<button data-v="${k}">${tr(k === 'off' ? '조용히' : SOUNDS[k].name)}</button>`).join('');
+$('sTab').innerHTML = GROUPS.map(([g,n]) => `<button data-g="${g}">${tr(n)}</button>`).join('');
+function drawSeg(top){ // 고른 칸의 소리만 보여 줌. 세계 음악은 도착지 음악을 맨 위에
+  const here = k => (SOUNDS[k].at || '').split(' ').includes(run ? run.city : pick.city), L = inGroup(sTab); if (sTab === 'world') L.sort((a,b) => here(b)-here(a));
+  $('sTab').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === sTab)); const mus = sTab !== 'nature'; $('seg').classList.toggle('mus', mus); $('sNext').hidden = !mus;
+  $('seg').innerHTML = `<button data-v="off">${tr('조용히')}</button>` + L.map(k => `<button data-v="${k}"><span>${tr(SOUNDS[k].name)}</span>${mus ? `<small>${tr(SOUNDS[k].by)}${sTab === 'world' && here(k) ? `<b>${tr('도착지')}</b>` : ''}</small>` : ''}</button>`).join('');
+  press($('seg'), pick.sound); if (top){ $('seg').scrollTop = 0; $('seg').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'}) }
+}
+$('sTab').onclick = e => { const g = e.target.closest('button')?.dataset.g; if (g){ sTab = g; drawSeg(); $('seg').scrollTop = 0 } };
+const openSnd = () => { $('sndN').textContent = ''; sTab = groupOf(pick.sound); drawSeg(); drawNext(); openD($('sndD')); drawSeg(true) };
+function drawNext(){ $('sNext').setAttribute('aria-pressed', chain); $('sNext').textContent = tr(chain ? '다음 곡으로 이어 듣기' : '한 곡만 반복') }
+$('sNext').onclick = () => { chain = !chain; write('yaong-chain', chain); drawNext(); T.bed.loop = !(chain && SOUNDS[pick.sound]?.music) };
 document.querySelectorAll('#sounds button').forEach(b => b.className = 'chip'); press($('sounds'), pick.sound);
 // 홈에서 소리를 누르면 5초 동안 미리 들려줌 (이륙하면 끊기지 않고 이어짐)
 let tasteT; const untaste = () => { clearTimeout(tasteT); taste = false; $('sounds').querySelector('.play')?.classList.remove('play'); if (!run) hush() };
@@ -2101,12 +2304,12 @@ onPick('sounds', async v => {
   if (pick.sound !== v){ if (!run){ $('sounds').querySelector('.play')?.classList.remove('play') } return } if (!run && taste){ clearTimeout(tasteT); tasteT = setTimeout(untaste, 5000) }
 });
 $('sndW').onclick = () => { // 재생 방식을 바꿔 봄
-  hush(); if (isIOS){ T.bed.pause(); T.bed = new Audio(); T.bed.loop = true; M.k = null } else { TAG = !TAG; write('yaong-sound-way', TAG ? 'tag' : 'web') } if (TAG){ T.open = false; unlockTag() } else { try { AC?.close() } catch {} AC = null; clips.clear() }
+  hush(); if (isIOS){ T.bed.pause(); T.bed = new Audio(); T.bed.loop = true; bedEvents(T.bed) } else { TAG = !TAG; write('yaong-sound-way', TAG ? 'tag' : 'web') } if (TAG){ T.open = false; unlockTag() } else { try { AC?.close() } catch {} AC = null; clips.clear() }
   if (pick.sound === 'off'){ pick.sound = 'rain'; drawSound() } persist(); playBed(); say(tr('다른 방식으로 틀었어요. 휴대폰 소리 크기도 확인해 주세요.'), 7000);
 };
 onPick('seg', v => { if (!run) return $('sounds').querySelector(`[data-v=${v}]`).click(); pick.sound = v; drawSound(); playBed() });
 $('sndD').addEventListener('close', () => { if (!run) untaste() });
-$('snd').onclick = () => { $('sndN').textContent = ''; openD($('sndD')) }; $('sndX').onclick = () => $('sndD').close();
+$('snd').onclick = () => openSnd(); $('sndX').onclick = () => $('sndD').close();
 drawVil();
 $('vil').onclick = () => {
   if (!run || run.done) return; pick.vil = !pick.vil; persist(); drawVil();
@@ -2423,7 +2626,7 @@ function drawPass(){
   ${L.length ? `<section class="total solo"><p>${tr('{0}와 함께한 시간',k.name)}</p><p class="big">${dur(mins(L))}</p>${rest ? `<p class="split" style="margin-bottom:0">${tr('집중 {0}, 멍때리기 {1}',dur(mins(L)-rest),dur(rest))}</p>` : ''}</section>
   <h2>${tr('지난 탑승권')} <small>${tr('{0}장',L.length)}</small></h2>
   ${L.slice(0,nTick).map(r => `<button class="mini" data-i="${A.indexOf(r)}" style="aspect-ratio:${MW}/${MH}" aria-label="${label(r)}"></button>`).join('')}
-  ${L.length>nTick ? '<button class="ghost more" data-a="tickets">'+tr('탑승권 더 보기')+'</button>' : ''}` : `<div class="empty"><h3>${tr('{0}와 첫 비행을 떠나고',k.name)}<br>${tr('{0} 도장을 모아보세요',k.name)}</h3><button class="cta" data-a="home">${tr('{0}와 떠나기',k.name)}</button></div>`}<button class="langB" data-a="lang">${LANG === 'ja' ? '한국어로 보기' : '日本語で見る'}</button>`;
+  ${L.length>nTick ? '<button class="ghost more" data-a="tickets">'+tr('탑승권 더 보기')+'</button>' : ''}` : `<div class="empty"><h3>${tr('{0}와 첫 비행을 떠나고',k.name)}<br>${tr('{0} 도장을 모아보세요',k.name)}</h3><button class="cta" data-a="home">${tr('{0}와 떠나기',k.name)}</button></div>`}<a class="langB cr" href="music.html">${tr('음악 정보')}</a><button class="langB" data-a="lang">${LANG === 'ja' ? '한국어로 보기' : '日本語で見る'}</button>`;
   setSpread(Math.min(keep, lastSpread())); drawMinis(); body.querySelectorAll('.mini[data-h]').forEach(b => paintHold(b, holds[b.dataset.h]));
 }
 $('passBody').onclick = e => {
