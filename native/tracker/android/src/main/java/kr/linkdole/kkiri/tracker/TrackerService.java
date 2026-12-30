@@ -154,7 +154,7 @@ public class TrackerService extends Service {
         PendingIntent tap = open == null ? null : PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE);
         return new NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_kkiri)
-            .setColor(0xFF0E5A60)
+            .setColor(0xFF6F4F7F)
             .setContentTitle("가족에게 위치를 알리는 중")
             .setContentText("앱의 설정에서 끌 수 있습니다")
             .setOngoing(true)

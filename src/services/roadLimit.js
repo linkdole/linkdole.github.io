@@ -183,14 +183,16 @@ const HOLD_MS = 3000; // 잠깐 튄 속도로 빨개지지 않게 이만큼 이�
 /**
  * 제한 속도를 넘었는지 (순수 함수). 넘는 상태가 3초 이어지면 켜지고, 제한 속도 밑으로 내려오면 바로 꺼진다.
  * limit: 숫자 = 확실한 제한 속도, 0 = 길은 알지만 확실하지 않음(바로 끈다), null = 길을 못 찾음
- * @returns { limit, since, over }
+ * 가족 위치는 10초 넘게 걸려 오기도 한다. 5 넘게 초과했고 바로 앞 속도와도 이어지면 기다리지 않고 켠다.
+ * @returns { limit, since, over, kmh }
  */
 export function overLimit(prev, limit, kmh, now) {
   if (limit === 0) return null;
   // 교차로처럼 잠깐 도로를 못 찾는 틈에는 조금 전 값을 이어 쓴다
   const seen = limit ? { limit, at: now } : prev && now - prev.at < 6000 ? { limit: prev.limit, at: prev.at } : null;
   if (!seen) return null;
-  if (kmh <= seen.limit + (prev && prev.over ? 0 : 2)) return { ...seen, since: 0, over: false };
+  if (kmh <= seen.limit + (prev && prev.over ? 0 : 2)) return { ...seen, since: 0, over: false, kmh };
   const since = (prev && prev.since) || now;
-  return { ...seen, since, over: Boolean(prev && prev.over && prev.limit === seen.limit) || now - since >= HOLD_MS };
+  const clear = kmh >= seen.limit + 5 && prev && prev.limit === seen.limit && Math.abs(kmh - prev.kmh) <= 15 && now - prev.at >= HOLD_MS;
+  return { ...seen, since, over: Boolean(prev && prev.over && prev.limit === seen.limit) || Boolean(clear) || now - since >= HOLD_MS, kmh };
 }

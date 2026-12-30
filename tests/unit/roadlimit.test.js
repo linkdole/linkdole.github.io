@@ -59,3 +59,12 @@ test('앞쪽의 같은 길 카메라만 알린다', () => {
   expect(aheadOf(c, at(5000, 3310, 0), '연삼로')).toBe(null); // 지나쳤고, 다음 것은 500m 밖
   expect(aheadOf(c, at(5000, 3000, 0), '')).toMatchObject({ limit: 30 });
 });
+
+test('위치가 드문드문 와도 확실히 넘으면 바로 알린다', () => {
+  let s = overLimit(null, 80, 81, 0);
+  s = overLimit(s, 80, 86, 12_000); // 아드님 평화로 녹화 (2026-12-30)
+  expect(s.over).toBe(true);
+  expect(overLimit(s, 80, 80, 24_000).over).toBe(false);
+  expect(overLimit(overLimit(null, 80, 40, 0), 80, 95, 12_000).over).toBe(false); // 갑자기 튄 값
+  expect(overLimit(null, 80, 95, 0).over).toBe(false);
+});

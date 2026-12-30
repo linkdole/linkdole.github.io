@@ -1,5 +1,5 @@
 import L from 'leaflet';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Circle, CircleMarker, MapContainer, Marker, Polygon, Polyline, useMap, useMapEvents } from 'react-leaflet';
 import { DEFAULT_CENTER, isStale, placeSrc } from '../config.js';
 import { emojiSrc, isPicture } from '../emoji.js';
@@ -84,18 +84,42 @@ function MemberMarker({ me, trail, stack, ride, far, member, loc, stale, selecte
   const [initial] = useState([loc.lat, loc.lng]);
   const last = useRef(initial);
   const at = useRef(0);
+  const run = useRef(null);
+  // 화면 좌표가 아니라 위도·경도를 조금씩 옮긴다. 그래야 미끄러지는 동안 지도가 멀리 옮겨 가도 얼굴이 제자리에 있다
+  const glide = useCallback((sec) => {
+    cancelAnimationFrame(run.current?.raf);
+    const pin = ref.current;
+    if (!pin) return;
+    const [to, from] = [last.current, pin.getLatLng()];
+    if (!sec) { run.current = null; pin.setLatLng(to); return; }
+    const job = { raf: 0 };
+    run.current = job;
+    const began = performance.now();
+    let drawn = 0;
+    const step = (t) => {
+      job.raf = requestAnimationFrame(step);
+      if (t - drawn < 30 || pin._map?._animatingZoom) return;
+      drawn = t;
+      const k = Math.min(1, Math.max(0, (t - began) / 1000 / sec));
+      pin.setLatLng([from.lat + (to[0] - from.lat) * k, from.lng + (to[1] - from.lng) * k]);
+      if (k === 1) { cancelAnimationFrame(job.raf); run.current = null; }
+    };
+    job.raf = requestAnimationFrame(step);
+  }, []);
   useLayoutEffect(() => {
-    const el = ref.current?.getElement();
     if (!ref.current || (last.current[0] === loc.lat && last.current[1] === loc.lng)) return;
     last.current = [loc.lat, loc.lng];
     // 다음 위치가 올 때쯤 도착하도록 미끄러진다. 그래야 멈췄다 뛰지 않고 이어서 간다
     const t = performance.now();
     const gap = (t - at.current) / 1000;
     at.current = t;
-    const far0 = ref.current.getLatLng().distanceTo([loc.lat, loc.lng]);
-    if (el) el.style.transition = snap || far0 > 3000 ? 'none' : `transform ${Math.min(14, Math.max(1.1, loc.status === 'still' ? Math.min(gap, 2.5) : gap * 1.08)).toFixed(2)}s linear`;
-    ref.current.setLatLng([loc.lat, loc.lng]);
-  }, [loc.lat, loc.lng, loc.status, snap]);
+    const far0 = ref.current.getLatLng().distanceTo(last.current);
+    const jump = snap || far0 > 3000 || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    glide(jump ? 0 : gap > 25 ? 1.1 : Math.min(14, Math.max(1.1, loc.status === 'still' ? Math.min(gap, 2.5) : gap * 1.08)));
+  }, [loc.lat, loc.lng, loc.status, snap, glide]);
+  // 고른 사람은 지도가 가는 자리(가장 새 위치)에 바로 가 있게 한다
+  useEffect(() => { if (selected && run.current) glide(0.5); }, [selected, glide]);
+  useEffect(() => () => cancelAnimationFrame(run.current?.raf), []);
   return <Marker ref={ref} position={initial} icon={icon} title={label} alt={label} zIndexOffset={sos ? 1500 : selected ? 1000 : 500} eventHandlers={{ click: (e) => (onSign && e.originalEvent?.target?.closest?.('.pin-speed:not([data-zone]) em') ? onSign() : onSelect()) }} />;
 }
 
@@ -323,8 +347,6 @@ function Scratch({ cells, color, night }) {
   );
 }
 
-const still = (map) => map.getPane('markerPane').childNodes.forEach((el) => { el.style.transition = ''; });
-
 const PICK = L.divIcon({ html: '<div class="poi-pick"></div>', className: '', iconSize: [34, 34], iconAnchor: [17, 17] });
 
 function Events({ onLongPress, onTap, onDrag, onPoi, glRef }) {
@@ -337,9 +359,6 @@ function Events({ onLongPress, onTap, onDrag, onPoi, glRef }) {
       if (poi) onPoi(poi); else onTap?.();
     },
     dragstart: () => onDrag?.(),
-    // 확대·축소 중에는 미끄러짐을 꺼야 마커가 지도에서 떨어져 보이지 않는다
-    zoomstart: () => still(map),
-    viewreset: () => still(map),
   });
   return null;
 }
@@ -365,7 +384,7 @@ function Camera({ focus, offsetY, compact, hold }) {
     }
     const zoom = focus.zoom || Math.max(map.getZoom(), 15);
     const p = map.unproject(map.project([focus.lat, focus.lng], zoom).add([0, offsetY / 2 - 40]), zoom);
-    if (animate) map.flyTo(p, zoom, { duration: 0.9 });
+    if (animate) { map.flying = performance.now() + 1000; map.flyTo(p, zoom, { duration: 0.9 }); }
     else map.setView(p, zoom, { animate: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus?.key]);

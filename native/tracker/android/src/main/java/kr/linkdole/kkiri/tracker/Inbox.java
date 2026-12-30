@@ -135,7 +135,7 @@ final class Inbox {
         PendingIntent tap = open == null ? null : PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE);
         context.getSystemService(NotificationManager.class).notify(id, new NotificationCompat.Builder(context, sos ? SOS : FAMILY)
             .setSmallIcon(R.drawable.ic_stat_kkiri)
-            .setColor(sos ? 0xFFC0392B : 0xFF0E5A60)
+            .setColor(sos ? 0xFFC0392B : 0xFF6F4F7F)
             .setContentTitle(sos ? "SOS" : "끼리")
             .setContentText(line)
             .setStyle(new NotificationCompat.BigTextStyle().bigText(line))
