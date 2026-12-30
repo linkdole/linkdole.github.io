@@ -14,7 +14,7 @@ function Side({ id, label, active, onClick }) {
       className={`pointer-events-auto flex size-[62px] flex-col items-center justify-center rounded-[24px] text-[11px] leading-[14px] font-bold shadow-lg shadow-deep/40 transition-transform active:scale-90 ${active ? 'bg-accent text-ink' : 'bg-deep text-[#F9DFC4]'}`}>
       <svg viewBox="0 0 24 24" className="size-7" aria-hidden="true">
         <defs><linearGradient id={g} x1="0" y1="0" x2=".7" y2="1"><stop stopColor="#FBE9D2" /><stop offset="1" stopColor="#F0954B" /></linearGradient></defs>
-        <g fill={active ? '#14262A' : `url(#${g})`} fillRule="evenodd">{PATHS[id]}</g>
+        <g fill={active ? '#2b2331' : `url(#${g})`} fillRule="evenodd">{PATHS[id]}</g>
       </svg>
       {label}
     </button>

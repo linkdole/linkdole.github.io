@@ -26,7 +26,7 @@ import { isPhoto } from './ui.jsx';
 
 // 닉네임·장소 이름·한마디는 다른 사람이 쓴 글이므로 지도 HTML 에 넣기 전에 반드시 바꾼다
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#56676A');
+const safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#6a626f');
 
 /** 지도 HTML 용 이모티콘 */
 const building = (kind) => `<img class="building" src="${placeSrc(kind)}" alt="">`;
@@ -293,7 +293,7 @@ function Track({ points, color, items = [] }) {
       <Polyline positions={lines} interactive={false} pathOptions={{ color: '#fff', weight: 10, opacity: 0.95, ...round }} />
       <Polyline positions={lines} interactive={false} pathOptions={{ color: c, weight: 6, ...round }} />
       {fast.map((f) => <Polyline key={f.end} positions={f.line.map((p) => [p.lat, p.lng])} interactive={false} pathOptions={{ color: f.color, weight: 6, ...round }} />)}
-      {air.map((line) => <Polyline key={line[0].join()} positions={line} interactive={false} pathOptions={{ color: '#2F6DB5', weight: 5, dashArray: '2 11', ...round }} />)}
+      {air.map((line) => <Polyline key={line[0].join()} positions={line} interactive={false} pathOptions={{ color: '#82578d', weight: 5, dashArray: '2 11', ...round }} />)}
       <CircleMarker center={(lines[0] || air[0])[0]} radius={6} interactive={false} pathOptions={{ color: c, weight: 4, fillColor: '#fff', fillOpacity: 1 }} />
     </>
   );
@@ -304,7 +304,7 @@ function TripLine({ from, to, color, night }) {
   const line = [[from.lat, from.lng], [to.lat, to.lng]];
   return (
     <>
-      <Polyline positions={line} interactive={false} pathOptions={{ color: night ? '#0b2529' : '#fff', weight: 9, opacity: 0.8, lineCap: 'round', dashArray: '1 16' }} />
+      <Polyline positions={line} interactive={false} pathOptions={{ color: night ? '#1e1420' : '#fff', weight: 9, opacity: 0.8, lineCap: 'round', dashArray: '1 16' }} />
       <Polyline positions={line} interactive={false} pathOptions={{ color: safeColor(color), weight: 6, lineCap: 'round', dashArray: '1 16' }} />
     </>
   );

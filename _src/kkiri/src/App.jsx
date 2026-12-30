@@ -15,7 +15,7 @@ import { MySosPanel, SosAlert } from './components/Sos.jsx';
 import { Button } from './components/ui.jsx';
 import { saveMyNights } from './services/nights.js';
 import { useBubbles } from './services/bubbles.js';
-import { BUBBLE_MS, DEFAULT_CENTER, LOW_BATTERY, RADIUS, isStale } from './config.js';
+import { BUBBLE_MS, DEFAULT_CENTER, LOW_BATTERY, RADIUS, isStale, freshColor } from './config.js';
 import { plainText } from './emoji.js';
 import { useLive, useNow } from './hooks/useLive.js';
 import { createPush } from './native/push.js';
@@ -83,7 +83,7 @@ export default function App() {
 
 function Main({ store, uid }) {
   const [listError, setListError] = useState(null);
-  const groups = useLive((cb, err) => store.subscribeMyGroups(uid, cb, err), null, [uid], setListError);
+  const groups = useLive((cb, err) => store.subscribeMyGroups(uid, (l) => cb(l.map(freshColor)), err), null, [uid], setListError);
   const [activeId, setActiveId] = useState(() => read('kkiri.group'));
   const [invite, setInvite] = useState(() => readInvite(location.href)); // 받은 초대장 { code, to }
   const [fresh, setFresh] = useState(null); // 방금 만든 그룹: 바로 초대부터
@@ -259,7 +259,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const leaving = useRef(false); // 내가 나가는 중에 끊기는 것은 정상
   const lost = (e) => e.code === 'permission-denied' && !leaving.current && setDenied(true);
   const info = useLive((cb, err) => store.subscribeGroup(gid, cb, err), null, [gid], lost);
-  const members = useLive((cb, err) => store.subscribeMembers(gid, cb, err), [], [gid], lost);
+  const members = useLive((cb, err) => store.subscribeMembers(gid, (l) => cb(l.map(freshColor)), err), [], [gid], lost);
   const liveLocations = useLive((cb, err) => store.subscribeLocations(gid, cb, err), {}, [gid]);
   const selfFix = useSelfFix();
   const places = useLive((cb, err) => store.subscribePlaces(gid, cb, err), [], [gid]);

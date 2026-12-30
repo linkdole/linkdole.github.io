@@ -30,7 +30,7 @@ function MapChoice({ name, on, onClick, art: [land, road, park, water], photo })
       <svg viewBox="0 0 160 76" className="block w-full" aria-hidden="true">
         <rect width="160" height="76" fill={land} />
         <path d="M0 0h52L34 32 0 40Z" fill={park} /><path d="M160 76H96l22-26 42-8Z" fill={water} />
-        {photo && !real && [[60, 8], [78, 10], [98, 6], [118, 12], [138, 8], [62, 46], [44, 52], [22, 54], [80, 50], [128, 30], [146, 26]].map(([x, y], i) => <rect key={x} x={x} y={y} width="12" height="9" fill={['#B4654A', '#4F7F96', '#E4DFD2', '#8C8F88'][i % 4]} />)}
+        {photo && !real && [[60, 8], [78, 10], [98, 6], [118, 12], [138, 8], [62, 46], [44, 52], [22, 54], [80, 50], [128, 30], [146, 26]].map(([x, y], i) => <rect key={x} x={x} y={y} width="12" height="9" fill={['#B4654A', '#7b6481', '#E4DFD2', '#8C8F88'][i % 4]} />)}
         <path d="M-4 62 60 34 164 22M66 -4 92 80" stroke={road} strokeWidth="6" fill="none" />
       </svg>
       {real && <span aria-hidden="true" className="absolute inset-0 flex">{satTiles(photo).map((src) => <img key={src} src={src} alt="" onError={() => setReal(false)} className="h-full w-1/2 object-cover" />)}</span>}
@@ -181,7 +181,7 @@ export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, st
         <Card className="!pb-1">
           <h2 className="mb-2 text-sm font-bold">지도 모양</h2>
           <div role="group" aria-label="지도 종류" className="grid grid-cols-2 gap-2">
-            <MapChoice name="일반 지도" on={!map.sat} onClick={() => map.setSat(false)} art={map.mode === 'night' ? ['#0F2D31', '#3C6F70', '#15403A', '#071B1F'] : ['#F3EEE3', '#FBDDBB', '#D9E5C6', '#B9DAD9']} />
+            <MapChoice name="일반 지도" on={!map.sat} onClick={() => map.setSat(false)} art={map.mode === 'night' ? ['#241927', '#5c4c60', '#302233', '#160e18'] : ['#F3EEE3', '#FBDDBB', '#D9E5C6', '#B9DAD9']} />
             <MapChoice name="위성 지도" on={map.sat} onClick={() => map.setSat(true)} photo={map.at} art={['#5C6B4A', '#D8D3C4', '#34502F', '#2F5A6B']} />
           </div>
           {!map.sat && <Toggle label="밤 지도" hint="저녁 7시부터 아침 6시까지는 저절로 켜집니다" checked={map.mode === 'night'} onChange={(v) => map.setMode(v ? 'night' : 'day')} />}
