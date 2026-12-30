@@ -27,6 +27,8 @@ export function fromNative(f) {
 /** 올라간 내 위치 위에 방금 잡은 위치를 덮는다. 공유를 꺼 두었거나 서버 것이 더 새것이면 그대로 둔다 */
 export function withSelf(locations, uid, fix) {
   const mine = locations[uid];
-  if (!mine || !fix || fix.updatedAt <= mine.updatedAt || (fix.accuracy || 0) > 100) return locations;
-  return { ...locations, [uid]: { ...mine, ...fix, rest: false } };
+  if (!mine || !fix || (fix.accuracy || 0) > 100 || mine.updatedAt - fix.updatedAt > 60_000) return locations;
+  // 서버 것이 조금 더 새것이어도 속도는 방금 폰이 잰 것이 맞다
+  const live = { live: true, fixAt: fix.updatedAt, speedKmh: fix.speedKmh, status: fix.status, heading: fix.heading };
+  return { ...locations, [uid]: fix.updatedAt <= mine.updatedAt ? { ...mine, ...live } : { ...mine, ...fix, ...live, rest: false } };
 }
