@@ -696,7 +696,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       {guide && always.step && always.step !== 'done' && <AlwaysGuide {...always} onClose={closeGuide} />}
       {inviting && <InviteSheet members={members} demo={store.isDemo} group={group} code={info?.inviteCode || ''} toast={toast} onClose={() => { setInviting(false); onInvited(); }} />}
       {rare && <RareCard got={rare} onClose={() => setRare(null)} />}
-      {!rare && prizes[0] && <PrizeCard key={prizes[0].n || prizes[0].boss?.id || prizes[0].step.id} prize={prizes[0]} onClose={() => setPrizes((l) => l.slice(1))} />}
+      {!rare && prizes[0] && locations[uid]?.status !== 'vehicle' && <PrizeCard key={prizes[0].n || prizes[0].boss?.id || prizes[0].step.id} prize={prizes[0]} onClose={() => setPrizes((l) => l.slice(1))} />}
       <WishOpen gid={gid} members={members} now={now} />
       {arrival && <CityCard key={arrival.id} member={members.find((m) => m.id === arrival.uid)} {...arrival} />}
       <BottomNav tab={tab} onTab={setTab} onMap={showMe} />
