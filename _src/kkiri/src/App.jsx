@@ -29,6 +29,7 @@ import SettingsScreen from './screens/SettingsScreen.jsx';
 import Welcome from './screens/Welcome.jsx';
 import { eventText, shouldToast } from './services/eventText.js';
 import { addGone, goneFrom } from './services/gonePlaces.js';
+import NewsBanner from './components/NewsBanner.jsx';
 import RareCard from './components/RareCard.jsx';
 import PrizeCard from './components/PrizeCard.jsx';
 import WishOpen from './components/WishOpen.jsx';
@@ -141,6 +142,11 @@ function Main({ store, uid }) {
     setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 4000);
   }, []);
 
+  // 새 한마디·도착 소식은 얼굴과 함께 위쪽 띠로. 누르면 그 그룹에서 답장하거나 자리를 본다
+  const [news, setNews] = useState(null);
+  const [opening, setOpening] = useState(null);
+  const faces = useRef({});
+  const keepFaces = useCallback((g, list) => { faces.current[g] = list; }, []);
   // 스티커를 주고받으면 화면에 잠깐 떠오른다
   const [burst, setBurst] = useState(null);
   const [meet, setMeet] = useState(null);
@@ -177,7 +183,7 @@ function Main({ store, uid }) {
           const text = eventText(e);
           const wanted = shouldToast(e, uid, alertsNow.current[g.id]);
           if (e.type === 'city') showCity({ uid: e.uid, name: e.nickname, from: e.from, to: e.to, abroad: e.code !== 'KR' || /[ ]/.test(e.from) });
-          else if (wanted && !(e.type === 'msg' && e.uid === talking.id)) toast(text);
+          else if (wanted && !(e.type === 'msg' && e.uid === talking.id)) { if (e.uid === uid) toast(text); else setNews({ ...e, gid: g.id, groupName: g.name }); }
           const sticker = e.type === 'msg' && readSticker(e.text);
           if (sticker && (e.uid === uid || wanted)) showBurst(sticker.emoji, sticker.count);
           if (e.uid !== uid && (e.type === 'sos' || wanted)) notifyService.show(g.name, plainText(text));
@@ -226,7 +232,7 @@ function Main({ store, uid }) {
         gpsError={gpsError} onRetryGps={() => { setGpsError(null); tracker.current.retry(); }}
         onSwitch={() => setSwitcher('list')} onPick={pick} onForm={setSwitcher} toast={toast}
         groups={groups} sosList={sosMap[group.id] || []} jump={jump?.gid === group.id ? jump : null}
-        onMeet={showMeet} startInvite={fresh === group.id} onInvited={() => setFresh(null)} onCity={showCity} arrival={arrival} push={push}
+        onMeet={showMeet} startInvite={fresh === group.id} onInvited={() => setFresh(null)} onCity={showCity} arrival={arrival} push={push} onFaces={keepFaces} opening={opening?.gid === group.id ? opening : null}
         onForgetVisited={(gid) => tracker.current.forgetVisited(gid)}
       />
       {switcher && (
@@ -240,7 +246,13 @@ function Main({ store, uid }) {
           <SosAlert key={`${a.g.id}${a.sos.id}`} sos={a.sos} groupName={a.g.name} onAck={() => ack(a)}
             onShow={() => { pick(a.g.id); setJump({ gid: a.g.id, uid: a.sos.id, lat: a.sos.lat, lng: a.sos.lng, key: Date.now() }); }} />
         ))}
-        <div role="status" className={`flex flex-col items-center gap-1.5 ${alerts.length ? '' : mySosOn ? 'mt-[330px]' : 'mt-[104px]'}`}>
+        {news && (
+          <div className={alerts.length ? '' : mySosOn ? 'mt-[330px]' : 'mr-[72px]'}>
+            <NewsBanner key={news.id} e={news} member={faces.current[news.gid]?.find((m) => m.id === news.uid)} groupName={news.gid === group.id ? '' : news.groupName} onClose={() => setNews(null)}
+              onOpen={() => { if (news.gid !== group.id) pick(news.gid); setOpening({ gid: news.gid, uid: news.uid, talk: news.type === 'msg', key: Date.now() }); setNews(null); }} />
+          </div>
+        )}
+        <div role="status" className={`flex flex-col items-center gap-1.5 ${alerts.length ? '' : news ? 'mt-7' : mySosOn ? 'mt-[330px]' : 'mt-[104px]'}`}>
           {toasts.map((t) => <p key={t.id} className="rounded-full bg-ink px-5 py-2.5 text-center font-semibold text-white"><EmojiText>{t.text}</EmojiText></p>)}
         </div>
       </div>
@@ -248,7 +260,7 @@ function Main({ store, uid }) {
   );
 }
 
-function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, onPick, onForm, toast, sosList, jump, onForgetVisited, onMeet, onCity, arrival, push, startInvite, onInvited }) {
+function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, onPick, onForm, toast, sosList, jump, onForgetVisited, onMeet, onCity, arrival, push, onFaces, opening, startInvite, onInvited }) {
   const [tab, setTab] = useState('map');
   const [draft, setDraftState] = useState(null);
   const [searching, setSearching] = useState(false);
@@ -457,7 +469,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const mineNow = members.find((m) => m.id === uid);
   const saveWish = (text) => saveMine({ wish: makeWish(text, wishTime(Date.now()).year) }, '소원을 적었습니다');
   const saveAnswer = (text) => saveMine({ ask: makeAnswer(mineNow?.ask, text, Date.now()) }, '답을 적었습니다');
-  const fightRaid = (n) => saveMine({ raid: hitRaid(n, true, true)[gid] }, n ? `힘 ${n}을 보탰습니다` : '');
+  const fightRaid = (n) => saveMine({ raid: hitRaid(n, true, true)[gid] }, n ? `대장을 ${n}만큼 공격했습니다` : '');
   // 가족의 힘이 모여 대장이 쓰러졌으면 내 기록에도 남기고 한 번 축하한다
   const raidNow = raidState(members, now);
   useEffect(() => {
@@ -590,6 +602,16 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     // 상세 창이 열린 높이에 맞춰 이동하도록 한 박자 뒤에
     if (loc) setTimeout(() => setFocus({ lat: loc.lat, lng: loc.lng, zoom: 16, who: id }), 60);
   };
+  useEffect(() => { onFaces(gid, members); }, [gid, members, onFaces]);
+  // 위쪽 소식 띠를 눌렀다
+  const opened = useRef(0);
+  useEffect(() => {
+    const m = opening && opening.key !== opened.current && members.find((x) => x.id === opening.uid);
+    if (!m) return;
+    opened.current = opening.key;
+    if (opening.talk) setQuick(m);
+    else { setTab('map'); showSpot(m.id); }
+  }, [opening?.key, members]); // eslint-disable-line react-hooks/exhaustive-deps
   // 가족 목록에서 고르면 지도에서 그 사람 자리만 보여 준다. 자세한 안내는 지도에서 얼굴을 누르면 열린다
   const showSpot = (id) => {
     const loc = locations[id];

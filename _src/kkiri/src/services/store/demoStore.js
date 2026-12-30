@@ -429,7 +429,12 @@ export function createDemoStore() {
         pushEvent(g, { type: m.flip ? 'arrive' : 'leave', uid: m.id, nickname: m.nickname, placeId: place.id, placeName: place.name, notify: true, at: Date.now() });
         bump();
       },
-      message(gid) { reply(gid, at(gid).cast.find((x) => at(gid).members.has(x.id)), '곧 도착', 0); },
+      message(gid) {
+        const g = at(gid);
+        const m = g.cast.find((x) => g.members.has(x.id));
+        reply(gid, m, '곧 도착', 0);
+        if (m) setTimeout(() => { g.members.set(m.id, { ...g.members.get(m.id), raid: addHit(g.members.get(m.id).raid, 47, Date.now(), true) }); bump(); }, 1500);
+      },
       sos(gid) {
         const g = at(gid);
         const m = g.cast.filter((x) => g.members.has(x.id)).at(-1);

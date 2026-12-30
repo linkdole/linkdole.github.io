@@ -12,6 +12,7 @@ import { leadOf } from '../services/stopped.js';
 import { STATUS } from '../services/motion.js';
 import RoadSigns from './RoadSigns.jsx';
 import { camerasIn, noteRed, onCameras, overLimit, roadLimit, zoneNow } from '../services/roadLimit.js';
+import { ago } from '../services/time.js';
 import { rollSpeed, showOver } from '../services/speedRoll.js';
 import { readSticker } from '../services/sticker.js';
 import { SHOPS } from '../shops.js';
@@ -52,12 +53,12 @@ function MemberMarker({ me, trail, stack, ride, far, member, loc, stale, selecte
   const face = faceOf(member);
   const behind = stack ? stack.slice(0, 2).map((m, i) => `<div class="pin-face behind" style="--c:${safeColor(m.color)};--i:${i + 1}">${faceOf(m)}</div>`).reverse().join('') : '';
   const beam = moving && (!stack || ride) && Number.isFinite(loc.heading) ? speed && loc.status === 'vehicle' ? `${trailHtml(trail)}<div class="pin-nose"></div>` : '<div class="pin-beam"></div>' : '';
-  const sticker = readSticker(bubble);
+  const sticker = readSticker(bubble?.text);
   const big = Boolean(sticker);
-  const said = sticker ? `${em(sticker.emoji)}${sticker.count > 1 ? `<b>×${sticker.count}</b>` : ''}` : bubble ? esc(bubble) : mood ? `${em(mood.emoji)} ${esc(mood.label)}` : '';
+  const said = sticker ? `${em(sticker.emoji)}${sticker.count > 1 ? `<b>×${sticker.count}</b>` : ''}` : bubble ? `${esc(bubble.text)}${bubble.late ? ` <small>${bubble.late}</small>` : ''}` : mood ? `${em(mood.emoji)} ${esc(mood.label)}` : '';
   // 얼굴 한가운데가 실제 자리에 오게 그린다. 위로 띄우면 차가 도로 옆 밭에 있는 것처럼 보인다
   const ay = FACE / 2;
-  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''} ${speed ? 'moving' : ''}" style="--c:${safeColor(member.color)};--ax:${FACE / 2 - shift}px;--ay:${ay}px">${me ? '<div class="pin-look"></div>' : ''}${beam}${said ? `<div class="pin-bubble ${big ? `big${isPicture(sticker.emoji) ? ' pic-big' : ''}` : bubble ? '' : 'mood'}">${said}</div>` : ''}<div class="pin-body">${behind}<div class="pin-face">${face}</div></div>${stack ? `<b class="pin-count">${stack.length + 1}</b>` : ''}${battery}${speed}</div>`;
+  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''} ${speed ? 'moving' : ''}" style="--c:${safeColor(member.color)};--ax:${FACE / 2 - shift}px;--ay:${ay}px">${me ? '<div class="pin-look"></div>' : ''}${bubble ? '<div class="pin-glow"></div>' : ''}${beam}${said ? `<div class="pin-bubble ${big ? `big${isPicture(sticker.emoji) ? ' pic-big' : ''}` : bubble ? '' : 'mood'}">${said}</div>` : ''}<div class="pin-body">${behind}<div class="pin-face">${face}</div></div>${stack ? `<b class="pin-count">${stack.length + 1}</b>` : ''}${battery}${speed}</div>`;
   const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [FACE, FACE], iconAnchor: [FACE / 2 - shift, ay] }), [html, shift, ay]);
 
   // 위치가 바뀌면 순간 이동하지 않고 미끄러지듯 따라간다
@@ -199,7 +200,7 @@ function Members({ homes, meId, members, locations, now, selectedId, nearId, sos
     const stale = isStale(loc, now);
     return (
       <MemberMarker key={m.id} me={m.id === meId} trail={pickTrail(m, ride && stack ? stack.length + 1 : 1, homes)} far={far} stack={stack} ride={Boolean(ride)} member={m} loc={loc} stale={stale} shift={shift} selected={selectedId === m.id} near={nearId === m.id}
-        sos={sosIds.includes(m.id)} bubble={bubbles[m.id]} mood={far ? null : activeMood(m, now)} onSign={onSign && (() => onSign(m.id))} onSelect={() => (stack ? open([m, ...stack], ride) : onSelect?.(m.id))} />
+        sos={sosIds.includes(m.id)} bubble={bubbles[m.id] && { ...bubbles[m.id], late: now - bubbles[m.id].at >= 60_000 ? ago(bubbles[m.id].at, now) : '' }} mood={far ? null : activeMood(m, now)} onSign={onSign && (() => onSign(m.id))} onSelect={() => (stack ? open([m, ...stack], ride) : onSelect?.(m.id))} />
     );
   });
 }

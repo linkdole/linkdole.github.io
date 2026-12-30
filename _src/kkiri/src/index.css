@@ -154,9 +154,10 @@
 .pin-battery.low { background: var(--color-danger); color: #fff; }
 .pin-bubble {
   position: absolute; z-index: 3; bottom: 74px; left: 50%; transform: translateX(-50%); white-space: nowrap;
-  border-radius: 16px; padding: 6px 13px; background: #fff; color: var(--color-ink); font-size: 15px; line-height: 20px; font-weight: 700; box-shadow: 0 3px 10px rgb(31 21 34 / 0.28);
+  border-radius: 16px; padding: 6px 13px; background: #fff3e6; color: #5a2f1c; font-size: 15px; line-height: 20px; font-weight: 700; box-shadow: 0 3px 12px rgb(120 50 10 / 0.38);
 }
-.pin-bubble::after { content: ''; position: absolute; top: 100%; left: 50%; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: #fff; }
+.pin-bubble::after { content: ''; position: absolute; top: 100%; left: 50%; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: #fff3e6; }
+.pin-bubble small { font-size: 13px; font-weight: 600; opacity: 0.75; }
 .pin-bubble.big { background: none; box-shadow: none; padding: 0; font-size: 38px; line-height: 42px; bottom: 62px; filter: drop-shadow(0 3px 5px rgb(31 21 34 / 0.35)); }
 .pin-bubble.big::after { display: none; }
 .pin.sos .pin-face { border-color: var(--color-danger); }
@@ -461,3 +462,12 @@ button > .em.pic { vertical-align: middle; display: block; }
 @keyframes wish-card { from { transform: translateY(26px) scale(0.94); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .raid-hit, .wish-bit, .wish-card { animation: none; } }
 .raid-back { background: radial-gradient(circle at 50% 42%, #a8323a, #3b1f33 66%); animation: quiz-in 0.25s; }
+
+/* 새 소식: 위쪽 띠, 말한 사람 둘레의 빛, 늘어나는 '다 같이' 단추 */
+.news { background: #fffaf2; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.9), 0 8px 24px rgb(31 21 34 / 0.34); animation: news-in 0.36s cubic-bezier(0.2, 1.1, 0.4, 1); }
+@keyframes news-in { from { transform: translateY(-90px); opacity: 0; } }
+.pin-glow { position: absolute; inset: -17px; border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, #ffb45e 60%, #ffb45e88 78%, #ffb45e00); animation: pin-glow 1.8s ease-in-out 4; }
+@keyframes pin-glow { 50% { opacity: 0.95; transform: scale(1.12); } }
+.play-news { animation: play-news 0.42s cubic-bezier(0.2, 0.9, 0.3, 1); }
+@keyframes play-news { from { max-width: 0; opacity: 0; } to { max-width: 240px; } }
+@media (prefers-reduced-motion: reduce) { .news, .play-news { animation: none; } .pin-glow { animation: none; opacity: 0.8; } }

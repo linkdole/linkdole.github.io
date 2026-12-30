@@ -33,7 +33,7 @@ export default function RaidFight({ boss, onDone }) {
       <p className="font-number text-[84px] leading-[92px]" role="status">{ready > 0 ? ready : n}</p>
       <span key={n} className={`${n ? 'raid-hit' : 'quiz-mon'} pointer-events-none`} style={cellStyle(boss.id, 280)} aria-hidden="true" />
       <div className="mt-6 h-3.5 w-64 overflow-hidden rounded-full bg-white/20">{ready === 0 && <div className="quiz-time h-full rounded-full bg-[#ffd65c]" style={{ animationDuration: `${ROUND_MS}ms` }} />}</div>
-      <p className="mt-3 h-6 text-[16px] font-semibold">{ready < 0 ? `힘 ${n}을 보탰어요` : ''}</p>
+      <p className="mt-3 h-6 text-[16px] font-semibold">{ready < 0 ? `대장을 ${n}만큼 공격했어요` : ''}</p>
       {pops.map((p) => <b key={p.id} className="raid-pop" style={{ left: p.x, top: p.y }} aria-hidden="true">+1</b>)}
     </div>, document.body);
 }
