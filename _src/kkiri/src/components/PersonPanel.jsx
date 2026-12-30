@@ -1,4 +1,4 @@
-import { Bike, Camera, Flag, Car, Footprints, MessageCircle, Navigation, PersonStanding, X } from 'lucide-react';
+import { Camera, Flag, Footprints, MessageCircle, Navigation, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { isStale } from '../config.js';
 import { useAddress } from '../hooks/useAddress.js';
@@ -8,8 +8,9 @@ import { distanceM, pathLengthM, splitByGap } from '../services/geo.js';
 import { travelMinutes } from '../services/insights.js';
 import { STATUS } from '../services/motion.js';
 import { roadToFix, zoneNow } from '../services/roadLimit.js';
-import { ago, clock, dayStart, distanceLabel } from '../services/time.js';
+import { ago, clock, dayStart } from '../services/time.js';
 import { whereText } from './MemberCard.jsx';
+import AwayDial from './AwayDial.jsx';
 import { Emoji, EmojiText } from './Emoji.jsx';
 import { MoodText, activeMood } from './Mood.jsx';
 import FamilyLetter, { LetterButton } from './FamilyLetter.jsx';
@@ -94,14 +95,7 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
           <span className="shrink-0 text-[13px] font-bold text-brand">{road.sure ? '고치기' : '알려 주기'}</span>
         </button>
       )}
-      {eta && (
-        <div aria-label="나와의 거리" className="mt-1.5 flex items-center gap-3 rounded-card bg-tint px-3 py-2 text-[13px] font-bold">
-          <span className="mr-auto truncate">나와 <span className="font-number text-[17px]">{distanceLabel(away)}</span></span>
-          {[[PersonStanding, eta.walk, '걸어서'], [Bike, eta.bike, '자전거로'], [Car, eta.car, '차로']].filter(([, n]) => n <= 180).map(([Icon, n, how]) => (
-            <span key={how} aria-label={`${how} 약 ${n}분`} className="flex shrink-0 items-center gap-1"><Icon size={16} />{n < 60 ? `${n}분` : `${Math.floor(n / 60)}시간${n % 60 ? ` ${n % 60}분` : ''}`}</span>
-          ))}
-        </div>
-      )}
+      {away > 50 && self && <AwayDial key={member.id} me={me} self={self} member={member} loc={loc} away={away} eta={eta} toast={toast} />}
       {last.length > 0 && (
         <ul className="mt-2.5 space-y-0.5 text-[13px]">
           {last.map((e) => <li key={e.id} className="flex gap-2"><time className="w-[68px] shrink-0 whitespace-nowrap font-semibold text-muted">{clock(e.at)}</time><span className="truncate"><EmojiText>{eventText(e).replace(`${member.nickname} · `, '')}</EmojiText></span></li>)}
