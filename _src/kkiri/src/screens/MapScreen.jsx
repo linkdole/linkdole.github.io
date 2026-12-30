@@ -265,13 +265,7 @@ export default function MapScreen({
                   </div>
                 )}
                 {!places.length && <p className="rounded-md bg-deep px-3 py-1.5 text-[13px] font-semibold text-white">아래 ‘장소’에서 집부터 등록해 보세요</p>}
-                <div className="flex w-full items-center gap-2 px-3">
-                  {mons && (
-                    <button type="button" aria-label={`몬스터 도감, ${bag.kinds}종류`} onClick={() => setDex(true)} className={`pointer-events-auto relative grid size-[52px] shrink-0 place-items-center rounded-full bg-card transition-transform active:scale-90 ${why ? 'opacity-70' : ''} ${shadow}`}>
-                      <img src="./rank/monster.webp" alt="" className="h-[38px] w-auto" />
-                      {bag.kinds > 0 && <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[12px] font-bold">{bag.kinds}</span>}
-                    </button>
-                  )}
+                <div className="flex w-full items-end gap-2 px-3">
                   <span className="flex-1" />
                   {watched && (
                     <div className={`pointer-events-auto flex min-w-0 items-center rounded-full bg-card pl-1.5 ${shadow}`}>
@@ -279,9 +273,17 @@ export default function MapScreen({
                       <button type="button" aria-label="그만 따라가기" onClick={() => { setWatch(null); setAim('off'); }} className="grid size-11 shrink-0 place-items-center text-muted"><X size={17} /></button>
                     </div>
                   )}
-                  <button type="button" onClick={onAim} aria-label={watched && !chasing ? `${watched.nickname}에게 가기` : { off: watched ? '나침반 켜기' : '내 위치로', me: '나침반 켜기', compass: '나침반 끄기' }[aim]} className={`pointer-events-auto grid size-[52px] shrink-0 place-items-center rounded-full bg-card transition-transform active:scale-90 ${aim === 'off' && !(watched && chasing) ? 'text-ink' : 'text-[#C2560F]'} ${shadow}`}>
-                    {aim === 'compass' ? <Compass size={29} strokeWidth={2.2} /> : <Crosshair size={29} strokeWidth={2.2} />}
-                  </button>
+                  <div className="flex shrink-0 flex-col gap-2.5">
+                    {mons && (
+                      <button type="button" aria-label={`몬스터 도감, ${bag.kinds}종류`} onClick={() => setDex(true)} className={`pointer-events-auto relative grid size-[52px] shrink-0 place-items-center rounded-full bg-card transition-transform active:scale-90 ${why ? 'opacity-70' : ''} ${shadow}`}>
+                        <img src="./rank/monster.webp" alt="" className="h-[38px] w-auto" />
+                        {bag.kinds > 0 && <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[12px] font-bold">{bag.kinds}</span>}
+                      </button>
+                    )}
+                    <button type="button" onClick={onAim} aria-label={watched && !chasing ? `${watched.nickname}에게 가기` : { off: watched ? '나침반 켜기' : '내 위치로', me: '나침반 켜기', compass: '나침반 끄기' }[aim]} className={`pointer-events-auto grid size-[52px] shrink-0 place-items-center rounded-full bg-card transition-transform active:scale-90 ${aim === 'off' && !(watched && chasing) ? 'text-ink' : 'text-[#C2560F]'} ${shadow}`}>
+                      {aim === 'compass' ? <Compass size={29} strokeWidth={2.2} /> : <Crosshair size={29} strokeWidth={2.2} />}
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
