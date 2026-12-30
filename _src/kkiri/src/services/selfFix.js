@@ -13,9 +13,11 @@ let calm = null;
 export function setSelfFix(f) {
   const spot = f && steady(calm, f, f.speedKmh);
   calm = spot ? spot.state : null;
-  now = f && { ...f, lat: spot.lat, lng: spot.lng, accuracy: spot.accuracy };
+  // 제자리로 보았거나 실제로 옮겨 가지 않았으면, 폰이 속도를 말해도 믿지 않는다 (건물 안)
+  now = f && { ...f, lat: spot.lat, lng: spot.lng, accuracy: spot.accuracy, ...(spot.real ? {} : { speedKmh: 0, status: 'still', heading: null }) };
   heard.forEach((x) => x());
 }
+export const selfFix = () => now;
 export const useSelfFix = () => useSyncExternalStore((x) => { heard.add(x); return () => heard.delete(x); }, () => now);
 
 /** 네이티브가 준 값({ lat, lng, accuracy, speed(m/s), heading, time })을 화면 값으로 */

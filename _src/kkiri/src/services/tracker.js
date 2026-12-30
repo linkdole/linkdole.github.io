@@ -138,7 +138,7 @@ export function createTracker({ store, uid, onSelf, onError }) {
     lastFixAt = Date.now();
     const spot = steady(calm, fix, m.speedKmh);
     calm = spot.state;
-    if (spot.held) m = { speedKmh: 0, status: 'still' };
+    if (!spot.real) m = { speedKmh: 0, status: 'still' };
     // 바라보는 방향: 기기가 주면 그대로, 아니면 움직인 방향으로 계산
     let heading = m.status === 'still' ? null : current?.heading ?? null;
     if (m.status !== 'still') {
