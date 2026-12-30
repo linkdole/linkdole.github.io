@@ -236,6 +236,20 @@
 .mon u { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #4d385b; background: #fff; }
 .mon u.on { background: #d9691f; }
 .dex { content-visibility: auto; contain-intrinsic-size: auto 104px; }
+/* 희귀 몬스터: 잡은 순간과 도감의 금색 마크 */
+.dex-rare { position: relative; background: linear-gradient(115deg, #ffe9a6 25%, #fffdf2 45%, #ffd65c 62%, #ffe9a6 80%); background-size: 260% 100%; box-shadow: inset 0 0 0 2.5px #e0a100; animation: dex-shine 3.4s linear infinite; }
+.dex-star { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #e0a100; color: #fff; }
+.rare-back { background: rgb(43 24 51 / 0.86); animation: rare-fade 0.2s; }
+.rare-mon { position: relative; animation: rare-pop 0.6s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.rare-rays { position: absolute; left: 50%; top: 80px; width: 460px; height: 460px; margin: -230px; border-radius: 50%; background: repeating-conic-gradient(#ffd65c 0 9deg, transparent 9deg 24deg); -webkit-mask: radial-gradient(closest-side, #000a, transparent); mask: radial-gradient(closest-side, #000a, transparent); animation: rare-turn 14s linear infinite; }
+.rare-bit { position: absolute; left: 50%; top: 80px; width: var(--s); height: var(--s); margin: calc(var(--s) / -2); color: #fff3c4; transform: rotate(var(--a)) translateY(calc(var(--d) * -1)); animation: rare-fly 0.7s var(--t) backwards ease-out, rare-twinkle 1.1s calc(0.7s + var(--t)) infinite alternate; }
+@keyframes dex-shine { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+@keyframes rare-fade { from { opacity: 0; } }
+@keyframes rare-pop { from { transform: scale(0.2) rotate(-14deg); } }
+@keyframes rare-turn { to { rotate: 360deg; } }
+@keyframes rare-fly { from { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(0.2); } }
+@keyframes rare-twinkle { to { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .dex-rare, .rare-mon, .rare-rays, .rare-bit { animation: none; } }
 @keyframes mon-hop { 0%, 100% { transform: scale(1.03, 0.97); } 50% { transform: translateY(-6px) scale(0.98, 1.03); } }
 @keyframes mon-hit { 40% { transform: scale(1.25, 0.7); } }
 @media (prefers-reduced-motion: reduce) { .mon.near > i { animation: none; } }

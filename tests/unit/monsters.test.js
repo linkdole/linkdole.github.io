@@ -42,3 +42,8 @@ test('같은 자리는 한 번만 잡고, 달이 바뀌면 순위만 새로 센�
   expect(readMon(b, T + 5 * 86400_000)).toMatchObject({ n: 0, total: 2 });
   expect(readMon({ all: { 0: 5, 99999: 1, 5: 'x', 6: 3 }, n: 'z', got: 7 }, T)).toMatchObject({ total: 3, n: 0, got: [] });
 });
+test('희귀는 종류 수를 별로 센다', () => {
+  const [a, b] = MONSTERS.filter((m) => m.rare);
+  const c = MONSTERS.find((m) => !m.rare);
+  expect(readMon({ all: { [a.id]: 3, [b.id]: 1, [c.id]: 2 } }, T).stars).toBe(2);
+});

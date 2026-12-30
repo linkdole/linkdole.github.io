@@ -29,6 +29,7 @@ import SettingsScreen from './screens/SettingsScreen.jsx';
 import Welcome from './screens/Welcome.jsx';
 import { eventText, shouldToast } from './services/eventText.js';
 import { addGone, goneFrom } from './services/gonePlaces.js';
+import RareCard from './components/RareCard.jsx';
 import { catchOne, monster, readMon } from './services/monsters.js';
 import { addPin, asPin, pinsFrom, splitTraps, trapAt } from './services/pins.js';
 import { addFix } from './services/roadLimit.js';
@@ -414,6 +415,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const fixLimit = (r, limit) => shareMine('limits', (mine) => addFix(mine, { road: r.road, limit, ...stamp(r) }), limit ? `${r.road || '이 길'}을 ${limit}으로 고쳤습니다` : '원래대로 되돌렸습니다');
   // 몬스터: 여러 그룹 중 가장 많이 모은 것이 최신이다. 연달아 잡아도 빠지지 않게 방금 잡은 것은 따로 쥐고 있는다
   const [caught, setCaught] = useState(null);
+  const [rare, setRare] = useState(null);
   const bags = [caught, ...groups.map((g) => g.mon)].filter(Boolean);
   const mon = bags.reduce((a, b) => (readMon(b, now).total > readMon(a, now).total ? b : a), bags[0] || null);
   const monRef = useRef(null);
@@ -424,8 +426,13 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     if (!next) return;
     monRef.current = next;
     setCaught(next);
-    navigator.vibrate?.(60);
-    toast(had ? `${spot.name} 잡았다! ${had + 1}마리째` : `${monster(spot.id).rare ? '희귀한 ' : ''}${spot.name}, 도감에 새로 들어왔어요`);
+    if (monster(spot.id).rare) {
+      navigator.vibrate?.([60, 60, 60, 60, 160]);
+      setRare({ id: spot.id, name: spot.name, n: (had || 0) + 1 });
+    } else {
+      navigator.vibrate?.(60);
+      toast(had ? `${spot.name} 잡았다! ${had + 1}마리째` : `${spot.name}, 도감에 새로 들어왔어요`);
+    }
     try { await settle(Promise.all(groups.map((g) => store.updateProfile(uid, g.id, { mon: next }))), 6000); } catch { /* 다음에 잡을 때 함께 저장된다 */ }
   };
   // 없어진 곳: 가족 모두의 지도에서 뺀다. 설정에서 되돌린다. 목록이 그대로면 지도를 다시 그리지 않는다
@@ -598,6 +605,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       </main>
       {guide && always.step && always.step !== 'done' && <AlwaysGuide {...always} onClose={closeGuide} />}
       {inviting && <InviteSheet members={members} demo={store.isDemo} group={group} code={info?.inviteCode || ''} toast={toast} onClose={() => { setInviting(false); onInvited(); }} />}
+      {rare && <RareCard got={rare} onClose={() => setRare(null)} />}
       {arrival && <CityCard key={arrival.id} member={members.find((m) => m.id === arrival.uid)} {...arrival} />}
       <BottomNav tab={tab} onTab={setTab} onMap={showMe} />
       {family && (
