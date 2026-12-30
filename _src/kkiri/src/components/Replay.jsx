@@ -2,16 +2,27 @@ import { Pause, Play } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clock } from '../services/time.js';
 import { frameAt, replayFrames } from '../services/insights.js';
+import { onRoads } from '../services/roadShape.js';
 import LeafletMap from './LeafletMap.jsx';
 
 const doing = (x) => (x.type === 'stay' ? `${x.place?.name || '머문 곳'}에 있음` : x.type === 'flight' ? '비행기로 이동' : x.car ? '차·버스 이동' : '걷기');
 
 /** 하루 경로 지도 + 재생 막대 */
-export default function Replay({ member, places, points, items, focus }) {
+export default function Replay({ member, places, points, items: raw, focus }) {
+  // 재생하는 얼굴도 그려진 길을 따라가게, 차로 간 구간을 도로에 맞춘다. 재생하는 동안에는 바꾸지 않는다
+  const pos = useRef(0);
+  const [made, setMade] = useState(null);
+  const day = raw[0]?.from;
+  useEffect(() => {
+    let live = true;
+    Promise.all(raw.map(async (x) => (x.type === 'move' && x.car ? { ...x, points: await onRoads(x.points) } : x))).then((l) => live && pos.current === 0 && setMade({ day, count: raw.length, l })).catch(() => {});
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [day, raw.length]);
+  const items = made && made.day === day && made.count === raw.length ? made.l : raw;
   const film = useMemo(() => replayFrames(items), [items]);
   const [at, setAt] = useState(null); // 재생 위치(초). null 이면 재생 전
   const [playing, setPlaying] = useState(false);
-  const pos = useRef(0);
   useEffect(() => {
     if (!playing) return undefined;
     let last = performance.now();

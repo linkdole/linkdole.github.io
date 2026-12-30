@@ -5,7 +5,8 @@
  */
 import { distanceM } from './geo.js';
 
-const BASE = 'https://linkdole.github.io/kkiri-speed/v2/';
+export const TILE_BASE = 'https://linkdole.github.io/kkiri-speed/v2/';
+const BASE = TILE_BASE;
 const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
 const NEAR = 22; // 도로 가운데에서 이만큼 안이어야 그 도로로 본다 (넓은 길의 폭 + GPS 오차)
 const TURN = 30; // 가는 방향과 도로 방향이 이보다 벌어지면 다른 길(교차로·고가)이다
