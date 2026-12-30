@@ -11,10 +11,11 @@ const canvas = (w, h) => {
 const pixels = (g) => g.getImageData(0, 0, g.canvas.width, g.canvas.height);
 
 /** 흰 테두리를 두른 색 동그라미 안에 흰 그림 */
-function pin({ color, node }) {
+function pin({ color, node }, square) {
   const g = canvas(24, 24);
-  g.fillStyle = '#fff'; g.beginPath(); g.arc(12, 12, 11.6, 0, 7); g.fill();
-  g.fillStyle = color; g.beginPath(); g.arc(12, 12, 10.2, 0, 7); g.fill();
+  const back = (r) => { g.beginPath(); if (square) g.roundRect(12 - r, 12 - r, r * 2, r * 2, r * 0.36); else g.arc(12, 12, r, 0, 7); g.fill(); };
+  g.fillStyle = '#fff'; back(square ? 11 : 11.6);
+  g.fillStyle = square ? '#1553a4' : color; back(square ? 9.7 : 10.2);
   g.translate(5.6, 5.6); g.scale(12.8 / 24, 12.8 / 24);
   g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.lineCap = 'round'; g.lineJoin = 'round';
   for (const [tag, a] of node) {
@@ -25,6 +26,25 @@ function pin({ color, node }) {
     if (tag === 'line') { p.moveTo(n('x1'), n('y1')); p.lineTo(n('x2'), n('y2')); }
     if (tag === 'polyline' || tag === 'polygon') a.points.trim().split(/\s+/).forEach((q, i) => p[i ? 'lineTo' : 'moveTo'](...q.split(',').map(Number)));
     g.stroke(p);
+  }
+  return [pixels(g), { pixelRatio: SCALE }];
+}
+
+/** 공공 표지판 모양: 파란 네모에 흰 그림 */
+const SQUARE = new Set(['parking', 'bus', 'rail']);
+/** 도로 표지판 그림표(public/signs.webp). 차례는 SignArt 의 SHEET. 숫자가 있는 것은 그 위에 적는다 */
+const SHEET = ['left', 'right', 'straight', 'uturnok', 'tunnel', 'children', 'oneway', 'toilet', 'height', 'weight'];
+let sheet = null;
+function sign(id) {
+  const [kind, value] = id.slice(5).split('-');
+  const at = SHEET.indexOf(kind);
+  if (!sheet || at < 0) return null;
+  const g = canvas(28, 28);
+  g.drawImage(sheet, at * 96, 0, 96, 96, 0, 0, 28, 28);
+  if (value) {
+    const text = kind === 'height' ? `${value}m` : `${Number(value)}t`;
+    g.fillStyle = '#1b1b1f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${kind === 'height' ? 7.6 : 8.6}px "IBM Plex Sans KR", sans-serif`;
+    g.fillText(text, 14, 14.4);
   }
   return [pixels(g), { pixelRatio: SCALE }];
 }
@@ -42,8 +62,9 @@ function shield(bg, edge) {
 const make = (id) => {
   if (id === 'ref-local') return shield('#F7C93B', '#8A6A12');
   if (id === 'ref-nation') return shield('#2F66B8', '#17396D');
+  if (id.startsWith('sign-')) return sign(id);
   const icon = MAP_ICONS[id.slice(4)];
-  return id.startsWith('poi-') && icon ? pin(icon) : null;
+  return id.startsWith('poi-') && icon ? pin(icon, SQUARE.has(id.slice(4))) : null;
 };
 
 /** 지도 조각이 오기 전에 그림을 모두 넣어 둔다(늦으면 이름만 나온다). 빠진 것은 찾을 때 그려 준다 */
@@ -53,5 +74,11 @@ export function serveIcons(gl) {
     if (made) gl.addImage(id, ...made);
   };
   gl.on('style.load', () => [...Object.keys(MAP_ICONS).map((k) => `poi-${k}`), 'ref-local', 'ref-nation'].forEach(add));
-  gl.on('styleimagemissing', ({ id }) => add(id));
+  const wanted = new Set(['sign-oneway', 'sign-toilet']);
+  gl.on('styleimagemissing', ({ id }) => { if (id.startsWith('sign-') && !sheet) wanted.add(id); else add(id); });
+  if (!sheet) {
+    const img = new Image();
+    img.onload = () => { sheet = img; try { wanted.forEach(add); } catch { /* 지도가 먼저 닫혔다 */ } };
+    img.src = './signs.webp';
+  }
 }

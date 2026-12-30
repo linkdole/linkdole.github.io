@@ -40,6 +40,12 @@ export async function loadSpots() {
   return spots;
 }
 
+/** 지금 보이는 도로 표지판들. 지도를 새로 깔아도 남아 있게 여기 둔다 */
+const NO_SIGNS = { type: 'FeatureCollection', features: [] };
+let signs = NO_SIGNS;
+export const holdSigns = (data) => { signs = data || NO_SIGNS; return signs; };
+export const SIGN_LAYERS = ['sign-oneway', 'sign-road', 'sign-toilet'];
+
 // 바탕 지도의 장소 갈래 → 그림(src/mapIcons.data.js)
 const KIND = {
   attraction: 'sight', monument: 'sight', information: 'sight', castle: 'old', museum: 'museum', art_gallery: 'museum', theme_park: 'fun', zoo: 'fun', aquarium: 'fun', water_park: 'fun', cinema: 'show', theatre: 'show', music: 'show',
@@ -105,7 +111,7 @@ export function mapStyle(mode, sat = false, gone = [], pins = []) {
   const style = {
     version: 8,
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-    sources: { omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, spots: { type: 'geojson', data: spots }, pins: { type: 'geojson', data: pinData(pins) } },
+    sources: { omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, spots: { type: 'geojson', data: spots }, pins: { type: 'geojson', data: pinData(pins) }, signs: { type: 'geojson', data: signs } },
     layers: [
       { id: 'land', type: 'background', paint: { 'background-color': c.land } },
       fill('home', 'landuse', c.home, isClass('residential', 'commercial', 'retail')),
@@ -134,6 +140,11 @@ export function mapStyle(mode, sat = false, gone = [], pins = []) {
       // 번지
       label('number', 'housenumber', ['has', 'housenumber'], 9.5, c.text, 'Noto Sans Regular', { minzoom: 17, layout: { 'text-field': ['get', 'housenumber'] } }),
       label('water-name', 'water_name', ['has', 'name'], 13, c.waterText, 'Noto Sans Regular'),
+      // 표지판. 가게 이름보다 뒤에 자리를 잡아 이름을 밀어내지 않는다
+      { id: 'sign-oneway', type: 'symbol', ...src('transportation'), minzoom: 15.2, filter: ['all', ['in', ['get', 'oneway'], ['literal', [1, -1]]], isClass('minor', 'service', 'tertiary'), ['!=', ['get', 'ramp'], 1]],
+        layout: { 'symbol-placement': 'line', 'symbol-spacing': 190, 'icon-image': 'sign-oneway', 'icon-size': 0.72, 'icon-rotate': ['case', ['==', ['get', 'oneway'], -1], 180, 0], 'icon-rotation-alignment': 'map', 'icon-keep-upright': false, 'icon-padding': 4 } },
+      { id: 'sign-toilet', type: 'symbol', ...src('poi'), minzoom: 14.8, filter: isClass('toilets'), layout: { 'icon-image': 'sign-toilet', 'icon-size': 0.88, 'icon-padding': 2 } },
+      { id: 'sign-road', type: 'symbol', source: 'signs', minzoom: 14.8, layout: { 'icon-image': ['get', 'icon'], 'icon-size': 0.86, 'icon-padding': 1, 'symbol-sort-key': ['get', 'order'] } },
       place('poi-3', 'poi', ['all', named, isClass(...Object.keys(KIND)), ['!', isClass('monument', 'information')]], { minzoom: 16 }),
       place('poi-2', 'poi', ['all', named, isClass(...CLOSER), ['!', small3]], { minzoom: 14.7, maxzoom: 16 }),
       place('poi-1', 'poi', ['all', named, isClass(...NEAR), ['!', small3]], { minzoom: 13.95, maxzoom: 14.7 }),

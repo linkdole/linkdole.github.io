@@ -10,6 +10,7 @@ import { fastParts } from '../services/insights.js';
 import { rideGroups } from '../services/rides.js';
 import { leadOf } from '../services/stopped.js';
 import { STATUS } from '../services/motion.js';
+import RoadSigns from './RoadSigns.jsx';
 import { camerasIn, noteRed, onCameras, overLimit, roadLimit, zoneNow } from '../services/roadLimit.js';
 import { rollSpeed, showOver } from '../services/speedRoll.js';
 import { readSticker } from '../services/sticker.js';
@@ -407,7 +408,7 @@ function Camera({ focus, offsetY, compact, hold }) {
 }
 
 export default function LeafletMap({
-  members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), mode: light = 'day', sat = false, cams = false, gone, pins, traps = [], onTrap, mons, onSatFail,
+  members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), signs, mode: light = 'day', sat = false, cams = false, gone, pins, traps = [], onTrap, mons, onSatFail,
   offsetY = 0, compact = false, onSelectMember, onSign, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, onPoi, pick, nights, onNight, meId, cruise = false, aim = 'off', setAim, chase, aimId, nearId, onSpot, onDrag, toast, className = 'h-full w-full',
 }) {
   // 사진 위에서는 밤 지도처럼 밝은 글씨를 쓴다
@@ -428,6 +429,7 @@ export default function LeafletMap({
       {!compact && !scratch && !nights && draft?.step !== 'spot' && <Shops onSelect={onPoi} />}
       {cams && !compact && !scratch && !nights && draft?.step !== 'spot' && <Cameras />}
       {cams && !compact && !scratch && !nights && <Traps list={traps} onSelect={draft ? null : onTrap} />}
+      <RoadSigns on={signs && !compact && !scratch && !nights} glRef={glRef} />
       {mons && !compact && !scratch && !nights && !draft && locations[meId] && <Monsters me={locations[meId]} now={now} glRef={glRef} {...mons} />}
       {nights && <Nights spots={nights} offsetY={offsetY} onSelect={onNight} />}
       {!nights && places.filter((p) => p.id !== draft?.id).map((p) => <PlaceMarker key={p.id} place={p} faint={Boolean(scratch)} busy={members.some((m) => locations[m.id]?.settled && locations[m.id].place?.id === p.id)} onSelect={() => onSelectPlace?.(p)} />)}

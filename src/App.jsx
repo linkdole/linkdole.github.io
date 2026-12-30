@@ -292,6 +292,11 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     setMonsState(v);
     try { localStorage.setItem('kkiri:mons', v ? '1' : '0'); } catch { /* 저장이 막혀도 전환은 된다 */ }
   };
+  const [signs, setSignsState] = useState(() => { try { return localStorage.getItem('kkiri:signs') !== '0'; } catch { return true; } });
+  const setSigns = (v) => {
+    setSignsState(v);
+    try { localStorage.setItem('kkiri:signs', v ? '1' : '0'); } catch { /* 저장이 막혀도 전환은 된다 */ }
+  };
   const setSat = (v) => {
     setSatState(v);
     try { localStorage.setItem('kkiri:sat', v ? '1' : '0'); } catch { /* 저장이 막혀도 전환은 된다 */ }
@@ -605,7 +610,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
             draft={draft} onDraft={setDraft} onSaveDraft={saveDraft} onDeleteDraft={deleteDraft}
             onSearch={() => setSearching(true)} onSwitch={onSwitch} banner={banner} focus={focus} setFocus={setFocus}
             onAsk={(text) => sendQuick({ id: uid }, text)} goMe={goMe} onWentMe={() => setGoMe(false)} onFamily={() => setFamily(true)} selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}
-            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} gone={gone} onGone={markGone} pins={pins} traps={traps} onTrap={markTrap} onDropTrap={dropTrap} mons={mons} mon={mon} onCatch={catchMon} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
+            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} signs={signs} gone={gone} onGone={markGone} pins={pins} traps={traps} onTrap={markTrap} onDropTrap={dropTrap} mons={mons} mon={mon} onCatch={catchMon} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
           />
         )}
         {tab === 'places' && (
@@ -616,7 +621,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
         )}
         {tab === 'history' && <HistoryScreen onAddPlace={(p) => { setTab('map'); setDraft(p); }} store={store} group={group} uid={uid} members={members} places={places} />}
         {tab === 'settings' && (
-          <SettingsScreen onInvite={() => setInviting(true)} onMeet={onMeet} onCity={onCity} push={push} map={{ at: locations[uid] || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }, cams, setCams, mons, setMons, gone, onBack: (p) => markGone(p, true), sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
+          <SettingsScreen onInvite={() => setInviting(true)} onMeet={onMeet} onCity={onCity} push={push} map={{ at: locations[uid] || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }, cams, setCams, signs, setSigns, mons, setMons, gone, onBack: (p) => markGone(p, true), sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
             wake={wake} setWake={(v) => { setWakeState(v); write('kkiri.wake', v ? '1' : '0'); }} />
         )}
       </main>
