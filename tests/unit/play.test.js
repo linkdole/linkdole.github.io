@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { badgeState } from '../../src/services/badges.js';
 import { catchOne, MONSTERS, readMon } from '../../src/services/monsters.js';
 import { addHit, answerOf, makeAnswer, makeWish, markWon, questionOf, raidState, readRaid, SHARE, todo, weekEnd, weekOf, wishOf, wishTime } from '../../src/services/play.js';
+import { playMark, playNews } from '../../src/services/news.js';
 import { walkMeters } from '../../src/services/walk.js';
 
 const at = (...a) => new Date(...a).getTime();
@@ -62,4 +63,12 @@ test('걸은 것만 센다', () => {
   expect(walkMeters(go(21, 0.0006, 4))).toBeLessThan(1400);
   expect(walkMeters(go(21, 0.006, 40))).toBe(0);
   expect(walkMeters(go(200, 0.0000001, 0))).toBe(0);
+});
+test('다 같이 소식: 다른 가족이 새로 한 것만', () => {
+  const mom = (x) => ({ id: 'm', nickname: '엄마', ...x });
+  const old = { m: playMark(mom({}), T), s: playMark({ id: 's' }, T) };
+  expect(playNews({}, [mom({ wish: makeWish('a', 2027) })], 'me', T)).toEqual([]);
+  expect(playNews(old, [mom({}), { id: 'me', nickname: '나', wish: makeWish('a', 2027) }], 'me', T)).toEqual([]);
+  expect(playNews(old, [mom({ wish: makeWish('a', 2027), raid: addHit(null, 52, T, true) }), { id: 's', nickname: '아들', ask: makeAnswer(null, '밥', T) }], 'me', T)).toEqual(['엄마가 대장을 52만큼 공격했어요', '엄마가 새해 소원을 적었어요', '아들이 오늘의 질문에 답했어요']);
+  expect(playNews(old, [mom({ raid: addHit(null, 10, T) })], 'me', T)).toEqual([]); // 몬스터를 잡아 보탠 것은 조용히
 });

@@ -24,6 +24,7 @@ import UpdateNote from '../components/UpdateNote.jsx';
 import WeatherChip from '../components/WeatherChip.jsx';
 import { Avatar, IconButton } from '../components/ui.jsx';
 import { useLive } from '../hooks/useLive.js';
+import { usePlayNews } from '../hooks/usePlayNews.js';
 import { statusBar } from '../native/bridge.js';
 import { cellsAround, exploredPercent } from '../services/insights.js';
 import { poiPlaceKind } from '../services/poi.js';
@@ -163,6 +164,7 @@ export default function MapScreen({
   const [dex, setDex] = useState(false);
   const [play, setPlay] = useState(false);
   const due = todo(members, uid, now);
+  const heard = usePlayNews(group.id, members, uid, now);
   const why = hiddenWhy(mine, now);
   const ride = tooFast(mine, now);
   // 신호에 잠깐 선 것은 계속 달리는 것으로 본다
@@ -287,8 +289,9 @@ export default function MapScreen({
                 {!places.length && <p className="rounded-md bg-deep px-3 py-1.5 text-[13px] font-semibold text-white">아래 ‘장소’에서 집부터 등록해 보세요</p>}
                 <div className="flex w-full items-end gap-2 px-3">
                   {!watched && (
-                    <button type="button" onClick={() => setPlay(true)} aria-label={`다 같이 하기${due.count ? `, 할 것 ${due.count}개` : ''}`} className={`pointer-events-auto relative flex h-[52px] shrink-0 items-center gap-2 rounded-full bg-card pr-5 pl-4 text-[16px] font-bold transition-transform active:scale-95 ${shadow}`}>
-                      <HeartHandshake size={24} className="text-accent" />{due.wish ? '새해 소원 적기' : '다 같이'}
+                    <button type="button" onClick={() => setPlay(true)} aria-label={`다 같이 하기${due.count ? `, 할 것 ${due.count}개` : ''}`} className={`pointer-events-auto relative flex h-[52px] min-w-0 items-center gap-2 rounded-full pr-5 pl-4 ${heard ? 'bg-[#fff3e6]' : 'bg-card'} text-[16px] font-bold transition-transform active:scale-95 ${shadow}`}>
+                      <HeartHandshake size={24} className="shrink-0 text-accent" />
+                      {heard ? <span key={heard} role="status" className="play-news line-clamp-2 min-w-0 text-left text-[15px] leading-[19px] text-[#5a2f1c]">{heard}</span> : <span className="shrink-0">{due.wish ? '새해 소원 적기' : '다 같이'}</span>}
                       {due.count > 0 && <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[12px] font-bold">{due.count}</span>}
                     </button>
                   )}
