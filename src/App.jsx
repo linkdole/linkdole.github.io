@@ -29,6 +29,7 @@ import SettingsScreen from './screens/SettingsScreen.jsx';
 import Welcome from './screens/Welcome.jsx';
 import { eventText, shouldToast } from './services/eventText.js';
 import { addGone, goneFrom } from './services/gonePlaces.js';
+import { catchOne, monster, readMon } from './services/monsters.js';
 import { addPin, asPin, pinsFrom, splitTraps, trapAt } from './services/pins.js';
 import { addFix } from './services/roadLimit.js';
 import { talking } from './services/talk.js';
@@ -284,6 +285,11 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     setCamsState(v);
     try { localStorage.setItem('kkiri:cams', v ? '1' : '0'); } catch { /* 저장이 막혀도 전환은 된다 */ }
   };
+  const [mons, setMonsState] = useState(() => { try { return localStorage.getItem('kkiri:mons') !== '0'; } catch { return true; } });
+  const setMons = (v) => {
+    setMonsState(v);
+    try { localStorage.setItem('kkiri:mons', v ? '1' : '0'); } catch { /* 저장이 막혀도 전환은 된다 */ }
+  };
   const setSat = (v) => {
     setSatState(v);
     try { localStorage.setItem('kkiri:sat', v ? '1' : '0'); } catch { /* 저장이 막혀도 전환은 된다 */ }
@@ -406,6 +412,22 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   };
   const stamp = ({ lat, lng }) => ({ lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)), at: Date.now() });
   const fixLimit = (r, limit) => shareMine('limits', (mine) => addFix(mine, { road: r.road, limit, ...stamp(r) }), limit ? `${r.road || '이 길'}을 ${limit}으로 고쳤습니다` : '원래대로 되돌렸습니다');
+  // 몬스터: 여러 그룹 중 가장 많이 모은 것이 최신이다. 연달아 잡아도 빠지지 않게 방금 잡은 것은 따로 쥐고 있는다
+  const [caught, setCaught] = useState(null);
+  const bags = [caught, ...groups.map((g) => g.mon)].filter(Boolean);
+  const mon = bags.reduce((a, b) => (readMon(b, now).total > readMon(a, now).total ? b : a), bags[0] || null);
+  const monRef = useRef(null);
+  monRef.current = mon;
+  const catchMon = async (spot) => {
+    const had = readMon(monRef.current, Date.now()).all[spot.id];
+    const next = catchOne(monRef.current, spot, Date.now());
+    if (!next) return;
+    monRef.current = next;
+    setCaught(next);
+    navigator.vibrate?.(60);
+    toast(had ? `${spot.name} 잡았다! ${had + 1}마리째` : `${monster(spot.id).rare ? '희귀한 ' : ''}${spot.name}, 도감에 새로 들어왔어요`);
+    try { await settle(Promise.all(groups.map((g) => store.updateProfile(uid, g.id, { mon: next }))), 6000); } catch { /* 다음에 잡을 때 함께 저장된다 */ }
+  };
   // 없어진 곳: 가족 모두의 지도에서 뺀다. 설정에서 되돌린다. 목록이 그대로면 지도를 다시 그리지 않는다
   const goneKey = JSON.stringify(goneFrom(members));
   const gone = useMemo(() => JSON.parse(goneKey), [goneKey]);
@@ -559,7 +581,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
             draft={draft} onDraft={setDraft} onSaveDraft={saveDraft} onDeleteDraft={deleteDraft}
             onSearch={() => setSearching(true)} onSwitch={onSwitch} banner={banner} focus={focus} setFocus={setFocus}
             onAsk={(text) => sendQuick({ id: uid }, text)} goMe={goMe} onWentMe={() => setGoMe(false)} onFamily={() => setFamily(true)} selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}
-            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} gone={gone} onGone={markGone} pins={pins} traps={traps} onTrap={markTrap} onDropTrap={dropTrap} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
+            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} gone={gone} onGone={markGone} pins={pins} traps={traps} onTrap={markTrap} onDropTrap={dropTrap} mons={mons} mon={mon} onCatch={catchMon} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
           />
         )}
         {tab === 'places' && (
@@ -570,7 +592,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
         )}
         {tab === 'history' && <HistoryScreen onAddPlace={(p) => { setTab('map'); setDraft(p); }} store={store} group={group} uid={uid} members={members} places={places} />}
         {tab === 'settings' && (
-          <SettingsScreen onInvite={() => setInviting(true)} onMeet={onMeet} onCity={onCity} push={push} map={{ at: locations[uid] || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }, cams, setCams, gone, onBack: (p) => markGone(p, true), sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
+          <SettingsScreen onInvite={() => setInviting(true)} onMeet={onMeet} onCity={onCity} push={push} map={{ at: locations[uid] || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }, cams, setCams, mons, setMons, gone, onBack: (p) => markGone(p, true), sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
             wake={wake} setWake={(v) => { setWakeState(v); write('kkiri.wake', v ? '1' : '0'); }} />
         )}
       </main>

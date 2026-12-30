@@ -221,6 +221,25 @@
 .map-night .shop span { color: #fff; text-shadow: 0 0 2px #1e1420, 0 0 2px #1e1420, 0 0 5px #1e1420; }
 .map-far .shop { transform: scale(0.72); }
 .map-far .shop span, .map-wide .shop { display: none; }
+/* 몬스터 */
+.mon { position: relative; width: 64px; height: 64px; }
+.mon > i { display: block; width: 64px; height: 64px; transform-origin: 50% 92%; }
+.mon::before { content: ''; position: absolute; left: 14px; right: 14px; bottom: 1px; height: 8px; border-radius: 50%; background: rgb(31 21 34 / 0.25); }
+.mon > i { position: relative; }
+.mon.rare::before { inset: 4px; height: auto; background: radial-gradient(closest-side, #ffd65ccc, #ffd65c00); }
+.mon.near > i { animation: mon-hop 1.7s ease-in-out infinite; }
+.mon.near > i.hit { animation: mon-hit 0.26s; }
+.mon.far { opacity: 0.55; scale: 0.72; }
+.mon.got { scale: 0; opacity: 0; transition: scale 0.3s 0.12s, opacity 0.3s 0.12s; }
+.mon > b { position: absolute; left: 0; right: 0; top: -9px; display: flex; justify-content: center; gap: 4px; }
+.mon u { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #4d385b; background: #fff; }
+.mon u.on { background: #d9691f; }
+.dex { content-visibility: auto; contain-intrinsic-size: auto 104px; }
+@keyframes mon-hop { 0%, 100% { transform: scale(1.03, 0.97); } 50% { transform: translateY(-6px) scale(0.98, 1.03); } }
+@keyframes mon-hit { 40% { transform: scale(1.25, 0.7); } }
+@media (prefers-reduced-motion: reduce) { .mon.near > i { animation: none; } }
+.mon-box { touch-action: manipulation; }
+.spinning .mon { rotate: var(--spin, 0deg); }
 .spinning .shop { rotate: var(--spin, 0deg); }
 
 .map-compact .spot { transform: scale(0.62); }
