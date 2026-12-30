@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { addFix, aheadOf, limitAt, overLimit, readCameras, readTile, readZones, zoneAt } from '../../src/services/roadLimit.js';
+import { addFix, aheadOf, limitAt, overLimit, readCameras, readTile, readZones, roadsNear, zoneAt } from '../../src/services/roadLimit.js';
 
 // 북쪽으로 곧은 50 도로와, 그 위를 가로지르는 80 고가
 const D = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
@@ -67,4 +67,10 @@ test('위치가 드문드문 와도 확실히 넘으면 바로 알린다', () =>
   expect(overLimit(s, 80, 80, 24_000).over).toBe(false);
   expect(overLimit(overLimit(null, 80, 40, 0), 80, 95, 12_000).over).toBe(false); // 갑자기 튄 값
   expect(overLimit(null, 80, 95, 0).over).toBe(false);
+});
+
+test('손으로 찍은 자리는 놓인 길을 찾아 붙인다', () => {
+  expect(roadsNear(links, at(5030, 3000))).toEqual(['연삼로']); // 갓길 쪽 28m
+  expect(roadsNear(links, at(7005, 3000))).toEqual(['골목']);
+  expect(roadsNear(links, at(6000, 3000))).toEqual([]);
 });
