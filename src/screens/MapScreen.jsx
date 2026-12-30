@@ -141,6 +141,9 @@ export default function MapScreen({
     if (aimKey.current === 'next') aimKey.current = null;
     else { setAim('off'); restUntil.current = focus?.stay ? Infinity : Math.max(restUntil.current, Date.now() + 20_000); }   // stay: 한눈에 보기는 다시 부를 때까지 그대로 둔다
   }, [focus?.key, selected, Boolean(draft), view.scratch]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 다른 화면에서 [지도]로 돌아온 경우: 날아가지 않고 처음부터 내 자리에서 연다. 느린 폰에서는 날아가는 동안 얼굴이 떨려 보인다
+  const [start] = useState(() => { const me = goMe && locations[uid]; return me ? { lat: me.lat, lng: me.lng, zoom: me.status === 'vehicle' ? CRUISE : 16 } : null; });
+  const born = useRef(Date.now());
   // 아래 [지도] 단추: 내 자리로. (위의 '따라가기를 멈춘다'보다 뒤에 있어야 한다)
   useEffect(() => {
     if (!goMe) return;
@@ -150,7 +153,8 @@ export default function MapScreen({
     if (!me) { toast('내 위치를 아직 찾지 못했습니다'); return; }
     restUntil.current = 0;
     aimKey.current = 'next';
-    setTimeout(() => setFocus({ lat: me.lat, lng: me.lng, zoom: me.status === 'vehicle' ? CRUISE : 16 }), 60);   // 열려 있던 창이 닫힌 높이에 맞춘다
+    const instant = Boolean(start) && Date.now() - born.current < 1000;
+    setTimeout(() => setFocus({ lat: me.lat, lng: me.lng, zoom: me.status === 'vehicle' ? CRUISE : 16, instant }), 60);   // 열려 있던 창이 닫힌 높이에 맞춘다
     setAim('me');
   }, [goMe]); // eslint-disable-line react-hooks/exhaustive-deps
   // 차로 이동하는 동안에는 나침반을 켜지 않아도 지도가 나를 따라온다
@@ -229,7 +233,7 @@ export default function MapScreen({
         chase={chaseId && locations[chaseId]?.status !== 'still' ? chaseId : null} aimId={watched ? watch : uid} nearId={chaseId} onDrag={onDrag}
         onDraftMove={(p) => onDraft({ ...draft, ...p })}
         onPlaceName={setTown} onPoi={openPoi} pick={draft || member ? null : poi}
-        meId={uid} cruise={cruise} aim={aim} setAim={setAim} toast={toast}
+        start={start} meId={uid} cruise={cruise} aim={aim} setAim={setAim} toast={toast}
       />
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] px-3 pt-[calc(12px+env(safe-area-inset-top))]">

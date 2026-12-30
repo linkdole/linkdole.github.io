@@ -386,8 +386,14 @@ function Events({ onLongPress, onTap, onDrag, onPoi, glRef }) {
 }
 
 /** focus: { lat, lng, zoom? } 또는 { bounds: [[lat,lng],...] }, key 가 바뀔 때마다 이동. offsetY 는 하단 창에 가려지는 높이 */
-function Camera({ focus, offsetY, compact, hold }) {
+let lastLow = 230; // 지난번 지도의 아래 창 높이. 처음 여는 자리를 맞추는 데 쓴다
+function Camera({ focus, offsetY, compact, hold, start }) {
   const map = useMap();
+  useEffect(() => { if (!compact) lastLow = offsetY; }, [offsetY, compact]);
+  useLayoutEffect(() => {
+    if (start) map.setView(map.unproject(map.project([start.lat, start.lng], start.zoom).add([0, lastLow / 2 - 40]), start.zoom), start.zoom, { animate: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map]);
   const first = useRef(true);
   useEffect(() => {
     const ro = new ResizeObserver(() => map.invalidateSize());
@@ -396,8 +402,8 @@ function Camera({ focus, offsetY, compact, hold }) {
   }, [map]);
   useEffect(() => {
     // 장소 핀을 맞추는 중에 열린 지도면, 앞서 보던 자리로 옮기지 않는다
-    if (!focus || (first.current && hold)) { first.current = false; return; }
-    const animate = !first.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!focus || (first.current && (hold || start))) { first.current = false; return; }
+    const animate = !first.current && !focus.instant && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     first.current = false;
     if (focus.bounds) {
       const pad = compact ? { padding: [36, 36] } : { paddingTopLeft: [56, 170], paddingBottomRight: [84 + (focus.room || 0), offsetY + 24 + (focus.room || 0)] };
@@ -406,6 +412,10 @@ function Camera({ focus, offsetY, compact, hold }) {
     }
     const zoom = focus.zoom || Math.max(map.getZoom(), 15);
     const p = map.unproject(map.project([focus.lat, focus.lng], zoom).add([0, offsetY / 2 - 40]), zoom);
+    // 가까운 곳은 폰이 부드럽게 옮겨 주는 방식(CSS)으로, 먼 곳만 날아간다
+    const size = map.getSize();
+    const away = map.project(p, map.getZoom()).subtract(map.project(map.getCenter(), map.getZoom()));
+    if (animate && Math.abs(away.x) < size.x && Math.abs(away.y) < size.y && Math.abs(zoom - map.getZoom()) <= 4) { map.flying = performance.now() + 450; map.setView(p, zoom, { animate: true, duration: 0.4 }); return; }
     if (animate) { map.flying = performance.now() + 1000; map.flyTo(p, zoom, { duration: 0.9 }); }
     else map.setView(p, zoom, { animate: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -414,7 +424,7 @@ function Camera({ focus, offsetY, compact, hold }) {
 }
 
 export default function LeafletMap({
-  members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), signs, mode: light = 'day', sat = false, cams = false, gone, pins, traps = [], onTrap, mons, onSatFail,
+  members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), start, signs, mode: light = 'day', sat = false, cams = false, gone, pins, traps = [], onTrap, mons, onSatFail,
   offsetY = 0, compact = false, onSelectMember, onSign, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, onPoi, pick, nights, onNight, meId, cruise = false, aim = 'off', setAim, chase, aimId, nearId, onSpot, onDrag, toast, className = 'h-full w-full',
 }) {
   // 사진 위에서는 밤 지도처럼 밝은 글씨를 쓴다
@@ -430,7 +440,7 @@ export default function LeafletMap({
       <Events onLongPress={onLongPress} onTap={onTap} onDrag={onDrag} onPoi={!draft && !scratch && !nights ? onPoi : null} glRef={glRef} />
       {pick && !pick.icon && <Marker position={[pick.lat, pick.lng]} icon={PICK} interactive={false} zIndexOffset={-400} />}
       {draft?.step === 'spot' && <SpotPicker draft={draft} offsetY={offsetY} glRef={glRef} onSpot={onSpot} />}
-      <Camera hold={draft?.step === 'spot'} focus={focus} offsetY={offsetY} compact={compact} />
+      <Camera start={start} hold={draft?.step === 'spot'} focus={focus} offsetY={offsetY} compact={compact} />
       {scratch && <Scratch cells={scratch.cells} color={scratch.color} night={mode === 'night'} />}
       {!compact && !scratch && !nights && draft?.step !== 'spot' && <Shops onSelect={onPoi} />}
       {cams && !compact && !scratch && !nights && draft?.step !== 'spot' && <Cameras />}
