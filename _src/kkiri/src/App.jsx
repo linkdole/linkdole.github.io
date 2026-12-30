@@ -30,6 +30,7 @@ import Welcome from './screens/Welcome.jsx';
 import { eventText, shouldToast } from './services/eventText.js';
 import { addGone, goneFrom } from './services/gonePlaces.js';
 import RareCard from './components/RareCard.jsx';
+import { BOOTHS } from './services/booths.js';
 import { besideMe, catchOne, monster, readMon } from './services/monsters.js';
 import { addPin, asPin, FIXED, pinsFrom, splitTraps, trapAt } from './services/pins.js';
 import { addFix } from './services/roadLimit.js';
@@ -456,6 +457,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const gone = useMemo(() => JSON.parse(goneKey), [goneKey]);
   const pinsKey = JSON.stringify(pinsFrom(members));
   const { shops: pins, traps } = useMemo(() => splitTraps(JSON.parse(pinsKey)), [pinsKey]);
+  const allTraps = useMemo(() => [...traps, ...BOOTHS], [traps]);
   // 이동식 단속을 본 자리. 카메라 표시를 꺼 두었으면 방금 넣은 것이 안 보이므로 함께 켠다
   // 넣은 자리의 번호를 돌려준다. 고정식은 바로 제한 속도를 고르게 한다
   const markTrap = (p) => {
@@ -610,7 +612,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
             draft={draft} onDraft={setDraft} onSaveDraft={saveDraft} onDeleteDraft={deleteDraft}
             onSearch={() => setSearching(true)} onSwitch={onSwitch} banner={banner} focus={focus} setFocus={setFocus}
             onAsk={(text) => sendQuick({ id: uid }, text)} goMe={goMe} onWentMe={() => setGoMe(false)} onFamily={() => setFamily(true)} selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}
-            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} signs={signs} gone={gone} onGone={markGone} pins={pins} traps={traps} onTrap={markTrap} onDropTrap={dropTrap} mons={mons} mon={mon} onCatch={catchMon} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
+            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} signs={signs} gone={gone} onGone={markGone} pins={pins} traps={allTraps} onTrap={markTrap} onDropTrap={dropTrap} mons={mons} mon={mon} onCatch={catchMon} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
           />
         )}
         {tab === 'places' && (
