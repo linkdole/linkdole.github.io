@@ -247,6 +247,14 @@
 .mon u { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #4d385b; background: #fff; }
 .mon u.on { background: #d9691f; }
 .dex { content-visibility: auto; contain-intrinsic-size: auto 104px; }
+.dex-list { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.dex { transition: scale 0.12s; }
+.dex:active { scale: 0.94; }
+.peek { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; background: rgb(43 24 51 / 0.55); pointer-events: none; animation: rare-fade 0.12s; }
+.peek-card { display: flex; flex-direction: column; align-items: center; min-width: 250px; border-radius: 32px; padding: 20px 24px 22px; background: #fff; color: var(--color-ink); box-shadow: 0 16px 40px rgb(43 24 51 / 0.4); animation: peek-pop 0.22s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.peek-card.rare { background: radial-gradient(circle at 50% 38%, #fff6d2, #ffd65c); }
+@keyframes peek-pop { from { transform: scale(0.7); } }
+@media (prefers-reduced-motion: reduce) { .peek, .peek-card { animation: none; } }
 /* 3D 순위 기둥 */
 .rank3d { background: radial-gradient(120% 70% at 50% 62%, #8a639b, #5b4169 45%, #3f2c4c); }
 .column { position: relative; display: flex; flex-direction: column; align-items: center; width: 44px; min-height: 8px; justify-content: flex-end; transform-origin: 50% 100%; animation: column-up 0.75s calc(var(--n) * 0.09s) backwards cubic-bezier(0.2, 1.35, 0.45, 1); }

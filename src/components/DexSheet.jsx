@@ -1,12 +1,44 @@
 import { Star } from 'lucide-react';
-import { cellStyle, isLost, monstersAround, MONSTERS, REACH, readMon } from '../services/monsters.js';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { cellStyle, isLost, monster, monstersAround, MONSTERS, REACH, readMon } from '../services/monsters.js';
 import { distanceLabel } from '../services/time.js';
 import RankChart from './RankChart.jsx';
 import { Sheet } from './ui.jsx';
 
+/** 도감에서 누르고 있는 동안만 진짜 모습을 크게 보여 준다. 밀어서 넘길 때는 번쩍이지 않게 조금 기다린다 */
+function usePeek() {
+  const [id, setId] = useState(null);
+  const wait = useRef(0);
+  const hide = () => { clearTimeout(wait.current); setId(null); };
+  useEffect(() => {
+    window.addEventListener('blur', hide);
+    return () => { window.removeEventListener('blur', hide); clearTimeout(wait.current); };
+  }, []);
+  const press = (e) => {
+    const at = e.isPrimary && e.target.closest('[data-mon]')?.dataset.mon;
+    clearTimeout(wait.current);
+    if (at) wait.current = setTimeout(() => setId(Number(at)), 130);
+  };
+  return [id, { onPointerDown: press, onPointerUp: hide, onPointerCancel: hide, onPointerLeave: hide, onContextMenu: (e) => e.preventDefault() }];
+}
+
+function Peek({ id, n }) {
+  const m = monster(id);
+  return createPortal(
+    <div className="peek" role="status">
+      <div className={`peek-card ${m.rare ? 'rare' : ''}`}>
+        <span style={cellStyle(id, 190)} aria-hidden="true" />
+        <span className="mt-1 text-[26px] leading-8 font-extrabold">{n ? m.name : '???'}</span>
+        <span className="text-[15px] font-semibold text-muted">{n ? `${n}마리 잡았어요` : m.rare ? '희귀. 잡으면 이름을 알 수 있어요' : '잡으면 이름을 알 수 있어요'}</span>
+      </div>
+    </div>, document.body);
+}
+
 /** 몬스터 도감: 이번 달 가족 순위와 잡은 것들 */
 export default function DexSheet({ members, uid, mon, me, why, now, onClose }) {
   const mine = readMon(mon, now);
+  const [peek, press] = usePeek();
   const rank = members.map((m) => {
     const { n, rares } = m.id === uid ? mine : readMon(m.mon, now);
     return { m, n, rares };
@@ -23,12 +55,12 @@ export default function DexSheet({ members, uid, mon, me, why, now, onClose }) {
         </div>
       </div>
       <RankChart rank={rank} month={new Date(now).getMonth() + 1} />
-      <h3 className="mt-5 mb-2 font-bold">내가 모은 것</h3>
-      <ul className="grid grid-cols-4 gap-1.5">
+      <h3 className="mt-5 mb-2 font-bold">내가 모은 것<span className="ml-2 text-[13px] font-semibold text-muted">누르고 있으면 모습이 보여요</span></h3>
+      <ul {...press} className="dex-list grid grid-cols-4 gap-1.5">
         {list.map((m) => {
           const n = mine.all[m.id];
           return (
-            <li key={m.id} className={`dex flex flex-col items-center rounded-card pt-1 pb-1.5 text-center ${m.rare ? (n ? 'dex-rare' : 'bg-[#fbe9b7]') : 'bg-paper'}`}>
+            <li key={m.id} data-mon={m.id} className={`dex flex flex-col items-center rounded-card pt-1 pb-1.5 text-center ${m.rare ? (n ? 'dex-rare' : 'bg-[#fbe9b7]') : 'bg-paper'}`}>
               {m.rare && n && <span className="dex-star" aria-label="희귀"><Star size={14} fill="currentColor" strokeWidth={0} /></span>}
               <span aria-hidden="true" style={cellStyle(m.id, 64, !n)} />
               <span className="text-[13px] leading-4 font-bold">{n ? m.name : m.rare ? '희귀' : '?'}</span>
@@ -37,6 +69,7 @@ export default function DexSheet({ members, uid, mon, me, why, now, onClose }) {
           );
         })}
       </ul>
+      {peek != null && <Peek id={peek} n={mine.all[peek]} />}
     </Sheet>
   );
 }
