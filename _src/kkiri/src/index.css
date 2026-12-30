@@ -202,6 +202,11 @@
 .postcard.mini .postcard-stamp img { height: 28px; }
 
 /* 우리 가게 */
+/* 표시만 하는 가게를 옮길 때 */
+.pin-draft { position: relative; display: grid; place-items: center; width: 76px; height: 76px; }
+.pin-draft i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; outline: 3px solid var(--color-accent); }
+.pin-draft svg { width: 16px; height: 16px; }
+.pin-draft span { position: absolute; top: 58px; white-space: nowrap; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 0 2px #000, 0 0 3px #000, 0 0 5px #000; }
 /* 단속 카메라: 검은 알약에 렌즈와 숫자 */
 .cam { display: flex; align-items: center; justify-content: center; gap: 3px; width: 40px; height: 20px; border-radius: 7px; border: 1.5px solid #fff; background: #16282b; color: #fff; font: 800 11px/1 var(--font-sans); filter: drop-shadow(0 1px 2px rgb(11 40 44 / 0.4)); }
 .cam i { width: 9px; height: 9px; border-radius: 50%; border: 2.5px solid #fff; background: #e0191f; }

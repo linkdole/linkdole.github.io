@@ -14,6 +14,8 @@ import { rollSpeed, showOver } from '../services/speedRoll.js';
 import { readSticker } from '../services/sticker.js';
 import { SHOPS } from '../shops.js';
 import { pickTrail, trailHtml } from '../services/trail.js';
+import { MAP_ICONS } from '../mapIcons.data.js';
+import { asPin, pinIcon } from '../services/pins.js';
 import { poiAt } from '../services/poi.js';
 import BaseMap from './BaseMap.jsx';
 import Compass from './Compass.jsx';
@@ -243,11 +245,15 @@ function Cameras() {
 }
 
 function DraftMarker({ draft, onMove }) {
-  const html = `<div class="spot draft"><span>${building(draft.kind)}</span></div>`;
+  const small = asPin(draft);
+  const { color, node } = MAP_ICONS[pinIcon(draft.kind, draft.name)];
+  const html = small
+    ? `<div class="pin-draft"><i style="background:${color}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${node.map(([tag, a]) => `<${tag} ${Object.entries(a).filter(([k]) => k !== 'key').map(([k, v]) => `${k}="${v}"`).join(' ')}/>`).join('')}</svg></i><span>${esc(draft.name)}</span></div>`
+    : `<div class="spot draft"><span>${building(draft.kind)}</span></div>`;
   const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [76, 76], iconAnchor: [38, 38] }), [html]);
   return (
     <>
-      <Circle center={[draft.lat, draft.lng]} radius={draft.radius} interactive={false} pathOptions={{ color: '#D9691F', weight: 3, dashArray: '2 8', fillColor: '#D9691F', fillOpacity: 0.15 }} />
+      {!small && <Circle center={[draft.lat, draft.lng]} radius={draft.radius} interactive={false} pathOptions={{ color: '#D9691F', weight: 3, dashArray: '2 8', fillColor: '#D9691F', fillOpacity: 0.15 }} />}
       <Marker
         position={[draft.lat, draft.lng]}
         icon={icon}
@@ -367,7 +373,7 @@ function Camera({ focus, offsetY, compact, hold }) {
 }
 
 export default function LeafletMap({
-  members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), mode: light = 'day', sat = false, cams = false, gone, onSatFail,
+  members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), mode: light = 'day', sat = false, cams = false, gone, pins, onSatFail,
   offsetY = 0, compact = false, onSelectMember, onSign, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, onPoi, pick, nights, onNight, meId, aim = 'off', setAim, chase, onSpot, onDrag, toast, className = 'h-full w-full',
 }) {
   // 사진 위에서는 밤 지도처럼 밝은 글씨를 쓴다
@@ -378,7 +384,7 @@ export default function LeafletMap({
     <div className={`${className} map-${mode} ${sat ? 'map-sat' : ''} ${compact ? 'map-compact' : ''}`} style={{ background: landColor(mode) }}>
     <MapContainer center={DEFAULT_CENTER} zoom={14} minZoom={3} zoomSnap={0.25} zoomControl={false} tapHold={IOS} className="h-full w-full" style={{ background: 'none' }}>
       {sat && <SatLayer onFail={onSatFail} />}
-      <BaseMap mode={light} sat={sat} offsetY={offsetY} anchor={locations[meId] || Object.values(locations)[0]} onPlaceName={onPlaceName} gone={gone} glRef={glRef} />
+      <BaseMap mode={light} sat={sat} offsetY={offsetY} anchor={locations[meId] || Object.values(locations)[0]} onPlaceName={onPlaceName} gone={gone} pins={pins} glRef={glRef} />
       {setAim && <Compass aim={aim} me={locations[meId]} chase={chase && locations[chase]} chaseId={chase} offsetY={offsetY} setAim={setAim} toast={toast} glRef={glRef} />}
       <Events onLongPress={onLongPress} onTap={onTap} onDrag={onDrag} onPoi={!draft && !scratch && !nights ? onPoi : null} glRef={glRef} />
       {pick && !pick.icon && <Marker position={[pick.lat, pick.lng]} icon={PICK} interactive={false} zIndexOffset={-400} />}

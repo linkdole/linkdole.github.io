@@ -27,7 +27,7 @@ const shadow = 'shadow-lg shadow-deep/20';
 
 export default function MapScreen({
   store, group, groups, uid, members, locations, places, now, draft, onDraft, onSaveDraft, onDeleteDraft, onSearch, onSwitch, banner, focus, setFocus,
-  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, cams, gone, onGone, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
+  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, cams, gone, onGone, pins, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
 }) {
   const today = dayKey(now);
   const points = useLive((cb) => (selected ? store.subscribeDayTrack(group.id, selected, today, cb) : () => {}), [], [group.id, selected, today]);
@@ -143,6 +143,8 @@ export default function MapScreen({
   useEffect(() => { statusBar(dark); return () => statusBar(false); }, [dark]);
 
   // 관광지·식당·우리 가게를 누르면 아래에 안내를 띄우고 그 자리를 보여 준다
+  // 고치는 중인 것은 끌 수 있는 그림으로 따로 그린다
+  const shownPins = useMemo(() => (draft?.pinId ? pins.filter((p) => p.id !== draft.pinId) : pins), [pins, draft?.pinId]);
   const openPoi = (p) => {
     if (draft) return;
     setSelected(null);
@@ -161,7 +163,7 @@ export default function MapScreen({
     <div className="hero-map relative h-full overflow-hidden" style={{ '--dock': `${offsetY}px` }}>
       {limiting && <LimitSheet road={limiting} onClose={() => setLimiting(null)} onPick={(n) => { setLimiting(null); onLimit(limiting, n); }} />}
       <LeafletMap
-        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} gone={gone} sat={sat}
+        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} gone={gone} pins={shownPins} sat={sat}
         onSatFail={() => { setSat(false); toast('위성 사진을 불러오지 못해 지도로 바꿨습니다'); }}
         trips={view.scratch ? [] : trips}
         track={view.path && member && points.length > 1 ? { points, color: member.color } : null}
@@ -171,8 +173,8 @@ export default function MapScreen({
         onSign={(id) => setLimiting(roadToFix(id, locations[id], now))}
         onSelectPlace={(p) => !draft && onOpenPlace(p)}
         onTap={() => { setSelected(null); setPoi(null); }}
-        onLongPress={(p) => draft?.step !== 'spot' && onDraft(draft ? { ...draft, ...p } : { ...p, step: 'spot' })}
-        onSpot={({ name, ...p }) => onDraft({ ...draft, ...p, ...(!draft.id && { name: name ?? (draft.autoName ? '' : draft.name), autoName: Boolean(name), ...(name && (draft.kind === 'etc' || draft.autoKind) && { kind: kindFromName(name) || 'etc', autoKind: true }) }) })}
+        onLongPress={(p) => draft?.step !== 'spot' && onDraft(draft ? { ...draft, ...p } : { ...p, step: 'spot', fresh: true })}
+        onSpot={({ name, ...p }) => onDraft({ ...draft, ...p, ...(!draft.id && !draft.pinId && { name: name ?? (draft.autoName ? '' : draft.name), autoName: Boolean(name), ...(name && (draft.kind === 'etc' || draft.autoKind) && { kind: kindFromName(name) || 'etc', autoKind: true }) }) })}
         chase={member && !draft && chasing && locations[member.id]?.status !== 'still' ? member.id : null} onDrag={onDrag}
         onDraftMove={(p) => onDraft({ ...draft, ...p })}
         onPlaceName={setTown} onPoi={openPoi} pick={draft || member ? null : poi}
@@ -215,7 +217,7 @@ export default function MapScreen({
                   onDraft({ ...draft, step: null, jump: null, near: null });
                   setTimeout(() => setFocus({ lat: draft.lat, lng: draft.lng, zoom: 16.5 }), 80);
                 }} />
-            ) : <PlaceForm key={draft.id || 'new'} draft={draft} others={groups.filter((g) => g.id !== group.id)} onChange={(patch) => onDraft({ ...draft, ...patch })} onSave={onSaveDraft} onDelete={onDeleteDraft} onCancel={() => onDraft(null)} />}
+            ) : <PlaceForm key={draft.id || draft.pinId || 'new'} draft={draft} others={groups.filter((g) => g.id !== group.id)} onChange={(patch) => onDraft({ ...draft, ...patch })} onSave={onSaveDraft} onDelete={onDeleteDraft} onCancel={() => onDraft(null)} />}
           </div>
         ) : (
           <>
@@ -242,6 +244,7 @@ export default function MapScreen({
                 onSend={(text) => onSend(member, text)} onClose={() => setSelected(null)} toast={toast} />
             ) : poi ? (
               <PoiPanel key={`${poi.name}${poi.lat}`} poi={poi} me={mine} onClose={() => setPoi(null)} onGone={() => { onGone(poi); setPoi(null); }}
+                onEdit={() => { const p = pins.find((x) => x.id === poi.pin); setPoi(null); if (p) onDraft({ pinId: p.id, pin: true, name: p.name, kind: p.kind, lat: p.lat, lng: p.lng }); }}
                 onAsk={() => { onAsk(`${poi.name.slice(0, 30)}, 여기 어때?`); setPoi(null); }}
                 onSave={() => { setPoi(null); onDraft({ lat: poi.lat, lng: poi.lng, name: poi.name.slice(0, 20), kind: poiPlaceKind(poi) }); }} />
             ) : null}

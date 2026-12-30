@@ -29,6 +29,7 @@ import SettingsScreen from './screens/SettingsScreen.jsx';
 import Welcome from './screens/Welcome.jsx';
 import { eventText, shouldToast } from './services/eventText.js';
 import { addGone, goneFrom } from './services/gonePlaces.js';
+import { addPin, asPin, pinsFrom } from './services/pins.js';
 import { addFix } from './services/roadLimit.js';
 import { talking } from './services/talk.js';
 import { gatherAtPlaces, gatherNear, together } from './services/insights.js';
@@ -408,6 +409,8 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   // 없어진 곳: 가족 모두의 지도에서 뺀다. 설정에서 되돌린다. 목록이 그대로면 지도를 다시 그리지 않는다
   const goneKey = JSON.stringify(goneFrom(members));
   const gone = useMemo(() => JSON.parse(goneKey), [goneKey]);
+  const pinsKey = JSON.stringify(pinsFrom(members));
+  const pins = useMemo(() => JSON.parse(pinsKey), [pinsKey]);
   const markGone = (p, back = false) => shareMine('gone', (mine) => addGone(mine, { name: (p.raw || p.name).slice(0, 80), ...stamp(p), ...(back && { back }) }), back ? `${p.name}, 다시 보입니다` : '지도에서 뺐습니다. 설정에서 되돌릴 수 있습니다');
   // 지금 뭐 해
   const [mooding, setMooding] = useState(false);
@@ -490,16 +493,25 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     // 상세 창이 열린 높이에 맞춰 이동하도록 한 박자 뒤에
     if (loc) setTimeout(() => setFocus({ lat: loc.lat, lng: loc.lng, zoom: 16 }), 60);
   };
+  // '지도에 표시만'은 장소가 아니라 내 프로필에 붙여 둔다. 그래서 도착 알림에 걸리지 않는다
+  const putPin = (g, pin) => settle(store.updateProfile(uid, g, { pins: addPin(groups.find((x) => x.id === g)?.pins, pin) }), 6000);
+  const dropPin = (g) => putPin(g, { id: draft.pinId, name: draft.name.trim() || '이름 없음', kind: draft.kind, ...stamp(draft), off: true });
   const saveDraft = async () => {
-    const { id, name, kind, lat, lng, radius, notify, also = [] } = draft;
+    const { id, pinId, name, kind, lat, lng, radius, notify, also = [] } = draft;
+    const pin = asPin(draft);
     const place = { name: name.trim(), kind, lat, lng, radius, notify };
-    await store.savePlace(gid, { id, ...place });
+    const mark = pin && { id: pinId || crypto.randomUUID(), name: place.name, kind, ...stamp(draft) };
+    const put = (g, placeId) => (pin ? putPin(g, mark) : store.savePlace(g, { id: placeId, ...place }));
+    await put(gid, id);
+    // 장소 ↔ 표시만 으로 바꾼 경우: 새것을 넣은 뒤에 옛것을 뺀다
+    if (pin && id) await store.deletePlace(gid, id);
+    if (!pin && pinId) await dropPin(gid);
     setDraftState(null);
-    const failed = id ? [] : (await Promise.allSettled(also.map((g) => store.savePlace(g, { ...place })))).filter((r) => r.status === 'rejected');
-    toast(failed.length ? '이 그룹에만 넣었습니다. 다른 그룹에는 넣지 못했습니다' : id ? '장소를 수정했습니다' : also.length ? `그룹 ${also.length + 1}곳에 장소를 넣었습니다` : '장소를 추가했습니다. 그룹 모두에게 보입니다');
+    const failed = id || pinId ? [] : (await Promise.allSettled(also.map((g) => put(g)))).filter((r) => r.status === 'rejected');
+    toast(failed.length ? '이 그룹에만 넣었습니다. 다른 그룹에는 넣지 못했습니다' : id || pinId ? '장소를 수정했습니다' : also.length ? `그룹 ${also.length + 1}곳에 장소를 넣었습니다` : pin ? '지도에 표시했습니다. 그룹 모두에게 보입니다' : '장소를 추가했습니다. 그룹 모두에게 보입니다');
   };
   const deleteDraft = async () => {
-    await store.deletePlace(gid, draft.id);
+    await (draft.pinId ? dropPin(gid) : store.deletePlace(gid, draft.id));
     setDraftState(null);
     toast('장소를 삭제했습니다');
   };
@@ -535,14 +547,14 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
             draft={draft} onDraft={setDraft} onSaveDraft={saveDraft} onDeleteDraft={deleteDraft}
             onSearch={() => setSearching(true)} onSwitch={onSwitch} banner={banner} focus={focus} setFocus={setFocus}
             onAsk={(text) => sendQuick({ id: uid }, text)} goMe={goMe} onWentMe={() => setGoMe(false)} onFamily={() => setFamily(true)} selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}
-            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} gone={gone} onGone={markGone} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
+            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} gone={gone} onGone={markGone} pins={pins} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
           />
         )}
         {tab === 'places' && (
           <PlacesScreen alerts={group.alerts} uid={uid} onSuggest={(p) => { setTab('map'); setDraft(p); }} store={store} groupId={gid} places={places} members={members} locations={locations} now={now} onSearch={() => setSearching(true)}
             onOpenPlace={(p) => setOpenPlaceId(p.id)} onOpenMemory={setMemory}
-            onHere={here && (() => { setTab('map'); setDraft({ lat: here.lat, lng: here.lng, step: 'spot' }); })}
-            onAddMemory={addMemory} here={here} onPickOnMap={() => { const at = here || Object.values(locations)[0] || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }; setTab('map'); setDraft({ lat: at.lat, lng: at.lng, step: 'spot' }); }} />
+            onHere={here && (() => { setTab('map'); setDraft({ lat: here.lat, lng: here.lng, step: 'spot', fresh: true }); })}
+            onAddMemory={addMemory} here={here} onPickOnMap={() => { const at = here || Object.values(locations)[0] || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }; setTab('map'); setDraft({ lat: at.lat, lng: at.lng, step: 'spot', fresh: true }); }} />
         )}
         {tab === 'history' && <HistoryScreen onAddPlace={(p) => { setTab('map'); setDraft(p); }} store={store} group={group} uid={uid} members={members} places={places} />}
         {tab === 'settings' && (
@@ -573,7 +585,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       {mooding && <MoodSheet current={activeMood(myself, now)} onPick={pickMood} onClose={() => setMooding(false)} />}
       {tripping && <TripSheet uid={uid} me={locations[uid]} places={places} members={members} locations={locations} onStart={startTrip} onClose={() => setTripping(false)} />}
       {searching && (
-        <SearchSheet near={here} onClose={() => setSearching(false)} onPickOnMap={() => { const at = here || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }; setSearching(false); setTab('map'); setDraft({ lat: at.lat, lng: at.lng, step: 'spot' }); }}
+        <SearchSheet near={here} onClose={() => setSearching(false)} onPickOnMap={() => { const at = here || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }; setSearching(false); setTab('map'); setDraft({ lat: at.lat, lng: at.lng, step: 'spot', fresh: true }); }}
           onPick={(r) => { setSearching(false); setTab('map'); setDraft({ name: r.name.slice(0, 20), lat: r.lat, lng: r.lng }); }} />
       )}
     </div>

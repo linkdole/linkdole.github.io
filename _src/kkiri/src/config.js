@@ -1,7 +1,7 @@
 export const APP_NAME = '끼리';
 export const APP_NAME_EN = 'Kkiri';
 export const APP_TAGLINE = '우리끼리 실시간 위치·추억 지도';
-export const APP_VERSION = import.meta.env?.VITE_APP_VERSION || 'v10.8'; // 시험할 때만 낮은 버전으로 만든다
+export const APP_VERSION = import.meta.env?.VITE_APP_VERSION || 'v10.9'; // 시험할 때만 낮은 버전으로 만든다
 export const WEB_URL = 'https://linkdole.github.io/kkiri/'; // 앱에서 초대를 보낼 때 쓰는 주소
 
 export const PRIVACY_URL = `${WEB_URL}privacy.html`;
@@ -68,7 +68,7 @@ const NAMED = {
   apt: /아파트|푸르지오|래미안|힐스테이트|더샵|아이파크/, house: /단독주택|전원주택|타운하우스/, villa: /빌라|연립|맨션/, oneroom: /원룸|오피스텔/, dorm: /기숙사/,
   airport: /공항/, port: /여객터미널|선착장|항구|포구|[가-힣]항(?![가-힣])/, station: /기차역|[가-힣]역(?![가-힣])/, stop: /정류[장소]|버스터미널|시외버스|고속버스/, fuel: /주유소|충전소/,
   kids: /어린이집|유치원/, school: /학교|대학/, academy: /학원|교습소/, library: /도서관/, hospital: /병원|의원|치과|약국|보건소/, hair: /미용실|이발소|헤어/, church: /교회|성당/, police: /경찰서|파출소|지구대/, farm: /농장|텃밭|과수원/,
-  mart: /마트|편의점|시장(?![가-힣])/, cafe: /카페|커피|스타벅스|베이커리|제과/, hotel: /호텔|리조트|펜션|모텔|게스트하우스|민박|콘도/, beach: /해수욕장|해변|비치/, peak: /오름|산봉|한라산|등산로/, park: /공원|수목원|휴양림/, movie: /영화관|시네마|CGV|메가박스/i, pool: /수영장|워터파크/, sport: /체육관|헬스|경기장|운동장|골프/,
+  food: /버거|맥도날드|롯데리아|맘스터치|치킨|통닭|피자|식당|국밥|국수/, mart: /마트|편의점|시장(?![가-힣])/, cafe: /카페|커피|스타벅스|베이커리|제과/, hotel: /호텔|리조트|펜션|모텔|게스트하우스|민박|콘도/, beach: /해수욕장|해변|비치/, peak: /오름|산봉|한라산|등산로/, park: /공원|수목원|휴양림/, movie: /영화관|시네마|CGV|메가박스/i, pool: /수영장|워터파크/, sport: /체육관|헬스|경기장|운동장|골프/,
 };
 /** 이름으로 장소 종류를 짐작한다. 여러 개가 걸리면 가장 뒤에 나온 말을 따른다 ('공항 주유소' → 주유소) */
 export function kindFromName(name) {

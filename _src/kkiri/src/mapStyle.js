@@ -1,3 +1,5 @@
+import { menuRule } from './services/menuIcon.js';
+import { pinData } from './services/pins.js';
 import { goneFilter } from './services/gonePlaces.js';
 
 /**
@@ -57,7 +59,7 @@ const ON_PHOTO = { ...PALETTE.night, road: '#FFFFFF', major: '#FBDDBB', highway:
 const SEA = '#21495F';
 const PHOTO_ROADS = { small: 0.35, mid: 0.5, big: 0.6, highway: 0.65 };
 
-export function mapStyle(mode, sat = false, gone = []) {
+export function mapStyle(mode, sat = false, gone = [], pins = []) {
   const c = sat ? ON_PHOTO : PALETTE[mode];
   const src = (layer) => ({ source: 'omt', 'source-layer': layer });
   const fill = (id, layer, color, filter, extra = {}) => ({ id, type: 'fill', ...src(layer), ...(filter && { filter }), paint: { 'fill-color': color, ...extra } });
@@ -81,7 +83,7 @@ export function mapStyle(mode, sat = false, gone = []) {
     ['==', ['index-of', '(', ['var', 'n']], 0], ['slice', ['var', 'n'], 1, ['max', 1, ['index-of', ')', ['var', 'n']]]],
     ['>', ['index-of', '(', ['var', 'n']], 1], ['slice', ['var', 'n'], 0, ['index-of', '(', ['var', 'n']]],
     ['var', 'n']]];
-  const kind = ['match', ['get', 'class'], ...Object.entries(KIND).flatMap(([k, v]) => [k, `poi-${v}`]), 'poi-shop'];
+  const kind = menuRule(NAME, Object.keys(KIND).filter((k) => ['food', 'cafe', 'bread', 'shop', 'cart'].includes(KIND[k])), ['match', ['get', 'class'], ...Object.entries(KIND).flatMap(([k, v]) => [k, `poi-${v}`]), 'poi-shop']);
   /** 그림 + 이름. 이름은 자리가 있는 쪽(오른쪽·왼쪽·아래)에 붙는다 */
   const place = (id, layer, filter, extra = {}) => ({
     id, type: 'symbol', source: 'omt', ...(layer && { 'source-layer': layer }), filter, ...extra,
@@ -103,7 +105,7 @@ export function mapStyle(mode, sat = false, gone = []) {
   const style = {
     version: 8,
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-    sources: { omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, spots: { type: 'geojson', data: spots } },
+    sources: { omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, spots: { type: 'geojson', data: spots }, pins: { type: 'geojson', data: pinData(pins) } },
     layers: [
       { id: 'land', type: 'background', paint: { 'background-color': c.land } },
       fill('home', 'landuse', c.home, isClass('residential', 'commercial', 'retail')),
@@ -151,6 +153,9 @@ export function mapStyle(mode, sat = false, gone = []) {
   };
   // 가족이 '없어진 곳'이라고 한 곳은 그리지 않는다
   if (gone.length) for (const l of style.layers) if (/^(poi|spots|peak)/.test(l.id)) l.filter = ['all', l.filter, ...goneFilter(gone, NAME)];
+  // 가족이 표시한 가게: 다른 가게와 같은 크기지만, 겹쳐도 숨지 않는다
+  const mine = place('spots-pins', null, true, { minzoom: 12 });
+  style.layers.push({ ...mine, source: 'pins', layout: { ...mine.layout, 'icon-image': ['concat', 'poi-', ['get', 'kind']], 'icon-allow-overlap': true, 'text-optional': true, 'symbol-sort-key': 0 } });
   if (!sat) return style;
   // 면은 모두 빼고 길과 이름표만 남긴다
   const layers = style.layers
