@@ -13,7 +13,7 @@ const VWORLD = {
 };
 
 /** 폰에서는 손을 뗀 뒤에야 사진을 받는 것이 기본이라 빈 곳이 보인다. 움직이는 동안에도 받고, 화면 밖 pad 만큼 미리 받아 둔다 */
-const Ahead = L.TileLayer.extend({
+const makeAhead = () => L.TileLayer.extend({
   options: { pane: 'sat', maxZoom: 20, updateWhenIdle: false, updateInterval: 120, keepBuffer: 3, pad: 128 },
   _getTiledPixelBounds(center) {
     const b = L.TileLayer.prototype._getTiledPixelBounds.call(this, center);
@@ -21,7 +21,8 @@ const Ahead = L.TileLayer.extend({
     return L.bounds(b.min.subtract(pad), b.max.add(pad));
   },
 });
-const ahead = (src, more) => new Ahead(src.url, { ...src.options, ...more });
+let Ahead = null;
+const ahead = (src, more) => new (Ahead ||= makeAhead())(src.url, { ...src.options, ...more });
 
 /** 위성 사진 한 장의 주소 */
 export const satTile = (z, x, y) => VWORLD.url.replace('{z}', z).replace('{x}', x).replace('{y}', y);
