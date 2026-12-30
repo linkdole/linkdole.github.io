@@ -83,7 +83,8 @@ export default function MapScreen({
   const [watch, setWatch] = useState(null);
   const watched = !view.scratch && locations[watch] ? members.find((m) => m.id === watch) : null;
   useEffect(() => { if (selected) { setChasing(true); setWatch(selected === uid ? null : selected); } }, [selected, uid]);
-  useEffect(() => { if (focus) setChasing(Boolean(focus.who)); }, [focus?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  // who: 가족 목록에서 고른 사람. 안내 창 없이 자리만 보여 주고 따라간다. 얼굴을 누르면 안내 창이 열린다
+  useEffect(() => { if (focus) { setChasing(Boolean(focus.who)); if (focus.who) { setPoi(null); setWatch(focus.who === uid ? null : focus.who); } } }, [focus?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   const chaseId = !draft && chasing ? (member || watched)?.id : null;
   const onDrag = () => { restUntil.current = Date.now() + 20_000; setChasing(false); };
   const goAll = () => {
@@ -187,7 +188,7 @@ export default function MapScreen({
         onTap={() => { setSelected(null); setPoi(null); }}
         onLongPress={(p) => draft?.step !== 'spot' && onDraft(draft ? { ...draft, ...p } : { ...p, step: 'spot', fresh: true })}
         onSpot={({ name, ...p }) => onDraft({ ...draft, ...p, ...(!draft.id && !draft.pinId && { name: name ?? (draft.autoName ? '' : draft.name), autoName: Boolean(name), ...(name && (draft.kind === 'etc' || draft.autoKind) && { kind: kindFromName(name) || 'etc', autoKind: true }) }) })}
-        chase={chaseId && locations[chaseId]?.status !== 'still' ? chaseId : null} aimId={watched ? watch : uid} onDrag={onDrag}
+        chase={chaseId && locations[chaseId]?.status !== 'still' ? chaseId : null} aimId={watched ? watch : uid} nearId={chaseId} onDrag={onDrag}
         onDraftMove={(p) => onDraft({ ...draft, ...p })}
         onPlaceName={setTown} onPoi={openPoi} pick={draft || member ? null : poi}
         meId={uid} aim={aim} setAim={setAim} toast={toast}
