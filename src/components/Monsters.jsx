@@ -1,14 +1,15 @@
 import L from 'leaflet';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Marker, useMap } from 'react-leaflet';
-import { cell, monstersAround, REACH } from '../services/monsters.js';
+import { cell, HARD, isLost, monstersAround, REACH } from '../services/monsters.js';
 
 const SIZE = 48;
 const MOST = 6; // 한 화면에 이보다 많으면 지도를 가린다
 const css = (id) => { const c = cell(id, SIZE); return `background-image:${c.backgroundImage};background-size:${c.backgroundSize};background-position:${c.backgroundPosition}`; };
-const icon = (m, hits, near, push, ride) => L.divIcon({
+const STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5 1.3-7.1L1.8 9.2l7.1-.9z"/></svg>';
+const icon = (m, hits, need, near, push, ride, spent) => L.divIcon({
   className: 'mon-box', iconSize: [SIZE, SIZE], iconAnchor: [SIZE / 2 - push[0], SIZE / 2 - push[1]],
-  html: `<div class="mon ${ride ? 'ride' : near ? 'near' : 'far'} ${m.rare ? 'rare' : ''} ${hits > 2 ? 'got' : ''}"><i class="${hits ? 'hit' : ''}" style="${css(m.id)}"></i>${hits ? `<b>${[1, 2, 3].map((n) => `<u class="${n <= hits ? 'on' : ''}"></u>`).join('')}</b>` : ''}</div>`,
+  html: `<div class="mon ${ride ? 'ride' : near ? 'near' : 'far'} ${m.rare ? 'rare' : ''} ${hits >= need ? 'got' : ''}"><i class="${hits ? 'hit' : ''}" style="${css(m.id)}"></i>${m.rare ? `<s>${STAR}</s>` : ''}${hits ? `<b>${Array.from({ length: need }, (_, n) => `<u class="${n < hits ? 'on' : ''}"></u>`).join('')}</b>` : ''}${hits && m.rare ? `<em><q style="animation-duration:${HARD.ms}ms;animation-delay:-${spent}ms"></q></em>` : ''}</div>`,
 });
 
 /** 물 위나 큰 찻길에 선 것은 그리지 않는다. 지도가 아직 안 왔으면 모른다(null) */
@@ -22,20 +23,46 @@ function badSpot(gl, m) {
   } catch { return null; }
 }
 
-function One({ m, push, ride, onCatch, onFar }) {
+function One({ m, push, from, ride, onCatch, onFar, onMiss }) {
   const [hits, setHits] = useState(0);
+  const [hop, setHop] = useState([0, 0]);
+  const began = useRef(0);
+  const need = m.rare ? HARD.taps : 3;
   const near = !ride && m.m <= REACH;
-  const look = useMemo(() => icon(m, hits, near, push, ride), [m.key, hits, near, ride, push[0], push[1]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const at = [push[0] + hop[0], push[1] + hop[1]];
+  const look = useMemo(() => icon(m, hits, need, near, at, ride, hits ? Date.now() - began.current : 0), [m.key, hits, near, ride, at[0], at[1]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const done = hits >= need;
   useEffect(() => {
-    if (hits !== 3) return undefined;
+    if (!done) return undefined;
     const t = setTimeout(() => onCatch(m), 420);
     return () => clearTimeout(t);
-  }, [hits]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <Marker position={[m.lat, m.lng]} icon={look} title={`${m.name}${near ? ', 세 번 누르면 잡습니다' : ''}`} alt={m.name} zIndexOffset={near ? 450 : -300} eventHandlers={{ click: () => (near ? setHits((n) => Math.min(3, n + 1)) : onFar(m)) }} />;
+  }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 희귀는 시간 안에 못 잡으면 도망친다
+  const racing = m.rare && hits > 0 && !done;
+  useEffect(() => {
+    if (!racing) return undefined;
+    const t = setTimeout(() => { setHits(0); setHop([0, 0]); onMiss(m); }, HARD.ms);
+    return () => clearTimeout(t);
+  }, [racing]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tap = () => {
+    if (!near) { onFar(m); return; }
+    if (done) return;
+    if (!hits) began.current = Date.now();
+    setHits(hits + 1);
+    // 두 번 누를 때마다 다른 쪽으로 폴짝 뛴다
+    if (m.rare && hits % 2 && hits + 1 < need) {
+      // 내 얼굴 뒤로 숨으면 얼굴이 눌리므로, 얼굴에서 떨어진 자리만 고른다
+      const first = Math.random() * 6.28;
+      const spots = Array.from({ length: 12 }, (_, i) => [Math.round(Math.cos(first + i * 0.524) * 50), Math.round(Math.sin(first + i * 0.524) * 44)]);
+      const free = spots.filter(([x, y]) => Math.hypot(from[0] + push[0] + x, from[1] + push[1] + y) > 64 && Math.hypot(x - hop[0], y - hop[1]) > 40);
+      setHop(free[0] || [0, 0]);
+    }
+  };
+  return <Marker position={[m.lat, m.lng]} icon={look} title={`${m.name}${near ? `, ${need}번 누르면 잡습니다` : ''}`} alt={m.name} zIndexOffset={racing ? 1200 : near ? 450 : -300} eventHandlers={{ click: tap }} />;
 }
 
 /** 내 둘레에 나온 몬스터. 가까이 볼 때만 그린다 */
-export default function Monsters({ me, now, got, ride, glRef, onCatch, onFar }) {
+export default function Monsters({ me, now, got, ride, glRef, onCatch, onFar, onMiss }) {
   const map = useMap();
   const [, redraw] = useState(0);
   const [bad] = useState(() => new Map());
@@ -48,8 +75,9 @@ export default function Monsters({ me, now, got, ride, glRef, onCatch, onFar }) 
   const mine = map.latLngToLayerPoint([me.lat, me.lng]);
   // 가까운 것부터 자리를 잡고, 겹치는 먼 것은 그리지 않는다. 확대하면 나온다
   const placed = [];
-  return monstersAround(me, now).filter((m) => {
-    if (got.includes(m.key)) return false;
+  // 희귀는 멀어도 표식이 보이게 먼저 자리를 준다
+  return monstersAround(me, now).sort((a, b) => Boolean(b.rare) - Boolean(a.rare) || a.m - b.m).filter((m) => {
+    if (got.includes(m.key) || isLost(m.key)) return false;
     if (bad.get(m.key) == null) { const b = badSpot(glRef.current, m); if (b != null) bad.set(m.key, b); }
     if (bad.get(m.key)) return false;
     const p = map.latLngToLayerPoint([m.lat, m.lng]);
@@ -61,6 +89,6 @@ export default function Monsters({ me, now, got, ride, glRef, onCatch, onFar }) 
     const p = map.latLngToLayerPoint([m.lat, m.lng]).subtract(mine);
     const d = Math.hypot(p.x, p.y);
     const push = ride || d >= 54 ? [0, 0] : d < 1 ? [54, 0] : [Math.round((p.x / d) * (54 - d)), Math.round((p.y / d) * (54 - d))];
-    return <One key={m.key} m={m} push={push} ride={ride} onCatch={onCatch} onFar={onFar} />;
+    return <One key={m.key} m={m} push={push} from={[p.x, p.y]} ride={ride} onCatch={onCatch} onFar={onFar} onMiss={onMiss} />;
   });
 }

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { catchOne, hiddenWhy, MONSTERS, monstersAround, monthOf, readMon, tooFast } from '../../src/services/monsters.js';
+import { catchOne, hiddenWhy, isLost, miss, MONSTERS, monstersAround, monthOf, readMon, tooFast } from '../../src/services/monsters.js';
 
 const T = new Date(2026, 11, 30, 14).getTime();
 test('세계 어디서나 나오고, 같은 때 같은 곳이면 가족에게 똑같다', () => {
@@ -46,4 +46,9 @@ test('희귀는 종류 수를 별로 센다', () => {
   const [a, b] = MONSTERS.filter((m) => m.rare);
   const c = MONSTERS.find((m) => !m.rare);
   expect(readMon({ all: { [a.id]: 3, [b.id]: 1, [c.id]: 2 } }, T).stars).toBe(2);
+});
+test('희귀를 세 번 놓치면 사라지고, 때가 바뀌면 잊는다', () => {
+  expect([miss('5.1.1'), miss('5.1.1'), isLost('5.1.1'), miss('5.1.1'), isLost('5.1.1'), isLost('5.1.2')]).toEqual([2, 1, false, 0, true, false]);
+  miss('6.1.1');
+  expect(isLost('5.1.1')).toBe(false);
 });

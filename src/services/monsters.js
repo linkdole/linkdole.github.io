@@ -24,6 +24,8 @@ export const FAST_KMH = 10; // 이 속도부터는 보이기만 하고 잡히지
 const REST_MS = 60_000; // 신호에 잠깐 선 사이에 잡지 않게, 다시 느려지고도 이만큼 기다린다
 export const REACH = 80; // 이만큼 가까이 가야 잡힌다 (GPS 오차까지)
 const SEE = 300;
+/** 희귀는 도망 다닌다: 이 시간 안에 이만큼 눌러야 하고, 놓치면 기회가 줄어든다 */
+export const HARD = { taps: 7, ms: 4000, chances: 3 };
 const STEP = 0.0011; // 한 칸 약 120m. 1km 걸으면 네댓 마리쯤 만난다
 const SLOT = 3 * 3600_000;
 
@@ -85,3 +87,17 @@ export function cell(id, size, shade = false) {
   return { backgroundImage: `url(${MON_SHEET}${sheet}${shade ? '-shade' : ''}.webp)`, backgroundSize: `${size * cols}px ${size * rows}px`, backgroundPosition: `${-(i % cols) * size}px ${-Math.floor(i / cols) * size}px` };
 }
 export const cellStyle = (id, size, shade) => ({ width: size, height: size, ...cell(id, size, shade) });
+
+/** 세 번 다 놓친 희귀. 이 폰에서는 다음에 새로 나올 때까지 보이지 않는다 */
+const LOST = 'kkiri:lost';
+let misses = null;
+const readMisses = () => { if (!misses) { try { misses = JSON.parse(localStorage.getItem(LOST)) || {}; } catch { misses = {}; } } return misses; };
+export const isLost = (key) => (readMisses()[key] || 0) >= HARD.chances;
+/** 한 번 놓쳤다. 남은 기회를 돌려준다 */
+export function miss(key) {
+  const slot = `${key.split('.')[0]}.`;
+  const n = (readMisses()[key] || 0) + 1;
+  misses = { ...Object.fromEntries(Object.entries(misses).filter(([k]) => k.startsWith(slot))), [key]: n };
+  try { localStorage.setItem(LOST, JSON.stringify(misses)); } catch { /* 이번에만 */ }
+  return Math.max(0, HARD.chances - n);
+}

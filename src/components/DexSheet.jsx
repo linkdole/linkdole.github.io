@@ -1,5 +1,5 @@
 import { Star } from 'lucide-react';
-import { cellStyle, monstersAround, MONSTERS, REACH, readMon } from '../services/monsters.js';
+import { cellStyle, isLost, monstersAround, MONSTERS, REACH, readMon } from '../services/monsters.js';
 import { distanceLabel } from '../services/time.js';
 import { Avatar, Sheet } from './ui.jsx';
 
@@ -11,11 +11,11 @@ export default function DexSheet({ members, uid, mon, me, why, now, onClose }) {
     return { m, n, stars };
   }).sort((a, b) => b.n - a.n);
   const top = Math.max(1, rank[0]?.n || 0);
-  const next = !why && me && monstersAround(me, now).find((x) => !mine.got.includes(x.key));
+  const next = !why && me && monstersAround(me, now).find((x) => !mine.got.includes(x.key) && !isLost(x.key));
   const list = [...MONSTERS].sort((a, b) => Boolean(mine.all[b.id]) - Boolean(mine.all[a.id]) || (b.id >= 1000) - (a.id >= 1000) || a.id - b.id);
   return (
     <Sheet title="몬스터 도감" onClose={onClose} tall>
-      <p className="mb-3 text-[15px] font-semibold text-muted">{why || (next ? next.m <= REACH ? '가까이에 있어요. 지도에서 세 번 누르면 잡힙니다' : `가장 가까운 몬스터까지 ${distanceLabel(next.m)}` : '세 시간마다 새로 나옵니다')}</p>
+      <p className="mb-3 text-[15px] font-semibold text-muted">{why || (next ? next.m <= REACH ? next.rare ? '희귀가 가까이 있어요. 도망가니 빠르게 일곱 번 누르세요' : '가까이에 있어요. 지도에서 세 번 누르면 잡힙니다' : `가장 가까운 몬스터까지 ${distanceLabel(next.m)}` : '세 시간마다 새로 나옵니다')}</p>
       <section className="rounded-card bg-deep px-4 py-3 text-white">
         <h3 className="mb-2 font-bold">{new Date(now).getMonth() + 1}월 1등에게 커피 한 잔</h3>
         <ul className="space-y-1.5">
