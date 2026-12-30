@@ -1,7 +1,7 @@
 import { ArrowUp, Map as MapIcon, Star } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { cellStyle, isLost, monster, monstersAround, MONSTERS, REACH, readMon } from '../services/monsters.js';
+import { bossesAround, cellStyle, isLost, isNewYear, monster, monstersAround, MONSTERS, REACH, readMon, SPECIAL } from '../services/monsters.js';
 import { distanceLabel } from '../services/time.js';
 import RankChart from './RankChart.jsx';
 import { Sheet } from './ui.jsx';
@@ -27,12 +27,24 @@ function Peek({ id, n }) {
   const m = monster(id);
   return createPortal(
     <div className="peek" role="status">
-      <div className={`peek-card ${m.rare ? 'rare' : ''}`}>
+      <div className={`peek-card ${m.rare || m.event ? 'rare' : ''}`}>
         <span style={cellStyle(id, 190)} aria-hidden="true" />
-        <span className="mt-1 text-[26px] leading-8 font-extrabold">{n ? m.name : '???'}</span>
-        <span className="text-[15px] font-semibold text-muted">{n ? `${n}마리 잡았어요` : m.rare ? '희귀. 잡으면 이름을 알 수 있어요' : '잡으면 이름을 알 수 있어요'}</span>
+        <span className="mt-1 text-[26px] leading-8 font-extrabold">{n || m.boss || m.event ? m.name : '???'}</span>
+        <span className="text-[15px] font-semibold text-muted">{n ? `${n}마리 잡았어요` : m.solo ? '부대장. 1월 1일에만 나와요' : m.boss ? m.event ? '새해 대장. 1월 1일에 가족 둘이 잡아요' : '대장. 가족 둘이 모여야 잡혀요' : m.event ? '1월 1일에만 나와요' : m.rare ? '희귀. 잡으면 이름을 알 수 있어요' : '잡으면 이름을 알 수 있어요'}</span>
       </div>
     </div>, document.body);
+}
+
+function DexItem({ m, n }) {
+  const gold = m.rare || m.event;
+  return (
+    <li data-mon={m.id} className={`dex flex flex-col items-center rounded-card pt-1 pb-1.5 text-center ${gold ? (n ? 'dex-rare' : 'bg-[#fbe9b7]') : 'bg-paper'}`}>
+      {gold && n && <span className="dex-star" aria-label={m.event ? '새해 한정' : '희귀'}><Star size={14} fill="currentColor" strokeWidth={0} /></span>}
+      <span aria-hidden="true" style={cellStyle(m.id, 64, !n)} />
+      <span className="text-[13px] leading-4 font-bold">{n || m.boss || m.event ? m.name : m.rare ? '희귀' : '?'}</span>
+      <span className="h-4 text-[12px] leading-4 font-semibold text-muted">{n ? `${n}마리` : m.solo ? '부대장' : m.boss ? '둘이서' : m.event ? '1월 1일' : ''}</span>
+    </li>
+  );
 }
 
 /** 몬스터 도감: 이번 달 가족 순위와 잡은 것들 */
@@ -53,6 +65,7 @@ export default function DexSheet({ members, uid, mon, me, why, now, onClose }) {
     const { n, rares } = m.id === uid ? mine : readMon(m.mon, now);
     return { m, n, rares };
   }).sort((a, b) => b.n - a.n || b.rares - a.rares);
+  const boss = !why && me && bossesAround(me, now).find((x) => !x.solo && !mine.got.includes(x.key) && !isLost(x.key));
   const next = !why && me && monstersAround(me, now).find((x) => !mine.got.includes(x.key) && !isLost(x.key));
   const list = [...MONSTERS].sort((a, b) => Boolean(mine.all[b.id]) - Boolean(mine.all[a.id]) || (b.id >= 1000) - (a.id >= 1000) || a.id - b.id);
   return (
@@ -65,19 +78,14 @@ export default function DexSheet({ members, uid, mon, me, why, now, onClose }) {
         </div>
       </div>
       <RankChart rank={rank} month={new Date(now).getMonth() + 1} />
+      <h3 className="mt-5 mb-1 font-bold">특별한 몬스터</h3>
+      <p className="mb-2 text-[14px] leading-5 text-muted"><b className="text-ink">대장</b>은 가족 둘이 같은 곳에 모여 문제 세 개를 맞혀야 잡힙니다.{boss ? ` 가장 가까운 대장까지 ${distanceLabel(boss.m)}.` : ''} <b className="text-ink">새해 몬스터</b>는 {isNewYear(now) ? '오늘 하루만' : '1월 1일 하루만'} 나오고, <b className="text-ink">부대장</b>은 혼자서도 되지만 문제 두 개를 맞혀야 합니다.</p>
+      <ul {...press} className="dex-list grid grid-cols-4 gap-1.5">
+        {SPECIAL.map((m) => <DexItem key={m.id} m={m} n={mine.all[m.id]} />)}
+      </ul>
       <h3 className="mt-5 mb-2 font-bold">내가 모은 것<span className="ml-2 text-[13px] font-semibold text-muted">누르고 있으면 모습이 보여요</span></h3>
       <ul ref={list0} {...press} className="dex-list grid grid-cols-4 gap-1.5">
-        {list.map((m) => {
-          const n = mine.all[m.id];
-          return (
-            <li key={m.id} data-mon={m.id} className={`dex flex flex-col items-center rounded-card pt-1 pb-1.5 text-center ${m.rare ? (n ? 'dex-rare' : 'bg-[#fbe9b7]') : 'bg-paper'}`}>
-              {m.rare && n && <span className="dex-star" aria-label="희귀"><Star size={14} fill="currentColor" strokeWidth={0} /></span>}
-              <span aria-hidden="true" style={cellStyle(m.id, 64, !n)} />
-              <span className="text-[13px] leading-4 font-bold">{n ? m.name : m.rare ? '희귀' : '?'}</span>
-              <span className="h-4 text-[12px] leading-4 font-semibold text-muted">{n ? `${n}마리` : ''}</span>
-            </li>
-          );
-        })}
+        {list.map((m) => <DexItem key={m.id} m={m} n={mine.all[m.id]} />)}
       </ul>
       <div className="pointer-events-none sticky bottom-[calc(4px+env(safe-area-inset-bottom))] z-10 mt-3 flex justify-center gap-2">
         {deep && <button type="button" onClick={goTop} className="pointer-events-auto flex h-[52px] items-center gap-1.5 rounded-full bg-card px-5 font-bold shadow-lg shadow-deep/30"><ArrowUp size={19} />맨 위로</button>}

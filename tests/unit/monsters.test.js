@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { catchOne, hiddenWhy, isLost, miss, MONSTERS, monstersAround, monthOf, readMon, tooFast } from '../../src/services/monsters.js';
+import { besideMe, bossesAround, catchOne, hiddenWhy, isLost, miss, MONSTERS, monstersAround, monthCount, monthOf, NEW_YEAR, readMon, tooFast } from '../../src/services/monsters.js';
 
 const T = new Date(2026, 11, 30, 14).getTime();
 test('세계 어디서나 나오고, 같은 때 같은 곳이면 가족에게 똑같다', () => {
@@ -57,4 +57,34 @@ test('희귀를 세 번 놓치면 사라지고, 때가 바뀌면 잊는다', () 
   expect([miss('5.1.1'), miss('5.1.1'), isLost('5.1.1'), miss('5.1.1'), isLost('5.1.1'), isLost('5.1.2')]).toEqual([2, 1, false, 0, true, false]);
   miss('6.1.1');
   expect(isLost('5.1.1')).toBe(false);
+});
+
+test('새해 몬스터는 1월 1일에만 나온다', () => {
+  const near = (t) => [0, 1, 2, 3].flatMap((i) => monstersAround({ lat: 33.25 + i * 0.01, lng: 126.5 }, t));
+  const day = near(new Date(2027, 0, 1, 11).getTime());
+  expect(day.some((m) => m.event)).toBe(true);
+  expect(day.some((m) => !m.event)).toBe(true);
+  for (const t of [new Date(2026, 11, 31, 20), new Date(2027, 0, 2, 9)]) expect(near(t.getTime()).some((m) => m.event)).toBe(false);
+  const x = catchOne(null, { key: '1.1.1', id: NEW_YEAR[0].id }, T);
+  expect(readMon(x, T)).toMatchObject({ n: 1, kinds: 0, rares: 0 });
+});
+test('대장은 드물게 나오고, 곁에 있는 가족을 안다', () => {
+  let n = 0;
+  for (let i = 0; i < 200; i++) { const b = bossesAround({ lat: 33.25, lng: 126.5 }, T + i * 3 * 3600_000); n += b.length; expect(b.every((m) => m.m <= 700)).toBe(true); }
+  const names = (t) => new Set(Array.from({ length: 30 }, (_, i) => bossesAround({ lat: 33 + i * 0.05, lng: 126.5 }, t)).flat().map((b) => b.name));
+  expect([...names(T)].sort()).toEqual(['금대장', '꽃대장', '뿔대장']);
+  expect([...names(new Date(2027, 0, 1, 11).getTime())].sort()).toEqual(['여명의 군주', '축제의 파수꾼']);
+  expect(n / 200).toBeGreaterThan(1);
+  expect(n / 200).toBeLessThan(4);
+  const at = (d, ago = 0) => ({ lat: 33.25 + d / 111195, lng: 126.5, updatedAt: T - ago });
+  expect(besideMe({ me: at(0), a: at(50), b: at(300), c: at(20, 11 * 60_000) }, 'me', T)).toEqual(['a']);
+});
+test('달이 바뀌면 지난달 성적을 남긴다', () => {
+  const [x, y] = monstersAround({ lat: 33.25, lng: 126.5 }, T);
+  const dec = catchOne(null, x, T);
+  const jan = catchOne(dec, { ...y, key: '9.9.9' }, T + 5 * 86400_000);
+  expect(monthCount(jan, '202612').n).toBe(1);
+  expect(monthCount(jan, '202701').n).toBe(1);
+  expect(monthCount(catchOne(jan, { ...y, key: '9.9.8' }, T + 6 * 86400_000), '202612').n).toBe(1);
+  expect(monthCount(dec, '202611').n).toBe(0);
 });
