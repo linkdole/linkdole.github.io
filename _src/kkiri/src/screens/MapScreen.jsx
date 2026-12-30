@@ -298,8 +298,8 @@ export default function MapScreen({
                   <span className="flex-1" />
                   {watched && (
                     <div className={`pointer-events-auto flex min-w-0 items-center rounded-full bg-card pl-1.5 ${shadow}`}>
-                      <button type="button" onClick={() => onPerson(watch)} className="flex min-h-11 min-w-0 items-center gap-1.5 text-[13px] font-bold"><Avatar member={watched} size={32} /><span className="truncate">{watched.nickname}</span><span className="shrink-0 font-semibold text-muted">{chasing ? '따라가는 중' : '다시 따라가기'}</span></button>
-                      <button type="button" aria-label="그만 따라가기" onClick={() => { setWatch(null); setAim('off'); }} className="grid size-11 shrink-0 place-items-center text-muted"><X size={17} /></button>
+                      <button type="button" aria-label={`${watched.nickname} ${chasing ? '보는 중' : '다시 보기'}`} onClick={() => onPerson(watch)} className={`grid min-h-11 place-items-center transition-opacity ${chasing ? '' : 'opacity-45'}`}><Avatar member={watched} size={36} /></button>
+                      <button type="button" aria-label={`${watched.nickname} 그만 보기`} onClick={() => { setWatch(null); setAim('off'); }} className="grid size-11 shrink-0 place-items-center text-muted"><X size={17} /></button>
                     </div>
                   )}
                   <div className="flex shrink-0 flex-col gap-2.5">
