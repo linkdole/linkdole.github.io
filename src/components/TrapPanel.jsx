@@ -1,9 +1,36 @@
 import { Check, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
+import { SPEEDS } from '../services/pins.js';
 import { dayLabel } from '../services/time.js';
 import { Button, IconButton } from './ui.jsx';
 
 /** 이동식 단속 자리를 눌렀을 때: 마지막으로 본 날, 또 봤어요, 빼기 */
+/** 가족이 넣은 고정식 카메라: 제한 속도를 적거나 뺀다 */
+export function FixedPanel({ trap, onLimit, onDrop, onClose }) {
+  const [sure, setSure] = useState(false);
+  return (
+    <section aria-label="고정식 카메라" className="sheet-in pointer-events-auto mx-2 rounded-[28px] bg-card px-4 pt-3 pb-4 shadow-xl shadow-deep/25">
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1 pt-1">
+          <h2 className="text-xl leading-6 font-bold">고정식 카메라</h2>
+          <p className="mt-1 text-[15px] font-semibold text-muted">{trap.limit ? `제한 속도 ${trap.limit}. 달리면 500m 앞부터 알려 줍니다` : '카메라에 적힌 제한 속도를 눌러 주세요'}</p>
+        </div>
+        <IconButton label="닫기" onClick={onClose} className="!bg-paper"><X size={20} /></IconButton>
+      </div>
+      <div className="mt-3 grid grid-cols-8 gap-1">
+        {SPEEDS.map((n) => (
+          <button key={n} type="button" aria-label={`제한 속도 ${n}`} aria-pressed={trap.limit === n} onClick={() => onLimit(n)}
+            className={`grid aspect-square place-items-center rounded-full border-[3.5px] border-[#e0191f] text-[14px] font-extrabold tracking-tighter ${trap.limit === n ? 'bg-ink text-white' : 'bg-white text-ink'}`}>{n}</button>
+        ))}
+      </div>
+      <div className="mt-3 flex gap-2">
+        <Button tone={sure ? 'danger' : 'soft'} onClick={sure ? onDrop : () => setSure(true)}><Trash2 size={17} /> {sure ? '정말 빼기' : '빼기'}</Button>
+        <Button className="flex-1" onClick={onClose}><Check size={18} /> 됐어요</Button>
+      </div>
+    </section>
+  );
+}
+
 export default function TrapPanel({ trap, now, onSeen, onDrop, onClose }) {
   const [sure, setSure] = useState(false);
   const days = Math.floor((now - trap.at) / 86_400_000);

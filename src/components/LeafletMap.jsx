@@ -16,7 +16,7 @@ import { readSticker } from '../services/sticker.js';
 import { SHOPS } from '../shops.js';
 import { pickTrail, trailHtml } from '../services/trail.js';
 import { MAP_ICONS } from '../mapIcons.data.js';
-import { asPin, pinIcon } from '../services/pins.js';
+import { asPin, FIXED, pinIcon } from '../services/pins.js';
 import { poiAt } from '../services/poi.js';
 import BaseMap from './BaseMap.jsx';
 import Compass from './Compass.jsx';
@@ -272,9 +272,15 @@ function Cameras() {
 
 /** 가족이 표시한 이동식 단속 자리. 몇 곳 안 되므로 고정식보다 멀리서도 보이고, 누르면 안내가 열린다 */
 const TRAP_ICON = L.divIcon({ html: '<div class="trap"><i></i>이동식</div>', className: 'trap-box', iconSize: [64, 44], iconAnchor: [32, 22] });
+/** 가족이 넣은 고정식. 경찰 자료의 것과 같은 모양이고, 누를 수 있게 둘레만 넓다 */
+const FIXED_ICONS = new Map();
+const fixedIcon = (limit = 0) => {
+  if (!FIXED_ICONS.has(limit)) FIXED_ICONS.set(limit, L.divIcon({ html: `<div class="cam"><i></i>${limit || '고정'}</div>`, className: 'trap-box', iconSize: [56, 44], iconAnchor: [28, 22] }));
+  return FIXED_ICONS.get(limit);
+};
 function Traps({ list, onSelect }) {
   const near = useZoom(useMap()) >= 11;
-  return near ? list.map((t) => <Marker key={t.id} position={[t.lat, t.lng]} icon={TRAP_ICON} title="카메라 출몰지역" alt="카메라 출몰지역" zIndexOffset={-450} eventHandlers={{ click: () => onSelect?.(t) }} />) : null;
+  return near ? list.map((t) => <Marker key={t.id} position={[t.lat, t.lng]} icon={t.kind === FIXED ? fixedIcon(t.limit) : TRAP_ICON} title={t.name} alt={t.name} zIndexOffset={-450} eventHandlers={{ click: () => onSelect?.(t) }} />) : null;
 }
 
 function DraftMarker({ draft, onMove }) {

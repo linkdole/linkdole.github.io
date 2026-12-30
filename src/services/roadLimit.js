@@ -113,7 +113,17 @@ const tile = tileCache('', readTile);
 const zoneTile = tileCache('zone/', readZones);
 export function zoneNow(loc, road = roadLimit(loc)) {
   const z = loc.status === 'vehicle' && road ? zoneAt(zoneTile(loc.lat, loc.lng), loc, road.road) : null;
-  return z && !z.limit && road.limit >= 70 ? null : z; // 학교 옆을 지나는 큰길은 학교 자리만으로 보호구역이라 하지 않는다
+  return z && schoolZone(z, road);
+}
+/**
+ * 숫자를 모르는 학교·유치원·어린이집 앞은 30 으로 본다. 경찰 자료의 어린이보호구역 속도 카메라 91%가 30 이다 (2026-12-30 에 셈).
+ * 나머지 9%(40·50)는 큰길이라, 60 이상으로 확인된 길은 숫자 없이 알리고 70 이상 큰길은 알리지 않는다. 가족이 고친 길은 그 숫자가 먼저다
+ */
+export function schoolZone(z, road) {
+  if (z.limit) return z;
+  if (road.limit >= 70) return null;
+  if (road.sure && road.limit >= 60) return z;
+  return { ...z, limit: road.fixed ? road.limit : 30 };
 }
 export const zoneText = (z) => (!z.limit ? '학교 앞' : z.kind === 'c' ? '어린이' : '노인');
 
@@ -169,7 +179,7 @@ export function cameraAhead(loc, now, traps = []) {
   const d = AHEAD / 88_000;
   const moving = traps.filter((t) => distanceM(t, loc) <= AHEAD).map((t) => {
     const roads = roadsNear(tile(t.lat, t.lng), t);
-    return { ...t, trap: true, limit: road.sure ? road.limit : 0, road: roads.includes(road.road) ? road.road : roads[0] || '' };
+    return { ...t, trap: t.kind !== 'camfix', family: true, limit: t.limit || (road.sure ? road.limit : 0), road: roads.includes(road.road) ? road.road : roads[0] || '' };
   });
   return aheadOf([...camerasIn({ south: loc.lat - d, north: loc.lat + d, west: loc.lng - d, east: loc.lng + d }), ...moving], loc, road.road);
 }

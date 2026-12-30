@@ -31,7 +31,7 @@ import { eventText, shouldToast } from './services/eventText.js';
 import { addGone, goneFrom } from './services/gonePlaces.js';
 import RareCard from './components/RareCard.jsx';
 import { catchOne, monster, readMon } from './services/monsters.js';
-import { addPin, asPin, pinsFrom, splitTraps, trapAt } from './services/pins.js';
+import { addPin, asPin, FIXED, pinsFrom, splitTraps, trapAt } from './services/pins.js';
 import { addFix } from './services/roadLimit.js';
 import { talking } from './services/talk.js';
 import { nextStop, stopOld } from './services/stopped.js';
@@ -451,8 +451,14 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const pinsKey = JSON.stringify(pinsFrom(members));
   const { shops: pins, traps } = useMemo(() => splitTraps(JSON.parse(pinsKey)), [pinsKey]);
   // 이동식 단속을 본 자리. 카메라 표시를 꺼 두었으면 방금 넣은 것이 안 보이므로 함께 켠다
-  const markTrap = (p) => { setCams(true); return shareMine('pins', (mine) => addPin(mine, trapAt(traps, { ...p, ...stamp(p) }, crypto.randomUUID())), '카메라 출몰지역으로 표시했습니다. 그룹 모두에게 보입니다'); };
-  const dropTrap = (t) => shareMine('pins', (mine) => addPin(mine, { ...t, at: Date.now(), off: true }), '카메라 출몰지역에서 뺐습니다');
+  // 넣은 자리의 번호를 돌려준다. 고정식은 바로 제한 속도를 고르게 한다
+  const markTrap = (p) => {
+    const mark = trapAt(traps, { ...p, ...stamp(p) }, crypto.randomUUID());
+    setCams(true);
+    shareMine('pins', (mine) => addPin(mine, mark), mark.kind !== FIXED ? '카메라 출몰지역으로 표시했습니다. 그룹 모두에게 보입니다' : mark.limit ? `고정식 카메라, 제한 속도 ${mark.limit}` : '고정식 카메라를 넣었습니다. 그룹 모두에게 보입니다');
+    return mark.id;
+  };
+  const dropTrap = (t) => shareMine('pins', (mine) => addPin(mine, { ...t, at: Date.now(), off: true }), `${t.name}, 지도에서 뺐습니다`);
   const markGone = (p, back = false) => shareMine('gone', (mine) => addGone(mine, { name: (p.raw || p.name).slice(0, 80), ...stamp(p), ...(back && { back }) }), back ? `${p.name}, 다시 보입니다` : '지도에서 뺐습니다. 설정에서 되돌릴 수 있습니다');
   // 지금 뭐 해
   const [mooding, setMooding] = useState(false);

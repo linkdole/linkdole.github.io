@@ -7,7 +7,8 @@ import SpotPanel from '../components/SpotPanel.jsx';
 import DexSheet from '../components/DexSheet.jsx';
 import { HARD, hiddenWhy, miss, readMon, REACH, tooFast } from '../services/monsters.js';
 import { CRUISE } from '../components/Compass.jsx';
-import TrapPanel from '../components/TrapPanel.jsx';
+import { FIXED } from '../services/pins.js';
+import TrapPanel, { FixedPanel } from '../components/TrapPanel.jsx';
 import CameraAhead from '../components/CameraAhead.jsx';
 import LimitSheet from '../components/LimitSheet.jsx';
 import PoiPanel from '../components/PoiPanel.jsx';
@@ -247,7 +248,7 @@ export default function MapScreen({
           <div className={`sheet-in mx-2 overflow-hidden rounded-[28px] ${shadow}`}>
             {draft.step === 'spot' ? (
               <SpotPanel draft={draft} demo={store.isDemo} me={mine} onJump={(jump) => onDraft({ ...draft, jump })} onCancel={() => onDraft(null)}
-                onTrap={!draft.id && !draft.pinId ? () => { onTrap(draft); onDraft(null); } : null}
+                onTrap={!draft.id && !draft.pinId ? (kind) => { const id = onTrap({ lat: draft.lat, lng: draft.lng, kind }); onDraft(null); if (kind === FIXED) setTrapId(id); } : null}
                 onDone={() => {
                   onDraft({ ...draft, step: null, jump: null, near: null });
                   setTimeout(() => setFocus({ lat: draft.lat, lng: draft.lng, zoom: 16.5 }), 80);
@@ -292,6 +293,8 @@ export default function MapScreen({
             ) : member ? (
               <PersonPanel key={member.id} store={store} groupId={group.id} member={member} loc={locations[member.id]} places={places} points={points} now={now} isMe={member.id === uid} self={members.find((m) => m.id === uid)} trip={trips.find((t) => t.member.id === member.id)} onTrip={onTrip} onEndTrip={onEndTrip} me={locations[uid]} onMood={onMood} onLimit={setLimiting}
                 onSend={(text) => onSend(member, text)} onClose={() => setSelected(null)} toast={toast} />
+            ) : trap?.kind === FIXED ? (
+              <FixedPanel key={trap.id} trap={trap} onLimit={(limit) => { onTrap({ ...trap, limit }); setTrapId(null); }} onDrop={() => { onDropTrap(trap); setTrapId(null); }} onClose={() => setTrapId(null)} />
             ) : trap ? (
               <TrapPanel key={trap.id} trap={trap} now={now} onSeen={() => { onTrap(trap); setTrapId(null); }} onDrop={() => { onDropTrap(trap); setTrapId(null); }} onClose={() => setTrapId(null)} />
             ) : poi ? (
