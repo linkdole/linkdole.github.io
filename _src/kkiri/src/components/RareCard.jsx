@@ -1,0 +1,25 @@
+import { Star } from 'lucide-react';
+import { useEffect } from 'react';
+import { cellStyle } from '../services/monsters.js';
+
+const BITS = Array.from({ length: 18 }, (_, i) => ({ '--a': `${i * 20 + (i % 3) * 5}deg`, '--d': `${112 + (i % 4) * 22}px`, '--s': `${10 + (i % 3) * 6}px`, '--t': `${(i % 5) * 0.09}s` }));
+
+/** 희귀한 몬스터를 잡은 순간. 누르거나 4초가 지나면 닫힌다 */
+export default function RareCard({ got, onClose }) {
+  useEffect(() => {
+    const t = setTimeout(onClose, 4000);
+    return () => clearTimeout(t);
+  }, [got]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <button type="button" onClick={onClose} aria-label={`희귀한 ${got.name}를 잡았습니다. 닫기`} className="rare-back fixed inset-0 z-[3000] grid w-full place-items-center">
+      <span className="rare-card relative flex flex-col items-center" role="status">
+        <span className="rare-rays" aria-hidden="true" />
+        {BITS.map((b, i) => <Star key={i} className="rare-bit" style={b} fill="currentColor" strokeWidth={0} aria-hidden="true" />)}
+        <span className="rare-mon" style={cellStyle(got.id, 160)} aria-hidden="true" />
+        <span className="relative mt-3 flex items-center gap-1.5 rounded-full bg-[#ffd65c] px-4 py-1.5 text-[15px] font-extrabold text-ink"><Star size={17} fill="currentColor" strokeWidth={0} />희귀</span>
+        <span className="relative mt-2 text-[32px] leading-10 font-extrabold text-white">{got.name}</span>
+        <span className="relative text-[15px] font-semibold text-white">{got.n > 1 ? `${got.n}마리째 잡았어요` : '도감에 새로 들어왔어요'}</span>
+      </span>
+    </button>
+  );
+}

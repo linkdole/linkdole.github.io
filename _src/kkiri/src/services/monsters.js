@@ -70,7 +70,7 @@ const count = (n) => (Number.isFinite(n) && n > 0 ? Math.min(99_999, Math.floor(
 export function readMon(mon, now) {
   const all = {};
   for (const [k, v] of Object.entries((mon && typeof mon.all === 'object' && mon.all) || {})) if (monster(k) && count(v)) all[k] = count(v);
-  return { m: monthOf(now), n: mon?.m === monthOf(now) ? count(mon.n) : 0, all, got: Array.isArray(mon?.got) ? mon.got.filter((k) => typeof k === 'string') : [], total: Object.values(all).reduce((a, b) => a + b, 0), kinds: Object.keys(all).length };
+  return { m: monthOf(now), n: mon?.m === monthOf(now) ? count(mon.n) : 0, all, got: Array.isArray(mon?.got) ? mon.got.filter((k) => typeof k === 'string') : [], total: Object.values(all).reduce((a, b) => a + b, 0), kinds: Object.keys(all).length, stars: Object.keys(all).filter((k) => monster(k).rare).length };
 }
 /** 한 마리를 더한다. 지나간 때의 자리는 버린다. 이미 잡은 자리면 null */
 export function catchOne(mon, spot, now) {
