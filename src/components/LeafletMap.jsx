@@ -10,6 +10,7 @@ import { fastParts } from '../services/insights.js';
 import { rideGroups } from '../services/rides.js';
 import { leadOf } from '../services/stopped.js';
 import { STATUS } from '../services/motion.js';
+import { useRoads } from '../hooks/useRoads.js';
 import RoadSigns from './RoadSigns.jsx';
 import { camerasIn, noteRed, onCameras, overLimit, roadLimit, zoneNow } from '../services/roadLimit.js';
 import { ago } from '../services/time.js';
@@ -327,7 +328,8 @@ function Runner({ member, lat, lng, v, plane }) {
 }
 
 /** 오늘의 발자취: 흰 테두리를 두른 한 줄 + 출발점 */
-function Track({ points, color, items = [] }) {
+function Track({ points: raw, color, items = [] }) {
+  const points = useRoads(raw);
   const c = safeColor(color);
   const segs = splitByGap(points, 3 * 3600_000).filter((s) => s.length > 1);
   const air = items.filter((x) => x.type === 'flight').map((x) => arc(x.points[0], x.points[1]));
