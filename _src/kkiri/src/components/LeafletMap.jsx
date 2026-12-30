@@ -280,8 +280,14 @@ const fixedIcon = (limit = 0) => {
   return FIXED_ICONS.get(limit);
 };
 function Traps({ list, onSelect }) {
-  const near = useZoom(useMap()) >= 11;
-  return near ? list.map((t) => <Marker key={t.id} position={[t.lat, t.lng]} icon={t.kind === FIXED ? fixedIcon(t.limit) : TRAP_ICON} title={t.name} alt={t.name} zIndexOffset={-450} eventHandlers={{ click: () => onSelect?.(t) }} />) : null;
+  const map = useMap();
+  const zoom = useZoom(map);
+  const [, moved] = useState(0);
+  useEffect(() => { const on = () => moved((n) => n + 1); map.on('moveend', on); return () => map.off('moveend', on); }, [map]);
+  if (zoom < 11) return null;
+  // 경찰이 공개한 자리는 도시마다 수백 곳이라, 가까이 볼 때 보이는 만큼만
+  const view = map.getBounds().pad(0.1);
+  return list.filter((t) => !t.booth || (zoom >= 13.5 && view.contains([t.lat, t.lng]))).map((t) => <Marker key={t.id} position={[t.lat, t.lng]} icon={t.kind === FIXED ? fixedIcon(t.limit) : TRAP_ICON} title={t.name} alt={t.name} zIndexOffset={-450} eventHandlers={{ click: () => onSelect?.(t) }} />);
 }
 
 function DraftMarker({ draft, onMove }) {
