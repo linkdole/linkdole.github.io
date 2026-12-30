@@ -15,9 +15,15 @@ export default function DexSheet({ members, uid, mon, me, why, now, onClose }) {
   const list = [...MONSTERS].sort((a, b) => Boolean(mine.all[b.id]) - Boolean(mine.all[a.id]) || (b.id >= 1000) - (a.id >= 1000) || a.id - b.id);
   return (
     <Sheet title="몬스터 도감" onClose={onClose} tall>
-      <p className="mb-3 text-[15px] font-semibold text-muted">{why || (next ? next.m <= REACH ? next.rare ? '희귀가 가까이 있어요. 도망가니 빠르게 일곱 번 누르세요' : '가까이에 있어요. 지도에서 세 번 누르면 잡힙니다' : `가장 가까운 몬스터까지 ${distanceLabel(next.m)}` : '세 시간마다 새로 나옵니다')}</p>
+      <div className="mb-3 flex items-center gap-4">
+        <img src="./rank/badge.webp" alt="" className="-my-1 h-[128px] w-auto shrink-0 drop-shadow-[0_6px_8px_rgb(43_24_51/0.25)]" />
+        <div className="min-w-0">
+          <p className="font-number text-[34px] leading-9">{mine.kinds}<span className="font-sans text-[15px] font-bold text-muted"> / {MONSTERS.length}종류</span></p>
+          <p className="mt-1 text-[15px] leading-[21px] font-semibold text-muted">{why || (next ? next.m <= REACH ? next.rare ? '희귀가 가까이 있어요. 도망가니 빠르게 일곱 번 누르세요' : '가까이에 있어요. 지도에서 세 번 누르면 잡힙니다' : `가장 가까운 몬스터까지 ${distanceLabel(next.m)}` : '세 시간마다 새로 나옵니다')}</p>
+        </div>
+      </div>
       <RankChart rank={rank} month={new Date(now).getMonth() + 1} />
-      <h3 className="mt-5 mb-2 flex items-baseline justify-between font-bold">내가 모은 것<span><span className="font-number text-xl">{mine.kinds}</span> / {MONSTERS.length}</span></h3>
+      <h3 className="mt-5 mb-2 font-bold">내가 모은 것</h3>
       <ul className="grid grid-cols-4 gap-1.5">
         {list.map((m) => {
           const n = mine.all[m.id];
