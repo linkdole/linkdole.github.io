@@ -1,7 +1,7 @@
 import { X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Emoji } from './Emoji.jsx';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 
 export function Button({ tone = 'brand', className = '', ...props }) {
   const tones = {
@@ -86,9 +86,30 @@ export function useSeen() {
   return seen;
 }
 
+/** 손잡이·제목 줄을 아래로 끌면 창을 닫는다. 한 손으로 쥐고도 ✕ 까지 가지 않게 */
+function useDragDown(box, onClose) {
+  const from = useRef(null);
+  const move = (y, back) => { if (box.current) { box.current.style.transition = back ? 'transform 0.2s ease-out' : 'none'; box.current.style.transform = y ? `translateY(${y}px)` : ''; } };
+  const end = (e) => {
+    if (!from.current) return;
+    const far = e.clientY - from.current.y;
+    const quick = far > 30 && far / Math.max(1, e.timeStamp - from.current.t) > 0.5;
+    from.current = null;
+    if (e.type === 'pointerup' && (far > 90 || quick)) { move(window.innerHeight, true); setTimeout(onClose, 160); } else move(0, true);
+  };
+  return {
+    onPointerDown: (e) => { if (!e.isPrimary || e.target.closest('button')) return; from.current = { y: e.clientY, t: e.timeStamp }; e.currentTarget.setPointerCapture?.(e.pointerId); },
+    onPointerMove: (e) => { if (from.current) move(Math.max(0, e.clientY - from.current.y)); },
+    onPointerUp: end,
+    onPointerCancel: end,
+  };
+}
+
 /** 하단 시트 */
 export function Sheet({ title, onClose, children, tall }) {
   const seen = useSeen();
+  const box = useRef(null);
+  const drag = useDragDown(box, onClose);
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -99,16 +120,19 @@ export function Sheet({ title, onClose, children, tall }) {
     <div className="fixed inset-0 z-[2000] bg-deep/50" onClick={onClose}>
       <div className="absolute inset-x-0 flex items-end justify-center" style={seen || { top: 0, height: '100%' }}>
       <div
+        ref={box}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className={`only-y sheet-in max-h-[92%] ${tall ? 'h-[92%]' : ''} w-full max-w-lg overflow-y-auto rounded-t-sheet bg-card text-ink px-4 pt-2 pb-[calc(16px+env(safe-area-inset-bottom))]`}
+        className={`only-y sheet-in max-h-[92%] ${tall ? 'h-[92%]' : ''} w-full max-w-lg overflow-y-auto rounded-t-sheet bg-card text-ink px-4 pb-[calc(16px+env(safe-area-inset-bottom))]`}
       >
-        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-line" />
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-xl leading-7 font-bold">{title}</h2>
-          <IconButton label="닫기" onClick={onClose} className="-mr-2"><X size={22} /></IconButton>
+        <div {...drag} className="sticky top-0 z-20 -mx-4 mb-2 touch-none bg-card px-4 pt-2 pb-1 select-none">
+          <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-line" />
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl leading-7 font-bold">{title}</h2>
+            <IconButton label="닫기" onClick={onClose} className="-mr-2"><X size={22} /></IconButton>
+          </div>
         </div>
         {children}
       </div>
