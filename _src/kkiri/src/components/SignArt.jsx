@@ -32,8 +32,18 @@ const ART = {
   crosswalk: <><path d="M50 5L95 40V92H5V40z" fill={B} stroke="#fff" strokeWidth="2" strokeLinejoin="round" /><g transform="translate(9 7) scale(.82)"><Walk c="#fff" /></g><path d="M18 78H28L23 88H12zM37 78H46L44 88H33zM54 78H63L67 88H56zM72 78H82L88 88H77z" fill="#fff" /></>,
   escalator: <Blue><path {...line} d="M18 76H36L66 38H84" stroke="#fff" strokeWidth="9" strokeLinejoin="round" strokeLinecap="round" /><circle cx="45" cy="25" r="6" fill="#fff" /><path d="M45 35V52" stroke="#fff" strokeWidth="9" strokeLinecap="round" /></Blue>,
   elevator: <Blue><rect x="24" y="36" width="52" height="50" rx="4" fill="none" stroke="#fff" strokeWidth="4.5" /><path d="M36 13l8 10h-5v8h-6v-8h-5zM64 31l8-10h-5v-8h-6v8h-5z" fill="#fff" />{[39, 61].map((x) => <g key={x} fill="#fff"><circle cx={x} cy="47" r="4.5" /><path d={`M${x - 7} 54h14v14h-3v13h-8v-13h-3z`} /></g>)}</Blue>,
+  // 지도에만 쓰는 것
+  uturnok: <Blue><path {...line} d="M66 80V46a16 15 0 0 0-32 0V63" stroke="#fff" strokeWidth="11" /><Up x={34} y={78} c="#fff" r={180} /></Blue>,
+  oneway: <><rect x="3" y="24" width="94" height="52" rx="9" fill={B} stroke="#fff" strokeWidth="4" /><path d="M16 43H56V32L84 50L56 68V57H16z" fill="#fff" /></>,
+  children: <><path d="M50 4L96 40V93H4V40z" fill={B} stroke="#fff" strokeWidth="4" strokeLinejoin="round" />{[[36, 36, 1], [66, 50, 0.76]].map(([x, y, k]) => <g key={x} transform={`translate(${x} ${y}) scale(${k})`} fill="#fff"><circle cx="0" cy="-3" r="7.5" /><path d="M-6 7H6L12 32H5V48H1V32H-1V48H-5V32H-12z" /><path d="M-6 9L-15 23M6 9L15 23" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" /></g>)}</>,
+  toilet: <Blue><path d="M50 16V84" stroke="#fff" strokeWidth="4" /><g fill="#fff"><circle cx="28" cy="24" r="7" /><path d="M21 34H35L43 62H35V84H29.5V62H26.5V84H21V62H13z" /><circle cx="73" cy="24" r="7" /><path d="M61 34H85V60H80V84H74.5V60H71.5V84H66V60H61z" /></g></Blue>,
+  heightbase: <Ring ban={false}><path d="M50 32l10-14h-20zM50 68l10 14h-20z" fill={K} /></Ring>,
+  weightbase: <Ring ban={false} />,
   phone: <Blue><path d="M31 22l11-5 8 17-8 6c3 9 9 16 17 21l7-7 15 10-6 11c-5 7-14 6-22 1C38 67 28 52 26 36c-1-7 1-11 5-14z" fill="#fff" /></Blue>,
 };
+/** 지도 그림표(public/signs.webp)의 차례. scripts/sign_sheet 로 굽는다 */
+// eslint-disable-next-line react-refresh/only-export-components
+export const SHEET = ['left', 'right', 'straight', 'uturnok', 'tunnel', 'children', 'oneway', 'toilet', 'heightbase', 'weightbase'];
 export default function SignArt({ id, size = 116 }) {
   return <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label="표지판">{ART[id]}</svg>;
 }

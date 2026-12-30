@@ -93,7 +93,7 @@ export function zoneAt(zones, loc, road) {
 }
 
 /** 0.1도 칸 파일. 받는 중이거나 없는 칸은 빈 목록 */
-function tileCache(dir, read, onLoad) {
+export function tileCache(dir, read, onLoad) {
   const tiles = new Map();
   return (lat, lng) => {
     const [x, y] = [Math.floor(lng * 10), Math.floor(lat * 10)];
