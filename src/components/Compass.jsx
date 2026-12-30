@@ -3,15 +3,17 @@ import { useEffect, useRef } from 'react';
 import { useMap, useMapEvents } from 'react-leaflet';
 import { startCompass, turn } from '../services/compass.js';
 
+export const CRUISE = 16.5; // 달릴 때의 지도 크기 (대표님이 고른 화면에서 잰 값)
+
 /**
  * 내 위치 단추의 동작.  aim: 'off' | 'me'(따라가기) | 'compass'(보는 방향이 위로 오게 지도를 돌린다)
  * 지도 상자를 내 자리를 가운데 둔 큰 정사각형으로 바꿔 통째로 돌리고, 얼굴·글씨는 CSS 의 --spin 으로 되돌려 바로 세운다.
  */
-export default function Compass({ aim, me, chase, chaseId, offsetY, setAim, toast, glRef }) {
+export default function Compass({ aim, me, cruise, chase, chaseId, offsetY, setAim, toast, glRef }) {
   const map = useMap();
   const live = useRef({});
-  live.current = { me, offsetY, setAim, toast };
   const on = aim === 'compass';
+  live.current = { me, offsetY, setAim, toast, compass: on };
 
   useMapEvents({ dragstart: () => aim === 'me' && setAim('off') });
 
@@ -41,6 +43,20 @@ export default function Compass({ aim, me, chase, chaseId, offsetY, setAim, toas
     const later = setTimeout(() => follow(true), wait);
     return () => clearTimeout(later);
   }, [goal?.lat, goal?.lng, who, on, map, goal, offsetY]);
+
+  // 차로 달리며 나를 따라가기 시작하면 길이 잘 보이는 크기로 맞춘다. 그 뒤에 손으로 바꾼 크기는 그대로 둔다
+  const cruising = Boolean(cruise && !chase && aim !== 'off');
+  useEffect(() => {
+    if (!cruising) return undefined;
+    const t = setTimeout(() => {
+      const { me: at, offsetY: low, compass } = live.current;
+      if (!at || Math.abs(map.getZoom() - CRUISE) < 0.1) return;
+      if (compass) { map.setView([at.lat, at.lng], CRUISE, { animate: true }); return; }
+      map.flying = performance.now() + 1000;
+      map.flyTo(map.unproject(map.project([at.lat, at.lng], CRUISE).add([0, low / 2 - 40]), CRUISE), CRUISE, { duration: 0.9 });
+    }, Math.max(0, (map.flying || 0) - performance.now()) + 50);
+    return () => clearTimeout(t);
+  }, [cruising, map]);
 
   useEffect(() => {
     if (!on) return undefined;

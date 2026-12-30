@@ -23,8 +23,8 @@ const POOL = [CUTE, WILD].map((l) => [l.filter((m) => !m.rare), l.filter((m) => 
 export const FAST_KMH = 10; // 이 속도부터는 보이기만 하고 잡히지 않는다. 운전 중에 누르지 않게
 const REST_MS = 60_000; // 신호에 잠깐 선 사이에 잡지 않게, 다시 느려지고도 이만큼 기다린다
 export const REACH = 80; // 이만큼 가까이 가야 잡힌다 (GPS 오차까지)
-const SEE = 350;
-const STEP = 0.0011; // 한 칸 약 120m. 1km 걸으면 열 마리쯤 만난다
+const SEE = 300;
+const STEP = 0.0011; // 한 칸 약 120m. 1km 걸으면 네댓 마리쯤 만난다
 const SLOT = 3 * 3600_000;
 
 function hash(...n) {
@@ -41,7 +41,7 @@ export function monstersAround({ lat, lng }, now) {
     const reach = (span * wide) / STEP;
     for (let col = Math.floor((lng - reach) / wide); col <= Math.floor((lng + reach) / wide); col++) {
       const r = hash(slot, row, col);
-      if (r() > 0.85) continue;
+      if (r() > 0.4) continue;
       const at = { lat: (row + 0.1 + r() * 0.8) * STEP, lng: (col + 0.1 + r() * 0.8) * wide };
       const list = POOL[r() < 0.7 ? 0 : 1][r() < 0.08 ? 1 : 0];
       const m = distanceM(at, { lat, lng });

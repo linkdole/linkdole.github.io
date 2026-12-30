@@ -222,9 +222,9 @@
 .map-far .shop { transform: scale(0.72); }
 .map-far .shop span, .map-wide .shop { display: none; }
 /* 몬스터 */
-.mon { position: relative; width: 64px; height: 64px; }
-.mon > i { display: block; width: 64px; height: 64px; transform-origin: 50% 92%; }
-.mon::before { content: ''; position: absolute; left: 14px; right: 14px; bottom: 1px; height: 8px; border-radius: 50%; background: rgb(31 21 34 / 0.25); }
+.mon { position: relative; width: 48px; height: 48px; }
+.mon > i { display: block; width: 48px; height: 48px; transform-origin: 50% 92%; }
+.mon::before { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 6px; border-radius: 50%; background: rgb(31 21 34 / 0.25); }
 .mon > i { position: relative; }
 .mon.rare::before { inset: 4px; height: auto; background: radial-gradient(closest-side, #ffd65ccc, #ffd65c00); }
 .mon.near > i { animation: mon-hop 1.7s ease-in-out infinite; }
