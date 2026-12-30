@@ -5,7 +5,7 @@ import PersonPanel from '../components/PersonPanel.jsx';
 import PlaceForm from '../components/PlaceForm.jsx';
 import SpotPanel from '../components/SpotPanel.jsx';
 import DexSheet from '../components/DexSheet.jsx';
-import { cellStyle, hiddenWhy, readMon, REACH, tooFast } from '../services/monsters.js';
+import { cellStyle, HARD, hiddenWhy, miss, readMon, REACH, tooFast } from '../services/monsters.js';
 import { CRUISE } from '../components/Compass.jsx';
 import TrapPanel from '../components/TrapPanel.jsx';
 import CameraAhead from '../components/CameraAhead.jsx';
@@ -195,7 +195,7 @@ export default function MapScreen({
       {limiting && <LimitSheet road={limiting} onClose={() => setLimiting(null)} onPick={(n) => { setLimiting(null); onLimit(limiting, n); }} />}
       {dex && <DexSheet members={members} uid={uid} mon={mon} me={mine} why={why || (ride ? '달릴 때는 구경만 할 수 있어요. 걸으면서 잡아요' : null)} now={now} onClose={() => setDex(false)} />}
       <LeafletMap
-        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} gone={gone} mons={mons && !why ? { got: bag.got, ride, onCatch, onFar: (m) => tellFar(ride ? `${m.name}, 걸으면서 잡아요` : `${m.name}까지 ${Math.round(m.m / 10) * 10}m. ${REACH}m 안으로 가면 잡을 수 있어요`) } : null}
+        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} gone={gone} mons={mons && !why ? { got: bag.got, ride, onCatch, onMiss: (m) => { const left = miss(m.key); toast(left ? `${m.name}, 도망갔다! ${HARD.ms / 1000}초 안에 ${HARD.taps}번. 기회 ${left}번 남았어요` : `${m.name}를 놓쳤어요. 멀리 달아났습니다`); }, onFar: (m) => tellFar(ride ? `${m.name}, 걸으면서 잡아요` : `${m.name}까지 ${Math.round(m.m / 10) * 10}m. ${REACH}m 안으로 가면 잡을 수 있어요`) } : null}
         pins={shownPins} traps={traps} sat={sat}
         onTrap={(t) => { setSelected(null); setPoi(null); setTrapId(t.id); setTimeout(() => setFocus({ lat: t.lat, lng: t.lng }), 80); }}
         onSatFail={() => { setSat(false); toast('위성 사진을 불러오지 못해 지도로 바꿨습니다'); }}
