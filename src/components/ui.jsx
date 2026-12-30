@@ -106,7 +106,7 @@ function useDragDown(box, onClose) {
 }
 
 /** 하단 시트 */
-export function Sheet({ title, onClose, children, tall }) {
+export function Sheet({ title, icon, onClose, children, tall }) {
   const seen = useSeen();
   const box = useRef(null);
   const drag = useDragDown(box, onClose);
@@ -130,7 +130,7 @@ export function Sheet({ title, onClose, children, tall }) {
         <div {...drag} className="sticky top-0 z-20 -mx-4 mb-2 touch-none bg-card px-4 pt-2 pb-1 select-none">
           <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-line" />
           <div className="flex items-center justify-between">
-            <h2 className="text-xl leading-7 font-bold">{title}</h2>
+            <h2 className="flex items-center gap-1.5 text-xl leading-7 font-bold">{title}{icon && <img src={icon} alt="" className="h-7 w-auto" />}</h2>
             <IconButton label="닫기" onClick={onClose} className="-mr-2"><X size={22} /></IconButton>
           </div>
         </div>
