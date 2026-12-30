@@ -113,7 +113,8 @@ export function readMon(mon, now) {
   for (const [k, v] of Object.entries((mon && typeof mon.all === 'object' && mon.all) || {})) if (monster(k) && count(v)) all[k] = count(v);
   const n = mon?.m === monthOf(now) ? count(mon.n) : 0;
   const rareAll = Object.keys(all).reduce((a, k) => a + (monster(k).rare ? all[k] : 0), 0); // r 을 적기 전(2026-12-30)에 잡은 것
-  return { m: monthOf(now), n, all, got: Array.isArray(mon?.got) ? mon.got.filter((k) => typeof k === 'string') : [], total: Object.values(all).reduce((a, b) => a + b, 0), kinds: Object.keys(all).filter((k) => k < 2000).length, was: mon?.was && typeof mon.was.m === 'string' ? { m: mon.was.m, n: count(mon.was.n), r: count(mon.was.r) } : null, rares: Math.min(n, count(mon?.r ?? rareAll)) };
+  const bd = { r: Math.min(9, count(mon?.bd?.r)), s: Array.isArray(mon?.bd?.s) ? mon.bd.s.filter((x) => count(x) === x && x > 0) : [] };
+  return { m: monthOf(now), n, all, bd, got: Array.isArray(mon?.got) ? mon.got.filter((k) => typeof k === 'string') : [], total: Object.values(all).reduce((a, b) => a + b, 0), kinds: Object.keys(all).filter((k) => k < 2000).length, was: mon?.was && typeof mon.was.m === 'string' ? { m: mon.was.m, n: count(mon.was.n), r: count(mon.was.r) } : null, rares: Math.min(n, count(mon?.r ?? rareAll)) };
 }
 /** 한 마리를 더한다. 지나간 때의 자리는 버린다. 이미 잡은 자리면 null */
 export function catchOne(mon, spot, now) {
@@ -122,7 +123,10 @@ export function catchOne(mon, spot, now) {
   const slot = spot.key.split('.')[0];
   // 달이 바뀌고 처음 잡을 때 지난달 성적을 남긴다 ('우리 가족의 한 달')
   const was = mon?.m && mon.m !== old.m ? { m: mon.m, n: count(mon.n), r: count(mon.r) } : old.was;
-  return { ...(was && { was }), m: old.m, n: old.n + 1, r: old.rares + (monster(spot.id).rare ? 1 : 0), all: { ...old.all, [spot.id]: (old.all[spot.id] || 0) + 1 }, got: [...old.got.filter((k) => k.startsWith(`${slot}.`)), spot.key] };
+  // 배지(열 마리마다 하나, services/badges.js): 지금 열 마리 안의 희귀 수(r)와 별이 붙은 배지 번호(s)
+  const [total, rares] = [old.total + 1, old.bd.r + (monster(spot.id).rare ? 1 : 0)];
+  const bd = total % 10 ? { r: rares, s: old.bd.s } : { r: 0, s: rares >= 3 ? [...old.bd.s, total / 10] : old.bd.s };
+  return { ...(was && { was }), bd, m: old.m, n: old.n + 1, r: old.rares + (monster(spot.id).rare ? 1 : 0), all: { ...old.all, [spot.id]: (old.all[spot.id] || 0) + 1 }, got: [...old.got.filter((k) => k.startsWith(`${slot}.`)), spot.key] };
 }
 /** 큰 그림에서 한 칸만 보여 주는 CSS */
 export function cell(id, size, shade = false) {

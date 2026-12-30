@@ -1,10 +1,12 @@
-import { ChevronDown, Compass, Crosshair, Hexagon, Search, Settings, Users, X } from 'lucide-react';
+import { HeartHandshake, ChevronDown, Compass, Crosshair, Hexagon, Search, Settings, Users, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import LeafletMap from '../components/LeafletMap.jsx';
 import PersonPanel from '../components/PersonPanel.jsx';
 import PlaceForm from '../components/PlaceForm.jsx';
 import SpotPanel from '../components/SpotPanel.jsx';
 import DexSheet from '../components/DexSheet.jsx';
+import PlaySheet from '../components/PlaySheet.jsx';
+import { raidState, todo } from '../services/play.js';
 import { besideMe, hiddenWhy, isNewYear, miss, readMon, REACH, ruleOf, tooFast } from '../services/monsters.js';
 import { familyQuiz, pickQuiz } from '../services/quiz.js';
 import BossQuiz from '../components/BossQuiz.jsx';
@@ -34,7 +36,7 @@ const shadow = 'shadow-lg shadow-deep/20';
 
 export default function MapScreen({
   store, group, groups, uid, members, locations, places, now, draft, onDraft, onSaveDraft, onDeleteDraft, onSearch, onSwitch, banner, focus, setFocus,
-  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, cams, signs, gone, onGone, pins, traps, onTrap, onDropTrap, mons, mon, onCatch, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
+  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, cams, signs, gone, onGone, pins, traps, onTrap, onDropTrap, mons, mon, onCatch, onWish, onAsk2, onHit, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
 }) {
   const today = dayKey(now);
   const points = useLive((cb) => (selected ? store.subscribeDayTrack(group.id, selected, today, cb) : () => {}), [], [group.id, selected, today]);
@@ -155,6 +157,8 @@ export default function MapScreen({
   const mine = locations[uid];
   // 몬스터: 10km/h 이상이면 보이기만 하고, 밤이면 쉰다
   const [dex, setDex] = useState(false);
+  const [play, setPlay] = useState(false);
+  const due = todo(members, uid, now);
   const why = hiddenWhy(mine, now);
   const ride = tooFast(mine, now);
   // 신호에 잠깐 선 것은 계속 달리는 것으로 본다
@@ -205,7 +209,8 @@ export default function MapScreen({
     <div className="hero-map relative h-full overflow-hidden" style={{ '--dock': `${offsetY}px` }}>
       {limiting && <LimitSheet road={limiting} onClose={() => setLimiting(null)} onPick={(n) => { setLimiting(null); onLimit(limiting, n); }} />}
       {quiz && <BossQuiz key={quiz.boss.key} {...quiz} onWin={() => { setQuiz(null); onCatch(quiz.boss); }} onLose={() => { setQuiz(null); runAway(quiz.boss, '문제를 못 맞혔어요.'); }} />}
-      {dex && <DexSheet members={members} uid={uid} mon={mon} me={mine} why={why || (ride ? '달릴 때는 구경만 할 수 있어요. 걸으면서 잡아요' : null)} now={now} onClose={() => setDex(false)} />}
+      {play && <PlaySheet members={members} uid={uid} now={now} onWish={onWish} onAsk={onAsk2} onHit={onHit} onClose={() => setPlay(false)} />}
+      {dex && <DexSheet store={store} group={group} won={raidState(members, now).won} members={members} uid={uid} mon={mon} me={mine} why={why || (ride ? '달릴 때는 구경만 할 수 있어요. 걸으면서 잡아요' : null)} now={now} onClose={() => setDex(false)} />}
       <LeafletMap
         members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} signs={signs} gone={gone} mons={mons && !why ? { got: bag.got, ride, alone: !beside.length, onCatch: (m) => (m.boss ? startQuiz(m) : onCatch(m)), onMiss: runAway, onFar: (m) => tellFar(ride ? `${m.name}, 걸으면서 잡아요` : m.boss && !m.solo && m.m <= REACH ? `${m.name}, 가족 둘이 모여야 잡혀요. 가족을 불러 보세요` : m.boss && !m.solo ? `${m.name}까지 ${Math.round(m.m / 10) * 10}m. 가족과 함께 가야 잡혀요` : `${m.name}까지 ${Math.round(m.m / 10) * 10}m. ${REACH}m 안으로 가면 잡을 수 있어요`) } : null}
         pins={shownPins} traps={traps} sat={sat}
@@ -277,6 +282,12 @@ export default function MapScreen({
                 )}
                 {!places.length && <p className="rounded-md bg-deep px-3 py-1.5 text-[13px] font-semibold text-white">아래 ‘장소’에서 집부터 등록해 보세요</p>}
                 <div className="flex w-full items-end gap-2 px-3">
+                  {!watched && (
+                    <button type="button" onClick={() => setPlay(true)} aria-label={`다 같이 하기${due.count ? `, 할 것 ${due.count}개` : ''}`} className={`pointer-events-auto relative flex h-[52px] shrink-0 items-center gap-2 rounded-full bg-card pr-5 pl-4 text-[16px] font-bold transition-transform active:scale-95 ${shadow}`}>
+                      <HeartHandshake size={24} className="text-accent" />{due.wish ? '새해 소원 적기' : '다 같이'}
+                      {due.count > 0 && <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[12px] font-bold">{due.count}</span>}
+                    </button>
+                  )}
                   <span className="flex-1" />
                   {watched && (
                     <div className={`pointer-events-auto flex min-w-0 items-center rounded-full bg-card pl-1.5 ${shadow}`}>

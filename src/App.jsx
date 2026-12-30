@@ -30,6 +30,10 @@ import Welcome from './screens/Welcome.jsx';
 import { eventText, shouldToast } from './services/eventText.js';
 import { addGone, goneFrom } from './services/gonePlaces.js';
 import RareCard from './components/RareCard.jsx';
+import PrizeCard from './components/PrizeCard.jsx';
+import WishOpen from './components/WishOpen.jsx';
+import { EACH } from './services/badges.js';
+import { addHit, BONUS, makeAnswer, makeWish, markWon, raidState, readRaid, wishTime } from './services/play.js';
 import { BOOTHS } from './services/booths.js';
 import { besideMe, catchOne, monster, readMon } from './services/monsters.js';
 import { addPin, asPin, FIXED, pinsFrom, splitTraps, trapAt } from './services/pins.js';
@@ -436,6 +440,40 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const mon = bags.reduce((a, b) => (readMon(b, now).total > readMon(a, now).total ? b : a), bags[0] || null);
   const monRef = useRef(null);
   monRef.current = mon;
+  // 받은 배지는 하나씩 차례로 보여 준다
+  const [prizes, setPrizes] = useState([]);
+  // 온 가족 대장: 내가 든 그룹마다 따로 싸운다. 연달아 보태도 빠지지 않게 방금 것을 쥐고 있는다
+  const raids = useRef({});
+  const hitRaid = (power, only, round) => Object.fromEntries((only ? [group] : groups).map((g) => {
+    const [a, b] = [readRaid(g.raid, Date.now()), readRaid(raids.current[g.id], Date.now())];
+    return [g.id, (raids.current[g.id] = addHit(b.d > a.d ? b : a, power, Date.now(), round))];
+  }));
+  const saveMine = async (patch, said) => {
+    try {
+      const r = await settle(store.updateProfile(uid, gid, patch), 6000);
+      if (said) toast(r === 'queued' ? '인터넷이 이어지면 저장됩니다' : said);
+    } catch { toast('저장하지 못했습니다. 다시 눌러 주세요.'); }
+  };
+  const mineNow = members.find((m) => m.id === uid);
+  const saveWish = (text) => saveMine({ wish: makeWish(text, wishTime(Date.now()).year) }, '소원을 적었습니다');
+  const saveAnswer = (text) => saveMine({ ask: makeAnswer(mineNow?.ask, text, Date.now()) }, '답을 적었습니다');
+  const fightRaid = (n) => saveMine({ raid: hitRaid(n, true, true)[gid] }, n ? `힘 ${n}을 보탰습니다` : '');
+  // 가족의 힘이 모여 대장이 쓰러졌으면 내 기록에도 남기고 한 번 축하한다
+  const raidNow = raidState(members, now);
+  useEffect(() => {
+    if (!raidNow.done || !mineNow) return;
+    if (!readRaid(mineNow.raid, Date.now()).won.includes(raidNow.w)) {
+      const a = readRaid(mineNow.raid, Date.now());
+      const b = readRaid(raids.current[gid], Date.now());
+      raids.current[gid] = markWon(b.d > a.d ? b : a, Date.now());
+      saveMine({ raid: raids.current[gid] });
+    }
+    const key = `kkiri.raid.${gid}`;
+    if (read(key) === raidNow.w) return;
+    write(key, raidNow.w);
+    setPrizes((l) => [...l, { boss: raidNow.boss }]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [raidNow.done, raidNow.w, Boolean(mineNow)]);
   const catchMon = async (spot) => {
     const had = readMon(monRef.current, Date.now()).all[spot.id];
     const next = catchOne(monRef.current, spot, Date.now());
@@ -443,6 +481,9 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     monRef.current = next;
     setCaught(next);
     const kind = monster(spot.id);
+    const total = readMon(next, Date.now()).total;
+    if (total % EACH === 0) setPrizes((l) => [...l, { n: total / EACH, star: next.bd.s.includes(total / EACH) }]);
+    const raid = hitRaid(kind.boss ? BONUS.boss : kind.rare ? BONUS.rare : BONUS.plain);
     if (kind.rare || kind.event) {
       navigator.vibrate?.([60, 60, 60, 60, 160]);
       setRare({ id: spot.id, name: spot.name, n: (had || 0) + 1, event: kind.event, boss: kind.boss, solo: kind.solo, with: kind.boss && !kind.solo && besideMe(locations, uid, Date.now()).map((id) => members.find((m) => m.id === id)?.nickname).filter(Boolean).join(', ') });
@@ -450,7 +491,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       navigator.vibrate?.(60);
       toast(had ? `${spot.name} 잡았다! ${had + 1}마리째` : `${spot.name}, 도감에 새로 들어왔어요`);
     }
-    try { await settle(Promise.all(groups.map((g) => store.updateProfile(uid, g.id, { mon: next }))), 6000); } catch { /* 다음에 잡을 때 함께 저장된다 */ }
+    try { await settle(Promise.all(groups.map((g) => store.updateProfile(uid, g.id, { mon: next, raid: raid[g.id] }))), 6000); } catch { /* 다음에 잡을 때 함께 저장된다 */ }
   };
   // 없어진 곳: 가족 모두의 지도에서 뺀다. 설정에서 되돌린다. 목록이 그대로면 지도를 다시 그리지 않는다
   const goneKey = JSON.stringify(goneFrom(members));
@@ -612,7 +653,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
             draft={draft} onDraft={setDraft} onSaveDraft={saveDraft} onDeleteDraft={deleteDraft}
             onSearch={() => setSearching(true)} onSwitch={onSwitch} banner={banner} focus={focus} setFocus={setFocus}
             onAsk={(text) => sendQuick({ id: uid }, text)} goMe={goMe} onWentMe={() => setGoMe(false)} onFamily={() => setFamily(true)} selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}
-            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} signs={signs} gone={gone} onGone={markGone} pins={pins} traps={allTraps} onTrap={markTrap} onDropTrap={dropTrap} mons={mons} mon={mon} onCatch={catchMon} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
+            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} signs={signs} gone={gone} onGone={markGone} pins={pins} traps={allTraps} onTrap={markTrap} onDropTrap={dropTrap} mons={mons} mon={mon} onCatch={catchMon} onWish={saveWish} onAsk2={saveAnswer} onHit={fightRaid} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
           />
         )}
         {tab === 'places' && (
@@ -630,6 +671,8 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       {guide && always.step && always.step !== 'done' && <AlwaysGuide {...always} onClose={closeGuide} />}
       {inviting && <InviteSheet members={members} demo={store.isDemo} group={group} code={info?.inviteCode || ''} toast={toast} onClose={() => { setInviting(false); onInvited(); }} />}
       {rare && <RareCard got={rare} onClose={() => setRare(null)} />}
+      {!rare && prizes[0] && <PrizeCard key={prizes[0].n || prizes[0].boss.id} prize={prizes[0]} onClose={() => setPrizes((l) => l.slice(1))} />}
+      <WishOpen gid={gid} members={members} now={now} />
       {arrival && <CityCard key={arrival.id} member={members.find((m) => m.id === arrival.uid)} {...arrival} />}
       <BottomNav tab={tab} onTab={setTab} onMap={showMe} />
       {family && (
