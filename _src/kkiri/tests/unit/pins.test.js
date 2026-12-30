@@ -38,3 +38,13 @@ test('이동식 단속: 가까이 또 표시하면 같은 자리의 본 날만 �
   expect(trapAt([a], { lat: 33.252, lng: 126.5, at: 9 }, 'n2').id).toBe('n2');
   expect(splitTraps(pinsFrom([{ pins: [a, p('b', 1)] }]))).toMatchObject({ shops: [{ id: 'b' }], traps: [{ id: 'n1' }] });
 });
+
+test('고정식: 제한 속도를 함께 두고, 이동식 자리를 고정식으로 바꿀 수 있다', () => {
+  const a = trapAt([], { lat: 33.25, lng: 126.5, at: 1 }, 'n1');
+  const b = trapAt([a], { lat: 33.25, lng: 126.5, at: 2, kind: 'camfix', limit: 60 }, 'n2');
+  expect(b).toMatchObject({ id: 'n1', kind: 'camfix', limit: 60, name: '고정식 카메라' });
+  const { traps, shops } = splitTraps(pinsFrom([{ pins: [a] }, { pins: [b, p('s', 1, { limit: 60 })] }]));
+  expect(traps).toMatchObject([{ kind: 'camfix', limit: 60 }]);
+  expect(shops[0].limit).toBeUndefined();
+  expect(pinsFrom([{ pins: [{ ...b, limit: 999 }] }])[0].limit).toBeUndefined();
+});

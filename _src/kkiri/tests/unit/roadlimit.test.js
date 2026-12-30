@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { addFix, aheadOf, limitAt, overLimit, readCameras, readTile, readZones, roadsNear, zoneAt } from '../../src/services/roadLimit.js';
+import { addFix, aheadOf, limitAt, overLimit, readCameras, readTile, readZones, roadsNear, schoolZone, zoneAt, zoneText } from '../../src/services/roadLimit.js';
 
 // 북쪽으로 곧은 50 도로와, 그 위를 가로지르는 80 고가
 const D = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
@@ -73,4 +73,14 @@ test('손으로 찍은 자리는 놓인 길을 찾아 붙인다', () => {
   expect(roadsNear(links, at(5030, 3000))).toEqual(['연삼로']); // 갓길 쪽 28m
   expect(roadsNear(links, at(7005, 3000))).toEqual(['골목']);
   expect(roadsNear(links, at(6000, 3000))).toEqual([]);
+});
+
+test('학교·유치원 앞은 30 으로 알린다', () => {
+  const z = { kind: 'c', limit: 0 };
+  expect(schoolZone(z, { limit: 50, sure: false }).limit).toBe(30);
+  expect(zoneText(schoolZone(z, { limit: 0, sure: false }))).toBe('어린이');
+  expect(schoolZone(z, { limit: 40, sure: true, fixed: true }).limit).toBe(40);
+  expect(schoolZone(z, { limit: 60, sure: true }).limit).toBe(0);
+  expect(schoolZone(z, { limit: 80, sure: true })).toBe(null);
+  expect(schoolZone({ kind: 'c', limit: 50 }, { limit: 60, sure: true }).limit).toBe(50);
 });

@@ -1,5 +1,6 @@
 import { Crosshair } from 'lucide-react';
 import { useAddress } from '../hooks/useAddress.js';
+import { FIXED, TRAP } from '../services/pins.js';
 import { Button } from './ui.jsx';
 
 /** 장소 등록 첫 단계의 아래 창. 창 높이가 바뀌면 지도가 흔들리므로 줄마다 높이를 정해 둔다 */
@@ -21,7 +22,13 @@ export default function SpotPanel({ draft, demo, me, onJump, onDone, onTrap, onC
         {me && <Button tone="soft" className="!px-4" onClick={() => onJump({ lat: me.lat, lng: me.lng })}><Crosshair size={18} /> 내 위치</Button>}
         <Button className="flex-1 !px-2" onClick={onDone}>여기로 정하기</Button>
       </div>
-      {onTrap && <button type="button" onClick={onTrap} className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-card bg-paper font-bold"><span className="trap" aria-hidden="true"><i />이동식</span>카메라 출몰지역으로 표시</button>}
+      {onTrap && <div className="mt-3 border-t border-line pt-2.5">
+        <p className="mb-1.5 text-[13px] font-semibold text-muted">단속 카메라로 넣기</p>
+        <div className="grid grid-cols-2 gap-1.5">
+          <button type="button" onClick={() => onTrap(FIXED)} className="flex min-h-12 items-center justify-center gap-2 rounded-card bg-paper font-bold"><span className="cam" aria-hidden="true"><i /></span>고정식</button>
+          <button type="button" onClick={() => onTrap(TRAP)} className="flex min-h-12 items-center justify-center gap-2 rounded-card bg-paper font-bold"><span className="trap !w-[30px]" aria-hidden="true"><i /></span>이동식</button>
+        </div>
+      </div>}
     </div>
   );
 }
