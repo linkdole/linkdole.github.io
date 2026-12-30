@@ -493,6 +493,15 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     // 상세 창이 열린 높이에 맞춰 이동하도록 한 박자 뒤에
     if (loc) setTimeout(() => setFocus({ lat: loc.lat, lng: loc.lng, zoom: 16, who: id }), 60);
   };
+  // 가족 목록에서 고르면 지도에서 그 사람 자리만 보여 준다. 자세한 안내는 지도에서 얼굴을 누르면 열린다
+  const showSpot = (id) => {
+    const loc = locations[id];
+    if (!loc) { showPerson(id); return; }   // 위치가 아직 없는 사람은 왜 없는지 안내 창으로 알려 준다
+    if (id === uid) { showMe(); return; }
+    setView({ scratch: false });
+    setSelected(null);
+    setTimeout(() => setFocus({ lat: loc.lat, lng: loc.lng, zoom: 16, who: id }), 60);
+  };
   // '지도에 표시만'은 장소가 아니라 내 프로필에 붙여 둔다. 그래서 도착 알림에 걸리지 않는다
   const putPin = (g, pin) => settle(store.updateProfile(uid, g, { pins: addPin(groups.find((x) => x.id === g)?.pins, pin) }), 6000);
   const dropPin = (g) => putPin(g, { id: draft.pinId, name: draft.name.trim() || '이름 없음', kind: draft.kind, ...stamp(draft), off: true });
@@ -568,7 +577,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       <BottomNav tab={tab} onTab={setTab} onMap={showMe} />
       {family && (
         <FamilySheet members={members} locations={locations} places={places} now={now} uid={uid} onClose={() => setFamily(false)}
-          onPick={(id) => { setFamily(false); showPerson(id); }} onQuick={(m) => { setFamily(false); setQuick(m); }}
+          onPick={(id) => { setFamily(false); showSpot(id); }} onQuick={(m) => { setFamily(false); setQuick(m); }}
           onSendAll={(text) => { setFamily(false); sendQuick(members.find((m) => m.id === uid), text); }}
           onInvite={() => { setFamily(false); setInviting(true); }}
           onAll={() => { setFamily(false); setSelected(null); setView({ scratch: false }); setFocus({ stay: true, bounds: members.map((m) => locations[m.id]).filter(Boolean).map((l) => [l.lat, l.lng]) }); }} />
