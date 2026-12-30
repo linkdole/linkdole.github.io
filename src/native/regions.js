@@ -61,6 +61,13 @@ function findIn(list, lat, lng, pad) {
   return null;
 }
 
+/** 한 달 그림에 깔 땅 모양. 우리나라 안이면 시·군, 밖이면 나라 */
+export function landIn([west, south, east, north]) {
+  regionAt(36, 128); regionAt(0, 0);
+  const hit = (l) => l.filter(({ box }) => box[0] < east && box[2] > west && box[1] < north && box[3] > south).map((r) => r.ring);
+  const near = hit(korea);
+  return near.length ? near : hit(world);
+}
 /** { country, code, city } 또는 바다 위처럼 모르는 곳이면 null */
 export function regionAt(lat, lng) {
   if (lat > 33 && lat < 38.7 && lng > 124.5 && lng < 132) {

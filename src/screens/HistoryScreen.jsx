@@ -1,6 +1,7 @@
-import { Car, ChevronLeft, ChevronRight, Footprints, MapPin, Plane, Plus } from 'lucide-react';
+import { CalendarHeart, Car, ChevronLeft, ChevronRight, Footprints, MapPin, Plane, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EmojiText, PlaceIcon } from '../components/Emoji.jsx';
+import MonthSheet from '../components/MonthSheet.jsx';
 import Replay from '../components/Replay.jsx';
 import ToTop from '../components/ToTop.jsx';
 import TogetherCard from '../components/TogetherCard.jsx';
@@ -12,6 +13,7 @@ import { isTalk, tidyEvents } from '../services/eventList.js';
 import { eventText } from '../services/eventText.js';
 import { pathLengthM, splitByGap } from '../services/geo.js';
 import { driveSummary, flights, timeline } from '../services/insights.js';
+import { monthReady, monthToShow } from '../services/month.js';
 import { addDays, clock, dayKey, dayLabel, dayStart } from '../services/time.js';
 
 const DOT = { near: 'bg-leaf', city: 'bg-accent', arrive: 'bg-leaf', leave: 'bg-accent', msg: 'bg-brand', sos: 'bg-danger', sosEnd: 'bg-muted' };
@@ -102,6 +104,7 @@ export default function HistoryScreen({ store, group, uid, members, places, onAd
   const [day, setDay] = useState(() => dayStart(Date.now()));
   const [who, setWho] = useState('all');
   const [focus, setFocus] = useState(null);
+  const [month, setMonth] = useState(false);
   const member = members.find((m) => m.id === who);
   const isToday = day === dayStart(Date.now());
 
@@ -151,6 +154,14 @@ export default function HistoryScreen({ store, group, uid, members, places, onAd
           </button>
         ))}
       </div>
+      {!member && (
+        <button type="button" onClick={() => setMonth(true)} className="mb-2 flex w-full items-center gap-3 rounded-sheet bg-accent p-4 text-left text-ink">
+          <CalendarHeart size={34} strokeWidth={1.8} className="shrink-0" />
+          <span className="min-w-0 flex-1"><span className="block text-[18px] leading-6 font-extrabold">우리 가족의 {new Date(monthToShow(Date.now())).getMonth() + 1}월</span><span className="block text-[14px] leading-5 font-semibold">{monthReady(Date.now()) ? '한 달이 한 장으로 나왔어요' : '함께 간 곳과 몬스터를 한 장으로'}</span></span>
+          <ChevronRight size={22} className="shrink-0" />
+        </button>
+      )}
+      {month && <MonthSheet store={store} group={group} members={members} places={places} oldest={oldest} onClose={() => setMonth(false)} />}
       {!member && <TogetherCard store={store} gid={group.id} uid={uid} members={members} />}
       {member && (<>
       <div className="grid grid-cols-2 gap-2">
