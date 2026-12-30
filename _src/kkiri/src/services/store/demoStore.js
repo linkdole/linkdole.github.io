@@ -2,6 +2,7 @@
  * 체험 모드 저장소. Firebase 키 없이 모든 화면과 동작을 눌러 보기 위한 것으로,
  * 이 브라우저 메모리에만 있고 새로고침하면 처음으로 돌아간다. 가상 가족이 제주 시내를 돌아다닌다.
  */
+import { addHit, makeAnswer, makeWish, weekOf, wishTime } from '../play.js';
 import { locationService } from '../locationService.js';
 import { currentStay, evaluateGeofences } from '../geofence.js';
 import { cellsBetween } from '../hexGrid.js';
@@ -10,6 +11,13 @@ import { makeInviteCode } from '../inviteCode.js';
 import { bearing, distanceM } from '../geo.js';
 import { statusFromSpeed } from '../motion.js';
 import { dayKey } from '../time.js';
+
+/** 체험판 가족이 미리 해 둔 '다 같이' */
+const playSample = (i, now) => ({
+  raid: addHit({ won: i ? [] : [weekOf(now - 7 * 86_400_000)] }, [148, 96, 61][i] || 40, now),
+  ...(i !== 1 && { ask: makeAnswer(null, ['음, 이건 어렵다', '', '만나면 말해 줄게'][i] || '비밀이야', now) }),
+  ...(i !== 2 && wishTime(now) && { wish: makeWish(['우리 가족 모두 건강하기', '시험에 꼭 붙기'][i] || '여행 가기', wishTime(now).year) }),
+});
 
 const MIN = 60_000;
 export const DEMO_CODE = 'JEJU22';
@@ -187,7 +195,7 @@ export function createDemoStore() {
     g.cast = scene.cast.map((m, i) => ({ ...m, id: `${id}-${i}` }));
     const home = g.places[0];
     g.cast.forEach((m, i) => {
-      g.members.set(m.id, { id: m.id, nickname: m.nickname, emoji: m.emoji, color: m.color, sharing: true, joinedAt: now + i + 1, ...(scene === SCENES[0] && i === 1 && { mood: { id: 'study', at: now } }), ...(scene === SCENES[0] && i === 0 && { trip: { name: home.name, lat: home.lat, lng: home.lng, radius: home.radius, startM: 5200, at: now } }) });
+      g.members.set(m.id, { id: m.id, nickname: m.nickname, emoji: m.emoji, color: m.color, sharing: true, joinedAt: now + i + 1, ...playSample(i, now), ...(scene === SCENES[0] && i === 1 && { mood: { id: 'study', at: now } }), ...(scene === SCENES[0] && i === 0 && { trip: { name: home.name, lat: home.lat, lng: home.lng, radius: home.radius, startM: 5200, at: now } }) });
       if (m.route) {
         const from = Math.max(now - 25 * MIN, new Date(now).setHours(0, 0, 0, 0));
         g.tracks[m.id] = [];

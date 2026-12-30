@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { bossesAround, cellStyle, isLost, isNewYear, monster, monstersAround, MONSTERS, REACH, readMon, SPECIAL } from '../services/monsters.js';
 import { distanceLabel } from '../services/time.js';
+import BadgeBoard, { NextBadge } from './BadgeBoard.jsx';
 import RankChart from './RankChart.jsx';
 import { Sheet } from './ui.jsx';
 
@@ -48,7 +49,7 @@ function DexItem({ m, n }) {
 }
 
 /** 몬스터 도감: 이번 달 가족 순위와 잡은 것들 */
-export default function DexSheet({ members, uid, mon, me, why, now, onClose }) {
+export default function DexSheet({ store, group, won, members, uid, mon, me, why, now, onClose }) {
   const mine = readMon(mon, now);
   const [peek, press] = usePeek();
   // 조금 내려가면 '맨 위로' 가 나온다
@@ -70,20 +71,16 @@ export default function DexSheet({ members, uid, mon, me, why, now, onClose }) {
   const list = [...MONSTERS].sort((a, b) => Boolean(mine.all[b.id]) - Boolean(mine.all[a.id]) || (b.id >= 1000) - (a.id >= 1000) || a.id - b.id);
   return (
     <Sheet title="몬스터 도감" onClose={onClose} tall>
-      <div className="mb-3 flex items-center gap-4">
-        <img src="./rank/badge.webp" alt="" className="mt-1 h-[124px] w-auto shrink-0 drop-shadow-[0_6px_8px_rgb(43_24_51/0.25)]" />
-        <div className="min-w-0">
-          <p className="font-number text-[34px] leading-9">{mine.kinds}<span className="font-sans text-[15px] font-bold text-muted"> / {MONSTERS.length}종류</span></p>
-          <p className="mt-1 text-[15px] leading-[21px] font-semibold text-muted">{why || (next ? next.m <= REACH ? next.rare ? '희귀가 가까이 있어요. 도망가니 빠르게 일곱 번 누르세요' : '가까이에 있어요. 지도에서 세 번 누르면 잡힙니다' : `가장 가까운 몬스터까지 ${distanceLabel(next.m)}` : '세 시간마다 새로 나옵니다')}</p>
-        </div>
-      </div>
+      <NextBadge mon={mine} />
+      <p className="mb-3 text-center text-[15px] leading-[21px] font-semibold text-muted">{why || (next ? next.m <= REACH ? next.rare ? '희귀가 가까이 있어요. 도망가니 빠르게 일곱 번 누르세요' : '가까이에 있어요. 지도에서 세 번 누르면 잡힙니다' : `가장 가까운 몬스터까지 ${distanceLabel(next.m)}` : '세 시간마다 새로 나옵니다')}</p>
       <RankChart rank={rank} month={new Date(now).getMonth() + 1} />
+      <BadgeBoard mon={mine} won={won} store={store} gid={group.id} uid={uid} sharing={group.sharing} />
       <h3 className="mt-5 mb-1 font-bold">특별한 몬스터</h3>
       <p className="mb-2 text-[14px] leading-5 text-muted"><b className="text-ink">대장</b>은 가족 둘이 같은 곳에 모여 문제 세 개를 맞혀야 잡힙니다.{boss ? ` 가장 가까운 대장까지 ${distanceLabel(boss.m)}.` : ''} <b className="text-ink">새해 몬스터</b>는 {isNewYear(now) ? '오늘 하루만' : '1월 1일 하루만'} 나오고, <b className="text-ink">부대장</b>은 혼자서도 되지만 문제 두 개를 맞혀야 합니다.</p>
       <ul {...press} className="dex-list grid grid-cols-4 gap-1.5">
         {SPECIAL.map((m) => <DexItem key={m.id} m={m} n={mine.all[m.id]} />)}
       </ul>
-      <h3 className="mt-5 mb-2 font-bold">내가 모은 것<span className="ml-2 text-[13px] font-semibold text-muted">누르고 있으면 모습이 보여요</span></h3>
+      <h3 className="mt-5 mb-2 font-bold">내가 모은 것 {mine.kinds} / {MONSTERS.length}<span className="ml-2 text-[13px] font-semibold text-muted">누르고 있으면 모습이 보여요</span></h3>
       <ul ref={list0} {...press} className="dex-list grid grid-cols-4 gap-1.5">
         {list.map((m) => <DexItem key={m.id} m={m} n={mine.all[m.id]} />)}
       </ul>

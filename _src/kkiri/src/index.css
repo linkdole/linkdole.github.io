@@ -431,3 +431,33 @@ button > .em.pic { vertical-align: middle; display: block; }
 .only-y { overflow-x: hidden; touch-action: pan-y; }
 .only-y .no-scrollbar.overflow-x-auto { touch-action: pan-x pan-y; }
 .pic-cell > .em.pic { width: 100%; height: auto; aspect-ratio: 1; }
+
+/* 배지: 잡은 만큼 아래에서부터 색이 찬다 */
+.medal-box { position: relative; display: inline-block; flex: none; filter: drop-shadow(0 4px 5px rgb(43 24 51 / 0.28)); }
+.medal-in { position: absolute; inset: 0; }
+.medal-edge { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: linear-gradient(150deg, #fff3c4, #f0b429 38%, #a86f00 72%, #ffd65c); }
+.medal-face { position: absolute; inset: 7%; background: radial-gradient(circle at 50% 28%, var(--a), var(--b) 78%); }
+.medal-in.empty .medal-edge { background: #cfc7d4; color: #a79dae; }
+.medal-in.empty .medal-face { background: #e9e4ec; }
+.medal-star { position: absolute; right: -2%; top: -2%; display: grid; place-items: center; border-radius: 50%; background: #c0392b; color: #ffd65c; border: 2px solid #fff; }
+.shape-0 { clip-path: circle(50%); }
+.shape-1 { clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%); }
+.shape-2 { clip-path: polygon(50% 0, 61% 9%, 75% 6.7%, 80% 20%, 93.3% 25%, 91% 39%, 100% 50%, 91% 61%, 93.3% 75%, 80% 80%, 75% 93.3%, 61% 91%, 50% 100%, 39% 91%, 25% 93.3%, 20% 80%, 6.7% 75%, 9% 61%, 0 50%, 9% 39%, 6.7% 25%, 20% 20%, 25% 6.7%, 39% 9%); }
+.shape-3 { clip-path: polygon(29% 2%, 71% 2%, 98% 29%, 98% 71%, 71% 98%, 29% 98%, 2% 71%, 2% 29%); }
+.shape-4 { clip-path: polygon(50% 0, 64% 7%, 96% 8%, 96% 56%, 88% 76%, 72% 90%, 50% 100%, 28% 90%, 12% 76%, 4% 56%, 4% 8%, 36% 7%); }
+.badge-top { background: linear-gradient(160deg, #fbe9d6, #f4f1ea 70%); }
+
+/* 다 같이 */
+.play-wish { background: radial-gradient(circle at 88% 4%, #ffb45e, transparent 46%), linear-gradient(160deg, #8a3a6b, #4d385b 78%); }
+.play-raid { background: radial-gradient(circle at 84% 18%, #c0392b, transparent 60%), linear-gradient(160deg, #6d2230, #3b1f33); }
+.play-ask { background: linear-gradient(160deg, #ffd08f, #f3a85c); }
+.raid-hit { animation: raid-hit 0.13s; }
+@keyframes raid-hit { from { transform: scale(0.9) rotate(-3deg); filter: brightness(1.7); } }
+.raid-pop { position: absolute; margin: -34px 0 0 -14px; color: #ffd65c; font: 400 30px/1 var(--font-number); pointer-events: none; animation: raid-pop 0.6s forwards ease-out; }
+@keyframes raid-pop { to { transform: translateY(-64px); opacity: 0; } }
+.wish-open { background: radial-gradient(circle at 50% 4%, #f08a3c, transparent 48%), linear-gradient(180deg, #a03a58, #3b1f45 58%); animation: rare-fade 0.5s; }
+.wish-bit { position: absolute; color: #ffe6a3; animation: rare-twinkle 1.3s infinite alternate; }
+.wish-card { animation: wish-card 0.5s backwards cubic-bezier(0.2, 1.2, 0.4, 1); }
+@keyframes wish-card { from { transform: translateY(26px) scale(0.94); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .raid-hit, .wish-bit, .wish-card { animation: none; } }
+.raid-back { background: radial-gradient(circle at 50% 42%, #a8323a, #3b1f33 66%); animation: quiz-in 0.25s; }
