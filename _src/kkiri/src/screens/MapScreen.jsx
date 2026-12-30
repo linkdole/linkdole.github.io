@@ -1,4 +1,4 @@
-import { ChevronDown, Compass, Crosshair, Hexagon, Search, Settings, Users } from 'lucide-react';
+import { ChevronDown, Compass, Crosshair, Hexagon, Search, Settings, Users, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import LeafletMap from '../components/LeafletMap.jsx';
 import PersonPanel from '../components/PersonPanel.jsx';
@@ -13,7 +13,7 @@ import { SosButton } from '../components/Sos.jsx';
 import { TripCard, activeTrips } from '../components/Trip.jsx';
 import UpdateNote from '../components/UpdateNote.jsx';
 import WeatherChip from '../components/WeatherChip.jsx';
-import { IconButton } from '../components/ui.jsx';
+import { Avatar, IconButton } from '../components/ui.jsx';
 import { useLive } from '../hooks/useLive.js';
 import { statusBar } from '../native/bridge.js';
 import { cellsAround, exploredPercent } from '../services/insights.js';
@@ -79,7 +79,12 @@ export default function MapScreen({
   // 지도를 손으로 옮기면 잠시 따라가지 않는다. 그 뒤에도 차로 가고 있으면 저절로 다시 따라간다
   const restUntil = useRef(0);
   const [chasing, setChasing] = useState(true);
-  useEffect(() => { setChasing(true); }, [selected]);
+  // 고른 가족은 안내 창을 닫은 뒤에도 계속 따라간다. 손으로 밀면 멈추고, 단추를 누르면 다시 그 사람에게 간다
+  const [watch, setWatch] = useState(null);
+  const watched = !view.scratch && locations[watch] ? members.find((m) => m.id === watch) : null;
+  useEffect(() => { if (selected) { setChasing(true); setWatch(selected === uid ? null : selected); } }, [selected, uid]);
+  useEffect(() => { if (focus) setChasing(Boolean(focus.who)); }, [focus?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chaseId = !draft && chasing ? (member || watched)?.id : null;
   const onDrag = () => { restUntil.current = Date.now() + 20_000; setChasing(false); };
   const goAll = () => {
     setSelected(null);
@@ -100,6 +105,12 @@ export default function MapScreen({
 
   // 내 위치 단추: 한 번 누르면 내 자리, 한 번 더 누르면 나침반, 또 누르면 북쪽이 위로
   const onAim = () => {
+    if (watched) {
+      const at = locations[watch];
+      if (!chasing) setFocus({ lat: at.lat, lng: at.lng, who: watch });
+      else setAim(aim === 'compass' ? 'off' : 'compass');
+      return;
+    }
     const me = locations[uid];
     restUntil.current = 0;
     if (!me) { toast('내 위치를 아직 찾지 못했습니다'); return; }
@@ -122,6 +133,7 @@ export default function MapScreen({
   useEffect(() => {
     if (!goMe) return;
     onWentMe();
+    setWatch(null);
     const me = locations[uid];
     if (!me) { toast('내 위치를 아직 찾지 못했습니다'); return; }
     restUntil.current = 0;
@@ -132,7 +144,7 @@ export default function MapScreen({
   // 차로 이동하는 동안에는 나침반을 켜지 않아도 지도가 나를 따라온다
   const mine = locations[uid];
   useEffect(() => {
-    if (aim !== 'off' || selected || draft || view.scratch || mine?.status !== 'vehicle' || Date.now() - mine.updatedAt > 30_000 || Date.now() < restUntil.current) return;
+    if (aim !== 'off' || selected || watched || draft || view.scratch || mine?.status !== 'vehicle' || Date.now() - mine.updatedAt > 30_000 || Date.now() < restUntil.current) return;
     aimKey.current = 'next';
     setFocus({ lat: mine.lat, lng: mine.lng });
     setAim('me');
@@ -175,7 +187,7 @@ export default function MapScreen({
         onTap={() => { setSelected(null); setPoi(null); }}
         onLongPress={(p) => draft?.step !== 'spot' && onDraft(draft ? { ...draft, ...p } : { ...p, step: 'spot', fresh: true })}
         onSpot={({ name, ...p }) => onDraft({ ...draft, ...p, ...(!draft.id && !draft.pinId && { name: name ?? (draft.autoName ? '' : draft.name), autoName: Boolean(name), ...(name && (draft.kind === 'etc' || draft.autoKind) && { kind: kindFromName(name) || 'etc', autoKind: true }) }) })}
-        chase={member && !draft && chasing && locations[member.id]?.status !== 'still' ? member.id : null} onDrag={onDrag}
+        chase={chaseId && locations[chaseId]?.status !== 'still' ? chaseId : null} aimId={watched ? watch : uid} onDrag={onDrag}
         onDraftMove={(p) => onDraft({ ...draft, ...p })}
         onPlaceName={setTown} onPoi={openPoi} pick={draft || member ? null : poi}
         meId={uid} aim={aim} setAim={setAim} toast={toast}
@@ -229,9 +241,17 @@ export default function MapScreen({
                   </div>
                 )}
                 {!places.length && <p className="rounded-md bg-deep px-3 py-1.5 text-[13px] font-semibold text-white">아래 ‘장소’에서 집부터 등록해 보세요</p>}
-                <button type="button" onClick={onAim} aria-label={{ off: '내 위치로', me: '나침반 켜기', compass: '나침반 끄기' }[aim]} className={`pointer-events-auto mr-3 grid size-[52px] place-items-center self-end rounded-full bg-card transition-transform active:scale-90 ${aim === 'off' ? 'text-ink' : 'text-[#C2560F]'} ${shadow}`}>
-                  {aim === 'compass' ? <Compass size={29} strokeWidth={2.2} /> : <Crosshair size={29} strokeWidth={2.2} />}
-                </button>
+                <div className="mr-3 flex max-w-[calc(100%-12px)] items-center gap-2 self-end">
+                  {watched && (
+                    <div className={`pointer-events-auto flex min-w-0 items-center rounded-full bg-card pl-1.5 ${shadow}`}>
+                      <button type="button" onClick={() => onPerson(watch)} className="flex min-h-11 min-w-0 items-center gap-1.5 text-[13px] font-bold"><Avatar member={watched} size={32} /><span className="truncate">{watched.nickname}</span><span className="shrink-0 font-semibold text-muted">{chasing ? '따라가는 중' : '다시 따라가기'}</span></button>
+                      <button type="button" aria-label="그만 따라가기" onClick={() => { setWatch(null); setAim('off'); }} className="grid size-11 shrink-0 place-items-center text-muted"><X size={17} /></button>
+                    </div>
+                  )}
+                  <button type="button" onClick={onAim} aria-label={watched && !chasing ? `${watched.nickname}에게 가기` : { off: watched ? '나침반 켜기' : '내 위치로', me: '나침반 켜기', compass: '나침반 끄기' }[aim]} className={`pointer-events-auto grid size-[52px] shrink-0 place-items-center rounded-full bg-card transition-transform active:scale-90 ${aim === 'off' && !(watched && chasing) ? 'text-ink' : 'text-[#C2560F]'} ${shadow}`}>
+                    {aim === 'compass' ? <Compass size={29} strokeWidth={2.2} /> : <Crosshair size={29} strokeWidth={2.2} />}
+                  </button>
+                </div>
               </div>
             )}
             {showNights ? (
