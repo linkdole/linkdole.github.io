@@ -37,7 +37,7 @@ const shadow = 'shadow-lg shadow-deep/20';
 
 export default function MapScreen({
   store, group, groups, uid, members, locations, places, now, draft, onDraft, onSaveDraft, onDeleteDraft, onSearch, onSwitch, banner, focus, setFocus,
-  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, cams, signs, gone, onGone, pins, traps, onTrap, onDropTrap, mons, mon, onCatch, onWish, onAsk2, onHit, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
+  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, cams, signs, gone, onGone, pins, traps, onTrap, onDropTrap, mons, mon, walk, onCatch, onWish, onAsk2, onHit, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
 }) {
   const today = dayKey(now);
   const points = useLive((cb) => (selected ? store.subscribeDayTrack(group.id, selected, today, cb) : () => {}), [], [group.id, selected, today]);
@@ -216,7 +216,7 @@ export default function MapScreen({
       {limiting && <LimitSheet road={limiting} onClose={() => setLimiting(null)} onPick={(n) => { setLimiting(null); onLimit(limiting, n); }} />}
       {quiz && <BossQuiz key={quiz.boss.key} {...quiz} onWin={() => { setQuiz(null); onCatch(quiz.boss); }} onLose={() => { setQuiz(null); runAway(quiz.boss, '문제를 못 맞혔어요.'); }} />}
       {play && <PlaySheet members={members} uid={uid} now={now} onWish={onWish} onAsk={onAsk2} onHit={onHit} onClose={() => setPlay(false)} />}
-      {dex && <DexSheet store={store} group={group} won={raidState(members, now).won} members={members} uid={uid} mon={mon} me={mine} why={why || (ride ? '달릴 때는 구경만 할 수 있어요. 걸으면서 잡아요' : null)} now={now} onClose={() => setDex(false)} />}
+      {dex && <DexSheet walk={walk} group={group} won={raidState(members, now).won} members={members} uid={uid} mon={mon} me={mine} why={why || (ride ? '달릴 때는 구경만 할 수 있어요. 걸으면서 잡아요' : null)} now={now} onClose={() => setDex(false)} />}
       <LeafletMap
         members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} signs={signs} gone={gone} mons={mons && !why ? { got: bag.got, ride, alone: !beside.length, onCatch: (m) => (m.boss ? startQuiz(m) : onCatch(m)), onMiss: runAway, onFar: (m) => tellFar(ride ? `${m.name}, 걸으면서 잡아요` : m.boss && !m.solo && m.m <= REACH ? `${m.name}, 가족 둘이 모여야 잡혀요. 가족을 불러 보세요` : m.boss && !m.solo ? `${m.name}까지 ${Math.round(m.m / 10) * 10}m. 가족과 함께 가야 잡혀요` : `${m.name}까지 ${Math.round(m.m / 10) * 10}m. ${REACH}m 안으로 가면 잡을 수 있어요`) } : null}
         pins={shownPins} traps={traps} sat={sat}

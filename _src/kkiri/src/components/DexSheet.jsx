@@ -49,7 +49,7 @@ function DexItem({ m, n }) {
 }
 
 /** 몬스터 도감: 이번 달 가족 순위와 잡은 것들 */
-export default function DexSheet({ store, group, won, members, uid, mon, me, why, now, onClose }) {
+export default function DexSheet({ walk, group, won, members, uid, mon, me, why, now, onClose }) {
   const mine = readMon(mon, now);
   const [peek, press] = usePeek();
   // 조금 내려가면 '맨 위로' 가 나온다
@@ -70,11 +70,11 @@ export default function DexSheet({ store, group, won, members, uid, mon, me, why
   const next = !why && me && monstersAround(me, now).find((x) => !mine.got.includes(x.key) && !isLost(x.key));
   const list = [...MONSTERS].sort((a, b) => Boolean(mine.all[b.id]) - Boolean(mine.all[a.id]) || (b.id >= 1000) - (a.id >= 1000) || a.id - b.id);
   return (
-    <Sheet title="몬스터 도감" onClose={onClose} tall>
-      <NextBadge mon={mine} />
-      <p className="mb-3 text-center text-[15px] leading-[21px] font-semibold text-muted">{why || (next ? next.m <= REACH ? next.rare ? '희귀가 가까이 있어요. 도망가니 빠르게 일곱 번 누르세요' : '가까이에 있어요. 지도에서 세 번 누르면 잡힙니다' : `가장 가까운 몬스터까지 ${distanceLabel(next.m)}` : '세 시간마다 새로 나옵니다')}</p>
+    <Sheet title="몬스터 도감" icon="./rank/monster.webp" onClose={onClose} tall>
       <RankChart rank={rank} month={new Date(now).getMonth() + 1} />
-      <BadgeBoard mon={mine} won={won} store={store} gid={group.id} uid={uid} sharing={group.sharing} />
+      <NextBadge mon={mine} />
+      <p className="mt-2 text-center text-[14px] leading-5 font-semibold text-muted">{why || (next ? next.m <= REACH ? next.rare ? '희귀가 가까이 있어요. 도망가니 빠르게 일곱 번 누르세요' : '가까이에 있어요. 지도에서 세 번 누르면 잡힙니다' : `가장 가까운 몬스터까지 ${distanceLabel(next.m)}` : '세 시간마다 새로 나옵니다')}</p>
+      <BadgeBoard mon={mine} won={won} walk={walk} sharing={group.sharing} />
       <h3 className="mt-5 mb-1 font-bold">특별한 몬스터</h3>
       <p className="mb-2 text-[14px] leading-5 text-muted"><b className="text-ink">대장</b>은 가족 둘이 같은 곳에 모여 문제 세 개를 맞혀야 잡힙니다.{boss ? ` 가장 가까운 대장까지 ${distanceLabel(boss.m)}.` : ''} <b className="text-ink">새해 몬스터</b>는 {isNewYear(now) ? '오늘 하루만' : '1월 1일 하루만'} 나오고, <b className="text-ink">부대장</b>은 혼자서도 되지만 문제 두 개를 맞혀야 합니다.</p>
       <ul {...press} className="dex-list grid grid-cols-4 gap-1.5">

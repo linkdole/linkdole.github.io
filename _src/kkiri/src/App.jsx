@@ -21,6 +21,7 @@ import { useLive, useNow } from './hooks/useLive.js';
 import { createPush } from './native/push.js';
 import InviteSheet from './components/InviteSheet.jsx';
 import { createNativeTracker, isNative, onAppLink } from './native/bridge.js';
+import { useWalk } from './hooks/useWalk.js';
 import { useWakeLock } from './hooks/useWakeLock.js';
 import HistoryScreen from './screens/HistoryScreen.jsx';
 import MapScreen from './screens/MapScreen.jsx';
@@ -454,6 +455,8 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   monRef.current = mon;
   // 받은 배지는 하나씩 차례로 보여 준다
   const [prizes, setPrizes] = useState([]);
+  // 걸음 배지를 새로 채우면 도장을 찍어 준다
+  const walk = useWalk(store, gid, members.find((m) => m.id === uid), (fresh) => setPrizes((l) => [...l, ...fresh.slice(-3).map((step) => ({ step }))]));
   // 온 가족 대장: 내가 든 그룹마다 따로 싸운다. 연달아 보태도 빠지지 않게 방금 것을 쥐고 있는다
   const raids = useRef({});
   const hitRaid = (power, only, round) => Object.fromEntries((only ? [group] : groups).map((g) => {
@@ -675,7 +678,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
             draft={draft} onDraft={setDraft} onSaveDraft={saveDraft} onDeleteDraft={deleteDraft}
             onSearch={() => setSearching(true)} onSwitch={onSwitch} banner={banner} focus={focus} setFocus={setFocus}
             onAsk={(text) => sendQuick({ id: uid }, text)} goMe={goMe} onWentMe={() => setGoMe(false)} onFamily={() => setFamily(true)} selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}
-            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} signs={signs} gone={gone} onGone={markGone} pins={pins} traps={allTraps} onTrap={markTrap} onDropTrap={dropTrap} mons={mons} mon={mon} onCatch={catchMon} onWish={saveWish} onAsk2={saveAnswer} onHit={fightRaid} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
+            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} signs={signs} gone={gone} onGone={markGone} pins={pins} traps={allTraps} onTrap={markTrap} onDropTrap={dropTrap} mons={mons} mon={mon} walk={walk} onCatch={catchMon} onWish={saveWish} onAsk2={saveAnswer} onHit={fightRaid} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
           />
         )}
         {tab === 'places' && (
@@ -693,7 +696,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       {guide && always.step && always.step !== 'done' && <AlwaysGuide {...always} onClose={closeGuide} />}
       {inviting && <InviteSheet members={members} demo={store.isDemo} group={group} code={info?.inviteCode || ''} toast={toast} onClose={() => { setInviting(false); onInvited(); }} />}
       {rare && <RareCard got={rare} onClose={() => setRare(null)} />}
-      {!rare && prizes[0] && <PrizeCard key={prizes[0].n || prizes[0].boss.id} prize={prizes[0]} onClose={() => setPrizes((l) => l.slice(1))} />}
+      {!rare && prizes[0] && <PrizeCard key={prizes[0].n || prizes[0].boss?.id || prizes[0].step.id} prize={prizes[0]} onClose={() => setPrizes((l) => l.slice(1))} />}
       <WishOpen gid={gid} members={members} now={now} />
       {arrival && <CityCard key={arrival.id} member={members.find((m) => m.id === arrival.uid)} {...arrival} />}
       <BottomNav tab={tab} onTab={setTab} onMap={showMe} />
