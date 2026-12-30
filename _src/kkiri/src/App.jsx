@@ -30,7 +30,7 @@ import Welcome from './screens/Welcome.jsx';
 import { eventText, shouldToast } from './services/eventText.js';
 import { addGone, goneFrom } from './services/gonePlaces.js';
 import RareCard from './components/RareCard.jsx';
-import { catchOne, monster, readMon } from './services/monsters.js';
+import { besideMe, catchOne, monster, readMon } from './services/monsters.js';
 import { addPin, asPin, FIXED, pinsFrom, splitTraps, trapAt } from './services/pins.js';
 import { addFix } from './services/roadLimit.js';
 import { talking } from './services/talk.js';
@@ -436,9 +436,10 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     if (!next) return;
     monRef.current = next;
     setCaught(next);
-    if (monster(spot.id).rare) {
+    const kind = monster(spot.id);
+    if (kind.rare || kind.event) {
       navigator.vibrate?.([60, 60, 60, 60, 160]);
-      setRare({ id: spot.id, name: spot.name, n: (had || 0) + 1 });
+      setRare({ id: spot.id, name: spot.name, n: (had || 0) + 1, event: kind.event, boss: kind.boss, solo: kind.solo, with: kind.boss && !kind.solo && besideMe(locations, uid, Date.now()).map((id) => members.find((m) => m.id === id)?.nickname).filter(Boolean).join(', ') });
     } else {
       navigator.vibrate?.(60);
       toast(had ? `${spot.name} 잡았다! ${had + 1}마리째` : `${spot.name}, 도감에 새로 들어왔어요`);

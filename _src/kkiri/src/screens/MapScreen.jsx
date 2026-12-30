@@ -5,7 +5,9 @@ import PersonPanel from '../components/PersonPanel.jsx';
 import PlaceForm from '../components/PlaceForm.jsx';
 import SpotPanel from '../components/SpotPanel.jsx';
 import DexSheet from '../components/DexSheet.jsx';
-import { HARD, hiddenWhy, miss, readMon, REACH, tooFast } from '../services/monsters.js';
+import { besideMe, hiddenWhy, isNewYear, miss, readMon, REACH, ruleOf, tooFast } from '../services/monsters.js';
+import { familyQuiz, pickQuiz } from '../services/quiz.js';
+import BossQuiz from '../components/BossQuiz.jsx';
 import { CRUISE } from '../components/Compass.jsx';
 import { FIXED } from '../services/pins.js';
 import TrapPanel, { FixedPanel } from '../components/TrapPanel.jsx';
@@ -162,6 +164,14 @@ export default function MapScreen({
   const told = useRef(0);
   const tellFar = (text) => { if (Date.now() - told.current > 2500) { told.current = Date.now(); toast(text); } }; // 여러 번 눌러도 안내는 하나만
   const bag = readMon(mon, now);
+  const beside = besideMe(locations, uid, now);
+  const runAway = (m, how) => { const [left, rule] = [miss(m.key), ruleOf(m)]; toast(left ? `${m.name}, 도망갔다! ${how || `${rule.ms / 1000}초 안에 ${rule.taps}번.`} 기회 ${left}번 남았어요` : `${m.name}, 놓쳤어요. 멀리 달아났습니다`); };
+  // 대장은 힘을 뺀 뒤 문제까지 맞혀야 잡힌다
+  const [quiz, setQuiz] = useState(null);
+  const startQuiz = (m) => {
+    const counts = Object.fromEntries(members.map((x) => [x.id, (x.id === uid ? bag : readMon(x.mon, now)).n]));
+    setQuiz({ boss: m, list: pickQuiz(ruleOf(m).quiz, { family: familyQuiz({ members, uid, locations, counts, now }), newYear: isNewYear(now) }) });
+  };
   useEffect(() => {
     if (aim !== 'off' || selected || watched || draft || view.scratch || mine?.status !== 'vehicle' || Date.now() - mine.updatedAt > 30_000 || Date.now() < restUntil.current) return;
     aimKey.current = 'next';
@@ -194,9 +204,10 @@ export default function MapScreen({
   return (
     <div className="hero-map relative h-full overflow-hidden" style={{ '--dock': `${offsetY}px` }}>
       {limiting && <LimitSheet road={limiting} onClose={() => setLimiting(null)} onPick={(n) => { setLimiting(null); onLimit(limiting, n); }} />}
+      {quiz && <BossQuiz key={quiz.boss.key} {...quiz} onWin={() => { setQuiz(null); onCatch(quiz.boss); }} onLose={() => { setQuiz(null); runAway(quiz.boss, '문제를 못 맞혔어요.'); }} />}
       {dex && <DexSheet members={members} uid={uid} mon={mon} me={mine} why={why || (ride ? '달릴 때는 구경만 할 수 있어요. 걸으면서 잡아요' : null)} now={now} onClose={() => setDex(false)} />}
       <LeafletMap
-        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} gone={gone} mons={mons && !why ? { got: bag.got, ride, onCatch, onMiss: (m) => { const left = miss(m.key); toast(left ? `${m.name}, 도망갔다! ${HARD.ms / 1000}초 안에 ${HARD.taps}번. 기회 ${left}번 남았어요` : `${m.name}를 놓쳤어요. 멀리 달아났습니다`); }, onFar: (m) => tellFar(ride ? `${m.name}, 걸으면서 잡아요` : `${m.name}까지 ${Math.round(m.m / 10) * 10}m. ${REACH}m 안으로 가면 잡을 수 있어요`) } : null}
+        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} gone={gone} mons={mons && !why ? { got: bag.got, ride, alone: !beside.length, onCatch: (m) => (m.boss ? startQuiz(m) : onCatch(m)), onMiss: runAway, onFar: (m) => tellFar(ride ? `${m.name}, 걸으면서 잡아요` : m.boss && !m.solo && m.m <= REACH ? `${m.name}, 가족 둘이 모여야 잡혀요. 가족을 불러 보세요` : m.boss && !m.solo ? `${m.name}까지 ${Math.round(m.m / 10) * 10}m. 가족과 함께 가야 잡혀요` : `${m.name}까지 ${Math.round(m.m / 10) * 10}m. ${REACH}m 안으로 가면 잡을 수 있어요`) } : null}
         pins={shownPins} traps={traps} sat={sat}
         onTrap={(t) => { setSelected(null); setPoi(null); setTrapId(t.id); setTimeout(() => setFocus({ lat: t.lat, lng: t.lng }), 80); }}
         onSatFail={() => { setSat(false); toast('위성 사진을 불러오지 못해 지도로 바꿨습니다'); }}

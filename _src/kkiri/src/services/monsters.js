@@ -16,7 +16,13 @@ const LAST_B = ['동이', '둥이', '송이', '별이', '두리', '마루', '하
 const CUTE = Array.from({ length: 278 }, (_, i) => i).filter((i) => i !== 47).map((i) => ({ id: 1000 + i, name: FIRST[i % 24] + LAST_B[(Math.floor(i / 24) + i) % 12], rare: RARE_B.has(i) }));
 const WILD = Array.from({ length: 426 }, (_, i) => i).filter((i) => !OUT.includes(i)).map((i) => ({ id: i, name: FIRST[i % 24] + LAST[(Math.floor(i / 24) + i) % 18], rare: RARE.has(i) }));
 export const MONSTERS = [...CUTE, ...WILD];
-const BY_ID = new Map(MONSTERS.map((m) => [m.id, m]));
+/** 특별한 것들은 sp 그림 한 줄(10칸)에 있다. 대표님이 준 그림. 새해 첫날에만 나오는 다섯 */
+export const NEW_YEAR = ['해돋이', '복주머니', '새해 타종', '떡국', '방패연 불꽃'].map((name, i) => ({ id: 2000 + i, at: i, name, event: true }));
+/** 대장은 가족 둘이 모여야 잡힌다. 부대장(solo)은 혼자서도 되지만 어렵다. 앞의 둘은 새해 첫날에만 */
+export const BOSSES = [['여명의 군주'], ['축제의 파수꾼', true], ['뿔대장'], ['꽃대장'], ['금대장']].map(([name, solo], i) => ({ id: 3000 + i, at: 5 + i, name, boss: true, rare: true, solo: Boolean(solo), event: i < 2 }));
+export const SPECIAL = [...NEW_YEAR, ...BOSSES];
+export const isNewYear = (now) => { const d = new Date(now); return d.getMonth() === 0 && d.getDate() === 1; };
+const BY_ID = new Map([...MONSTERS, ...SPECIAL].map((m) => [m.id, m]));
 export const monster = (id) => BY_ID.get(Number(id));
 const POOL = [CUTE, WILD].map((l) => [l.filter((m) => !m.rare), l.filter((m) => m.rare)]);
 
@@ -26,6 +32,10 @@ export const REACH = 80; // 이만큼 가까이 가야 잡힌다 (GPS 오차까�
 const SEE = 300;
 /** 희귀는 도망 다닌다: 이 시간 안에 이만큼 눌러야 하고, 놓치면 기회가 줄어든다 */
 export const HARD = { taps: 7, ms: 4000, chances: 3 };
+/** 대장: 가족이 이만큼 가까이 함께 있어야 하고, 더 여러 번 눌러야 한다 */
+export const BOSS = { taps: 20, ms: 8000, chances: 3, quiz: 3, with: 120, fresh: 10 * 60_000 };
+const VICE = { taps: 14, ms: 6000, quiz: 2 };
+export const ruleOf = (m) => (m.solo ? VICE : m.boss ? BOSS : m.rare ? HARD : { taps: 3 });
 const STEP = 0.0011; // 한 칸 약 120m. 1km 걸으면 네댓 마리쯤 만난다
 const SLOT = 3 * 3600_000;
 
@@ -47,11 +57,40 @@ export function monstersAround({ lat, lng }, now) {
       const at = { lat: (row + 0.1 + r() * 0.8) * STEP, lng: (col + 0.1 + r() * 0.8) * wide };
       const list = POOL[r() < 0.7 ? 0 : 1][r() < 0.08 ? 1 : 0];
       const m = distanceM(at, { lat, lng });
-      if (m <= SEE) out.push({ key: `${slot}.${row}.${col}`, ...list[Math.floor(r() * list.length)], ...at, m });
+      const one = list[Math.floor(r() * list.length)];
+      // 새해 첫날에는 셋 중 하나가 새해 몬스터로 바뀐다
+      const who = isNewYear(now) && r() < 0.35 ? NEW_YEAR[Math.floor(r() * NEW_YEAR.length)] : one;
+      if (m <= SEE) out.push({ key: `${slot}.${row}.${col}`, ...who, ...at, m });
     }
   }
   return out.sort((a, b) => a.m - b.m);
 }
+const BIG = 0.006; // 대장이 사는 칸 약 670m
+export const BOSS_SEE = 700;
+/** 내 둘레의 대장들 (순수 함수). 드물고 멀리서도 보인다 */
+export function bossesAround({ lat, lng }, now) {
+  const slot = Math.floor(now / SLOT);
+  const out = [];
+  const list = BOSSES.filter((b) => b.event === isNewYear(now));
+  const [row0, wideAt] = [Math.floor(lat / BIG), (row) => BIG / Math.max(0.05, Math.cos((row * BIG * Math.PI) / 180))];
+  for (let row = row0 - 2; row <= row0 + 2; row++) {
+    const wide = wideAt(row);
+    const col0 = Math.floor(lng / wide);
+    for (let col = col0 - 2; col <= col0 + 2; col++) {
+      const r = hash(slot, row, col, 77);
+      if (r() > 0.6) continue;
+      const at = { lat: (row + 0.1 + r() * 0.8) * BIG, lng: (col + 0.1 + r() * 0.8) * wide };
+      const m = distanceM(at, { lat, lng });
+      if (m <= BOSS_SEE) out.push({ key: `${slot}.b${row}.${col}`, ...list[Math.floor(r() * list.length)], ...at, m });
+    }
+  }
+  return out.sort((a, b) => a.m - b.m);
+}
+/** 지금 내 곁에 있는 가족 (대장을 함께 잡을 수 있는 사람) */
+export const besideMe = (locations, uid, now) => {
+  const me = locations[uid];
+  return me ? Object.entries(locations).filter(([id, l]) => id !== uid && now - l.updatedAt < BOSS.fresh && distanceM(l, me) <= BOSS.with).map(([id]) => id) : [];
+};
 
 let fastAt = 0;
 /** 달리는 중(또는 막 멈춘 참)인지. 이때는 구경만 한다 */
@@ -74,21 +113,31 @@ export function readMon(mon, now) {
   for (const [k, v] of Object.entries((mon && typeof mon.all === 'object' && mon.all) || {})) if (monster(k) && count(v)) all[k] = count(v);
   const n = mon?.m === monthOf(now) ? count(mon.n) : 0;
   const rareAll = Object.keys(all).reduce((a, k) => a + (monster(k).rare ? all[k] : 0), 0); // r 을 적기 전(2026-12-30)에 잡은 것
-  return { m: monthOf(now), n, all, got: Array.isArray(mon?.got) ? mon.got.filter((k) => typeof k === 'string') : [], total: Object.values(all).reduce((a, b) => a + b, 0), kinds: Object.keys(all).length, rares: Math.min(n, count(mon?.r ?? rareAll)) };
+  return { m: monthOf(now), n, all, got: Array.isArray(mon?.got) ? mon.got.filter((k) => typeof k === 'string') : [], total: Object.values(all).reduce((a, b) => a + b, 0), kinds: Object.keys(all).filter((k) => k < 2000).length, was: mon?.was && typeof mon.was.m === 'string' ? { m: mon.was.m, n: count(mon.was.n), r: count(mon.was.r) } : null, rares: Math.min(n, count(mon?.r ?? rareAll)) };
 }
 /** 한 마리를 더한다. 지나간 때의 자리는 버린다. 이미 잡은 자리면 null */
 export function catchOne(mon, spot, now) {
   const old = readMon(mon, now);
   if (old.got.includes(spot.key)) return null;
   const slot = spot.key.split('.')[0];
-  return { m: old.m, n: old.n + 1, r: old.rares + (monster(spot.id).rare ? 1 : 0), all: { ...old.all, [spot.id]: (old.all[spot.id] || 0) + 1 }, got: [...old.got.filter((k) => k.startsWith(`${slot}.`)), spot.key] };
+  // 달이 바뀌고 처음 잡을 때 지난달 성적을 남긴다 ('우리 가족의 한 달')
+  const was = mon?.m && mon.m !== old.m ? { m: mon.m, n: count(mon.n), r: count(mon.r) } : old.was;
+  return { ...(was && { was }), m: old.m, n: old.n + 1, r: old.rares + (monster(spot.id).rare ? 1 : 0), all: { ...old.all, [spot.id]: (old.all[spot.id] || 0) + 1 }, got: [...old.got.filter((k) => k.startsWith(`${slot}.`)), spot.key] };
 }
 /** 큰 그림에서 한 칸만 보여 주는 CSS */
 export function cell(id, size, shade = false) {
+  const special = id >= 2000 && monster(id);
+  if (special) return { backgroundImage: `url(${MON_SHEET}sp${shade ? '-shade' : ''}.webp)`, backgroundSize: `${size * 10}px ${size}px`, backgroundPosition: `${-special.at * size}px 0` };
   const [sheet, i, cols, rows] = id >= 1000 ? ['b', id - 1000, 20, 14] : ['a', id, 24, 18];
   return { backgroundImage: `url(${MON_SHEET}${sheet}${shade ? '-shade' : ''}.webp)`, backgroundSize: `${size * cols}px ${size * rows}px`, backgroundPosition: `${-(i % cols) * size}px ${-Math.floor(i / cols) * size}px` };
 }
 export const cellStyle = (id, size, shade) => ({ width: size, height: size, ...cell(id, size, shade) });
+
+/** 그 달에 잡은 마릿수. 모르면 0 */
+export function monthCount(mon, month) {
+  if (mon?.m === month) return { n: count(mon.n), r: count(mon.r) };
+  return mon?.was?.m === month ? { n: count(mon.was.n), r: count(mon.was.r) } : { n: 0, r: 0 };
+}
 
 /** 세 번 다 놓친 희귀. 이 폰에서는 다음에 새로 나올 때까지 보이지 않는다 */
 const LOST = 'kkiri:lost';
