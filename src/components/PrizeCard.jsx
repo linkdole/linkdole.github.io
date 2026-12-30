@@ -15,7 +15,7 @@ export default function PrizeCard({ prize, onClose }) {
   const step = prize.step;
   const name = step ? step.name : prize.boss ? `${prize.boss.name} 배지` : badgeOf(prize.n).name;
   return (
-    <button type="button" onClick={onClose} aria-label={`${name}를 받았습니다. 닫기`} className="rare-back fixed inset-0 z-[3000] grid w-full place-items-center">
+    <button type="button" onClick={onClose} aria-label={`${name} 배지를 받았습니다. 닫기`} className="rare-back fixed inset-0 z-[3000] grid w-full place-items-center">
       <span className="rare-card relative flex flex-col items-center px-6 text-center" role="status">
         <span className="rare-rays" aria-hidden="true" />
         {BITS.map((b, i) => <Star key={i} className="rare-bit" style={b} fill="currentColor" strokeWidth={0} aria-hidden="true" />)}

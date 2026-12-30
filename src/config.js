@@ -1,7 +1,7 @@
 export const APP_NAME = '끼리';
 export const APP_NAME_EN = 'Kkiri';
 export const APP_TAGLINE = '우리끼리 실시간 위치·추억 지도';
-export const APP_VERSION = import.meta.env?.VITE_APP_VERSION || 'v14.3'; // 시험할 때만 낮은 버전으로 만든다
+export const APP_VERSION = import.meta.env?.VITE_APP_VERSION || 'v14.4'; // 시험할 때만 낮은 버전으로 만든다
 export const WEB_URL = 'https://linkdole.github.io/kkiri/'; // 앱에서 초대를 보낼 때 쓰는 주소
 
 export const PRIVACY_URL = `${WEB_URL}privacy.html`;
