@@ -6,6 +6,7 @@ import PlaceForm from '../components/PlaceForm.jsx';
 import SpotPanel from '../components/SpotPanel.jsx';
 import DexSheet from '../components/DexSheet.jsx';
 import { cellStyle, hiddenWhy, readMon, REACH, tooFast } from '../services/monsters.js';
+import { CRUISE } from '../components/Compass.jsx';
 import TrapPanel from '../components/TrapPanel.jsx';
 import CameraAhead from '../components/CameraAhead.jsx';
 import LimitSheet from '../components/LimitSheet.jsx';
@@ -104,7 +105,7 @@ export default function MapScreen({
       fitted.current = true;
       // 차로 이동하는 중에 열었으면 나를 따라가는 화면으로 시작한다
       const me = locations[uid];
-      if (!focus && me?.status === 'vehicle' && now - me.updatedAt < 60_000) { aimKey.current = 'next'; setAim('me'); setFocus({ lat: me.lat, lng: me.lng, zoom: 16 }); }
+      if (!focus && me?.status === 'vehicle' && now - me.updatedAt < 60_000) { aimKey.current = 'next'; setAim('me'); setFocus({ lat: me.lat, lng: me.lng, zoom: CRUISE }); }
       else if (!focus) { aimKey.current = 'next'; goAll(); }
     }
   });
@@ -144,7 +145,7 @@ export default function MapScreen({
     if (!me) { toast('내 위치를 아직 찾지 못했습니다'); return; }
     restUntil.current = 0;
     aimKey.current = 'next';
-    setTimeout(() => setFocus({ lat: me.lat, lng: me.lng, zoom: 16 }), 60);   // 열려 있던 창이 닫힌 높이에 맞춘다
+    setTimeout(() => setFocus({ lat: me.lat, lng: me.lng, zoom: me.status === 'vehicle' ? CRUISE : 16 }), 60);   // 열려 있던 창이 닫힌 높이에 맞춘다
     setAim('me');
   }, [goMe]); // eslint-disable-line react-hooks/exhaustive-deps
   // 차로 이동하는 동안에는 나침반을 켜지 않아도 지도가 나를 따라온다
@@ -153,13 +154,17 @@ export default function MapScreen({
   const [dex, setDex] = useState(false);
   const why = hiddenWhy(mine, now);
   const ride = tooFast(mine, now);
+  // 신호에 잠깐 선 것은 계속 달리는 것으로 본다
+  const drove = useRef(0);
+  if (mine?.status === 'vehicle' && now - mine.updatedAt < 30_000) drove.current = now;
+  const cruise = now - drove.current < 60_000;
   const told = useRef(0);
   const tellFar = (text) => { if (Date.now() - told.current > 2500) { told.current = Date.now(); toast(text); } }; // 여러 번 눌러도 안내는 하나만
   const bag = readMon(mon, now);
   useEffect(() => {
     if (aim !== 'off' || selected || watched || draft || view.scratch || mine?.status !== 'vehicle' || Date.now() - mine.updatedAt > 30_000 || Date.now() < restUntil.current) return;
     aimKey.current = 'next';
-    setFocus({ lat: mine.lat, lng: mine.lng });
+    setFocus({ lat: mine.lat, lng: mine.lng, zoom: CRUISE });
     setAim('me');
   }, [mine?.lat, mine?.lng, now]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -207,7 +212,7 @@ export default function MapScreen({
         chase={chaseId && locations[chaseId]?.status !== 'still' ? chaseId : null} aimId={watched ? watch : uid} nearId={chaseId} onDrag={onDrag}
         onDraftMove={(p) => onDraft({ ...draft, ...p })}
         onPlaceName={setTown} onPoi={openPoi} pick={draft || member ? null : poi}
-        meId={uid} aim={aim} setAim={setAim} toast={toast}
+        meId={uid} cruise={cruise} aim={aim} setAim={setAim} toast={toast}
       />
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] px-3 pt-[calc(12px+env(safe-area-inset-top))]">

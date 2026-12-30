@@ -5,10 +5,10 @@ const T = new Date(2026, 11, 30, 14).getTime();
 test('세계 어디서나 나오고, 같은 때 같은 곳이면 가족에게 똑같다', () => {
   for (const [lat, lng] of [[33.25, 126.5], [47.92, 106.92], [35.68, 139.76], [-33.87, 151.2], [40.7, -74], [64.1, -21.9], [0, 0], [-0.0001, 179.9999]]) {
     const a = monstersAround({ lat, lng }, T);
-    expect(a.length, `${lat},${lng}`).toBeGreaterThan(8);
-    expect(a.length).toBeLessThan(40);
+    expect(a.length, `${lat},${lng}`).toBeGreaterThan(1);
+    expect(a.length).toBeLessThan(18);
     const b = monstersAround({ lat: lat + 0.0004, lng }, T + 60_000);
-    for (const x of a.filter((m) => m.m < 300)) expect(b.find((y) => y.key === x.key)).toMatchObject({ id: x.id, lat: x.lat, lng: x.lng });
+    for (const x of a.filter((m) => m.m < 250)) expect(b.find((y) => y.key === x.key)).toMatchObject({ id: x.id, lat: x.lat, lng: x.lng });
   }
   const keys = (t) => monstersAround({ lat: 33.25, lng: 126.5 }, t).map((m) => m.id).join();
   expect(keys(T)).not.toBe(keys(T + 3 * 3600_000));

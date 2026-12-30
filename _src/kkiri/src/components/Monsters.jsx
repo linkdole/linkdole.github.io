@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Marker, useMap } from 'react-leaflet';
 import { cell, monstersAround, REACH } from '../services/monsters.js';
 
-const SIZE = 64;
+const SIZE = 48;
+const MOST = 6; // 한 화면에 이보다 많으면 지도를 가린다
 const css = (id) => { const c = cell(id, SIZE); return `background-image:${c.backgroundImage};background-size:${c.backgroundSize};background-position:${c.backgroundPosition}`; };
 const icon = (m, hits, near, push, ride) => L.divIcon({
   className: 'mon-box', iconSize: [SIZE, SIZE], iconAnchor: [SIZE / 2 - push[0], SIZE / 2 - push[1]],
@@ -52,14 +53,14 @@ export default function Monsters({ me, now, got, ride, glRef, onCatch, onFar }) 
     if (bad.get(m.key) == null) { const b = badSpot(glRef.current, m); if (b != null) bad.set(m.key, b); }
     if (bad.get(m.key)) return false;
     const p = map.latLngToLayerPoint([m.lat, m.lng]);
-    if ((ride || m.m > REACH) && (p.distanceTo(mine) < 60 || placed.some((q) => q.distanceTo(p) < 46))) return false;
+    if ((ride || m.m > REACH) && (p.distanceTo(mine) < 54 || placed.some((q) => q.distanceTo(p) < 46))) return false;
     placed.push(p);
     return true;
-  }).map((m) => {
+  }).slice(0, MOST).map((m) => {
     // 내 얼굴에 가려 누를 수 없는 것은 옆으로 비켜 그린다
     const p = map.latLngToLayerPoint([m.lat, m.lng]).subtract(mine);
     const d = Math.hypot(p.x, p.y);
-    const push = ride || d >= 62 ? [0, 0] : d < 1 ? [62, 0] : [Math.round((p.x / d) * (62 - d)), Math.round((p.y / d) * (62 - d))];
+    const push = ride || d >= 54 ? [0, 0] : d < 1 ? [54, 0] : [Math.round((p.x / d) * (54 - d)), Math.round((p.y / d) * (54 - d))];
     return <One key={m.key} m={m} push={push} ride={ride} onCatch={onCatch} onFar={onFar} />;
   });
 }
