@@ -78,7 +78,7 @@ export function bossesAround({ lat, lng }, now) {
     const col0 = Math.floor(lng / wide);
     for (let col = col0 - 2; col <= col0 + 2; col++) {
       const r = hash(slot, row, col, 77);
-      if (r() > 0.6) continue;
+      if (r() > 0.28) continue;
       const at = { lat: (row + 0.1 + r() * 0.8) * BIG, lng: (col + 0.1 + r() * 0.8) * wide };
       const m = distanceM(at, { lat, lng });
       if (m <= BOSS_SEE) out.push({ key: `${slot}.b${row}.${col}`, ...list[Math.floor(r() * list.length)], ...at, m });

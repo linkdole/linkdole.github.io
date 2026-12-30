@@ -71,11 +71,11 @@ test('새해 몬스터는 1월 1일에만 나온다', () => {
 test('대장은 드물게 나오고, 곁에 있는 가족을 안다', () => {
   let n = 0;
   for (let i = 0; i < 200; i++) { const b = bossesAround({ lat: 33.25, lng: 126.5 }, T + i * 3 * 3600_000); n += b.length; expect(b.every((m) => m.m <= 700)).toBe(true); }
-  const names = (t) => new Set(Array.from({ length: 30 }, (_, i) => bossesAround({ lat: 33 + i * 0.05, lng: 126.5 }, t)).flat().map((b) => b.name));
+  const names = (t) => new Set(Array.from({ length: 90 }, (_, i) => bossesAround({ lat: 33 + i * 0.05, lng: 126.5 }, t)).flat().map((b) => b.name));
   expect([...names(T)].sort()).toEqual(['금대장', '꽃대장', '뿔대장']);
   expect([...names(new Date(2027, 0, 1, 11).getTime())].sort()).toEqual(['여명의 군주', '축제의 파수꾼']);
-  expect(n / 200).toBeGreaterThan(1);
-  expect(n / 200).toBeLessThan(4);
+  expect(n / 200).toBeGreaterThan(0.6);
+  expect(n / 200).toBeLessThan(1.8);
   const at = (d, ago = 0) => ({ lat: 33.25 + d / 111195, lng: 126.5, updatedAt: T - ago });
   expect(besideMe({ me: at(0), a: at(50), b: at(300), c: at(20, 11 * 60_000) }, 'me', T)).toEqual(['a']);
 });

@@ -144,7 +144,7 @@ export function mapStyle(mode, sat = false, gone = [], pins = []) {
       { id: 'sign-oneway', type: 'symbol', ...src('transportation'), minzoom: 15.2, filter: ['all', ['in', ['get', 'oneway'], ['literal', [1, -1]]], isClass('minor', 'service', 'tertiary'), ['!=', ['get', 'ramp'], 1]],
         layout: { 'symbol-placement': 'line', 'symbol-spacing': 190, 'icon-image': 'sign-oneway', 'icon-size': 0.72, 'icon-rotate': ['case', ['==', ['get', 'oneway'], -1], 180, 0], 'icon-rotation-alignment': 'map', 'icon-keep-upright': false, 'icon-padding': 4 } },
       { id: 'sign-toilet', type: 'symbol', ...src('poi'), minzoom: 14.8, filter: isClass('toilets'), layout: { 'icon-image': 'sign-toilet', 'icon-size': 0.88, 'icon-padding': 2 } },
-      { id: 'sign-road', type: 'symbol', source: 'signs', minzoom: 14.8, layout: { 'icon-image': ['get', 'icon'], 'icon-size': 0.86, 'icon-padding': 1, 'symbol-sort-key': ['get', 'order'] } },
+      { id: 'sign-road', type: 'symbol', source: 'signs', minzoom: 14.8, layout: { 'icon-image': ['get', 'icon'], 'icon-size': 0.98, 'icon-padding': 1, 'symbol-sort-key': ['get', 'order'] } },
       place('poi-3', 'poi', ['all', named, isClass(...Object.keys(KIND)), ['!', isClass('monument', 'information')]], { minzoom: 16 }),
       place('poi-2', 'poi', ['all', named, isClass(...CLOSER), ['!', small3]], { minzoom: 14.7, maxzoom: 16 }),
       place('poi-1', 'poi', ['all', named, isClass(...NEAR), ['!', small3]], { minzoom: 13.95, maxzoom: 14.7 }),
