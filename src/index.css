@@ -247,6 +247,19 @@
 .mon u { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #4d385b; background: #fff; }
 .mon u.on { background: #d9691f; }
 .dex { content-visibility: auto; contain-intrinsic-size: auto 104px; }
+/* 3D 순위 기둥 */
+.rank3d { background: radial-gradient(120% 70% at 50% 62%, #8a639b, #5b4169 45%, #3f2c4c); }
+.column { position: relative; display: flex; flex-direction: column; align-items: center; width: 44px; min-height: 8px; justify-content: flex-end; transform-origin: 50% 100%; animation: column-up 0.75s calc(var(--n) * 0.09s) backwards cubic-bezier(0.2, 1.35, 0.45, 1); }
+.tube { --a: #ffb273; --b: #ea7a2c; --c: #a8480c; --t: #ffc896; position: relative; z-index: 1; display: block; width: 44px; background: linear-gradient(90deg, var(--c), var(--b) 18%, var(--a) 36%, var(--b) 58%, var(--c)); border-radius: 0 0 22px 22px / 0 0 7px 7px; }
+.tube.gold { --a: #fff0b0; --b: #f5bd21; --c: #a87400; --t: #fff3c0; z-index: 2; }
+.tube > i { position: absolute; left: 0; right: 0; top: -7px; height: 14px; border-radius: 50%; background: radial-gradient(70% 90% at 38% 35%, #fff, var(--t) 40%, var(--b)); box-shadow: inset 0 -1px 1px rgb(255 255 255 / 0.5); }
+.tube > b { position: absolute; inset: 7px 0 0; display: flex; align-items: center; justify-content: center; gap: 1px; color: #3b2300; font: 400 17px/1 var(--font-number); }
+.tube > b img { width: 20px; height: 20px; object-fit: contain; }
+.tube > b img.medal { width: 34px; height: 40px; filter: drop-shadow(0 2px 2px rgb(60 20 0 / 0.45)); }
+.foot { position: absolute; left: -8px; right: -8px; bottom: -6px; height: 15px; border-radius: 50%; background: radial-gradient(closest-side, #1d1024cc, #1d102400); }
+.column > .foot:only-child { left: 2px; right: 2px; bottom: 0; height: 9px; background: linear-gradient(#a98bb6, #6d5179); }
+@keyframes column-up { from { transform: scaleY(0.05); } }
+@media (prefers-reduced-motion: reduce) { .column { animation: none; } }
 /* 희귀 몬스터: 잡은 순간과 도감의 금색 마크 */
 .dex-rare { position: relative; background: linear-gradient(115deg, #ffe9a6 25%, #fffdf2 45%, #ffd65c 62%, #ffe9a6 80%); background-size: 260% 100%; box-shadow: inset 0 0 0 2.5px #e0a100; animation: dex-shine 3.4s linear infinite; }
 .dex-star { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #e0a100; color: #fff; }

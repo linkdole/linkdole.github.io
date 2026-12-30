@@ -42,10 +42,16 @@ test('같은 자리는 한 번만 잡고, 달이 바뀌면 순위만 새로 센�
   expect(readMon(b, T + 5 * 86400_000)).toMatchObject({ n: 0, total: 2 });
   expect(readMon({ all: { 0: 5, 99999: 1, 5: 'x', 6: 3 }, n: 'z', got: 7 }, T)).toMatchObject({ total: 3, n: 0, got: [] });
 });
-test('희귀는 종류 수를 별로 센다', () => {
+test('이번 달에 잡은 희귀 마릿수를 센다', () => {
   const [a, b] = MONSTERS.filter((m) => m.rare);
   const c = MONSTERS.find((m) => !m.rare);
-  expect(readMon({ all: { [a.id]: 3, [b.id]: 1, [c.id]: 2 } }, T).stars).toBe(2);
+  const m = monthOf(T);
+  expect(readMon({ m, n: 6, all: { [a.id]: 3, [b.id]: 1, [c.id]: 2 } }, T).rares).toBe(4); // 따로 적기 전의 자료
+  let x = catchOne({ m, n: 1, r: 0, all: { [c.id]: 1 } }, { key: '1.1.1', id: a.id }, T);
+  x = catchOne(x, { key: '1.1.2', id: c.id }, T);
+  expect(readMon(x, T)).toMatchObject({ n: 3, rares: 1 });
+  expect(readMon(x, T + 5 * 86400_000)).toMatchObject({ n: 0, rares: 0 });
+  expect(readMon(catchOne(x, { key: '9.1.1', id: c.id }, T + 5 * 86400_000), T + 5 * 86400_000)).toMatchObject({ n: 1, rares: 0 });
 });
 test('희귀를 세 번 놓치면 사라지고, 때가 바뀌면 잊는다', () => {
   expect([miss('5.1.1'), miss('5.1.1'), isLost('5.1.1'), miss('5.1.1'), isLost('5.1.1'), isLost('5.1.2')]).toEqual([2, 1, false, 0, true, false]);

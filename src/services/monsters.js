@@ -2,7 +2,7 @@ import { distanceM } from './geo.js';
 
 /**
  * 몬스터 잡기. 서버 없이 '세 시간마다 바뀌는 때 + 지도 칸'으로 정해져서 세계 어디서나 나오고, 가족에게 똑같이 보인다.
- * 잡은 것은 내 프로필(mon)에 붙인다: { m: 이번 달, n: 이번 달 마릿수, all: { 번호: 마릿수 }, got: [지금 때에 잡은 자리] }
+ * 잡은 것은 내 프로필(mon)에 붙인다: { m: 이번 달, n: 이번 달 마릿수, r: 그중 희귀, all: { 번호: 마릿수 }, got: [지금 때에 잡은 자리] }
  * 그림은 대표님이 만든 두 장. 앱이 '저절로 업데이트' 때 매번 받지 않게 kkiri 폴더 밖에 둔다.
  */
 export const MON_SHEET = 'https://linkdole.github.io/kkiri-mon/v1/';
@@ -72,14 +72,16 @@ const count = (n) => (Number.isFinite(n) && n > 0 ? Math.min(99_999, Math.floor(
 export function readMon(mon, now) {
   const all = {};
   for (const [k, v] of Object.entries((mon && typeof mon.all === 'object' && mon.all) || {})) if (monster(k) && count(v)) all[k] = count(v);
-  return { m: monthOf(now), n: mon?.m === monthOf(now) ? count(mon.n) : 0, all, got: Array.isArray(mon?.got) ? mon.got.filter((k) => typeof k === 'string') : [], total: Object.values(all).reduce((a, b) => a + b, 0), kinds: Object.keys(all).length, stars: Object.keys(all).filter((k) => monster(k).rare).length };
+  const n = mon?.m === monthOf(now) ? count(mon.n) : 0;
+  const rareAll = Object.keys(all).reduce((a, k) => a + (monster(k).rare ? all[k] : 0), 0); // r 을 적기 전(2026-12-30)에 잡은 것
+  return { m: monthOf(now), n, all, got: Array.isArray(mon?.got) ? mon.got.filter((k) => typeof k === 'string') : [], total: Object.values(all).reduce((a, b) => a + b, 0), kinds: Object.keys(all).length, rares: Math.min(n, count(mon?.r ?? rareAll)) };
 }
 /** 한 마리를 더한다. 지나간 때의 자리는 버린다. 이미 잡은 자리면 null */
 export function catchOne(mon, spot, now) {
   const old = readMon(mon, now);
   if (old.got.includes(spot.key)) return null;
   const slot = spot.key.split('.')[0];
-  return { m: old.m, n: old.n + 1, all: { ...old.all, [spot.id]: (old.all[spot.id] || 0) + 1 }, got: [...old.got.filter((k) => k.startsWith(`${slot}.`)), spot.key] };
+  return { m: old.m, n: old.n + 1, r: old.rares + (monster(spot.id).rare ? 1 : 0), all: { ...old.all, [spot.id]: (old.all[spot.id] || 0) + 1 }, got: [...old.got.filter((k) => k.startsWith(`${slot}.`)), spot.key] };
 }
 /** 큰 그림에서 한 칸만 보여 주는 CSS */
 export function cell(id, size, shade = false) {
