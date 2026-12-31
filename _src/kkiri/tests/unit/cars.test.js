@@ -27,7 +27,7 @@ test('신호에 서도 차 그대로, 내려서 걷거나 오래 서면 얼굴�
   expect(inCars(s, { a: at(10, 'still', { settled: true }) }, now + 30_000).a).toBeUndefined();
   expect(inCars({}, { a: at(0, 'walk') }, now)).toEqual({});
 });
-test('자리는 네 사람까지, 창문은 모두 위쪽', () => {
-  for (const c of CARS) { expect(c.y).toBeLessThan(0.4); expect(seats(c, 6)).toHaveLength(4); }
+test('자리는 네 사람까지, 모두 지붕 위', () => {
+  for (const c of CARS) { expect(c.roof).toBeGreaterThan(0.3); expect(c.roof).toBeLessThan(0.7); expect(seats(c, 6)).toHaveLength(4); }
   expect(carHtml(1, [{ color: '#111111', html: 'x' }, { color: '#222222', html: 'y' }]).match(/pin-face/g)).toHaveLength(2);
 });
