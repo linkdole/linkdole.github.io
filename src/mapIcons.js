@@ -54,11 +54,11 @@ function sign(id) {
 let models = null;
 function model(id) {
   const n = MODELS.indexOf(id.slice(3));
-  if (!models || n < 0) return null;
+  if (n < 0) return null;
   const c = document.createElement('canvas');
   c.width = 132; c.height = 132;
   const g = c.getContext('2d', { willReadFrequently: true });
-  g.drawImage(models, (n % 8) * 132, Math.floor(n / 8) * 132, 132, 132, 0, 0, 132, 132);
+  if (models) g.drawImage(models, (n % 8) * 132, Math.floor(n / 8) * 132, 132, 132, 0, 0, 132, 132);
   return [g.getImageData(0, 0, 132, 132), { pixelRatio: 132 / 56 }];
 }
 
@@ -87,13 +87,13 @@ export function serveIcons(gl) {
     const made = !gl.hasImage(id) && make(id);
     if (made) gl.addImage(id, ...made);
   };
-  gl.on('style.load', () => [...Object.keys(MAP_ICONS).map((k) => `poi-${k}`), 'ref-local', 'ref-nation'].forEach(add));
+  gl.on('style.load', () => [...Object.keys(MAP_ICONS).map((k) => `poi-${k}`), 'ref-local', 'ref-nation', ...MODELS.map((m) => `m3-${m}`)].forEach(add));
   const wanted = new Set(['sign-oneway', 'sign-toilet']);
-  const late = new Set();
-  gl.on('styleimagemissing', ({ id }) => { if (id.startsWith('sign-') && !sheet) wanted.add(id); else if (id.startsWith('m3-') && !models) late.add(id); else add(id); });
+  gl.on('styleimagemissing', ({ id }) => { if (id.startsWith('sign-') && !sheet) wanted.add(id); else add(id); });
   if (!models) {
     const img = new Image();
-    img.onload = () => { models = img; try { late.forEach(add); } catch { /* 지도가 먼저 닫혔다 */ } };
+    // 빈 그림을 먼저 넣어 두고 바꿔 끼운다. 나중에 넣으면 먼저 그려진 자리에는 이름만 남는다
+    img.onload = () => { models = img; try { MODELS.forEach((m) => gl.hasImage(`m3-${m}`) && gl.updateImage(`m3-${m}`, model(`m3-${m}`)[0])); } catch { /* 지도가 먼저 닫혔다 */ } };
     img.src = './models/models.webp';
   }
   if (!sheet) {
