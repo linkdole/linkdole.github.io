@@ -87,7 +87,7 @@
 .leaflet-container .leaflet-control-attribution.folded { font-size: 0; line-height: 0; padding: 0; width: 32px; height: 32px; cursor: pointer; }
 .leaflet-container .leaflet-control-attribution.folded > * { display: none; }
 .leaflet-control-attribution.folded::before { content: 'i'; display: grid; place-items: center; width: 16px; height: 16px; margin: 8px; border-radius: 50%; border: 1.3px solid currentColor; font: 700 10px/1 var(--font-sans); opacity: 0.6; }
-.hero-map .leaflet-bottom { bottom: var(--dock); }
+.hero-map .leaflet-bottom { bottom: var(--dock); left: 0; right: auto; }
 
 .pin { position: relative; width: 58px; height: 58px; }
 .pin-body { position: absolute; inset: 0 0 auto; filter: drop-shadow(0 4px 6px rgb(31 21 34 / 0.32)); }
