@@ -1,4 +1,4 @@
-import { HeartHandshake, ChevronDown, Compass, Crosshair, Hexagon, Search, Settings, Users, X } from 'lucide-react';
+import { HeartHandshake, Compass, Crosshair, Hexagon, House, Search, Settings, Users, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import LeafletMap from '../components/LeafletMap.jsx';
 import PersonPanel from '../components/PersonPanel.jsx';
@@ -243,11 +243,7 @@ export default function MapScreen({
           <div className="flex min-w-0 flex-col items-start gap-1.5">
             {town && <h1 key={town} className={`town max-w-full truncate px-1.5 ${sat ? 'night' : mode}`}>{town}</h1>}
             <div className="flex max-w-full items-center gap-1.5">
-            <button type="button" onClick={onSwitch} className={`pointer-events-auto flex h-11 min-w-0 items-center gap-1.5 rounded-full bg-deep pr-2.5 pl-4 text-white ${shadow}`}>
-              <span className="truncate font-bold">{group.name}</span>
-              {store.isDemo && <span className="shrink-0 rounded-md bg-accent px-1.5 text-xs leading-5 font-bold text-ink">체험</span>}
-              <ChevronDown size={18} className="shrink-0" />
-            </button>
+            {store.isDemo && <span className={`flex h-11 shrink-0 items-center rounded-full bg-accent px-3.5 text-[14px] font-bold text-ink ${shadow}`}>체험</span>}
             <WeatherChip at={locations[uid] || live.map((m) => locations[m.id])[0]} now={now} className={shadow} />
             </div>
             {!draft && cams && <CameraAhead loc={locations[uid]} now={now} traps={traps} className={shadow} />}
@@ -281,21 +277,21 @@ export default function MapScreen({
           <>
             {!view.scratch && !member && !poi && !trap && (
               <div className="flex flex-col items-center gap-2 pb-2">
-                {trips.length > 0 && (
-                  <div className="w-full space-y-2 px-2">
-                    {trips.slice(0, 2).map((t) => <TripCard key={t.member.id} item={t} isMe={t.member.id === uid} onEnd={onEndTrip} onShow={() => setFocus({ bounds: [[locations[t.member.id].lat, locations[t.member.id].lng], [t.goal.lat, t.goal.lng]] })} />)}
-                  </div>
-                )}
-                {!places.length && <p className="rounded-md bg-deep px-3 py-1.5 text-[13px] font-semibold text-white">아래 ‘장소’에서 집부터 등록해 보세요</p>}
-                <div className="relative flex w-full items-end gap-2 px-3">
-                  <span className="flex-1" />
+                {/* 단추 줄은 띄워 둔다. 높이에 넣으면 내 자리가 화면 위로 밀린다 */}
+                <div className="relative flex min-h-[52px] w-full flex-col justify-end gap-2 pr-[76px] pl-3">
+                  {trips.slice(0, 2).map((t) => <TripCard key={t.member.id} item={t} isMe={t.member.id === uid} onEnd={onEndTrip} onShow={() => setFocus({ bounds: [[locations[t.member.id].lat, locations[t.member.id].lng], [t.goal.lat, t.goal.lng]] })} />)}
+                  {!places.length && <p className="rounded-md bg-deep px-3 py-1.5 text-[13px] font-semibold text-white">아래 ‘장소’에서 집부터 등록해 보세요</p>}
+                  {watched && <span className="h-[56px] shrink-0" />}
                   {watched && ( /* '지도' 단추 바로 위 한가운데 */
                     <div className={`pointer-events-auto absolute bottom-0 left-1/2 -translate-x-1/2 rounded-full bg-card ${shadow}`}>
                       <button type="button" aria-label={`${watched.nickname} ${chasing ? '보는 중' : '다시 보기'}`} onClick={() => onPerson(watch)} className={`grid size-[52px] place-items-center transition-opacity ${chasing ? '' : 'opacity-45'}`}><Avatar member={watched} size={44} /></button>
                       <button type="button" aria-label={`${watched.nickname} 그만 보기`} onClick={() => { setWatch(null); setAim('off'); }} className="absolute -top-[22px] -right-[26px] grid size-11 place-items-center"><span className="grid size-6 place-items-center rounded-full border-2 border-white bg-deep text-white"><X size={13} strokeWidth={3} /></span></button>
                     </div>
                   )}
-                  <div className="flex shrink-0 flex-col items-end gap-2.5">
+                  <div className="absolute right-3 bottom-0 flex flex-col items-end gap-2.5">
+                    <button type="button" onClick={onSwitch} aria-label={`그룹 바꾸기, 지금 ${group.name}`} className={`pointer-events-auto flex size-[52px] flex-col items-center justify-center rounded-full bg-deep text-white transition-transform active:scale-90 ${shadow}`}>
+                      <House size={20} className="shrink-0" /><span className="max-w-[46px] truncate text-[11px] leading-[14px] font-bold">{group.name}</span>
+                    </button>
                     <button type="button" onClick={() => setPlay(true)} aria-label={`다 같이 하기${due.count ? `, 할 것 ${due.count}개` : ''}`} className={`pointer-events-auto play-pill relative flex h-[52px] min-w-[52px] items-center justify-center rounded-full text-ink transition-transform active:scale-90 ${heard ? 'max-w-[236px] gap-2 bg-[#fff3e6] pr-4 pl-3.5' : 'flex-col bg-card'} ${shadow}`}>
                       <HeartHandshake size={22} className="shrink-0 text-accent" />
                       {heard ? <span key={heard} role="status" className="play-news line-clamp-2 min-w-0 text-left text-[13px] leading-4 font-bold text-[#5a2f1c]">{heard}</span> : <span className="text-[11px] leading-[13px] font-bold">{due.wish ? '소원' : '다 같이'}</span>}
