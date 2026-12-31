@@ -102,6 +102,7 @@ export function tooFast(loc, now) {
 export function hiddenWhy(loc, now) {
   if (!loc || now - loc.updatedAt > 15 * 60_000) return '내 위치가 잡히면 나옵니다';
   const h = new Date(now).getHours();
+  if (h === 0 && isNewYear(now) && new Date(now).getFullYear() === 2027) return null; // 2027년 첫날 0시~1시만 깨워 둔다
   return h >= 22 || h < 6 ? '밤 10시부터 아침 6시까지는 쉽니다' : null;
 }
 
