@@ -41,6 +41,8 @@ const VICE = { taps: 14, ms: 6000, quiz: 2 };
 export const ruleOf = (m) => (m.solo ? VICE : m.boss ? BOSS : m.rare ? HARD : { taps: 3 });
 const STEP = 0.0011; // 한 칸 약 120m. 1km 걸으면 네댓 마리쯤 만난다
 const SLOT = 3 * 3600_000;
+/** 새해 첫 한 시간에는 10분마다 새로 나오고, 두 배 넘게 많다 */
+const slotOf = (now) => (cozyHour(now) ? Math.floor(now / 600_000) : Math.floor(now / SLOT));
 
 function hash(...n) {
   let h = 2166136261;
@@ -49,20 +51,20 @@ function hash(...n) {
 }
 /** 내 둘레의 몬스터들 (순수 함수). 가까운 것부터 */
 export function monstersAround({ lat, lng }, now) {
-  const slot = Math.floor(now / SLOT);
-  const [out, span] = [[], SEE / 111_195];
+  const slot = slotOf(now);
+  const [out, span, cozy] = [[], SEE / 111_195, cozyHour(now)];
   for (let row = Math.floor((lat - span) / STEP); row <= Math.floor((lat + span) / STEP); row++) {
     const wide = STEP / Math.max(0.05, Math.cos((row * STEP * Math.PI) / 180));
     const reach = (span * wide) / STEP;
     for (let col = Math.floor((lng - reach) / wide); col <= Math.floor((lng + reach) / wide); col++) {
       const r = hash(slot, row, col);
-      if (r() > 0.4) continue;
+      if (r() > (cozy ? 0.95 : 0.4)) continue;
       const at = { lat: (row + 0.1 + r() * 0.8) * STEP, lng: (col + 0.1 + r() * 0.8) * wide };
       const list = POOL[r() < 0.7 ? 0 : 1][r() < 0.08 ? 1 : 0];
       const m = distanceM(at, { lat, lng });
       const one = list[Math.floor(r() * list.length)];
       // 새해 첫날에는 셋 중 하나가 새해 몬스터로 바뀐다
-      const who = isNewYear(now) && r() < 0.35 ? NEW_YEAR[Math.floor(r() * NEW_YEAR.length)] : one;
+      const who = isNewYear(now) && r() < (cozy ? 0.6 : 0.35) ? NEW_YEAR[Math.floor(r() * NEW_YEAR.length)] : one;
       if (m <= SEE) out.push({ key: `${slot}.${row}.${col}`, ...who, ...at, m });
     }
   }
@@ -72,7 +74,7 @@ const BIG = 0.006; // 대장이 사는 칸 약 670m
 export const BOSS_SEE = 700;
 /** 내 둘레의 대장들 (순수 함수). 드물고 멀리서도 보인다 */
 export function bossesAround({ lat, lng }, now) {
-  const slot = Math.floor(now / SLOT);
+  const slot = slotOf(now);
   const out = [];
   const list = BOSSES.filter((b) => b.event === isNewYear(now));
   const [row0, wideAt] = [Math.floor(lat / BIG), (row) => BIG / Math.max(0.05, Math.cos((row * BIG * Math.PI) / 180))];

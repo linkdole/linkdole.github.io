@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Marker, useMap } from 'react-leaflet';
-import { bossesAround, cell, isLost, monstersAround, reachNow, ruleOf } from '../services/monsters.js';
+import { bossesAround, cell, cozyHour, isLost, monstersAround, reachNow, ruleOf } from '../services/monsters.js';
 
 const SIZE = 48;
 const REACH_NEAR = 80; // 이 안의 것은 겹쳐도 그린다
@@ -88,7 +88,7 @@ export default function Monsters({ me, now, got, ride, alone, glRef, onCatch, on
     if ((ride || m.m > REACH_NEAR) && (p.distanceTo(mine) < 54 || placed.some((q) => q.distanceTo(p) < 46))) return false;
     placed.push(p);
     return true;
-  }).slice(0, MOST).map((m) => {
+  }).slice(0, cozyHour(now) ? 14 : MOST).map((m) => {
     // 내 얼굴에 가려 누를 수 없는 것은 옆으로 비켜 그린다
     const p = map.latLngToLayerPoint([m.lat, m.lng]).subtract(mine);
     const d = Math.hypot(p.x, p.y);
