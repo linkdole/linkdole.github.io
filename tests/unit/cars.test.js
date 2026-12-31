@@ -1,0 +1,33 @@
+import { expect, test } from 'vitest';
+import { CARS, carHtml, carOf, inCars, seats, sharedCar } from '../../src/services/cars.js';
+
+const now = 1_800_000_000_000;
+const at = (m, status, over = {}) => ({ lat: 33.25 + m / 111195, lng: 126.5, status, updatedAt: now, ...over });
+
+test('고른 차, 안 고른 사람, 얼굴 그대로', () => {
+  expect(carOf({ id: 'a', car: 5 })).toBe(5);
+  expect(carOf({ id: 'a', car: 0 })).toBe(null);
+  const n = carOf({ id: 'abc' });
+  expect(CARS[n - 1]).toBeTruthy();
+  expect(carOf({ id: 'abc' })).toBe(n);
+});
+test('같이 탄 차는 누가 앞에 와도 같다', () => {
+  const [a, b, c] = [{ id: 'a' }, { id: 'b', car: 6 }, { id: 'c', car: 3 }];
+  expect(sharedCar([a, b, c])).toBe(6);
+  expect(sharedCar([c, b, a])).toBe(6);
+  expect(sharedCar([{ id: 'a', car: 0 }, { id: 'b', car: 0 }])).toBe(null);
+});
+test('신호에 서도 차 그대로, 내려서 걷거나 오래 서면 얼굴로', () => {
+  let s = inCars({}, { a: at(0, 'vehicle') }, now);
+  expect(s.a).toBeTruthy();
+  s = inCars(s, { a: at(10, 'still') }, now + 120_000);
+  expect(s.a).toBeTruthy();
+  expect(inCars(s, { a: at(10, 'still') }, now + 200_000).a).toBeUndefined();
+  expect(inCars(s, { a: at(10, 'walk') }, now + 70_000).a).toBeUndefined();
+  expect(inCars(s, { a: at(10, 'still', { settled: true }) }, now + 30_000).a).toBeUndefined();
+  expect(inCars({}, { a: at(0, 'walk') }, now)).toEqual({});
+});
+test('자리는 네 사람까지, 창문은 모두 위쪽', () => {
+  for (const c of CARS) { expect(c.y).toBeLessThan(0.4); expect(seats(c, 6)).toHaveLength(4); }
+  expect(carHtml(1, [{ color: '#111111', html: 'x' }, { color: '#222222', html: 'y' }]).match(/pin-face/g)).toHaveLength(2);
+});

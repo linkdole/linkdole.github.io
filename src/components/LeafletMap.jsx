@@ -25,6 +25,7 @@ import BaseMap from './BaseMap.jsx';
 import Compass from './Compass.jsx';
 import { activeMood } from './Mood.jsx';
 import Monsters from './Monsters.jsx';
+import { carHtml, carOf, inCars, sharedCar } from '../services/cars.js';
 import SatLayer from './SatLayer.jsx';
 import SpotPicker from './SpotPicker.jsx';
 import { isPhoto } from './ui.jsx';
@@ -44,7 +45,7 @@ const FACE = 58;
 const faceOf = (m) => (isPhoto(m.photo) ? `<img src="${m.photo}" alt="">` : em(m.emoji));
 
 /** stack: 멀리서 볼 때 이 얼굴 뒤에 겹쳐 둔 사람들 */
-function MemberMarker({ me, trail, stack, ride, far, member, loc, stale, selected, near, sos, bubble, mood, shift, snap, onSelect, onSign }) {
+function MemberMarker({ me, trail, car, stack, ride, far, member, loc, stale, selected, near, sos, bubble, mood, shift, snap, onSelect, onSign }) {
   const moving = !stale && loc.status !== 'still';
   // 이름과 머문 시간은 얼굴을 누르면 나온다. 지도에는 움직일 때의 속도만 큼직하게 붙인다
   const speed = !far && moving ? '<div class="pin-speed"><b></b><i>KM/H</i><em></em></div>' : '';
@@ -53,13 +54,13 @@ function MemberMarker({ me, trail, stack, ride, far, member, loc, stale, selecte
   const label = stack ? `${member.nickname} 외 ${stack.length}명${ride ? ', 함께 이동 중' : '. 누르면 펼쳐집니다'}` : `${member.nickname}, ${sos ? 'SOS, ' : ''}${stale ? '연결 끊김' : STATUS[loc.status]?.label}`;
   const face = faceOf(member);
   const behind = stack ? stack.slice(0, 2).map((m, i) => `<div class="pin-face behind" style="--c:${safeColor(m.color)};--i:${i + 1}">${faceOf(m)}</div>`).reverse().join('') : '';
-  const beam = moving && (!stack || ride) && Number.isFinite(loc.heading) ? speed && loc.status === 'vehicle' ? `${trailHtml(trail)}<div class="pin-nose"></div>` : '<div class="pin-beam"></div>' : '';
+  const beam = moving && (!stack || ride) && Number.isFinite(loc.heading) ? car && loc.status !== 'vehicle' ? '<div class="pin-nose"></div>' : speed && loc.status === 'vehicle' ? `${trailHtml(trail)}<div class="pin-nose"></div>` : '<div class="pin-beam"></div>' : '';
   const sticker = readSticker(bubble?.text);
   const big = Boolean(sticker);
   const said = sticker ? `${em(sticker.emoji)}${sticker.count > 1 ? `<b>×${sticker.count}</b>` : ''}` : bubble ? `${esc(bubble.text)}${bubble.late ? ` <small>${bubble.late}</small>` : ''}` : mood ? `${em(mood.emoji)} ${esc(mood.label)}` : '';
   // 얼굴 한가운데가 실제 자리에 오게 그린다. 위로 띄우면 차가 도로 옆 밭에 있는 것처럼 보인다
   const ay = FACE / 2;
-  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''} ${speed ? 'moving' : ''}" style="--c:${safeColor(member.color)};--ax:${FACE / 2 - shift}px;--ay:${ay}px">${me ? '<div class="pin-look"></div>' : ''}${bubble ? '<div class="pin-glow"></div>' : ''}${beam}${said ? `<div class="pin-bubble ${big ? `big${isPicture(sticker.emoji) ? ' pic-big' : ''}` : bubble ? '' : 'mood'}">${said}</div>` : ''}<div class="pin-body">${behind}<div class="pin-face">${face}</div></div>${stack ? `<b class="pin-count">${stack.length + 1}</b>` : ''}${battery}${speed}</div>`;
+  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''} ${speed ? 'moving' : ''} ${car ? 'car' : ''}" style="--c:${safeColor(member.color)};--ax:${FACE / 2 - shift}px;--ay:${ay}px">${me ? '<div class="pin-look"></div>' : ''}${bubble ? '<div class="pin-glow"></div>' : ''}${beam}${said ? `<div class="pin-bubble ${big ? `big${isPicture(sticker.emoji) ? ' pic-big' : ''}` : bubble ? '' : 'mood'}">${said}</div>` : ''}<div class="pin-body">${car ? carHtml(car, [member, ...(stack || [])].map((m) => ({ color: safeColor(m.color), html: faceOf(m) }))) : `${behind}<div class="pin-face">${face}</div>`}</div>${stack && !(car && stack.length < 4) ? `<b class="pin-count">${stack.length + 1}</b>` : ''}${battery}${speed}</div>`;
   const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [FACE, FACE], iconAnchor: [FACE / 2 - shift, ay] }), [html, shift, ay]);
 
   // 위치가 바뀌면 순간 이동하지 않고 미끄러지듯 따라간다
@@ -67,7 +68,18 @@ function MemberMarker({ me, trail, stack, ride, far, member, loc, stale, selecte
   // 속도와 방향은 자주 바뀌므로 얼굴을 새로 그리지 않고 그 부분만 바꾼다. (얼굴이 그려진 다음이어야 하므로 useEffect)
   const shownKmh = useRef(0);
   const heading = Number.isFinite(loc.heading) ? Number(loc.heading) : 0;
-  useEffect(() => { ref.current?.getElement()?.firstChild?.style.setProperty('--h', `${heading}deg`); }, [icon, heading]);
+  // 차는 화면에서 가는 쪽을 본다. 거의 위아래로 갈 때는 보던 쪽 그대로 둔다
+  const west = useRef(false);
+  const lookTo = useCallback((x) => {
+    if (Math.abs(x) > 0.2) west.current = x < 0;
+    ref.current?.getElement()?.firstChild?.classList.toggle('west', west.current);
+  }, []);
+  useEffect(() => {
+    const pin = ref.current?.getElement()?.firstChild;
+    if (!pin) return;
+    pin.style.setProperty('--h', `${heading}deg`);
+    lookTo(car && Number.isFinite(loc.heading) ? Math.sin(((heading - (parseFloat(getComputedStyle(pin).getPropertyValue('--spin')) || 0)) * Math.PI) / 180) : 0);
+  }, [icon, heading, car, lookTo, loc.heading]);
   useEffect(() => {
     const box = ref.current?.getElement()?.querySelector('.pin-speed');
     if (!box) { shownKmh.current = 0; return undefined; }
@@ -113,6 +125,10 @@ function MemberMarker({ me, trail, stack, ride, far, member, loc, stale, selecte
   }, []);
   useLayoutEffect(() => {
     if (!ref.current || (last.current[0] === loc.lat && last.current[1] === loc.lng)) return;
+    if (car && !Number.isFinite(loc.heading)) { // 지난 경로 재생에는 방향이 없다
+      const [dy, dx] = [loc.lat - last.current[0], (loc.lng - last.current[1]) * 0.83];
+      lookTo(dx / (Math.hypot(dx, dy) || 1));
+    }
     last.current = [loc.lat, loc.lng];
     // 다음 위치가 올 때쯤 도착하도록 미끄러진다. 그래야 멈췄다 뛰지 않고 이어서 간다
     const t = performance.now();
@@ -121,7 +137,7 @@ function MemberMarker({ me, trail, stack, ride, far, member, loc, stale, selecte
     const far0 = ref.current.getLatLng().distanceTo(last.current);
     const jump = snap || far0 > 3000 || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     glide(jump ? 0 : gap > 25 ? 1.1 : Math.min(14, Math.max(1.1, loc.status === 'still' ? Math.min(gap, 2.5) : gap * 1.08)));
-  }, [loc.lat, loc.lng, loc.status, snap, glide]);
+  }, [loc.lat, loc.lng, loc.status, loc.heading, car, lookTo, snap, glide]);
   // 고른 사람은 지도가 가는 자리(가장 새 위치)에 바로 가 있게 한다
   useEffect(() => { if ((selected || near) && run.current) glide(0.5); }, [selected, near, glide]);
   useEffect(() => () => cancelAnimationFrame(run.current?.raf), []);
@@ -181,6 +197,9 @@ function Members({ homes, meId, members, locations, now, selectedId, nearId, sos
   const before = useRef([]);
   const rides = useMemo(() => rideGroups(locations, now, before.current), [locations, now]);
   useEffect(() => { before.current = rides; }, [rides]);
+  const rode = useRef({});
+  const driving = useMemo(() => inCars(rode.current, locations, now), [locations, now]);
+  useEffect(() => { rode.current = driving; }, [driving]);
   // 펼쳐 둔 묶음. 한 사람을 고르거나 지도를 누르거나 8초가 지나면 다시 모인다
   const [opened, setOpened] = useState([]);
   useMapEvents({ click: () => setOpened([]) });
@@ -199,8 +218,11 @@ function Members({ homes, meId, members, locations, now, selectedId, nearId, sos
   return useLayout(shown, locations, rides, rank, opened).map(({ m, far, shift, stack, ride }) => {
     const loc = ride || locations[m.id];
     const stale = isStale(loc, now);
+    // 달리는 사람은 차를 탄다. 멀리서 볼 때, 펼쳐서 고를 때, SOS 때는 얼굴 그대로
+    const riders = [m, ...((ride && stack) || [])];
+    const car = far || (stack && !ride) || (ride && !stack) || !riders.some((x) => driving[x.id]) || riders.some((x) => sosIds.includes(x.id)) ? null : sharedCar(riders);
     return (
-      <MemberMarker key={m.id} me={m.id === meId} trail={pickTrail(m, ride && stack ? stack.length + 1 : 1, homes)} far={far} stack={stack} ride={Boolean(ride)} member={m} loc={loc} stale={stale} shift={shift} selected={selectedId === m.id} near={nearId === m.id}
+      <MemberMarker key={m.id} me={m.id === meId} car={car} trail={pickTrail(m, ride && stack ? stack.length + 1 : 1, homes)} far={far} stack={stack} ride={Boolean(ride)} member={m} loc={loc} stale={stale} shift={shift} selected={selectedId === m.id} near={nearId === m.id}
         sos={sosIds.includes(m.id)} bubble={bubbles[m.id] && { ...bubbles[m.id], late: now - bubbles[m.id].at >= 60_000 ? ago(bubbles[m.id].at, now) : '' }} mood={far ? null : activeMood(m, now)} onSign={onSign && (() => onSign(m.id))} onSelect={() => (stack ? open([m, ...stack], ride) : onSelect?.(m.id))} />
     );
   });
@@ -324,7 +346,11 @@ const arc = (a, b) => Array.from({ length: 25 }, (_, i) => {
 /** 경로 재생에서 움직이는 얼굴(비행기 구간은 비행기) */
 function Runner({ member, lat, lng, v, plane }) {
   const loc = { lat, lng, speedKmh: v, status: plane || v < 2 ? 'still' : v < 15 ? 'walk' : 'vehicle', battery: null, heading: null };
-  return <MemberMarker key={plane ? 'air' : 'ground'} member={plane ? { ...member, photo: null, emoji: '✈️' } : member} loc={loc} snap shift={0} selected />;
+  // 숫자가 오르내려도 차와 얼굴이 깜박이며 바뀌지 않게 잠깐 이어 준다
+  const fast = useRef(-1e9);
+  if (v >= 15) fast.current = performance.now();
+  const car = !plane && performance.now() - fast.current < 1500 ? carOf(member) : null;
+  return <MemberMarker key={plane ? 'air' : 'ground'} car={car} member={plane ? { ...member, photo: null, emoji: '✈️' } : member} loc={loc} snap shift={0} selected />;
 }
 
 /** 오늘의 발자취: 흰 테두리를 두른 한 줄 + 출발점 */
