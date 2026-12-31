@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Marker, useMap } from 'react-leaflet';
-import { bossesAround, cell, cozyHour, isLost, monstersAround, reachNow, ruleOf } from '../services/monsters.js';
+import { bossesAround, cell, cozyHour, isLost, monstersAround, reachOf, ruleOf, yangAround } from '../services/monsters.js';
 
 const SIZE = 48;
 const REACH_NEAR = 80; // 이 안의 것은 겹쳐도 그린다
@@ -13,7 +13,7 @@ const sizeOf = (m) => (m.boss ? BIG : SIZE);
 const PURSE = '<svg viewBox="0 0 24 24"><path fill="#e0191f" d="M8.2 8.5h7.6c3.4 2.6 5 5.3 5 8 0 3.5-3.6 5.5-8.8 5.5s-8.8-2-8.8-5.5c0-2.7 1.6-5.4 5-8z"/><path fill="#e0191f" d="M7 2.5l2.5 1 2.5-1.3 2.5 1.3 2.5-1-1.6 5H8.6z"/><path stroke="#ffd65c" stroke-width="2.2" stroke-linecap="round" d="M7.5 8h9"/><circle cx="12" cy="15.5" r="3.2" fill="#ffd65c"/></svg>';
 const icon = (m, hits, need, near, push, ride, spent) => L.divIcon({
   className: 'mon-box', iconSize: [sizeOf(m), sizeOf(m)], iconAnchor: [sizeOf(m) / 2 - push[0], sizeOf(m) / 2 - push[1]],
-  html: `<div class="mon ${ride ? 'ride' : near ? 'near' : 'far'} ${m.rare ? 'rare' : ''} ${m.boss ? 'boss' : ''} ${m.event && !m.boss ? 'event' : ''} ${hits >= need ? 'got' : ''}"><i class="${hits ? 'hit' : ''}" style="${css(m.id, sizeOf(m))}"></i>${m.boss ? `<s>${m.solo ? '부대장' : '대장'}</s>` : m.rare ? `<s>${STAR}</s>` : m.event ? `<s>${PURSE}</s>` : ''}${hits && !m.boss ? `<b>${Array.from({ length: need }, (_, n) => `<u class="${n < hits ? 'on' : ''}"></u>`).join('')}</b>` : ''}${hits && m.boss ? `<b class="hp"><u style="width:${100 - (hits / need) * 100}%"></u></b>` : ''}${hits && m.rare ? `<em><q style="animation-duration:${ruleOf(m).ms}ms;animation-delay:-${spent}ms"></q></em>` : ''}</div>`,
+  html: `<div class="mon ${ride ? 'ride' : near ? 'near' : 'far'} ${m.rare ? 'rare' : ''} ${m.boss ? 'boss' : ''} ${m.event && !m.boss ? 'event' : ''} ${m.yang ? 'yang' : ''} ${hits >= need ? 'got' : ''}"><i class="${hits ? 'hit' : ''}" style="${css(m.id, sizeOf(m))}"></i>${m.boss ? `<s>${m.solo ? '부대장' : '대장'}</s>` : m.rare ? `<s>${STAR}</s>` : m.event ? `<s>${PURSE}</s>` : ''}${hits && !m.boss ? `<b>${Array.from({ length: need }, (_, n) => `<u class="${n < hits ? 'on' : ''}"></u>`).join('')}</b>` : ''}${hits && m.boss ? `<b class="hp"><u style="width:${100 - (hits / need) * 100}%"></u></b>` : ''}${hits && m.rare ? `<em><q style="animation-duration:${ruleOf(m).ms}ms;animation-delay:-${spent}ms"></q></em>` : ''}</div>`,
 });
 
 /** 물 위나 큰 찻길에 선 것은 그리지 않는다. 지도가 아직 안 왔으면 모른다(null) */
@@ -76,7 +76,7 @@ export default function Monsters({ me, now, got, ride, alone, glRef, onCatch, on
     return () => map.off('zoomend moveend', on);
   }, [map]);
   // 잡으려고 빠르게 누르는 것을 지도가 '두 번 눌러 확대'로 알아듣지 않게, 잡을 수 있는 동안에는 그것을 끈다. 두 손가락 확대는 그대로다
-  const hunt = !ride && map.getZoom() >= 14.75 && [...bossesAround(me, now), ...monstersAround(me, now)].some((m) => m.m <= reachNow(now) && !got.includes(m.key) && !isLost(m.key));
+  const hunt = !ride && map.getZoom() >= 14.75 && [...bossesAround(me, now), ...yangAround(me, now), ...monstersAround(me, now)].some((m) => m.m <= reachOf(m, now) && !got.includes(m.key) && !isLost(m.key));
   useEffect(() => {
     if (!hunt) return undefined;
     map.doubleClickZoom.disable();
@@ -87,12 +87,12 @@ export default function Monsters({ me, now, got, ride, alone, glRef, onCatch, on
   // 가까운 것부터 자리를 잡고, 겹치는 먼 것은 그리지 않는다. 확대하면 나온다
   const placed = [];
   // 희귀는 멀어도 표식이 보이게 먼저 자리를 준다
-  return [...bossesAround(me, now), ...monstersAround(me, now).sort((a, b) => Boolean(b.rare) - Boolean(a.rare) || a.m - b.m)].filter((m) => {
+  return [...bossesAround(me, now), ...yangAround(me, now), ...monstersAround(me, now).sort((a, b) => Boolean(b.rare) - Boolean(a.rare) || a.m - b.m)].filter((m) => {
     if (got.includes(m.key) || isLost(m.key)) return false;
     if (bad.get(m.key) == null) { const b = badSpot(glRef.current, m); if (b != null) bad.set(m.key, b); }
     if (bad.get(m.key)) return false;
     const p = map.latLngToLayerPoint([m.lat, m.lng]);
-    if ((ride || m.m > REACH_NEAR) && (p.distanceTo(mine) < 54 || placed.some((q) => q.distanceTo(p) < 46))) return false;
+    if ((ride || m.yang || m.m > REACH_NEAR) && (p.distanceTo(mine) < 54 || placed.some((q) => q.distanceTo(p) < 46))) return false;
     placed.push(p);
     return true;
   }).slice(0, cozyHour(now) ? 14 : MOST).map((m) => {
@@ -101,6 +101,6 @@ export default function Monsters({ me, now, got, ride, alone, glRef, onCatch, on
     const d = Math.hypot(p.x, p.y);
     const gap = m.boss ? 70 : 54;
     const push = ride || d >= gap ? [0, 0] : d < 1 ? [gap, 0] : [Math.round((p.x / d) * (gap - d)), Math.round((p.y / d) * (gap - d))];
-    return <One key={m.key} reach={reachNow(now)} m={m} push={push} from={[p.x, p.y]} ride={ride} alone={alone} onCatch={onCatch} onFar={onFar} onMiss={onMiss} />;
+    return <One key={m.key} reach={reachOf(m, now)} m={m} push={push} from={[p.x, p.y]} ride={ride} alone={alone} onCatch={onCatch} onFar={onFar} onMiss={onMiss} />;
   });
 }

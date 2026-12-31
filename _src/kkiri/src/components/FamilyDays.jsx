@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { canLunar, dateText, DAY_KINDS, familyDays, kindOfDay, leftText, SOON, titleOf } from '../services/days.js';
 import { dayKey } from '../services/time.js';
 import { Emoji } from './Emoji.jsx';
+import Party from './Party.jsx';
 import { Avatar, Button, Sheet, TextField, Toggle } from './ui.jsx';
 
 const pick = 'h-12 w-full rounded-card bg-paper px-3 text-[16px] font-bold';
@@ -65,7 +66,6 @@ export function DayChip({ members, now, onOpen, className = '' }) {
   );
 }
 
-const BITS = ['🎉', '🎂', '🌸', '⭐'];
 /** 생일과 결혼기념일에 그날 처음 열면 한 번 축하한다. 기일에는 하지 않는다 */
 export function DayParty({ gid, members, now, quiet }) {
   const [show, setShow] = useState(null);
@@ -83,15 +83,5 @@ export function DayParty({ gid, members, now, quiet }) {
   }, [show]);
   if (!show) return null;
   const who = members.find((m) => m.nickname === show.name);
-  return (
-    <div role="status" className="meet long pointer-events-none fixed inset-0 z-[2900] grid place-items-center overflow-hidden">
-      <div aria-hidden="true" className="meet-rays" />
-      {Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2; const far = 135 + (i % 3) * 34; return <span key={i} aria-hidden="true" className="meet-bit" style={{ '--x': `${Math.cos(a) * far}px`, '--y': `${Math.sin(a) * far * 1.15}px`, '--d': `${(i % 5) * 0.05}s`, fontSize: 28 + (i % 3) * 8 }}><Emoji e={BITS[i % 4]} /></span>; })}
-      <div className="meet-card relative flex w-[min(310px,86vw)] flex-col items-center rounded-[34px] px-5 pt-7 pb-6 text-ink">
-        {who ? <span className="rounded-full bg-white p-[5px]"><Avatar member={who} size={100} /></span> : <span className="text-[96px] leading-none"><Emoji e={kindOfDay(show.kind).emoji} /></span>}
-        <p className="meet-word mt-3 font-number text-[44px] leading-[52px]">축하해요!</p>
-        <p className="mt-2 max-w-full truncate rounded-full bg-white px-4 py-1.5 text-[16px] font-bold">{titleOf(show)}</p>
-      </div>
-    </div>
-  );
+  return <Party who={who} pic={<span className="text-[96px] leading-none"><Emoji e={kindOfDay(show.kind).emoji} /></span>} word="축하해요!" text={titleOf(show)} />;
 }
