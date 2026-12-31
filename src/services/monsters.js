@@ -24,6 +24,10 @@ export const BOSSES = [['여명의 군주'], ['축제의 파수꾼', true], ['�
 export const YANG = ['흰 양', '붉은 양', '까만 양', '분홍 양', '목도리 양', '황금 양'].map((name, i) => ({ id: 4000 + i, at: i, name, yang: true, ...(i === 5 && { rare: true }) }));
 const [YANG_FROM, YANG_TO] = [new Date(2027, 0, 1).getTime(), new Date(2027, 1, 1).getTime()];
 export const isYang = (now) => now >= YANG_FROM && now < YANG_TO;
+/** 몇 번째 판인지. 월요일마다 새 판이고, 첫 판은 새해 연휴 사흘(1월 1~3일)이다 */
+const FIRST_MONDAY = new Date(2026, 11, 28).getTime();
+export const yangRound = (now) => Math.floor((now - FIRST_MONDAY) / (7 * 86_400_000));
+export const yangEnd = (now) => FIRST_MONDAY + (yangRound(now) + 1) * 7 * 86_400_000;
 /** 끝나고 한 주 동안 1등을 보여 준다 */
 export const yangOver = (now) => now >= YANG_TO && now < YANG_TO + 7 * 86_400_000;
 export const SPECIAL = [...NEW_YEAR, ...BOSSES, ...YANG];
@@ -154,12 +158,13 @@ export function catchOne(mon, spot, now) {
   const old = readMon(mon, now);
   if (old.got.includes(spot.key)) return null;
   const slot = spot.key.split('.')[0];
+  const yw = addYang(mon, spot.id, now);
   // 달이 바뀌고 처음 잡을 때 지난달 성적을 남긴다 ('우리 가족의 한 달')
   const was = mon?.m && mon.m !== old.m ? { m: mon.m, n: count(mon.n), r: count(mon.r) } : old.was;
   // 배지(열 마리마다 하나, services/badges.js): 지금 열 마리 안의 희귀 수(r)와 별이 붙은 배지 번호(s)
   const [total, rares] = [old.total + 1, old.bd.r + (monster(spot.id).rare ? 1 : 0)];
   const bd = total % 10 ? { r: rares, s: old.bd.s } : { r: 0, s: rares >= 3 ? [...old.bd.s, total / 10] : old.bd.s };
-  return { ...(was && { was }), bd, ...((monster(spot.id).yang || mon?.yt) && { yt: monster(spot.id).yang ? now : mon.yt }), m: old.m, n: old.n + 1, r: old.rares + (monster(spot.id).rare ? 1 : 0), all: { ...old.all, [spot.id]: (old.all[spot.id] || 0) + 1 }, got: [...old.got.filter((k) => k.startsWith(`${slot}.`)), spot.key] };
+  return { ...(was && { was }), bd, ...(yw && { yw }), m: old.m, n: old.n + 1, r: old.rares + (monster(spot.id).rare ? 1 : 0), all: { ...old.all, [spot.id]: (old.all[spot.id] || 0) + 1 }, got: [...old.got.filter((k) => k.startsWith(`${slot}.`)), spot.key] };
 }
 /** 큰 그림에서 한 칸만 보여 주는 CSS */
 export function cell(id, size, shade = false) {
@@ -171,13 +176,26 @@ export function cell(id, size, shade = false) {
 }
 export const cellStyle = (id, size, shade) => ({ width: size, height: size, ...cell(id, size, shade) });
 
-/** 양 이벤트 점수. 황금 양은 세 마리로 친다 */
-export function yangScore(mon) {
-  const n = YANG.reduce((a, y) => a + count(mon?.all?.[y.id]) * (y.rare ? 3 : 1), 0);
-  return { n, gold: count(mon?.all?.[4005]), t: Number.isFinite(mon?.yt) ? mon.yt : Infinity };
+/** 그 판의 양 점수. 황금 양은 세 마리로 친다. yw = { w: 판, n, g: 황금, t: 마지막에 잡은 때, was: 지난 판 } */
+export function yangScore(mon, w) {
+  const y = mon?.yw;
+  const at = (x) => ({ n: count(x.n), gold: count(x.g), t: Number.isFinite(x.t) ? x.t : Infinity });
+  if (y?.w === w) return at(y);
+  if (y?.was?.w === w) return at(y.was);
+  // 판을 나누기 전(2027-01-01 아침)에 잡은 것은 첫 판으로 친다
+  if (!y && w === 0) return at({ n: YANG.reduce((a, k) => a + count(mon?.all?.[k.id]) * (k.rare ? 3 : 1), 0), g: mon?.all?.[4005], t: mon?.yt });
+  return at({});
+}
+function addYang(mon, id, now) {
+  if (!monster(id).yang) return mon?.yw;
+  const w = yangRound(now);
+  const cur = yangScore(mon, w);
+  const before = yangScore(mon, w - 1);
+  const gold = monster(id).rare;
+  return { w, n: cur.n + (gold ? 3 : 1), g: cur.gold + (gold ? 1 : 0), t: now, ...(before.n && { was: { w: w - 1, n: before.n, g: before.gold, ...(before.t < Infinity && { t: before.t }) } }) };
 }
 /** 많이 잡은 순서. 같으면 그 수를 먼저 채운 사람이 앞 */
-export const yangRank = (members, uid, mine) => members.map((m) => ({ m, ...yangScore(m.id === uid && mine ? mine : m.mon) })).sort((a, b) => b.n - a.n || (a.t === b.t ? 0 : a.t - b.t));
+export const yangRank = (members, uid, mine, w) => members.map((m) => ({ m, ...yangScore(m.id === uid && mine ? mine : m.mon, w) })).sort((a, b) => b.n - a.n || (a.t === b.t ? 0 : a.t - b.t));
 
 /** 그 달에 잡은 마릿수. 모르면 0 */
 export function monthCount(mon, month) {
