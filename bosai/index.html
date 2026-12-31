@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>방재 체크리스트</title>
+<meta name="description" content="비상 배낭, 비축품 유통기한, 가족 비상 카드를 한곳에. 防災チェック">
+<meta property="og:type" content="website">
+<meta property="og:title" content="방재 체크리스트">
+<meta property="og:description" content="비상 배낭·비축품 유통기한·가족 비상 카드를 한곳에. 인터넷이 끊겨도 열립니다">
+<meta property="og:url" content="https://linkdole.github.io/bosai/">
+<meta property="og:image" content="https://linkdole.github.io/bosai/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F8F5EE">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="방재 체크" id="appleTitle">
+<link rel="manifest" href="manifest.json" id="manifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --bg:#F8F5EE; --paper:#FFFDF9; --line:#E4DCCB; --line-strong:#8D8776;
+  --ink:#1E2D3D; --muted:#5B636B;
+  --orange:#E67E22; --orange-soft:#FBEBDA; --orange-ink:#8F4708;
+  --green:#2E7D5B; --red:#B93528;
+  --top:env(safe-area-inset-top,0px); --bottom:env(safe-area-inset-bottom,0px);
+  --left:env(safe-area-inset-left,0px); --right:env(safe-area-inset-right,0px);
+  --tabbar:62px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:400 17px/1.5 "Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;
+}
+html[lang=ja] body{
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",Meiryo,sans-serif;
+  word-break:normal;line-break:strict;
+}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+h1,h2,p,ul{margin:0;padding:0}
+ul{list-style:none}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 상단 */
+header{
+  position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+  padding:calc(var(--top) + 8px) calc(16px + var(--right)) 0 calc(20px + var(--left));
+}
+.wrap{max-width:600px;margin:0 auto}
+.bar{display:flex;align-items:center;justify-content:space-between;min-height:48px}
+h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.icon-btn{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;flex:none}
+.icon-btn svg{width:25px;height:25px}
+.progress{padding:2px 4px 14px 0}
+.progress p{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:8px}
+.segs{display:flex;gap:9px;height:14px}
+.segs div{display:flex;gap:2px;min-width:0}
+.segs i{flex:1;min-width:0;background:#E3DAC7;transition:background-color .2s}
+.segs i.on{background:var(--green)}
+.segs div i:first-child{border-radius:4px 0 0 4px}
+.segs div i:last-child{border-radius:0 4px 4px 0}
+.segs div i:only-child{border-radius:4px}
+
+/* 본문 */
+main{padding:18px calc(16px + var(--right)) calc(var(--tabbar) + var(--bottom) + 28px) calc(16px + var(--left))}
+main.with-dock{padding-bottom:calc(var(--tabbar) + var(--bottom) + 148px)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:16px;overflow:hidden}
+.card-head{display:flex;align-items:center;gap:12px;padding:15px 16px 13px}
+.card-head svg{width:28px;height:28px;color:var(--orange);flex:none}
+h2{font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.35;flex:1}
+.count{font-size:15px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.count.full{color:var(--green)}
+.row{display:flex;align-items:center;border-top:1px solid var(--line)}
+.check{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:58px;cursor:pointer}
+.check input{
+  appearance:none;-webkit-appearance:none;margin:0;flex:none;width:28px;height:28px;border:2px solid var(--line-strong);
+  border-radius:8px;background:#fff center/20px no-repeat;
+}
+.check input:checked{
+  background-color:var(--green);border-color:var(--green);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10.5l4 4 8-9'/%3E%3C/svg%3E");
+}
+.check b{display:block;font-weight:600;line-height:1.4}
+.check small,.sub{display:block;font-size:14.5px;color:var(--muted);line-height:1.4}
+.check input:checked + span b{color:var(--muted);font-weight:500}
+.del{width:48px;height:48px;display:grid;place-items:center;color:var(--muted);flex:none;margin-right:4px}
+.del svg{width:19px;height:19px}
+.add{display:flex;gap:8px;border-top:1px solid var(--line);padding:10px 12px}
+.field{
+  width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;
+  background:#fff;font-size:17px;
+}
+.field::placeholder{color:#767468;opacity:1}
+textarea.field{display:block;resize:none;line-height:1.5;overflow:hidden}
+input[type=date].field{appearance:none;-webkit-appearance:none;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.btn{min-height:48px;padding:10px 18px;border-radius:10px;font-weight:700;flex:none}
+.btn.line{border:1px solid var(--line-strong);background:var(--paper)}
+.btn.green{background:var(--green);color:#fff}
+.btn.block{display:block;width:100%}
+.text-btn{min-height:48px;padding:0 16px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:4px;display:block;margin:0 auto}
+
+/* 유통기한 */
+.form{padding:16px}
+label.lab{display:block;font-size:15px;font-weight:700;margin:0 0 6px}
+.form > div{margin-bottom:14px}
+.form .btns{display:flex;gap:8px;margin:0}
+.form .btns .green{flex:1}
+.exp{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:13px 0 13px 16px;min-height:66px}
+.exp > span:first-child{flex:1;min-width:0}
+.exp b{font-weight:700;line-height:1.4}
+.eg{font-size:13px;color:var(--muted);border:1px solid var(--line-strong);border-radius:5px;padding:0 5px;margin-left:6px;white-space:nowrap}
+.dday{text-align:right;flex:none;font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.3}
+.badge{display:block;width:max-content;margin:3px 0 0 auto;padding:2px 8px;border-radius:6px;font-size:14px;font-weight:700}
+.badge.soon{background:var(--orange);color:var(--ink)}
+.badge.over{background:var(--red);color:#fff}
+.row.editing{background:var(--orange-soft)}
+.hint{font-size:15px;color:var(--muted);padding:0 4px 14px}
+.empty{padding:20px 16px;border-top:1px solid var(--line);color:var(--muted)}
+
+/* 비상 카드 */
+.pad{padding:0 16px 16px}
+.contact{border-top:1px solid var(--line);padding:12px 4px 12px 16px;display:grid;grid-template-columns:1fr 48px;gap:8px 4px}
+.call{display:grid;place-items:center;height:48px;border-radius:10px;background:var(--green);color:#fff}
+.call[aria-disabled]{background:none;color:#A9A394}
+.call svg{width:22px;height:22px}
+.contact .del{margin:0}
+.pad + .pad{padding-top:0}
+.dock{
+  position:fixed;left:0;right:0;bottom:calc(var(--tabbar) + var(--bottom));z-index:4;background:var(--bg);
+  border-top:1px solid var(--line);padding:9px calc(16px + var(--right)) 11px calc(16px + var(--left));
+}
+.dock p{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:7px}
+.sos{display:flex;gap:10px}
+.sos a{
+  flex:1;min-height:68px;border-radius:14px;text-decoration:none;color:var(--ink);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 10px;padding:6px 8px;
+}
+.sos a:first-child{background:var(--orange)}
+.sos a:last-child{background:var(--paper);border:2px solid var(--ink)}
+.sos strong{font-size:31px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.sos span{font-size:16px;font-weight:700}
+
+/* 하단 탭 */
+nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:1px solid var(--line);
+  padding:0 var(--right) var(--bottom) var(--left);
+}
+nav .wrap{display:flex}
+nav button{
+  flex:1;height:var(--tabbar);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:14px;font-weight:600;color:var(--muted);position:relative;
+}
+nav svg{width:25px;height:25px}
+nav button[aria-current]{color:var(--ink);font-weight:800}
+nav button[aria-current]::before{content:"";position:absolute;top:-1px;width:44px;height:3px;background:var(--orange);border-radius:0 0 3px 3px}
+nav button:focus-visible{outline-offset:-4px}
+.dot{position:absolute;top:5px;left:calc(50% + 8px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:13px;line-height:20px;font-weight:700}
+body.typing nav,body.typing .dock{display:none}
+
+/* 창 */
+dialog{
+  border:0;padding:20px 20px calc(20px + var(--bottom));background:var(--paper);color:var(--ink);
+  width:100%;max-width:600px;margin:auto auto 0;border-radius:18px 18px 0 0;
+}
+dialog::backdrop{background:rgba(40,34,24,.45)}
+dialog h2{margin-bottom:14px;font-size:20px}
+dialog .btn + .btn{margin-top:10px}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;margin:-8px -10px 8px 0}
+.dlg-head h2{margin:0}
+.langs{display:flex;gap:10px;margin-bottom:20px}
+.langs button{flex:1;min-height:56px;border:2px solid var(--line);border-radius:12px;font-weight:700;background:#fff}
+.langs button[aria-pressed=true]{border-color:var(--orange);background:var(--orange-soft)}
+.info{border-top:1px solid var(--line);padding-top:14px;font-size:15.5px;color:var(--muted)}
+.info p + p{margin-top:8px}
+.info .ok{color:var(--green);font-weight:700}
+.ver{font-size:11px;color:#8D8776;text-align:right;margin-top:10px}
+#toast{
+  position:fixed;z-index:9;left:16px;right:16px;bottom:calc(var(--tabbar) + var(--bottom) + 14px);max-width:568px;margin:0 auto;
+  background:#3A342A;color:#fff;border-radius:12px;padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between;min-height:52px;
+}
+#toast button{min-height:44px;padding:0 14px;font-weight:800;color:#FFC48A}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="bar">
+      <h1 data-t="appName"></h1>
+      <button class="icon-btn" id="openSettings" data-aria="settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-2.8 1.2v.1a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.9l.1-.1A1.7 1.7 0 0 0 3.1 14H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1A2 2 0 1 1 7 4.200l.1.1A1.7 1.7 0 0 0 10 3.100V3a2 2 0 0 1 4 0v.1a1.700 1.700 0 0 0 2.900 1.200l.1-.1A2 2 0 1 1 19.800 7l-.1.1a1.700 1.700 0 0 0 1.200 2.900H21a2 2 0 0 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/></svg>
+      </button>
+    </div>
+    <div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+      <p id="progressText"></p>
+      <div class="segs" id="segs"></div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section id="view-check">
+      <div id="sections"></div>
+      <button class="text-btn" id="openReset" data-t="reset"></button>
+    </section>
+
+    <section id="view-expiry" hidden>
+      <form class="card form" id="expForm" autocomplete="off">
+        <div><label class="lab" for="expName" data-t="expName"></label>
+          <input class="field" id="expName" maxlength="40" required data-ph="expNamePh"></div>
+        <div><label class="lab" for="expDate" data-t="expDate"></label>
+          <input class="field" id="expDate" type="date" min="2000-01-01" max="2099-12-31" required></div>
+        <div class="btns">
+          <button class="btn line" type="button" id="expCancel" data-t="cancel" hidden></button>
+          <button class="btn green" id="expSubmit"></button>
+        </div>
+      </form>
+      <div class="card">
+        <div class="card-head"><h2 data-t="expList"></h2></div>
+        <ul id="expList"></ul>
+      </div>
+      <p class="hint" data-t="expHint"></p>
+    </section>
+
+    <section id="view-card" hidden>
+      <div class="card">
+        <div class="card-head"><h2 data-t="contacts"></h2></div>
+        <div id="contacts"></div>
+        <div class="add"><button class="btn line block" id="addContact" data-t="addContact"></button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 id="l-place" data-t="place"></h2></div>
+        <div class="pad"><textarea class="field" rows="2" maxlength="300" data-memo="place" data-ph="placePh" aria-labelledby="l-place"></textarea></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 data-t="shutoff"></h2></div>
+        <div class="pad"><label class="lab" for="m-gas" data-t="gas"></label>
+          <textarea class="field" rows="1" maxlength="300" id="m-gas" data-memo="gas" data-ph="gasPh"></textarea></div>
+        <div class="pad"><label class="lab" for="m-power" data-t="power"></label>
+          <textarea class="field" rows="1" maxlength="300" id="m-power" data-memo="power" data-ph="powerPh"></textarea></div>
+      </div>
+      <p class="hint" data-t="autosave"></p>
+    </section>
+  </div>
+</main>
+
+<div class="dock" id="dock" hidden>
+  <div class="wrap">
+    <p data-t="sosTitle"></p>
+    <div class="sos" id="sos"></div>
+  </div>
+</div>
+
+<nav>
+  <div class="wrap">
+    <button data-tab="check"><svg viewBox="0 0 24 24"><path d="M9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3"/><path d="M9 3h6v4H9zM8.500 14l2.500 2.500 4.500-5"/></svg><span data-t="tabCheck"></span></button>
+    <button data-tab="expiry"><svg viewBox="0 0 24 24"><path d="M4 6h16v15H4zM4 10.500h16M8 3v4M16 3v4M12 13.500v3l2 1"/></svg><span data-t="tabExpiry"></span><span class="dot" id="dot" hidden></span></button>
+    <button data-tab="card"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9.500v5M4.500 12h5M13 10h5M13 14h5"/></svg><span data-t="tabCard"></span></button>
+  </div>
+</nav>
+
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <div class="dlg-head"><h2 id="settingsTitle" data-t="settings"></h2>
+    <button class="icon-btn" data-close data-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="langs">
+    <button data-lang="ko" lang="ko">한국어</button>
+    <button data-lang="ja" lang="ja">日本語</button>
+  </div>
+  <div class="info">
+    <p id="offline"></p>
+    <p data-t="installHint"></p>
+    <p data-t="privacy"></p>
+  </div>
+  <p class="ver" id="ver"></p>
+</dialog>
+
+<dialog id="resetDlg" aria-labelledby="resetTitle">
+  <h2 id="resetTitle" data-t="resetTitle"></h2>
+  <button class="btn line block" id="resetChecks" data-t="resetChecks"></button>
+  <button class="btn line block" id="resetAll" data-t="resetAll"></button>
+  <button class="btn block" data-close data-t="cancel"></button>
+</dialog>
+
+<div id="toast" role="status" hidden><span></span><button data-t="undo"></button></div>
+
+<script>
+"use strict";
+/* ───────── 문구: 화면에 나오는 모든 글은 여기서만 고칩니다 ───────── */
+const I18N = {
+  ko: {
+    appName: "방재 체크리스트", shortName: "방재 체크", manifest: "manifest.json", locale: "ko-KR",
+    tabCheck: "점검", tabExpiry: "유통기한", tabCard: "비상 카드",
+    settings: "설정", close: "닫기", cancel: "취소", undo: "되돌리기", del: "{x} 삭제", deleted: "삭제했습니다",
+    progress: "준비 완료 {done}/{total} · {pct}%",
+    sections: {
+      bag: "1. 비상용 배낭 필수품",
+      stock: "2. 가정 내 비상 비축품",
+      plan: "3. 대피 계획 점검"
+    },
+    items: {
+      bagFood: ["생수·보존식", "3일분"],
+      bagLight: ["휴대용 라디오·손전등", "여분 건전지 포함"],
+      bagPower: ["보조배터리"],
+      bagAid: ["구급약품·마스크"],
+      bagWarm: ["담요·핫팩"],
+      bagGlove: ["장갑·호루라기"],
+      bagCash: ["현금·신분증 사본"],
+      stWater: ["생수", "1인 하루 3L × 3일분"],
+      stFood: ["간편 조리식·통조림"],
+      stStove: ["휴대용 가스레인지·부탄가스"],
+      stToilet: ["비상용 간이 화장실"],
+      stFire: ["소화기", "압력·기한 확인"],
+      stClean: ["위생용품", "물티슈·휴지"],
+      plShelter: ["동네 대피소 위치 확인"],
+      plFamily: ["가족 연락망·집결지 지정"],
+      plValve: ["가스 밸브·누전차단기 위치 확인"]
+    },
+    addPh: "직접 추가", add: "추가",
+    reset: "초기화", resetTitle: "점검표를 초기화할까요?", resetChecks: "체크만 모두 해제",
+    resetAll: "직접 추가한 항목까지 지우고 처음으로", resetDone: "초기화했습니다",
+    expName: "비축품 이름", expNamePh: "예: 참치 통조림", expDate: "유통기한",
+    expAdd: "목록에 추가", expSave: "수정 저장", expList: "비축품 목록",
+    expHint: "새 것으로 바꿨다면 항목을 눌러 날짜를 고쳐 주세요.",
+    expEmpty: "비축품 이름과 날짜를 넣으면 남은 일수가 여기에 나옵니다.",
+    example: "예시", samples: { water: "생수 2L 6병", rice: "즉석밥 10개" },
+    dday: "D-Day", left: "D-{n}", past: "D+{n}", soon: "곧 교체", over: "교체 필요",
+    contacts: "가족 비상 연락처", name: "이름", phone: "전화번호", addContact: "연락처 추가", call: "{x} 전화 걸기",
+    place: "만남의 장소(대피소)", placePh: "예: ○○초등학교 운동장 정문 앞",
+    shutoff: "가스·전기 차단 위치", gas: "가스 밸브", gasPh: "예: 싱크대 아래 오른쪽",
+    power: "전기 차단기", powerPh: "예: 현관 신발장 위",
+    autosave: "입력하면 바로 이 휴대폰에 저장됩니다.",
+    sosTitle: "한국 긴급 번호",
+    sos: [["119", "화재·구조"], ["112", "범죄"]],
+    offlineOk: "인터넷이 끊겨도 열 수 있습니다.",
+    offlineNo: "아직 오프라인 준비가 안 됐습니다. 인터넷이 될 때 한 번 더 열어 주세요.",
+    installHint: "브라우저 메뉴에서 ‘홈 화면에 추가’를 한 뒤, 홈 화면 아이콘으로 열어 입력해 주세요. 기록이 더 안전하게 남습니다.",
+    privacy: "입력한 내용은 이 휴대폰에만 저장되고 어디로도 보내지 않습니다. 긴급 번호는 선택한 언어의 나라 번호로 바뀝니다.",
+    saveFail: "저장하지 못했습니다. 저장 공간이나 비공개 모드를 확인해 주세요."
+  },
+  ja: {
+    appName: "防災チェック", shortName: "防災チェック", manifest: "manifest-ja.json", locale: "ja-JP",
+    tabCheck: "点検", tabExpiry: "期限", tabCard: "非常カード",
+    settings: "設定", close: "閉じる", cancel: "キャンセル", undo: "元に戻す", del: "{x}を削除", deleted: "削除しました",
+    progress: "準備完了 {done}/{total} · {pct}%",
+    sections: {
+      bag: "1. 非常用持ち出し袋",
+      stock: "2. 家庭の備蓄品",
+      plan: "3. 避難計画の確認"
+    },
+    items: {
+      bagFood: ["飲料水・保存食", "3日分"],
+      bagLight: ["携帯ラジオ・懐中電灯", "予備の乾電池も"],
+      bagPower: ["モバイルバッテリー"],
+      bagAid: ["救急用品・マスク"],
+      bagWarm: ["毛布・カイロ"],
+      bagGlove: ["手袋・ホイッスル"],
+      bagCash: ["現金・身分証のコピー"],
+      stWater: ["飲料水", "1人1日3L × 3日分"],
+      stFood: ["レトルト食品・缶詰"],
+      stStove: ["カセットコンロ・ガスボンベ"],
+      stToilet: ["非常用簡易トイレ"],
+      stFire: ["消火器", "圧力・使用期限を確認"],
+      stClean: ["衛生用品", "ウェットティッシュ・ティッシュ"],
+      plShelter: ["近くの避難所の場所を確認"],
+      plFamily: ["家族の連絡方法・集合場所を決める"],
+      plValve: ["ガスの元栓・ブレーカーの位置を確認"]
+    },
+    addPh: "項目を追加", add: "追加",
+    reset: "リセット", resetTitle: "チェックリストをリセットしますか？", resetChecks: "チェックだけをすべて外す",
+    resetAll: "追加した項目も消して最初に戻す", resetDone: "リセットしました",
+    expName: "備蓄品の名前", expNamePh: "例：ツナ缶", expDate: "賞味期限・使用期限",
+    expAdd: "リストに追加", expSave: "変更を保存", expList: "備蓄品リスト",
+    expHint: "新しいものに交換したら、項目をタップして日付を直してください。",
+    expEmpty: "備蓄品の名前と日付を入れると、残り日数がここに表示されます。",
+    example: "例", samples: { water: "飲料水 2L 6本", rice: "パックごはん 10個" },
+    dday: "今日まで", left: "あと{n}日", past: "{n}日超過", soon: "まもなく交換", over: "要交換",
+    contacts: "家族の緊急連絡先", name: "名前", phone: "電話番号", addContact: "連絡先を追加", call: "{x}に電話する",
+    place: "集合場所（避難所）", placePh: "例：○○小学校の正門前",
+    shutoff: "ガス・電気を止める場所", gas: "ガスの元栓", gasPh: "例：流し台の下、右側",
+    power: "ブレーカー", powerPh: "例：玄関の靴箱の上",
+    autosave: "入力した内容は、すぐにこのスマホに保存されます。",
+    sosTitle: "日本の緊急番号",
+    sos: [["119", "火事・救急"], ["110", "警察"]],
+    offlineOk: "インターネットがなくても開けます。",
+    offlineNo: "オフラインの準備がまだできていません。ネットにつながる時にもう一度開いてください。",
+    installHint: "ブラウザのメニューで「ホーム画面に追加」をしてから、ホーム画面のアイコンで開いて入力してください。記録がより安全に残ります。",
+    privacy: "入力した内容はこのスマホにだけ保存され、外部には送信されません。緊急番号は、選んだ言語の国の番号に変わります。",
+    saveFail: "保存できませんでした。空き容量やプライベートモードを確認してください。"
+  }
+};
+
+/* ───────── 기본 구성 ───────── */
+const VERSION = "v1";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
+const KEY = "bosai-check";
+const SOON_DAYS = 30;
+const SECTIONS = {
+  bag:   ["bagFood","bagLight","bagPower","bagAid","bagWarm","bagGlove","bagCash"],
+  stock: ["stWater","stFood","stStove","stToilet","stFire","stClean"],
+  plan:  ["plShelter","plFamily","plValve"]
+};
+const ICONS = {
+  bag:   "M9 6V4.500A1.500 1.500 0 0 1 10.500 3h3A1.500 1.500 0 0 1 15 4.500V6M5 21V11a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v10zM8.500 21v-6h7v6M9.500 10.500h5",
+  stock: "M3 3v18M21 3v18M3 12h18M3 20h18M6 12V7h5v5M14 12V5h4v7M7 20v-4h4v4M14 20v-5h4v5",
+  plan:  "M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21zM12 7v5M9.500 9.500h5",
+  phone: "M5 3.500h3.500l1.800 4.500-2.300 1.700a12 12 0 0 0 5.300 5.300l1.700-2.300 4.500 1.800V18a2.500 2.500 0 0 1-2.700 2.500A15.500 15.500 0 0 1 2.500 6.200 2.500 2.500 0 0 1 5 3.500z",
+  x:     "M6 6l12 12M18 6L6 18"
+};
+
+/* ───────── 도구 ───────── */
+const $ = id => document.getElementById(id);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const L = () => I18N[state.lang];
+const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === "on") for (const e in v) n.addEventListener(e, v[e]);
+    else if (k in n && k !== "list") n[k] = v;
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  n.append(...kids.filter(k => k != null));
+  return n;
+}
+function icon(name) {
+  const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
+  p.setAttribute("d", ICONS[name]); s.append(p); return s;
+}
+const pad = n => String(n).padStart(2, "0");
+function dateAfter(days) {
+  const d = new Date(); d.setDate(d.getDate() + days);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+const utc = iso => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+const daysLeft = iso => Math.round((utc(iso) - utc(dateAfter(0))) / 864e5);
+const telOf = s => s.replace(/[^\d+*#]/g, "");
+
+/* ───────── 저장 ───────── */
+function fresh() {
+  return {
+    lang: /^ja/i.test(navigator.language || "") ? "ja" : "ko",
+    checked: {},
+    custom: { bag: [], stock: [], plan: [] },
+    expiry: [
+      { id: "ex1", sample: "water", date: dateAfter(21) },
+      { id: "ex2", sample: "rice", date: dateAfter(200) }
+    ],
+    contacts: [{ id: "c1", name: "", phone: "" }, { id: "c2", name: "", phone: "" }],
+    memo: { place: "", gas: "", power: "" }
+  };
+}
+function load() {
+  const base = fresh();
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (!s || typeof s !== "object") return base;
+    return { ...base, ...s, lang: I18N[s.lang] ? s.lang : base.lang,
+      custom: { ...base.custom, ...s.custom }, memo: { ...base.memo, ...s.memo } };
+  } catch { return base; }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch { toast(L().saveFail); }
+}
+let state = load();
+// 일본어 공유 주소(/ja/)로 들어오면 일본어로 엽니다
+const linkLang = new URLSearchParams(location.search).get("lang");
+if (Object.hasOwn(I18N, linkLang || "")) { state.lang = linkLang; history.replaceState(null, "", location.pathname); }
+let tab = "check", editing = null;
+
+/* ───────── 화면 ───────── */
+function renderProgress() {
+  let done = 0, total = 0;
+  $("segs").replaceChildren(...Object.keys(SECTIONS).map(k => {
+    const ids = idsOf(k), on = ids.filter(id => state.checked[id]).length;
+    done += on; total += ids.length;
+    return el("div", { style: `flex:${ids.length}` }, ...ids.map((_, i) => el("i", { className: i < on ? "on" : "" })));
+  }));
+  const pct = Math.floor(done / total * 100), text = fmt(L().progress, { done, total, pct });
+  $("progressText").textContent = text;
+  $("progress").setAttribute("aria-valuenow", pct);
+  $("progress").setAttribute("aria-valuetext", text);
+}
+const idsOf = k => [...SECTIONS[k], ...state.custom[k].map(c => c.id)];
+
+function renderSections() {
+  const t = L();
+  $("sections").replaceChildren(...Object.keys(SECTIONS).map(k => {
+    const count = el("span", { className: "count" });
+    const updateCount = () => {
+      const ids = idsOf(k), n = ids.filter(id => state.checked[id]).length;
+      count.textContent = `${n}/${ids.length}`;
+      count.classList.toggle("full", n === ids.length);
+    };
+    updateCount();
+    const row = (id, title, note, custom) => el("li", { className: "row" },
+      el("label", { className: "check" },
+        el("input", { type: "checkbox", checked: !!state.checked[id], on: { change: e => {
+          if (e.target.checked) state.checked[id] = true; else delete state.checked[id];
+          save(); updateCount(); renderProgress();
+        } } }),
+        el("span", {}, el("b", {}, title), note ? el("small", {}, note) : null)),
+      custom ? delBtn(title, () => {
+        state.custom[k] = state.custom[k].filter(c => c.id !== id); delete state.checked[id];
+      }) : null);
+    const input = el("input", { className: "field", maxLength: 40, placeholder: t.addPh, "aria-label": `${t.sections[k]} – ${t.addPh}`, enterKeyHint: "done", id: "add-" + k });
+    return el("div", { className: "card" },
+      el("div", { className: "card-head" }, icon(k), el("h2", {}, t.sections[k]), count),
+      el("ul", {},
+        ...SECTIONS[k].map(id => row(id, ...t.items[id].concat(t.items[id].length < 2 ? [""] : []))),
+        ...state.custom[k].map(c => row(c.id, c.label, "", true))),
+      el("form", { className: "add", autocomplete: "off", on: { submit: e => {
+        e.preventDefault();
+        const label = input.value.trim(); if (!label) { input.focus(); return; }
+        state.custom[k].push({ id: uid(), label });
+        save(); renderSections(); renderProgress(); $("add-" + k).focus();
+      } } }, input, el("button", { className: "btn line" }, t.add)));
+  }));
+}
+function delBtn(name, fn) {
+  return el("button", { type: "button", className: "del", "aria-label": fmt(L().del, { x: name }), on: { click: () => withUndo(L().deleted, fn) } }, icon("x"));
+}
+
+function renderExpiry() {
+  const t = L(), f = new Intl.DateTimeFormat(t.locale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+  const list = [...state.expiry].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  let alerts = 0;
+  $("expList").replaceChildren(...list.map(x => {
+    const n = daysLeft(x.date), name = nameOf(x), kind = n < 0 ? "over" : n <= SOON_DAYS ? "soon" : "";
+    if (kind) alerts++;
+    return el("li", { className: "row" + (editing === x.id ? " editing" : "") },
+      el("button", { type: "button", className: "exp", on: { click: () => startEdit(x) } },
+        el("span", {}, el("b", {}, name), x.sample ? el("span", { className: "eg" }, t.example) : null,
+          el("span", { className: "sub" }, f.format(utc(x.date)))),
+        el("span", { className: "dday" }, n === 0 ? t.dday : fmt(n > 0 ? t.left : t.past, { n: Math.abs(n) }),
+          kind ? el("span", { className: "badge " + kind }, t[kind]) : null)),
+      delBtn(name, () => { state.expiry = state.expiry.filter(y => y.id !== x.id); if (editing === x.id) stopEdit(); }));
+  }));
+  if (!list.length) $("expList").append(el("li", { className: "empty" }, t.expEmpty));
+  $("dot").hidden = !alerts; $("dot").textContent = alerts;
+  $("expSubmit").textContent = editing ? t.expSave : t.expAdd;
+  $("expCancel").hidden = !editing;
+}
+const nameOf = x => x.sample ? L().samples[x.sample] : x.name;
+function startEdit(x) {
+  editing = x.id; $("expName").value = nameOf(x); $("expDate").value = x.date;
+  renderExpiry(); scrollTo(0, 0);
+}
+function stopEdit() { editing = null; $("expForm").reset(); }
+
+function renderContacts() {
+  const t = L();
+  $("contacts").replaceChildren(...state.contacts.map((c, i) => {
+    const call = el("a", { className: "call" }, icon("phone"));
+    const sync = () => {
+      const tel = telOf(c.phone);
+      call.setAttribute("aria-label", fmt(t.call, { x: c.name || t.phone }));
+      if (tel) { call.href = "tel:" + tel; call.removeAttribute("aria-disabled"); }
+      else { call.removeAttribute("href"); call.setAttribute("aria-disabled", "true"); }
+    };
+    sync();
+    const field = (key, extra) => el("input", { className: "field", value: c[key], placeholder: t[key], "aria-label": `${t[key]} ${i + 1}`, autocomplete: "off", ...extra,
+      on: { input: e => { c[key] = e.target.value; save(); sync(); } } });
+    return el("div", { className: "contact" },
+      field("name", { maxLength: 30 }), delBtn(c.name || t.contacts + " " + (i + 1), () => { state.contacts = state.contacts.filter(y => y.id !== c.id); }),
+      field("phone", { type: "tel", maxLength: 25 }), call);
+  }));
+}
+function grow(a) { a.style.height = "auto"; if (a.scrollHeight) a.style.height = a.scrollHeight + 2 + "px"; }
+function renderCard() {
+  renderContacts();
+  document.querySelectorAll("[data-memo]").forEach(a => { a.value = state.memo[a.dataset.memo]; grow(a); });
+  $("sos").replaceChildren(...L().sos.map(([n, label]) => el("a", { href: "tel:" + n, "aria-label": `${label} ${n}` }, el("strong", {}, n), el("span", {}, label))));
+}
+
+function renderAll() {
+  const t = L();
+  document.documentElement.lang = state.lang;
+  document.title = t.appName;
+  $("appleTitle").content = t.shortName;
+  $("manifest").setAttribute("href", t.manifest);
+  document.querySelectorAll("[data-t]").forEach(n => n.textContent = t[n.dataset.t]);
+  document.querySelectorAll("[data-ph]").forEach(n => n.placeholder = t[n.dataset.ph]);
+  document.querySelectorAll("[data-aria]").forEach(n => n.setAttribute("aria-label", t[n.dataset.aria]));
+  document.querySelectorAll("[data-lang]").forEach(n => n.setAttribute("aria-pressed", n.dataset.lang === state.lang));
+  $("ver").textContent = VERSION;
+  renderSections(); renderProgress(); renderExpiry(); renderCard(); showOffline();
+}
+function showTab(name) {
+  tab = name;
+  for (const k of ["check", "expiry", "card"]) $("view-" + k).hidden = k !== name;
+  $("progress").hidden = name !== "check";
+  $("dock").hidden = name !== "card";
+  $("main").classList.toggle("with-dock", name === "card");
+  document.querySelectorAll("[data-tab]").forEach(b => b.dataset.tab === name ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  if (name === "card") document.querySelectorAll("[data-memo]").forEach(grow);
+  scrollTo(0, 0);
+}
+
+/* ───────── 알림 줄·되돌리기 ───────── */
+let toastTimer;
+function toast(msg, undo) {
+  const [text, btn] = $("toast").children;
+  text.textContent = msg; btn.hidden = !undo;
+  btn.onclick = () => { $("toast").hidden = true; undo(); };
+  $("toast").hidden = false; clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").hidden = true, 6000);
+}
+function withUndo(msg, fn) {
+  const before = JSON.stringify(state);
+  fn(); toast(msg, () => { const lang = state.lang; state = JSON.parse(before); state.lang = lang; save(); renderAll(); });
+  save(); renderAll();
+}
+
+/* ───────── 동작 연결 ───────── */
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => {
+  if (e.target !== d) return;
+  const r = d.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right) d.close();
+}));
+$("openSettings").onclick = () => { showOffline(); $("settings").showModal(); };
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => {
+  state.lang = b.dataset.lang; if (editing) stopEdit(); save(); renderAll();
+});
+$("openReset").onclick = () => $("resetDlg").showModal();
+$("resetChecks").onclick = () => { $("resetDlg").close(); withUndo(L().resetDone, () => { state.checked = {}; }); };
+$("resetAll").onclick = () => { $("resetDlg").close(); withUndo(L().resetDone, () => { state.checked = {}; state.custom = fresh().custom; }); };
+$("expForm").onsubmit = e => {
+  e.preventDefault();
+  const name = $("expName").value.trim(), date = $("expDate").value;
+  if (!name) { $("expName").value = ""; $("expName").focus(); return; }
+  if (!date) return;
+  if (editing) state.expiry = state.expiry.map(x => x.id === editing ? { id: x.id, name, date } : x);
+  else state.expiry.push({ id: uid(), name, date });
+  stopEdit(); save(); renderExpiry(); document.activeElement.blur();
+};
+$("expCancel").onclick = () => { stopEdit(); renderExpiry(); };
+$("addContact").onclick = () => {
+  state.contacts.push({ id: uid(), name: "", phone: "" }); save(); renderContacts();
+  $("contacts").lastElementChild.querySelector("input").focus();
+};
+document.querySelectorAll("[data-memo]").forEach(a => a.addEventListener("input", () => { state.memo[a.dataset.memo] = a.value; grow(a); save(); }));
+// 글자를 입력하는 동안에는 아래 고정 버튼을 숨겨 키보드에 가려지지 않게 합니다
+const typed = n => n && n.matches("input:not([type=checkbox]):not([type=date]),textarea") && matchMedia("(pointer:coarse)").matches;
+addEventListener("focusin", e => document.body.classList.toggle("typing", !!typed(e.target)));
+addEventListener("focusout", () => setTimeout(() => document.body.classList.toggle("typing", !!typed(document.activeElement)), 100));
+// 날짜가 바뀐 뒤 다시 열면 남은 일수를 새로 계산합니다
+document.addEventListener("visibilitychange", () => { if (!document.hidden) renderExpiry(); });
+addEventListener("storage", e => { if (e.key === KEY && e.newValue) { state = load(); renderAll(); } });
+
+/* ───────── 오프라인 ───────── */
+let offlineReady = false;
+function showOffline() {
+  $("offline").textContent = offlineReady ? L().offlineOk : L().offlineNo;
+  $("offline").className = offlineReady ? "ok" : "";
+}
+renderAll(); showTab("check"); save();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker.ready.then(() => { offlineReady = true; showOffline(); });
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+</script>
+</body>
+</html>
