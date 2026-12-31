@@ -96,8 +96,15 @@ def post(p):
     """고속도로 글의 이정(km). '【' 뒤나 '전방' 앞의 숫자는 이정이 아니다"""
     return {float(m[1]) for w in p['w'] for m in re.finditer(r'(\d{1,3}\.\d)\s*[kK]', w)}
 for p in P: p['ar'], p['km'] = arrow(p), post(p)
+def turned(c):
+    """지나쳐 갔다가 나들목에서 돌아오는 길. 1.5km 넘게 달린 두 자리가 60m 안이면 되돌아온 것이다"""
+    if c['real'] < 1.25 * np.hypot(S[c['s']]['x'] - E[c['e']]['x'], S[c['s']]['y'] - E[c['e']]['y']): return False
+    line = shapely.LineString([q for j in c['path'] for q in G[j].coords]); t = np.arange(0, line.length, 40)
+    xy = shapely.get_coordinates(shapely.line_interpolate_point(line, t)); from scipy.spatial import cKDTree
+    return any(abs(t[a] - t[b]) > 1500 for a, b in cKDTree(xy).query_pairs(60))
 best = {}
 for c in C:
+    if turned(c): continue
     s, e = S[c['s']], E[c['e']]; proof = []
     if c['fit'] is not None and c['fit'] <= 1: proof.append('길이')
     d = [abs(abs(a - b) * 1000 - c['real']) for a in s['km'] for b in e['km']]

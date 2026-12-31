@@ -75,6 +75,13 @@ export default function Monsters({ me, now, got, ride, alone, glRef, onCatch, on
     map.on('zoomend moveend', on);
     return () => map.off('zoomend moveend', on);
   }, [map]);
+  // 잡으려고 빠르게 누르는 것을 지도가 '두 번 눌러 확대'로 알아듣지 않게, 잡을 수 있는 동안에는 그것을 끈다. 두 손가락 확대는 그대로다
+  const hunt = !ride && map.getZoom() >= 14.75 && [...bossesAround(me, now), ...monstersAround(me, now)].some((m) => m.m <= reachNow(now) && !got.includes(m.key) && !isLost(m.key));
+  useEffect(() => {
+    if (!hunt) return undefined;
+    map.doubleClickZoom.disable();
+    return () => { map.doubleClickZoom.enable(); };
+  }, [map, hunt]);
   if (map.getZoom() < 14.75) return null;
   const mine = map.latLngToLayerPoint([me.lat, me.lng]);
   // 가까운 것부터 자리를 잡고, 겹치는 먼 것은 그리지 않는다. 확대하면 나온다

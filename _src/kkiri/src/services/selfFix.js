@@ -18,6 +18,7 @@ export function setSelfFix(f) {
   heard.forEach((x) => x());
 }
 export const selfFix = () => now;
+export const onSelfFix = (fn) => { heard.add(fn); return () => heard.delete(fn); };
 export const useSelfFix = () => useSyncExternalStore((x) => { heard.add(x); return () => heard.delete(x); }, () => now);
 
 /** 네이티브가 준 값({ lat, lng, accuracy, speed(m/s), heading, time })을 화면 값으로 */

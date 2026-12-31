@@ -39,13 +39,14 @@ import { EACH } from './services/badges.js';
 import { addHit, BONUS, makeAnswer, makeWish, markWon, raidState, readRaid, wishTime } from './services/play.js';
 import { BOOTHS } from './services/booths.js';
 import { besideMe, catchOne, monster, readMon } from './services/monsters.js';
-import { addPin, asPin, FIXED, pinsFrom, splitTraps, trapAt } from './services/pins.js';
+import { addPin, asPin, FIXED, SECTION, pinsFrom, splitTraps, trapAt } from './services/pins.js';
 import { addFix } from './services/roadLimit.js';
 import { talking } from './services/talk.js';
 import { nextStop, stopOld } from './services/stopped.js';
 import { gatherAtPlaces, gatherNear, together } from './services/insights.js';
 import { addDay, dropDay } from './services/days.js';
 import { meeting } from './services/meeting.js';
+import { setFamilySections } from './services/section.js';
 import { setSelfFix, useSelfFix, withSelf } from './services/selfFix.js';
 import { readInvite } from './services/invite.js';
 import { locationService } from './services/locationService.js';
@@ -515,7 +516,8 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const goneKey = JSON.stringify(goneFrom(members));
   const gone = useMemo(() => JSON.parse(goneKey), [goneKey]);
   const pinsKey = JSON.stringify(pinsFrom(members));
-  const { shops: pins, traps } = useMemo(() => splitTraps(JSON.parse(pinsKey)), [pinsKey]);
+  const { shops: pins, traps, secs } = useMemo(() => splitTraps(JSON.parse(pinsKey)), [pinsKey]);
+  useMemo(() => setFamilySections(secs), [secs]);
   const allTraps = useMemo(() => [...traps, ...BOOTHS], [traps]);
   // 이동식 단속을 본 자리. 카메라 표시를 꺼 두었으면 방금 넣은 것이 안 보이므로 함께 켠다
   // 넣은 자리의 번호를 돌려준다. 고정식은 바로 제한 속도를 고르게 한다
@@ -525,6 +527,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     shareMine('pins', (mine) => addPin(mine, mark), mark.kind !== FIXED ? '카메라 출몰지역으로 표시했습니다. 그룹 모두에게 보입니다' : mark.limit ? `고정식 카메라, 제한 속도 ${mark.limit}` : '고정식 카메라를 넣었습니다. 그룹 모두에게 보입니다');
     return mark.id;
   };
+  const markSection = (p) => { setCams(true); shareMine('pins', (mine) => addPin(mine, { id: p.id || crypto.randomUUID(), name: '구간단속', kind: SECTION, lat: p.lat, lng: p.lng, at: Date.now(), limit: p.limit, sec: p.sec }), `구간단속 ${(p.sec.len / 1000).toFixed(1)}km, 제한 속도 ${p.limit}. 그룹 모두에게 보입니다`); };
   const dropTrap = (t) => shareMine('pins', (mine) => addPin(mine, { ...t, at: Date.now(), off: true }), `${t.name}, 지도에서 뺐습니다`);
   const markGone = (p, back = false) => shareMine('gone', (mine) => addGone(mine, { name: (p.raw || p.name).slice(0, 80), ...stamp(p), ...(back && { back }) }), back ? `${p.name}, 다시 보입니다` : '지도에서 뺐습니다. 설정에서 되돌릴 수 있습니다');
   // 지금 뭐 해
@@ -681,7 +684,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
             draft={draft} onDraft={setDraft} onSaveDraft={saveDraft} onDeleteDraft={deleteDraft}
             onSearch={() => setSearching(true)} onSwitch={onSwitch} banner={banner} focus={focus} setFocus={setFocus}
             onAsk={(text) => sendQuick({ id: uid }, text)} goMe={goMe} onWentMe={() => setGoMe(false)} onFamily={() => setFamily(true)} selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}
-            onDays={() => setDaysOpen(true)} onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} signs={signs} gone={gone} onGone={markGone} pins={pins} traps={allTraps} onTrap={markTrap} onDropTrap={dropTrap} mons={mons} mon={mon} walk={walk} onCatch={catchMon} onWish={saveWish} onAsk2={saveAnswer} onHit={fightRaid} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
+            onDays={() => setDaysOpen(true)} onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} signs={signs} gone={gone} onGone={markGone} pins={pins} traps={allTraps} secs={secs} onSection={markSection} onTrap={markTrap} onDropTrap={dropTrap} mons={mons} mon={mon} walk={walk} onCatch={catchMon} onWish={saveWish} onAsk2={saveAnswer} onHit={fightRaid} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
           />
         )}
         {tab === 'places' && (
