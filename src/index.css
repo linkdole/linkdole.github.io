@@ -226,6 +226,9 @@
 .cam { display: flex; align-items: center; justify-content: center; gap: 3px; width: 40px; height: 20px; border-radius: 7px; border: 1.5px solid #fff; background: #231c25; color: #fff; font: 800 11px/1 var(--font-sans); filter: drop-shadow(0 1px 2px rgb(31 21 34 / 0.4)); }
 .cam i { width: 9px; height: 9px; border-radius: 50%; border: 2.5px solid #fff; background: #e0191f; }
 .cam { flex: none; }
+.wx { filter: drop-shadow(0 1px 1.5px rgb(31 21 34 / 0.28)); }
+.cam.sec { width: 62px; background: #e0191f; }
+.cam.sec i { border-color: #fff; background: #231c25; }
 .spinning .cam, .spinning .trap-box .trap { rotate: var(--spin, 0deg); }
 .trap-box { display: grid; place-items: center; }
 .trap { display: flex; flex: none; align-items: center; justify-content: center; gap: 4px; width: 56px; height: 22px; border-radius: 7px; border: 1.5px solid #fff; background: #f2b705; color: #231c25; font: 800 11px/1 var(--font-sans); filter: drop-shadow(0 1px 2px rgb(31 21 34 / 0.4)); }

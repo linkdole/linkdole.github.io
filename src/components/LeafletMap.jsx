@@ -1,5 +1,5 @@
 import L from 'leaflet';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Circle, CircleMarker, MapContainer, Marker, Polygon, Polyline, useMap, useMapEvents } from 'react-leaflet';
 import { DEFAULT_CENTER, isStale, placeSrc } from '../config.js';
 import { emojiSrc, isPicture } from '../emoji.js';
@@ -20,6 +20,7 @@ import { SHOPS } from '../shops.js';
 import { pickTrail, trailHtml } from '../services/trail.js';
 import { MAP_ICONS } from '../mapIcons.data.js';
 import { asPin, FIXED, pinIcon } from '../services/pins.js';
+import { loadSections, useSectionsIn } from '../services/section.js';
 import { poiAt } from '../services/poi.js';
 import BaseMap from './BaseMap.jsx';
 import Compass from './Compass.jsx';
@@ -295,6 +296,37 @@ function Cameras() {
   return list.map((c) => <Marker key={c.id} position={[c.lat, c.lng]} icon={camIcon(c.limit)} interactive={false} keyboard={false} zIndexOffset={-600} />);
 }
 
+/** 구간단속 길. 시작점에 제한 속도를 적는다. 가족이 넣은 것은 누를 수 있다 */
+const SEC_ICONS = new Map();
+const secIcon = (limit) => {
+  if (!SEC_ICONS.has(limit)) SEC_ICONS.set(limit, L.divIcon({ html: `<div class="cam sec"><i></i>구간 ${limit}</div>`, className: 'trap-box', iconSize: [72, 44], iconAnchor: [36, 22] }));
+  return SEC_ICONS.get(limit);
+};
+/** 새로 넣는 중인 구간: 시작점, 그다음 이어진 길 */
+const FROM_ICON = L.divIcon({ html: '<div class="cam sec"><i></i>시작</div>', className: 'trap-box', iconSize: [72, 44], iconAnchor: [36, 22] });
+function NewSection({ from, pts }) {
+  return <>{pts && <Polyline positions={pts} interactive={false} pathOptions={{ color: '#fff', weight: 10 }} />}{pts && <Polyline positions={pts} interactive={false} pathOptions={{ color: '#e0191f', weight: 6 }} />}<Marker position={from} icon={FROM_ICON} interactive={false} keyboard={false} zIndexOffset={900} /></>;
+}
+function Sections({ onSelect }) {
+  const map = useMap();
+  const [box, setBox] = useState(null);
+  useEffect(() => {
+    const draw = () => { const b = map.getBounds().pad(0.2); setBox(map.getZoom() < 10.5 ? null : { south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() }); };
+    loadSections(); draw();
+    map.on('moveend', draw);
+    return () => map.off('moveend', draw);
+  }, [map]);
+  const list = useSectionsIn(box);
+  const close = map.getZoom() >= 12;
+  return list.map((s) => (
+    <Fragment key={s.id}>
+      <Polyline positions={s.pts} interactive={false} pathOptions={{ color: '#fff', weight: 7, opacity: 0.75 }} />
+      <Polyline positions={s.pts} interactive={false} pathOptions={{ color: '#e0191f', weight: 3.5, opacity: 0.9, dashArray: '10 6', lineCap: 'butt' }} />
+      {close && <Marker position={s.pts[0]} icon={secIcon(s.limit)} title={`구간단속 시작, 제한 속도 ${s.limit}`} alt="구간단속 시작" interactive={Boolean(s.family && onSelect)} keyboard={Boolean(s.family)} zIndexOffset={-440} eventHandlers={{ click: () => s.family && onSelect?.(s) }} />}
+    </Fragment>
+  ));
+}
+
 /** 가족이 표시한 이동식 단속 자리. 몇 곳 안 되므로 고정식보다 멀리서도 보이고, 누르면 안내가 열린다 */
 const TRAP_ICON = L.divIcon({ html: '<div class="trap"><i></i>이동식</div>', className: 'trap-box', iconSize: [64, 44], iconAnchor: [32, 22] });
 /** 가족이 넣은 고정식. 경찰 자료의 것과 같은 모양이고, 누를 수 있게 둘레만 넓다 */
@@ -455,7 +487,7 @@ function Camera({ focus, offsetY, compact, hold, start }) {
 }
 
 export default function LeafletMap({
-  members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), start, signs, mode: light = 'day', sat = false, cams = false, gone, pins, traps = [], onTrap, mons, onSatFail,
+  members = [], locations = {}, places = [], trips = [], track, scratch, sosIds = [], bubbles = {}, runner, draft, focus, selectedId, now = Date.now(), start, signs, mode: light = 'day', sat = false, cams = false, gone, pins, traps = [], onTrap, newSec, mons, onSatFail,
   offsetY = 0, compact = false, onSelectMember, onSign, onSelectPlace, onLongPress, onDraftMove, onTap, onPlaceName, onPoi, pick, nights, onNight, meId, cruise = false, aim = 'off', setAim, chase, aimId, nearId, onSpot, onDrag, toast, className = 'h-full w-full',
 }) {
   // 사진 위에서는 밤 지도처럼 밝은 글씨를 쓴다
@@ -475,6 +507,8 @@ export default function LeafletMap({
       {scratch && <Scratch cells={scratch.cells} color={scratch.color} night={mode === 'night'} />}
       {!compact && !scratch && !nights && draft?.step !== 'spot' && <Shops onSelect={onPoi} />}
       {cams && !compact && !scratch && !nights && draft?.step !== 'spot' && <Cameras />}
+      {newSec && <NewSection {...newSec} />}
+      {cams && !compact && !scratch && !nights && <Sections onSelect={draft ? null : onTrap} />}
       {cams && !compact && !scratch && !nights && <Traps list={traps} onSelect={draft ? null : onTrap} />}
       <RoadSigns on={signs && !compact && !scratch && !nights} glRef={glRef} />
       {mons && !compact && !scratch && !nights && !draft && locations[meId] && <Monsters me={locations[meId]} now={now} glRef={glRef} {...mons} />}

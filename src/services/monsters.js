@@ -29,6 +29,9 @@ const POOL = [CUTE, WILD].map((l) => [l.filter((m) => !m.rare), l.filter((m) => 
 export const FAST_KMH = 10; // 이 속도부터는 보이기만 하고 잡히지 않는다. 운전 중에 누르지 않게
 const REST_MS = 60_000; // 신호에 잠깐 선 사이에 잡지 않게, 다시 느려지고도 이만큼 기다린다
 export const REACH = 80; // 이만큼 가까이 가야 잡힌다 (GPS 오차까지)
+/** 2027년 첫날 0시~1시. 이때는 춥고 어두워서 집 안에서 보이는 것을 다 잡는다 */
+export const cozyHour = (now) => { const d = new Date(now); return isNewYear(now) && d.getFullYear() === 2027 && d.getHours() === 0; };
+export const reachNow = (now) => (cozyHour(now) ? 1000 : REACH);
 const SEE = 300;
 /** 희귀는 도망 다닌다: 이 시간 안에 이만큼 눌러야 하고, 놓치면 기회가 줄어든다 */
 export const HARD = { taps: 7, ms: 4000, chances: 3 };
@@ -38,6 +41,8 @@ const VICE = { taps: 14, ms: 6000, quiz: 2 };
 export const ruleOf = (m) => (m.solo ? VICE : m.boss ? BOSS : m.rare ? HARD : { taps: 3 });
 const STEP = 0.0011; // 한 칸 약 120m. 1km 걸으면 네댓 마리쯤 만난다
 const SLOT = 3 * 3600_000;
+/** 새해 첫 한 시간에는 10분마다 새로 나오고, 두 배 넘게 많다 */
+const slotOf = (now) => (cozyHour(now) ? Math.floor(now / 600_000) : Math.floor(now / SLOT));
 
 function hash(...n) {
   let h = 2166136261;
@@ -46,20 +51,20 @@ function hash(...n) {
 }
 /** 내 둘레의 몬스터들 (순수 함수). 가까운 것부터 */
 export function monstersAround({ lat, lng }, now) {
-  const slot = Math.floor(now / SLOT);
-  const [out, span] = [[], SEE / 111_195];
+  const slot = slotOf(now);
+  const [out, span, cozy] = [[], SEE / 111_195, cozyHour(now)];
   for (let row = Math.floor((lat - span) / STEP); row <= Math.floor((lat + span) / STEP); row++) {
     const wide = STEP / Math.max(0.05, Math.cos((row * STEP * Math.PI) / 180));
     const reach = (span * wide) / STEP;
     for (let col = Math.floor((lng - reach) / wide); col <= Math.floor((lng + reach) / wide); col++) {
       const r = hash(slot, row, col);
-      if (r() > 0.4) continue;
+      if (r() > (cozy ? 0.95 : 0.4)) continue;
       const at = { lat: (row + 0.1 + r() * 0.8) * STEP, lng: (col + 0.1 + r() * 0.8) * wide };
       const list = POOL[r() < 0.7 ? 0 : 1][r() < 0.08 ? 1 : 0];
       const m = distanceM(at, { lat, lng });
       const one = list[Math.floor(r() * list.length)];
       // 새해 첫날에는 셋 중 하나가 새해 몬스터로 바뀐다
-      const who = isNewYear(now) && r() < 0.35 ? NEW_YEAR[Math.floor(r() * NEW_YEAR.length)] : one;
+      const who = isNewYear(now) && r() < (cozy ? 0.6 : 0.35) ? NEW_YEAR[Math.floor(r() * NEW_YEAR.length)] : one;
       if (m <= SEE) out.push({ key: `${slot}.${row}.${col}`, ...who, ...at, m });
     }
   }
@@ -69,7 +74,7 @@ const BIG = 0.006; // 대장이 사는 칸 약 670m
 export const BOSS_SEE = 700;
 /** 내 둘레의 대장들 (순수 함수). 드물고 멀리서도 보인다 */
 export function bossesAround({ lat, lng }, now) {
-  const slot = Math.floor(now / SLOT);
+  const slot = slotOf(now);
   const out = [];
   const list = BOSSES.filter((b) => b.event === isNewYear(now));
   const [row0, wideAt] = [Math.floor(lat / BIG), (row) => BIG / Math.max(0.05, Math.cos((row * BIG * Math.PI) / 180))];
@@ -102,7 +107,7 @@ export function tooFast(loc, now) {
 export function hiddenWhy(loc, now) {
   if (!loc || now - loc.updatedAt > 15 * 60_000) return '내 위치가 잡히면 나옵니다';
   const h = new Date(now).getHours();
-  if (h === 0 && isNewYear(now) && new Date(now).getFullYear() === 2027) return null; // 2027년 첫날 0시~1시만 깨워 둔다
+  if (cozyHour(now)) return null; // 이때만 밤에도 깨워 둔다
   return h >= 22 || h < 6 ? '밤 10시부터 아침 6시까지는 쉽니다' : null;
 }
 

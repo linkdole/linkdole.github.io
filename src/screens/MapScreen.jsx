@@ -7,12 +7,14 @@ import SpotPanel from '../components/SpotPanel.jsx';
 import DexSheet from '../components/DexSheet.jsx';
 import PlaySheet from '../components/PlaySheet.jsx';
 import { raidState, todo } from '../services/play.js';
-import { besideMe, hiddenWhy, isNewYear, miss, readMon, REACH, ruleOf, tooFast } from '../services/monsters.js';
+import { besideMe, hiddenWhy, isNewYear, miss, readMon, reachNow, ruleOf, tooFast } from '../services/monsters.js';
 import { familyQuiz, pickQuiz } from '../services/quiz.js';
 import BossQuiz from '../components/BossQuiz.jsx';
 import { CRUISE } from '../components/Compass.jsx';
-import { FIXED } from '../services/pins.js';
-import TrapPanel, { FixedPanel } from '../components/TrapPanel.jsx';
+import { FIXED, SECTION } from '../services/pins.js';
+import { encode } from '../services/sectionMath.js';
+import { findSection } from '../services/sectionRoute.js';
+import TrapPanel, { FixedPanel, SectionPanel } from '../components/TrapPanel.jsx';
 import CameraAhead from '../components/CameraAhead.jsx';
 import LimitSheet from '../components/LimitSheet.jsx';
 import PoiPanel from '../components/PoiPanel.jsx';
@@ -38,7 +40,7 @@ const shadow = 'shadow-lg shadow-deep/20';
 
 export default function MapScreen({
   store, group, groups, uid, members, locations, places, now, draft, onDraft, onSaveDraft, onDeleteDraft, onSearch, onSwitch, banner, focus, setFocus,
-  goMe, onWentMe, onFamily, onDays, selected, setSelected, view, setView, mode, cams, signs, gone, onGone, pins, traps, onTrap, onDropTrap, mons, mon, walk, onCatch, onWish, onAsk2, onHit, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
+  goMe, onWentMe, onFamily, onDays, selected, setSelected, view, setView, mode, cams, signs, gone, onGone, pins, traps, secs, onSection, onTrap, onDropTrap, mons, mon, walk, onCatch, onWish, onAsk2, onHit, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
 }) {
   const today = dayKey(now);
   const points = useLive((cb) => (selected ? store.subscribeDayTrack(group.id, selected, today, cb) : () => {}), [], [group.id, selected, today]);
@@ -50,7 +52,19 @@ export default function MapScreen({
   const [town, setTown] = useState('');
   const [poi, setPoi] = useState(null);
   const [trapId, setTrapId] = useState(null);
-  const trap = cams && traps.find((t) => t.id === trapId);
+  const trap = cams && [...traps, ...secs].find((t) => t.id === trapId);
+  // 새 구간단속: 시작점을 찍고(draft.secFrom), 끝점을 찍으면 도로를 따라 잇는다
+  const [found, setFound] = useState(null);
+  const endSection = async () => {
+    const [from, to, was] = [draft.secFrom, { lat: draft.lat, lng: draft.lng }, draft];
+    onDraft({ ...was, busy: true });
+    let r = null;
+    try { r = await findSection(from, to); } catch { toast('도로 자료를 받지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요'); onDraft({ ...was, busy: false }); return; }
+    if (!r || r.len < 300) { toast(r ? '시작과 끝이 너무 가깝습니다' : '도로로 이어지지 않습니다. 차가 가는 방향 순서로 도로 위에 찍어 주세요'); onDraft({ ...was, busy: false }); return; }
+    onDraft(null); setFound({ from, ...r });
+    setTimeout(() => setFocus({ stay: true, room: 36, bounds: r.pts.map((p) => [p.lat, p.lng]) }), 80);
+  };
+  const newSec = draft?.secFrom ? { from: draft.secFrom } : found;
   const [who, setWho] = useState(null);
 
   // 한 사람을 고르면 그 사람 색, 아니면 가족 전체를 한 가지 색으로 합친다
@@ -219,9 +233,9 @@ export default function MapScreen({
       {play && <PlaySheet members={members} uid={uid} now={now} onWish={onWish} onAsk={onAsk2} onHit={onHit} onClose={() => setPlay(false)} />}
       {dex && <DexSheet walk={walk} group={group} won={raidState(members, now).won} members={members} uid={uid} mon={mon} me={mine} why={why || (ride ? '달릴 때는 구경만 할 수 있어요. 걸으면서 잡아요' : null)} now={now} onClose={() => setDex(false)} />}
       <LeafletMap
-        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} signs={signs} gone={gone} mons={mons && !why ? { got: bag.got, ride, alone: !beside.length, onCatch: (m) => (m.boss ? startQuiz(m) : onCatch(m)), onMiss: runAway, onFar: (m) => tellFar(ride ? `${m.name}, 걸으면서 잡아요` : m.boss && !m.solo && m.m <= REACH ? `${m.name}, 가족 둘이 모여야 잡혀요. 가족을 불러 보세요` : m.boss && !m.solo ? `${m.name}까지 ${Math.round(m.m / 10) * 10}m. 가족과 함께 가야 잡혀요` : `${m.name}까지 ${Math.round(m.m / 10) * 10}m. ${REACH}m 안으로 가면 잡을 수 있어요`) } : null}
-        pins={shownPins} traps={traps} sat={sat}
-        onTrap={(t) => { setSelected(null); setPoi(null); setTrapId(t.id); setTimeout(() => setFocus({ lat: t.lat, lng: t.lng }), 80); }}
+        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} signs={signs} gone={gone} mons={mons && !why ? { got: bag.got, ride, alone: !beside.length, onCatch: (m) => (m.boss ? startQuiz(m) : onCatch(m)), onMiss: runAway, onFar: (m) => tellFar(ride ? `${m.name}, 걸으면서 잡아요` : m.boss && !m.solo && m.m <= reachNow(now) ? `${m.name}, 가족 둘이 모여야 잡혀요. 가족을 불러 보세요` : m.boss && !m.solo ? `${m.name}까지 ${Math.round(m.m / 10) * 10}m. 가족과 함께 가야 잡혀요` : `${m.name}까지 ${Math.round(m.m / 10) * 10}m. ${reachNow(now)}m 안으로 가면 잡을 수 있어요`) } : null}
+        pins={shownPins} traps={traps} newSec={newSec} sat={sat}
+        onTrap={(t) => { const at = t.pts?.[0] || t; setSelected(null); setPoi(null); setTrapId(t.id); setTimeout(() => setFocus({ lat: at.lat, lng: at.lng }), 80); }}
         onSatFail={() => { setSat(false); toast('위성 사진을 불러오지 못해 지도로 바꿨습니다'); }}
         trips={view.scratch ? [] : trips}
         track={view.path && member && points.length > 1 ? { points, color: member.color } : null}
@@ -268,7 +282,8 @@ export default function MapScreen({
           <div className={`sheet-in mx-2 overflow-hidden rounded-[28px] ${shadow}`}>
             {draft.step === 'spot' ? (
               <SpotPanel draft={draft} demo={store.isDemo} me={mine} onJump={(jump) => onDraft({ ...draft, jump })} onCancel={() => onDraft(null)}
-                onTrap={!draft.id && !draft.pinId ? (kind) => { const id = onTrap({ lat: draft.lat, lng: draft.lng, kind }); onDraft(null); if (kind === FIXED) setTrapId(id); } : null}
+                onTrap={!draft.id && !draft.pinId ? (kind) => { if (kind === SECTION) { onDraft({ ...draft, secFrom: { lat: draft.lat, lng: draft.lng }, name: '' }); return; } const id = onTrap({ lat: draft.lat, lng: draft.lng, kind }); onDraft(null); if (kind === FIXED) setTrapId(id); } : null}
+                onSectionEnd={endSection}
                 onDone={() => {
                   onDraft({ ...draft, step: null, jump: null, near: null });
                   setTimeout(() => setFocus({ lat: draft.lat, lng: draft.lng, zoom: 16.5 }), 80);
@@ -277,7 +292,7 @@ export default function MapScreen({
           </div>
         ) : (
           <>
-            {!view.scratch && !member && !poi && !trap && (
+            {!view.scratch && !member && !poi && !trap && !found && (
               <div className="flex flex-col items-center gap-2 pb-2">
                 {/* 단추 줄은 띄워 둔다. 높이에 넣으면 내 자리가 화면 위로 밀린다 */}
                 <div className="relative flex min-h-[52px] w-full flex-col justify-end gap-2 pr-[76px] pl-3">
@@ -320,6 +335,10 @@ export default function MapScreen({
             ) : member ? (
               <PersonPanel key={member.id} store={store} groupId={group.id} member={member} loc={locations[member.id]} places={places} points={points} now={now} isMe={member.id === uid} self={members.find((m) => m.id === uid)} trip={trips.find((t) => t.member.id === member.id)} onTrip={onTrip} onEndTrip={onEndTrip} me={locations[uid]} onMood={onMood} onLimit={setLimiting}
                 onSend={(text) => onSend(member, text)} onClose={() => setSelected(null)} toast={toast} />
+            ) : found ? (
+              <SectionPanel sec={found} limit={found.limit} isNew onClose={() => setFound(null)} onLimit={(limit) => { onSection({ lat: found.from.lat, lng: found.from.lng, limit, sec: { len: found.len, name: found.name.slice(0, 20), roads: found.roads, code: encode(found.pts) } }); setFound(null); }} />
+            ) : trap?.kind === SECTION ? (
+              <SectionPanel key={trap.id} sec={trap.sec} limit={trap.limit} onLimit={(limit) => { onSection({ ...trap, limit }); setTrapId(null); }} onDrop={() => { onDropTrap(trap); setTrapId(null); }} onClose={() => setTrapId(null)} />
             ) : trap?.kind === FIXED ? (
               <FixedPanel key={trap.id} trap={trap} onLimit={(limit) => { onTrap({ ...trap, limit }); setTrapId(null); }} onDrop={() => { onDropTrap(trap); setTrapId(null); }} onClose={() => setTrapId(null)} />
             ) : trap ? (

@@ -15,6 +15,9 @@ export function airOf(pm25, pm10) {
   return known.length ? { pm25, pm10, step: Math.max(...known.map(([w, v]) => airStep(w, v))) } : null;
 }
 
+/** 해가 떠 있는 때인지. 자료가 없으면 시각으로 어림한다 */
+export const isDay = (days, at) => (days.length ? days.some((d) => at >= d.rise && at < d.set) : new Date(at).getHours() >= 6 && new Date(at).getHours() < 19);
+
 const WET = ['rain', 'snow', 'storm'];
 const hourName = (ms, now) => {
   const [d, t] = [new Date(ms), new Date(now)];
