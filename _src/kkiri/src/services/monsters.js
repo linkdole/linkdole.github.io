@@ -88,7 +88,7 @@ export function yangAround({ lat, lng }, now) {
     const col0 = Math.floor(lng / wide);
     for (let col = col0 - 3; col <= col0 + 3; col++) {
       const r = hash(slot, row, col, 2027);
-      if (r() > 0.22) continue;
+      if (r() > 0.32) continue; // 찻길이나 물에 걸린 것은 빠지므로 넉넉히
       const at = { lat: (row + 0.1 + r() * 0.8) * STEP, lng: (col + 0.1 + r() * 0.8) * wide };
       const who = r() < 0.06 ? YANG[5] : YANG[Math.floor(r() * 5)];
       const m = distanceM(at, { lat, lng });

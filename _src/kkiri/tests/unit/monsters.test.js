@@ -97,7 +97,7 @@ test('양을 잡아라: 1월에만, 집에서도 하루 몇 마리, 황금은 �
     day += list.filter((m) => m.m <= reachOf(m, now)).length; all += list.length; gold += list.filter((m) => m.rare).length;
     expect(list).toEqual(yangAround({ lat: 33.25 + i * 0.01, lng: 126.5 }, now + 60_000));
   }
-  expect(day / 60).toBeGreaterThan(4); expect(day / 60).toBeLessThan(10);
+  expect(day / 60).toBeGreaterThan(4); expect(day / 60).toBeLessThan(15);
   expect(gold / all).toBeGreaterThan(0.02); expect(gold / all).toBeLessThan(0.12);
   expect(yangAround({ lat: 33.25, lng: 126.5 }, new Date(2027, 1, 1).getTime())).toEqual([]);
   const t = new Date(2027, 0, 5, 12).getTime();
