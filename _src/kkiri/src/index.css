@@ -103,6 +103,17 @@
   background: conic-gradient(from -26deg, color-mix(in srgb, var(--c) 75%, transparent), color-mix(in srgb, var(--c) 75%, transparent) 52deg, transparent 52deg);
   -webkit-mask: radial-gradient(circle, #000 28px, transparent 65px); mask: radial-gradient(circle, #000 28px, transparent 65px);
 }
+/* 달릴 때 타는 차 (services/cars.js) */
+.pin-car { position: absolute; left: 29px; top: 29px; transform: translate(-50%, -50%); }
+.pin-car .car { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.pin-car .pin-face { position: absolute; border-width: 3px; box-shadow: inset 0 0 0 1.5px #fff; font-size: 24px; }
+.pin.west .pin-car { transform: translate(-50%, -50%) scaleX(-1); }
+.pin.west .pin-car .pin-face { transform: scaleX(-1); }
+.pin.car .pin-speed { bottom: 62px; }
+.pin.car .pin-battery { left: 60px; top: -14px; }
+.pin.car .pin-count { left: 66px; top: 38px; }
+.pin.car .pin-bubble { bottom: 74px; }
+.pin.car.moving .pin-bubble { bottom: 110px; }
 /* 속도: 얼굴 위에 큼직하게 기울여 쓴다. 숫자는 services/speedRoll.js 가 굴린다 */
 .pin-speed {
   position: absolute; z-index: 3; left: 50%; bottom: 52px; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 0.1em; white-space: nowrap; pointer-events: none;
@@ -135,11 +146,13 @@
 .pin-tail.gold > *, .pin-tail.diamond > * { width: 17px !important; height: 17px !important; margin-left: -8.5px; }
 .pin-tail.fire > * { width: 26px !important; height: 26px !important; margin-left: -13px; top: 16px; animation: tail-fire 1s linear calc(var(--n) * -0.125s) infinite; }
 @keyframes tail-fire { from { translate: 0 0; scale: 1.05; opacity: 0; } 10% { opacity: 1; } 60% { translate: calc(var(--x) * 0.8) 44px; scale: 0.75; opacity: 1; } to { translate: calc(var(--x) * 1.1) 80px; scale: 0.3; opacity: 0; } }
+.pin.car .pin-tail { transform: rotate(calc(var(--h, 0deg) - var(--spin, 0deg))) translateY(22px); }
 /* 가는 쪽을 가리키는 작은 화살촉 */
 .pin-nose { position: absolute; left: 29px; top: 29px; width: 0; height: 0; transform: rotate(calc(var(--h, 0deg) - var(--spin, 0deg))); }
 .pin-nose::before { content: ''; position: absolute; left: -9px; top: -44px; width: 18px; height: 14px; background: var(--c); clip-path: polygon(50% 0, 100% 100%, 50% 74%, 0 100%); filter: drop-shadow(0 0 1.5px #fff); }
-.trail-show { position: relative; height: 104px; margin-top: 8px; border-radius: 18px; overflow: hidden; background: linear-gradient(#0000 41px, #fbddbb 41px 63px, #0000 63px), #d9e5c6; }
-.trail-show .pin { position: absolute; left: calc(50% + 6px); top: 23px; width: 58px; height: 58px; }
+.pin.car .pin-nose::before { top: -66px; }
+.trail-show { position: relative; height: 112px; margin-top: 8px; border-radius: 18px; overflow: hidden; background: linear-gradient(#0000 41px, #fbddbb 41px 63px, #0000 63px), #d9e5c6; }
+.trail-show .pin { position: absolute; left: calc(50% + 6px); top: 26px; width: 58px; height: 58px; }
 .trail-show > span { position: absolute; left: calc(50% + 6px); top: 23px; }
 /* 세계 위성사진은 바다가 어두워 조금 밝힌다 */
 .far-photo { filter: brightness(1.4) saturate(1.1); }

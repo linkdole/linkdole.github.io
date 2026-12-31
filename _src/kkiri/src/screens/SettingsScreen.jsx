@@ -1,4 +1,5 @@
 import { SosTelRow } from '../components/Sos.jsx';
+import { CARS, carOf, seats } from '../services/cars.js';
 import { TRAILS, trailHtml } from '../services/trail.js';
 import { satTile } from '../components/SatLayer.jsx';
 import { Check, KeyRound, Plus, RefreshCw, UserPlus } from 'lucide-react';
@@ -79,14 +80,28 @@ function CodeNow({ code, toast }) {
 function TrailCard({ me, onPick }) {
   const [now, setNow] = useState(me.trail || 'fire');
   const fun = me.trailFun !== false;
+  const [car, setCar] = useState(carOf(me) || 0);
+  const ride = CARS[car - 1];
+  const seat = ride && seats(ride, 1)[0];
   return (
     <Card className="!pb-1">
-      <h2 className="text-sm font-bold">달릴 때 꼬리</h2>
-      <p className="mt-0.5 text-[13px] text-muted">차로 이동하면 내 얼굴 뒤로 날립니다. 가족 지도에도 보입니다.</p>
+      <h2 className="text-sm font-bold">달릴 때 내 차</h2>
+      <p className="mt-0.5 text-[13px] text-muted">차로 이동하면 내 얼굴이 이 차를 탑니다. 가족 지도에도 보입니다.</p>
       <div className="trail-show" aria-hidden="true">
-        <div className="pin" style={{ '--h': '90deg' }}><div dangerouslySetInnerHTML={{ __html: `${trailHtml(now)}<div class="pin-nose"></div>` }} style={{ '--c': me.color }} /></div>
-        <span><Avatar member={me} size={58} /></span>
+        <div className={`pin ${ride ? 'car' : ''}`} style={{ '--h': '90deg' }}><div dangerouslySetInnerHTML={{ __html: `${trailHtml(now)}<div class="pin-nose"></div>` }} style={{ '--c': me.color }} /></div>
+        {ride ? (
+          <div className="pin"><div className="pin-car" style={{ width: ride.w, height: ride.h }}><img className="car" src={ride.src} alt="" /><span className="absolute" style={{ left: seat.left, top: seat.top }}><Avatar member={me} size={seat.size} /></span></div></div>
+        ) : <span><Avatar member={me} size={58} /></span>}
       </div>
+      <div role="radiogroup" aria-label="내 차" className="mt-2 grid grid-cols-4 gap-1.5">
+        {[...CARS, { id: 0, name: '얼굴 그대로' }].map((c) => (
+          <button key={c.id} type="button" role="radio" aria-checked={car === c.id} onClick={() => { setCar(c.id); onPick({ car: c.id }); }}
+            className={`flex min-h-[74px] flex-col items-center justify-center gap-1 rounded-card px-0.5 text-[12px] leading-[14px] font-semibold ${car === c.id ? 'bg-tint ring-2 ring-brand' : 'bg-paper'}`}>
+            {c.id ? <img src={c.src} alt="" loading="lazy" className="h-9 w-auto" /> : <Avatar member={me} size={36} />}{c.name}
+          </button>
+        ))}
+      </div>
+      <h2 className="mt-4 text-sm font-bold">뒤로 날리는 꼬리</h2>
       <div role="radiogroup" aria-label="꼬리 모양" className="mt-2 grid grid-cols-4 gap-1.5">
         {TRAILS.map((t) => (
           <button key={t.id} type="button" role="radio" aria-checked={now === t.id} onClick={() => { setNow(t.id); onPick({ trail: t.id }); }}
