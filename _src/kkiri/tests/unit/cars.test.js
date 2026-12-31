@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { CARS, carHtml, carOf, inCars, seats, sharedCar } from '../../src/services/cars.js';
+import { CAR_TABS, CARS, carHtml, carOf, inCars, seats, sharedCar } from '../../src/services/cars.js';
 
 const now = 1_800_000_000_000;
 const at = (m, status, over = {}) => ({ lat: 33.25 + m / 111195, lng: 126.5, status, updatedAt: now, ...over });
@@ -8,7 +8,9 @@ test('고른 차, 안 고른 사람, 얼굴 그대로', () => {
   expect(carOf({ id: 'a', car: 5 })).toBe(5);
   expect(carOf({ id: 'a', car: 0 })).toBe(null);
   const n = carOf({ id: 'abc' });
-  expect(CARS[n - 1]).toBeTruthy();
+  expect(n).toBeLessThanOrEqual(12);
+  expect(CAR_TABS.flatMap((t) => t.cars)).toEqual(CARS);
+  expect(CARS.every((c) => c.w && c.name)).toBe(true);
   expect(carOf({ id: 'abc' })).toBe(n);
 });
 test('같이 탄 차는 누가 앞에 와도 같다', () => {

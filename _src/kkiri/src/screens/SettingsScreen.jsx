@@ -1,5 +1,5 @@
 import { SosTelRow } from '../components/Sos.jsx';
-import { CARS, carOf, seats } from '../services/cars.js';
+import { CAR_TABS, CARS, carOf, seats } from '../services/cars.js';
 import { TRAILS, trailHtml } from '../services/trail.js';
 import { satTile } from '../components/SatLayer.jsx';
 import { Check, KeyRound, Plus, RefreshCw, UserPlus } from 'lucide-react';
@@ -81,6 +81,7 @@ function TrailCard({ me, onPick }) {
   const [now, setNow] = useState(me.trail || 'fire');
   const fun = me.trailFun !== false;
   const [car, setCar] = useState(carOf(me) || 0);
+  const [tab, setTab] = useState((CAR_TABS.find((t) => t.cars.some((c) => c.id === car)) || CAR_TABS[0]).id);
   const ride = CARS[car - 1];
   const seat = ride && seats(ride, 1)[0];
   return (
@@ -93,8 +94,13 @@ function TrailCard({ me, onPick }) {
           <div className="pin"><div className="pin-car" style={{ width: ride.w, height: ride.h }}><img className="car" src={ride.src} alt="" /><span className="absolute" style={{ left: seat.left, top: seat.top }}><Avatar member={me} size={seat.size} /></span></div></div>
         ) : <span><Avatar member={me} size={58} /></span>}
       </div>
+      <div role="tablist" aria-label="차 종류" className="mt-2 flex gap-1">
+        {CAR_TABS.map((t) => (
+          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={`h-11 flex-1 rounded-full text-[15px] font-bold ${tab === t.id ? 'bg-ink text-white' : 'text-muted'}`}>{t.label}</button>
+        ))}
+      </div>
       <div role="radiogroup" aria-label="내 차" className="mt-2 grid grid-cols-4 gap-1.5">
-        {[...CARS, { id: 0, name: '얼굴 그대로' }].map((c) => (
+        {[...CAR_TABS.find((t) => t.id === tab).cars, { id: 0, name: '얼굴 그대로' }].map((c) => (
           <button key={c.id} type="button" role="radio" aria-checked={car === c.id} onClick={() => { setCar(c.id); onPick({ car: c.id }); }}
             className={`flex min-h-[74px] flex-col items-center justify-center gap-1 rounded-card px-0.5 text-[12px] leading-[14px] font-semibold ${car === c.id ? 'bg-tint ring-2 ring-brand' : 'bg-paper'}`}>
             {c.id ? <img src={c.src} alt="" loading="lazy" className="h-9 w-auto" /> : <Avatar member={me} size={36} />}{c.name}

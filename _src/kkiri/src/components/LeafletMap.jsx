@@ -25,7 +25,7 @@ import BaseMap from './BaseMap.jsx';
 import Compass from './Compass.jsx';
 import { activeMood } from './Mood.jsx';
 import Monsters from './Monsters.jsx';
-import { carHtml, carOf, inCars, sharedCar } from '../services/cars.js';
+import { carHtml, carOf, carUp, inCars, sharedCar } from '../services/cars.js';
 import SatLayer from './SatLayer.jsx';
 import SpotPicker from './SpotPicker.jsx';
 import { isPhoto } from './ui.jsx';
@@ -60,7 +60,7 @@ function MemberMarker({ me, trail, car, stack, ride, far, member, loc, stale, se
   const said = sticker ? `${em(sticker.emoji)}${sticker.count > 1 ? `<b>×${sticker.count}</b>` : ''}` : bubble ? `${esc(bubble.text)}${bubble.late ? ` <small>${bubble.late}</small>` : ''}` : mood ? `${em(mood.emoji)} ${esc(mood.label)}` : '';
   // 얼굴 한가운데가 실제 자리에 오게 그린다. 위로 띄우면 차가 도로 옆 밭에 있는 것처럼 보인다
   const ay = FACE / 2;
-  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''} ${speed ? 'moving' : ''} ${car ? 'car' : ''}" style="--c:${safeColor(member.color)};--ax:${FACE / 2 - shift}px;--ay:${ay}px">${me ? '<div class="pin-look"></div>' : ''}${bubble ? '<div class="pin-glow"></div>' : ''}${beam}${said ? `<div class="pin-bubble ${big ? `big${isPicture(sticker.emoji) ? ' pic-big' : ''}` : bubble ? '' : 'mood'}">${said}</div>` : ''}<div class="pin-body">${car ? carHtml(car, [member, ...(stack || [])].map((m) => ({ color: safeColor(m.color), html: faceOf(m) }))) : `${behind}<div class="pin-face">${face}</div>`}</div>${stack && !(car && stack.length < 4) ? `<b class="pin-count">${stack.length + 1}</b>` : ''}${battery}${speed}</div>`;
+  const html = `<div class="pin ${stale ? 'stale' : ''} ${selected ? 'selected' : ''} ${sos ? 'sos' : ''} ${speed ? 'moving' : ''} ${car ? 'car' : ''}" style="--c:${safeColor(member.color)};--ax:${FACE / 2 - shift}px;--ay:${ay}px${car ? `;--up:${carUp(car)}px` : ''}">${me ? '<div class="pin-look"></div>' : ''}${bubble ? '<div class="pin-glow"></div>' : ''}${beam}${said ? `<div class="pin-bubble ${big ? `big${isPicture(sticker.emoji) ? ' pic-big' : ''}` : bubble ? '' : 'mood'}">${said}</div>` : ''}<div class="pin-body">${car ? carHtml(car, [member, ...(stack || [])].map((m) => ({ color: safeColor(m.color), html: faceOf(m) }))) : `${behind}<div class="pin-face">${face}</div>`}</div>${stack && !(car && stack.length < 4) ? `<b class="pin-count">${stack.length + 1}</b>` : ''}${battery}${speed}</div>`;
   const icon = useMemo(() => L.divIcon({ html, className: '', iconSize: [FACE, FACE], iconAnchor: [FACE / 2 - shift, ay] }), [html, shift, ay]);
 
   // 위치가 바뀌면 순간 이동하지 않고 미끄러지듯 따라간다
