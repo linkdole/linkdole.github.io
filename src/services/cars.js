@@ -1,7 +1,7 @@
 import SPOTS from './carSpots.json';
 import { distanceM } from './geo.js';
 
-/** 차로 달릴 때 얼굴이 타는 차. 그림은 public/cars/{id}.webp, 창문 자리는 carSpots.json (scripts/cars.py) */
+/** 차로 달릴 때 얼굴이 타는 차. 그림은 public/cars/{id}.webp, 지붕 자리는 carSpots.json (scripts/cars.py) */
 export const CARS = ['노랑이', '바다 배달차', '주황 왜건', '빨강이', '초록 트럭', '딸기 버스', '포도차', '모래차', '레몬차', '하늘 배달차', '민트 왜건', '홍당무'].map((name, i) => ({ id: i + 1, name, src: `./cars/${i + 1}.webp`, ...SPOTS[i] }));
 
 const JAM_MS = 60_000; // 길이 막혀 걷는 속도로 갈 때
@@ -34,13 +34,13 @@ export function inCars(before, locations, now) {
   return out;
 }
 
-/** 얼굴이 놓일 자리(px): 운전석 창문부터 뒤로 */
+/** 지붕 위에 나란히 앉는 얼굴 자리(px). 앞에 앉은 사람부터 뒤로 */
 export function seats(car, count) {
   const n = Math.min(4, count);
-  const size = n > 1 ? 34 : 42;
-  const front = car.x * car.w;
-  const step = n > 1 ? Math.min(24, Math.max(14, (front - 12) / (n - 1))) : 0;
-  return Array.from({ length: n }, (_, i) => ({ size, left: Math.round(front - i * step - size / 2), top: Math.round(car.y * car.h - size / 2) }));
+  const size = 22;
+  const step = 19;
+  const front = car.roof * car.w + ((n - 1) * step) / 2;
+  return Array.from({ length: n }, (_, i) => ({ size, left: Math.round(front - i * step - size / 2), top: 3 - size }));
 }
 
 export function carHtml(id, faces) {
