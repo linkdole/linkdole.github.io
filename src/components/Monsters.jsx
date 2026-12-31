@@ -92,7 +92,8 @@ export default function Monsters({ me, now, got, ride, alone, glRef, onCatch, on
     if (bad.get(m.key) == null) { const b = badSpot(glRef.current, m); if (b != null) bad.set(m.key, b); }
     if (bad.get(m.key)) return false;
     const p = map.latLngToLayerPoint([m.lat, m.lng]);
-    if ((ride || m.yang || m.m > REACH_NEAR) && (p.distanceTo(mine) < 54 || placed.some((q) => q.distanceTo(p) < 46))) return false;
+    if (m.yang && !ride && m.m <= reachOf(m, now)) { if (placed.some((q) => q.distanceTo(p) < 24)) return false; } // 잡을 수 있는 양은 얼굴에 가려도 옆으로 비켜 그린다
+    else if ((ride || m.m > REACH_NEAR) && (p.distanceTo(mine) < 54 || placed.some((q) => q.distanceTo(p) < 46))) return false;
     placed.push(p);
     return true;
   }).slice(0, cozyHour(now) ? 14 : MOST).map((m) => {
