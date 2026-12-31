@@ -4,7 +4,7 @@ import { TRAILS, pickTrail, trailHtml } from '../../src/services/trail.js';
 
 const home = [{ lat: 33.5, lng: 126.5 }];
 test('꼬리: 고른 것, 셋이 한 차면 다이아몬드, 집에 가면 금덩이', () => {
-  expect(TRAILS).toHaveLength(11);
+  expect(TRAILS).toHaveLength(40);
   expect(pickTrail({}, 1, home)).toBe('fire');
   expect(pickTrail({ trail: 'paw' }, 2, home)).toBe('paw');
   expect(pickTrail({ trail: 'paw' }, 3, home)).toBe('diamond');
