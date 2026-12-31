@@ -39,7 +39,7 @@ import WishOpen from './components/WishOpen.jsx';
 import { EACH } from './services/badges.js';
 import { addHit, BONUS, makeAnswer, makeWish, markWon, raidState, readRaid, wishTime } from './services/play.js';
 import { BOOTHS } from './services/booths.js';
-import { besideMe, catchOne, monster, readMon, yangRank, yangScore } from './services/monsters.js';
+import { besideMe, catchOne, monster, readMon, yangRank, yangRound, yangScore } from './services/monsters.js';
 import { addPin, asPin, FIXED, SECTION, pinsFrom, splitTraps, trapAt } from './services/pins.js';
 import { addFix } from './services/roadLimit.js';
 import { talking } from './services/talk.js';
@@ -509,7 +509,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       setRare({ id: spot.id, name: spot.name, n: (had || 0) + 1, event: kind.event, boss: kind.boss, solo: kind.solo, with: kind.boss && !kind.solo && besideMe(locations, uid, Date.now()).map((id) => members.find((m) => m.id === id)?.nickname).filter(Boolean).join(', ') });
     } else {
       navigator.vibrate?.(60);
-      if (kind.yang) { const rank = yangRank(members, uid, next); toast(`${spot.name} 잡았다! 양 ${yangScore(next).n}마리, 지금 ${rank.findIndex((x) => x.m.id === uid) + 1}등`); } else toast(had ? `${spot.name} 잡았다! ${had + 1}마리째` : `${spot.name}, 도감에 새로 들어왔어요`);
+      if (kind.yang) { const w = yangRound(Date.now()); const rank = yangRank(members, uid, next, w); toast(`${spot.name} 잡았다! 이번 주 ${yangScore(next, w).n}마리, 지금 ${rank.findIndex((x) => x.m.id === uid) + 1}등`); } else toast(had ? `${spot.name} 잡았다! ${had + 1}마리째` : `${spot.name}, 도감에 새로 들어왔어요`);
     }
     try { await settle(Promise.all(groups.map((g) => store.updateProfile(uid, g.id, { mon: next, raid: raid[g.id] }))), 6000); } catch { /* 다음에 잡을 때 함께 저장된다 */ }
   };

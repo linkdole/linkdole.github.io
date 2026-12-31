@@ -102,10 +102,19 @@ test('양을 잡아라: 1월에만, 집에서도 하루 몇 마리, 황금은 �
   expect(yangAround({ lat: 33.25, lng: 126.5 }, new Date(2027, 1, 1).getTime())).toEqual([]);
   const t = new Date(2027, 0, 5, 12).getTime();
   const a = catchOne(catchOne(null, { key: '1.y1.1', id: 4005 }, t), { key: '1.y1.2', id: 4000 }, t + 9000);
-  expect(yangScore(a)).toMatchObject({ n: 4, gold: 1, t: t + 9000 });
-  const b = { all: { 4000: 4 }, yt: t };
-  expect(yangRank([{ id: 'a', mon: a }, { id: 'b', mon: b }, { id: 'c' }]).map((x) => x.m.id)).toEqual(['b', 'a', 'c']);
-  const later = catchOne(a, { key: '2.1.1', id: 1000 }, new Date(2027, 1, 3).getTime());
-  expect(yangScore(later).n).toBe(4); expect(yangScore(later).t).toBe(t + 9000);
-  expect(readMon(later, new Date(2027, 1, 3).getTime()).total).toBe(3); expect(YANG.length).toBe(6);
+  const { yangRound, yangEnd } = await import('../../src/services/monsters.js');
+  const at = (d, h = 12) => new Date(2027, 0, d, h).getTime();
+  expect([1, 3, 4, 10, 11, 31, 32].map((d) => yangRound(at(d)))).toEqual([0, 0, 1, 1, 2, 4, 5]);
+  expect(yangEnd(at(1))).toBe(at(4, 0));
+  expect(yangScore(a, 1)).toEqual({ n: 4, gold: 1, t: t + 9000 });
+  expect(yangRank([{ id: 'a', mon: a }, { id: 'b', mon: { yw: { w: 1, n: 4, t } } }, { id: 'c' }], '', null, 1).map((x) => x.m.id)).toEqual(['b', 'a', 'c']);
+  // 판을 나누기 전에 잡은 것은 첫 판. 다음 주에 잡으면 0부터, 지난주 것은 남는다. 다른 몬스터를 잡아도 그대로
+  const early = { all: { 4000: 2, 4005: 1 }, yt: at(1) };
+  expect(yangScore(early, 0).n).toBe(5);
+  expect(yangScore(catchOne(early, { key: '1.y2.2', id: 4001 }, at(1, 13)), 0).n).toBe(6);
+  const next = catchOne(catchOne(early, { key: '2.y1.1', id: 4001 }, at(5)), { key: '2.1.1', id: 1000 }, at(5));
+  expect([yangScore(next, 1).n, yangScore(next, 0).n, yangScore(next, 2).n]).toEqual([1, 5, 0]);
+  const skip = catchOne(next, { key: '3.y1.1', id: 4001 }, at(20));
+  expect([yangScore(skip, 3).n, yangScore(skip, 2).n, yangScore(skip, 0).n]).toEqual([1, 0, 0]);
+  expect(readMon(next, at(5)).total).toBe(5); expect(YANG.length).toBe(6);
 });
