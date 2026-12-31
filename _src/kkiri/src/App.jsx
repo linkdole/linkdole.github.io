@@ -9,6 +9,7 @@ import { MemoryViewer, PlaceSheet } from './components/Memories.jsx';
 import QuickSheet, { Burst } from './components/QuickSheet.jsx';
 import { TripSheet, activeTrips } from './components/Trip.jsx';
 import CityCard from './components/CityCard.jsx';
+import { DayParty, DaysSheet } from './components/FamilyDays.jsx';
 import Meet from './components/Meet.jsx';
 import { MoodSheet, activeMood } from './components/Mood.jsx';
 import { MySosPanel, SosAlert } from './components/Sos.jsx';
@@ -43,6 +44,7 @@ import { addFix } from './services/roadLimit.js';
 import { talking } from './services/talk.js';
 import { nextStop, stopOld } from './services/stopped.js';
 import { gatherAtPlaces, gatherNear, together } from './services/insights.js';
+import { addDay, dropDay } from './services/days.js';
 import { meeting } from './services/meeting.js';
 import { setSelfFix, useSelfFix, withSelf } from './services/selfFix.js';
 import { readInvite } from './services/invite.js';
@@ -470,6 +472,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     } catch { toast('저장하지 못했습니다. 다시 눌러 주세요.'); }
   };
   const mineNow = members.find((m) => m.id === uid);
+  const [daysOpen, setDaysOpen] = useState(false);
   const saveWish = (text) => saveMine({ wish: makeWish(text, wishTime(Date.now()).year) }, '소원을 적었습니다');
   const saveAnswer = (text) => saveMine({ ask: makeAnswer(mineNow?.ask, text, Date.now()) }, '답을 적었습니다');
   const fightRaid = (n) => saveMine({ raid: hitRaid(n, true, true)[gid] }, n ? `대장을 ${n}만큼 공격했습니다` : '');
@@ -678,7 +681,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
             draft={draft} onDraft={setDraft} onSaveDraft={saveDraft} onDeleteDraft={deleteDraft}
             onSearch={() => setSearching(true)} onSwitch={onSwitch} banner={banner} focus={focus} setFocus={setFocus}
             onAsk={(text) => sendQuick({ id: uid }, text)} goMe={goMe} onWentMe={() => setGoMe(false)} onFamily={() => setFamily(true)} selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}
-            onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} signs={signs} gone={gone} onGone={markGone} pins={pins} traps={allTraps} onTrap={markTrap} onDropTrap={dropTrap} mons={mons} mon={mon} walk={walk} onCatch={catchMon} onWish={saveWish} onAsk2={saveAnswer} onHit={fightRaid} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
+            onDays={() => setDaysOpen(true)} onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} signs={signs} gone={gone} onGone={markGone} pins={pins} traps={allTraps} onTrap={markTrap} onDropTrap={dropTrap} mons={mons} mon={mon} walk={walk} onCatch={catchMon} onWish={saveWish} onAsk2={saveAnswer} onHit={fightRaid} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
           />
         )}
         {tab === 'places' && (
@@ -689,7 +692,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
         )}
         {tab === 'history' && <HistoryScreen onAddPlace={(p) => { setTab('map'); setDraft(p); }} store={store} group={group} uid={uid} members={members} places={places} />}
         {tab === 'settings' && (
-          <SettingsScreen onInvite={() => setInviting(true)} onMeet={onMeet} onCity={onCity} push={push} map={{ at: locations[uid] || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }, cams, setCams, signs, setSigns, mons, setMons, gone, onBack: (p) => markGone(p, true), sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
+          <SettingsScreen onDays={() => setDaysOpen(true)} onInvite={() => setInviting(true)} onMeet={onMeet} onCity={onCity} push={push} map={{ at: locations[uid] || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }, cams, setCams, signs, setSigns, mons, setMons, gone, onBack: (p) => markGone(p, true), sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
             wake={wake} setWake={(v) => { setWakeState(v); write('kkiri.wake', v ? '1' : '0'); }} />
         )}
       </main>
@@ -698,6 +701,8 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       {rare && <RareCard got={rare} onClose={() => setRare(null)} />}
       {!rare && prizes[0] && locations[uid]?.status !== 'vehicle' && <PrizeCard key={prizes[0].n || prizes[0].boss?.id || prizes[0].step.id} prize={prizes[0]} onClose={() => setPrizes((l) => l.slice(1))} />}
       <WishOpen gid={gid} members={members} now={now} />
+      {daysOpen && <DaysSheet members={members} uid={uid} now={now} onAdd={(d) => saveMine({ days: addDay(mineNow?.days, d) }, '기념일을 적었습니다')} onDrop={(id) => saveMine({ days: dropDay(mineNow?.days, id) }, '지웠습니다')} onClose={() => setDaysOpen(false)} />}
+      <DayParty gid={gid} members={members} now={now} quiet={daysOpen || !locations[uid] || locations[uid].status === 'vehicle'} />
       {arrival && <CityCard key={arrival.id} member={members.find((m) => m.id === arrival.uid)} {...arrival} />}
       <BottomNav tab={tab} onTab={setTab} onMap={showMe} />
       {family && (
