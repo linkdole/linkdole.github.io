@@ -287,22 +287,20 @@ export default function MapScreen({
                   </div>
                 )}
                 {!places.length && <p className="rounded-md bg-deep px-3 py-1.5 text-[13px] font-semibold text-white">아래 ‘장소’에서 집부터 등록해 보세요</p>}
-                <div className="flex w-full items-end gap-2 px-3">
-                  {!watched && (
-                    <button type="button" onClick={() => setPlay(true)} aria-label={`다 같이 하기${due.count ? `, 할 것 ${due.count}개` : ''}`} className={`pointer-events-auto play-pill relative flex h-10 max-w-[216px] min-w-0 items-center gap-1.5 rounded-full pr-3.5 pl-2.5 ${heard ? 'bg-[#fff3e6]' : 'bg-card'} text-[14px] font-bold transition-transform active:scale-95 ${shadow}`}>
-                      <HeartHandshake size={19} className="shrink-0 text-accent" />
-                      {heard ? <span key={heard} role="status" className="play-news line-clamp-2 min-w-0 text-left text-[13px] leading-4 text-[#5a2f1c]">{heard}</span> : <span className="shrink-0">{due.wish ? '새해 소원' : '다 같이'}</span>}
-                      {due.count > 0 && <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[12px] font-bold">{due.count}</span>}
-                    </button>
-                  )}
+                <div className="relative flex w-full items-end gap-2 px-3">
                   <span className="flex-1" />
-                  {watched && (
-                    <div className={`pointer-events-auto flex min-w-0 items-center rounded-full bg-card pl-1.5 ${shadow}`}>
-                      <button type="button" aria-label={`${watched.nickname} ${chasing ? '보는 중' : '다시 보기'}`} onClick={() => onPerson(watch)} className={`grid min-h-11 place-items-center transition-opacity ${chasing ? '' : 'opacity-45'}`}><Avatar member={watched} size={36} /></button>
-                      <button type="button" aria-label={`${watched.nickname} 그만 보기`} onClick={() => { setWatch(null); setAim('off'); }} className="grid size-11 shrink-0 place-items-center text-muted"><X size={17} /></button>
+                  {watched && ( /* '지도' 단추 바로 위 한가운데 */
+                    <div className={`pointer-events-auto absolute bottom-0 left-1/2 -translate-x-1/2 rounded-full bg-card ${shadow}`}>
+                      <button type="button" aria-label={`${watched.nickname} ${chasing ? '보는 중' : '다시 보기'}`} onClick={() => onPerson(watch)} className={`grid size-[52px] place-items-center transition-opacity ${chasing ? '' : 'opacity-45'}`}><Avatar member={watched} size={44} /></button>
+                      <button type="button" aria-label={`${watched.nickname} 그만 보기`} onClick={() => { setWatch(null); setAim('off'); }} className="absolute -top-[22px] -right-[26px] grid size-11 place-items-center"><span className="grid size-6 place-items-center rounded-full border-2 border-white bg-deep text-white"><X size={13} strokeWidth={3} /></span></button>
                     </div>
                   )}
-                  <div className="flex shrink-0 flex-col gap-2.5">
+                  <div className="flex shrink-0 flex-col items-end gap-2.5">
+                    <button type="button" onClick={() => setPlay(true)} aria-label={`다 같이 하기${due.count ? `, 할 것 ${due.count}개` : ''}`} className={`pointer-events-auto play-pill relative flex h-[52px] min-w-[52px] items-center justify-center rounded-full text-ink transition-transform active:scale-90 ${heard ? 'max-w-[236px] gap-2 bg-[#fff3e6] pr-4 pl-3.5' : 'flex-col bg-card'} ${shadow}`}>
+                      <HeartHandshake size={22} className="shrink-0 text-accent" />
+                      {heard ? <span key={heard} role="status" className="play-news line-clamp-2 min-w-0 text-left text-[13px] leading-4 font-bold text-[#5a2f1c]">{heard}</span> : <span className="text-[11px] leading-[13px] font-bold">{due.wish ? '소원' : '다 같이'}</span>}
+                      {due.count > 0 && <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[12px] font-bold">{due.count}</span>}
+                    </button>
                     {mons && (
                       <button type="button" aria-label={`몬스터 도감, ${bag.kinds}종류`} onClick={() => setDex(true)} className={`pointer-events-auto relative grid size-[52px] shrink-0 place-items-center rounded-full bg-card transition-transform active:scale-90 ${why ? 'opacity-70' : ''} ${shadow}`}>
                         <img src="./rank/monster.webp" alt="" className="h-[38px] w-auto" />
