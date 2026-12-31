@@ -141,7 +141,7 @@
   translate: var(--x) calc(var(--n) * 10px); animation: tail 1.7s linear calc(var(--n) * -0.2125s) infinite;
 }
 @keyframes tail { from { translate: 0 0; scale: 0.5; opacity: 0; } 12% { opacity: 1; scale: 0.95; } 60% { opacity: 1; } to { translate: calc(var(--x) * 1.5) 84px; scale: 0.45; opacity: 0; } }
-.pin-tail.paw > * { rotate: none; width: 18px !important; height: 18px !important; margin-left: -9px; animation-name: tail-paw; }
+.pin-tail.step > * { rotate: none; width: 18px !important; height: 18px !important; margin-left: -9px; animation-name: tail-paw; }
 @keyframes tail-paw { from { translate: var(--x) 0; opacity: 0; } 8% { opacity: 1; } 70% { opacity: 0.9; } to { translate: var(--x) 88px; opacity: 0; } }
 .pin-tail.gold > *, .pin-tail.diamond > * { width: 17px !important; height: 17px !important; margin-left: -8.5px; }
 .pin-tail.fire > * { width: 26px !important; height: 26px !important; margin-left: -13px; top: 16px; animation: tail-fire 1s linear calc(var(--n) * -0.125s) infinite; }
@@ -151,7 +151,7 @@
 .pin-nose { position: absolute; left: 29px; top: 29px; width: 0; height: 0; transform: rotate(calc(var(--h, 0deg) - var(--spin, 0deg))); }
 .pin-nose::before { content: ''; position: absolute; left: -9px; top: -44px; width: 18px; height: 14px; background: var(--c); clip-path: polygon(50% 0, 100% 100%, 50% 74%, 0 100%); filter: drop-shadow(0 0 1.5px #fff); }
 .pin.car .pin-nose::before { top: -68px; }
-.trail-show { position: relative; height: 128px; margin-top: 8px; border-radius: 18px; overflow: hidden; background: linear-gradient(#0000 64px, #fbddbb 64px 108px, #0000 108px), #d9e5c6; }
+.trail-show { height: 128px; margin-top: 8px; border-radius: 18px; overflow: hidden; background: linear-gradient(#0000 64px, #fbddbb 64px 108px, #0000 108px), #d9e5c6; }
 .trail-show .pin { position: absolute; left: calc(50% + 6px); top: 44px; width: 58px; height: 58px; }
 .trail-show > span { position: absolute; left: calc(50% + 6px); top: 44px; }
 /* 세계 위성사진은 바다가 어두워 조금 밝힌다 */

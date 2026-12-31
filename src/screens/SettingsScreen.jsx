@@ -1,6 +1,6 @@
 import { SosTelRow } from '../components/Sos.jsx';
 import { CAR_TABS, CARS, carOf, seats } from '../services/cars.js';
-import { TRAILS, trailHtml } from '../services/trail.js';
+import { TRAIL_TABS, trailHtml } from '../services/trail.js';
 import { satTile } from '../components/SatLayer.jsx';
 import { Check, KeyRound, Plus, RefreshCw, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -82,13 +82,14 @@ function TrailCard({ me, onPick }) {
   const fun = me.trailFun !== false;
   const [car, setCar] = useState(carOf(me) || 0);
   const [tab, setTab] = useState((CAR_TABS.find((t) => t.cars.some((c) => c.id === car)) || CAR_TABS[0]).id);
+  const [kind, setKind] = useState((TRAIL_TABS.find((t) => t.trails.some((x) => x.id === now)) || TRAIL_TABS[0]).id);
   const ride = CARS[car - 1];
   const seat = ride && seats(ride, 1)[0];
   return (
     <Card className="!pb-1">
       <h2 className="text-sm font-bold">달릴 때 내 차</h2>
       <p className="mt-0.5 text-[13px] text-muted">차로 이동하면 내 얼굴이 이 차를 탑니다. 가족 지도에도 보입니다.</p>
-      <div className="trail-show" aria-hidden="true">
+      <div className="trail-show sticky top-[calc(env(safe-area-inset-top)+64px)] z-10 shadow-md shadow-ink/15" aria-hidden="true">
         <div className={`pin ${ride ? 'car' : ''}`} style={{ '--h': '90deg' }}><div dangerouslySetInnerHTML={{ __html: `${trailHtml(now)}<div class="pin-nose"></div>` }} style={{ '--c': me.color }} /></div>
         {ride ? (
           <div className="pin"><div className="pin-car" style={{ width: ride.w, height: ride.h }}><img className="car" src={ride.src} alt="" /><span className="absolute" style={{ left: seat.left, top: seat.top }}><Avatar member={me} size={seat.size} /></span></div></div>
@@ -108,8 +109,13 @@ function TrailCard({ me, onPick }) {
         ))}
       </div>
       <h2 className="mt-4 text-sm font-bold">뒤로 날리는 꼬리</h2>
+      <div role="tablist" aria-label="꼬리 종류" className="mt-2 flex gap-1">
+        {TRAIL_TABS.map((t) => (
+          <button key={t.id} type="button" role="tab" aria-selected={kind === t.id} onClick={() => setKind(t.id)} className={`h-11 flex-1 rounded-full text-[15px] font-bold ${kind === t.id ? 'bg-ink text-white' : 'text-muted'}`}>{t.label}</button>
+        ))}
+      </div>
       <div role="radiogroup" aria-label="꼬리 모양" className="mt-2 grid grid-cols-4 gap-1.5">
-        {TRAILS.map((t) => (
+        {TRAIL_TABS.find((t) => t.id === kind).trails.map((t) => (
           <button key={t.id} type="button" role="radio" aria-checked={now === t.id} onClick={() => { setNow(t.id); onPick({ trail: t.id }); }}
             className={`flex min-h-[74px] flex-col items-center justify-center gap-1 rounded-card px-0.5 text-[12px] leading-[14px] font-semibold ${now === t.id ? 'bg-tint ring-2 ring-brand' : 'bg-paper'}`}>
             <img src={`./trails/${t.id}.webp`} alt="" className="size-9" />{t.name}
