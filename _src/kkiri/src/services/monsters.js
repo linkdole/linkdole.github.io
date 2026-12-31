@@ -29,6 +29,9 @@ const POOL = [CUTE, WILD].map((l) => [l.filter((m) => !m.rare), l.filter((m) => 
 export const FAST_KMH = 10; // 이 속도부터는 보이기만 하고 잡히지 않는다. 운전 중에 누르지 않게
 const REST_MS = 60_000; // 신호에 잠깐 선 사이에 잡지 않게, 다시 느려지고도 이만큼 기다린다
 export const REACH = 80; // 이만큼 가까이 가야 잡힌다 (GPS 오차까지)
+/** 2027년 첫날 0시~1시. 이때는 춥고 어두워서 집 안에서 보이는 것을 다 잡는다 */
+export const cozyHour = (now) => { const d = new Date(now); return isNewYear(now) && d.getFullYear() === 2027 && d.getHours() === 0; };
+export const reachNow = (now) => (cozyHour(now) ? 1000 : REACH);
 const SEE = 300;
 /** 희귀는 도망 다닌다: 이 시간 안에 이만큼 눌러야 하고, 놓치면 기회가 줄어든다 */
 export const HARD = { taps: 7, ms: 4000, chances: 3 };
@@ -102,7 +105,7 @@ export function tooFast(loc, now) {
 export function hiddenWhy(loc, now) {
   if (!loc || now - loc.updatedAt > 15 * 60_000) return '내 위치가 잡히면 나옵니다';
   const h = new Date(now).getHours();
-  if (h === 0 && isNewYear(now) && new Date(now).getFullYear() === 2027) return null; // 2027년 첫날 0시~1시만 깨워 둔다
+  if (cozyHour(now)) return null; // 이때만 밤에도 깨워 둔다
   return h >= 22 || h < 6 ? '밤 10시부터 아침 6시까지는 쉽니다' : null;
 }
 

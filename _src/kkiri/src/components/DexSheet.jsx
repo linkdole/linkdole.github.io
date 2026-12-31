@@ -1,7 +1,7 @@
 import { ArrowUp, Map as MapIcon, Star } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { bossesAround, cellStyle, isLost, isNewYear, monster, monstersAround, MONSTERS, REACH, readMon, SPECIAL } from '../services/monsters.js';
+import { bossesAround, cellStyle, isLost, isNewYear, monster, monstersAround, MONSTERS, reachNow, readMon, SPECIAL } from '../services/monsters.js';
 import { distanceLabel } from '../services/time.js';
 import BadgeBoard, { NextBadge } from './BadgeBoard.jsx';
 import RankChart from './RankChart.jsx';
@@ -73,7 +73,7 @@ export default function DexSheet({ walk, group, won, members, uid, mon, me, why,
     <Sheet title="몬스터 도감" icon="./rank/monster.webp" onClose={onClose} tall>
       <RankChart rank={rank} month={new Date(now).getMonth() + 1} />
       <NextBadge mon={mine} />
-      <p className="mt-2 text-center text-[14px] leading-5 font-semibold text-muted">{why || (next ? next.m <= REACH ? next.rare ? '희귀가 가까이 있어요. 도망가니 빠르게 일곱 번 누르세요' : '가까이에 있어요. 지도에서 세 번 누르면 잡힙니다' : `가장 가까운 몬스터까지 ${distanceLabel(next.m)}` : '세 시간마다 새로 나옵니다')}</p>
+      <p className="mt-2 text-center text-[14px] leading-5 font-semibold text-muted">{why || (next ? next.m <= reachNow(now) ? next.rare ? '희귀가 가까이 있어요. 도망가니 빠르게 일곱 번 누르세요' : '가까이에 있어요. 지도에서 세 번 누르면 잡힙니다' : `가장 가까운 몬스터까지 ${distanceLabel(next.m)}` : '세 시간마다 새로 나옵니다')}</p>
       <BadgeBoard mon={mine} won={won} walk={walk} sharing={group.sharing} />
       <h3 className="mt-5 mb-1 font-bold">특별한 몬스터</h3>
       <p className="mb-2 text-[14px] leading-5 text-muted"><b className="text-ink">대장</b>은 가족 둘이 같은 곳에 모여 문제 세 개를 맞혀야 잡힙니다.{boss ? ` 가장 가까운 대장까지 ${distanceLabel(boss.m)}.` : ''} <b className="text-ink">새해 몬스터</b>는 {isNewYear(now) ? '오늘 하루만' : '1월 1일 하루만'} 나오고, <b className="text-ink">부대장</b>은 혼자서도 되지만 문제 두 개를 맞혀야 합니다.</p>

@@ -1,9 +1,10 @@
 import L from 'leaflet';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Marker, useMap } from 'react-leaflet';
-import { bossesAround, cell, isLost, monstersAround, REACH, ruleOf } from '../services/monsters.js';
+import { bossesAround, cell, isLost, monstersAround, reachNow, ruleOf } from '../services/monsters.js';
 
 const SIZE = 48;
+const REACH_NEAR = 80; // 이 안의 것은 겹쳐도 그린다
 const MOST = 6; // 한 화면에 이보다 많으면 지도를 가린다
 const css = (id, size) => { const c = cell(id, size); return `background-image:${c.backgroundImage};background-size:${c.backgroundSize};background-position:${c.backgroundPosition}`; };
 const STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5 1.3-7.1L1.8 9.2l7.1-.9z"/></svg>';
@@ -22,16 +23,16 @@ function badSpot(gl, m) {
     const p = gl.project([m.lng, m.lat]);
     const { clientWidth: w, clientHeight: h } = gl.getCanvas();
     if (p.x < 0 || p.y < 0 || p.x > w || p.y > h) return null;
-    return gl.queryRenderedFeatures([[p.x - 9, p.y - 9], [p.x + 9, p.y + 9]]).some((f) => f.sourceLayer === 'water' || (f.sourceLayer === 'transportation' && /^(motorway|trunk|primary|rail)/.test(f.properties.class)));
+    return gl.queryRenderedFeatures([[p.x - 9, p.y - 9], [p.x + 9, p.y + 9]]).some((f) => f.sourceLayer === 'water' || (f.sourceLayer === 'transportation' && /^(motorway|trunk|primary|secondary|rail)/.test(f.properties.class)));
   } catch { return null; }
 }
 
-function One({ m, push, from, ride, alone, onCatch, onFar, onMiss }) {
+function One({ m, reach, push, from, ride, alone, onCatch, onFar, onMiss }) {
   const [hits, setHits] = useState(0);
   const [hop, setHop] = useState([0, 0]);
   const began = useRef(0);
   const need = ruleOf(m).taps;
-  const near = !ride && m.m <= REACH;
+  const near = !ride && m.m <= reach;
   const at = [push[0] + hop[0], push[1] + hop[1]];
   const look = useMemo(() => icon(m, hits, need, near, at, ride, hits ? Date.now() - began.current : 0), [m.key, hits, near, ride, at[0], at[1]]); // eslint-disable-line react-hooks/exhaustive-deps
   const done = hits >= need;
@@ -84,7 +85,7 @@ export default function Monsters({ me, now, got, ride, alone, glRef, onCatch, on
     if (bad.get(m.key) == null) { const b = badSpot(glRef.current, m); if (b != null) bad.set(m.key, b); }
     if (bad.get(m.key)) return false;
     const p = map.latLngToLayerPoint([m.lat, m.lng]);
-    if ((ride || m.m > REACH) && (p.distanceTo(mine) < 54 || placed.some((q) => q.distanceTo(p) < 46))) return false;
+    if ((ride || m.m > REACH_NEAR) && (p.distanceTo(mine) < 54 || placed.some((q) => q.distanceTo(p) < 46))) return false;
     placed.push(p);
     return true;
   }).slice(0, MOST).map((m) => {
@@ -93,6 +94,6 @@ export default function Monsters({ me, now, got, ride, alone, glRef, onCatch, on
     const d = Math.hypot(p.x, p.y);
     const gap = m.boss ? 70 : 54;
     const push = ride || d >= gap ? [0, 0] : d < 1 ? [gap, 0] : [Math.round((p.x / d) * (gap - d)), Math.round((p.y / d) * (gap - d))];
-    return <One key={m.key} m={m} push={push} from={[p.x, p.y]} ride={ride} alone={alone} onCatch={onCatch} onFar={onFar} onMiss={onMiss} />;
+    return <One key={m.key} reach={reachNow(now)} m={m} push={push} from={[p.x, p.y]} ride={ride} alone={alone} onCatch={onCatch} onFar={onFar} onMiss={onMiss} />;
   });
 }
