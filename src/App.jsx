@@ -404,7 +404,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     const now = Date.now();
     const me = liveLocations[uid];
     if (!me || isStale(me, now) || !members.length) return undefined;
-    const key = `kkiri.apart.${gid}`;
+    const key = `kkiri.apart2.${gid}`;
     try { apart.current ||= JSON.parse(localStorage.getItem(key)) || {}; } catch { apart.current ||= {}; }
     const mine = together(members, liveLocations, now).find((g) => g.ids.includes(uid));
     const ids = (mine?.ids || []).filter((x) => x !== uid);
