@@ -20,7 +20,13 @@ export const MONSTERS = [...CUTE, ...WILD];
 export const NEW_YEAR = ['해돋이', '복주머니', '새해 타종', '떡국', '방패연 불꽃'].map((name, i) => ({ id: 2000 + i, at: i, name, event: true }));
 /** 대장은 가족 둘이 모여야 잡힌다. 부대장(solo)은 혼자서도 되지만 어렵다. 앞의 둘은 새해 첫날에만 */
 export const BOSSES = [['여명의 군주'], ['축제의 파수꾼', true], ['뿔대장'], ['꽃대장'], ['금대장']].map(([name, solo], i) => ({ id: 3000 + i, at: 5 + i, name, boss: true, rare: true, solo: Boolean(solo), event: i < 2 }));
-export const SPECIAL = [...NEW_YEAR, ...BOSSES];
+/** 2027년 1월 '양을 잡아라'. 그림은 yang 한 줄(6칸). 황금 양은 희귀처럼 도망가고 세 마리로 친다 */
+export const YANG = ['흰 양', '붉은 양', '까만 양', '분홍 양', '목도리 양', '황금 양'].map((name, i) => ({ id: 4000 + i, at: i, name, yang: true, ...(i === 5 && { rare: true }) }));
+const [YANG_FROM, YANG_TO] = [new Date(2027, 0, 1).getTime(), new Date(2027, 1, 1).getTime()];
+export const isYang = (now) => now >= YANG_FROM && now < YANG_TO;
+/** 끝나고 한 주 동안 1등을 보여 준다 */
+export const yangOver = (now) => now >= YANG_TO && now < YANG_TO + 7 * 86_400_000;
+export const SPECIAL = [...NEW_YEAR, ...BOSSES, ...YANG];
 export const isNewYear = (now) => { const d = new Date(now); return d.getMonth() === 0 && d.getDate() === 1; };
 const BY_ID = new Map([...MONSTERS, ...SPECIAL].map((m) => [m.id, m]));
 export const monster = (id) => BY_ID.get(Number(id));
@@ -32,6 +38,8 @@ export const REACH = 80; // 이만큼 가까이 가야 잡힌다 (GPS 오차까�
 /** 2027년 첫날 0시~1시. 이때는 춥고 어두워서 집 안에서 보이는 것을 다 잡는다 */
 export const cozyHour = (now) => { const d = new Date(now); return isNewYear(now) && d.getFullYear() === 2027 && d.getHours() === 0; };
 export const reachNow = (now) => (cozyHour(now) ? 1000 : REACH);
+/** 양은 집에만 있어도 하루에 몇 마리는 잡히게 조금 멀리서도 잡힌다 */
+export const reachOf = (m, now) => (m.yang ? Math.max(150, reachNow(now)) : reachNow(now));
 const SEE = 300;
 /** 희귀는 도망 다닌다: 이 시간 안에 이만큼 눌러야 하고, 놓치면 기회가 줄어든다 */
 export const HARD = { taps: 7, ms: 4000, chances: 3 };
@@ -66,6 +74,25 @@ export function monstersAround({ lat, lng }, now) {
       // 새해 첫날에는 셋 중 하나가 새해 몬스터로 바뀐다
       const who = isNewYear(now) && r() < (cozy ? 0.6 : 0.35) ? NEW_YEAR[Math.floor(r() * NEW_YEAR.length)] : one;
       if (m <= SEE) out.push({ key: `${slot}.${row}.${col}`, ...who, ...at, m });
+    }
+  }
+  return out.sort((a, b) => a.m - b.m);
+}
+/** 내 둘레의 양들 (순수 함수). 다른 몬스터와 따로 나오고, 가족 모두에게 같은 자리다 */
+export function yangAround({ lat, lng }, now) {
+  if (!isYang(now)) return [];
+  const slot = slotOf(now);
+  const [out, row0] = [[], Math.floor(lat / STEP)];
+  for (let row = row0 - 3; row <= row0 + 3; row++) {
+    const wide = STEP / Math.max(0.05, Math.cos((row * STEP * Math.PI) / 180));
+    const col0 = Math.floor(lng / wide);
+    for (let col = col0 - 3; col <= col0 + 3; col++) {
+      const r = hash(slot, row, col, 2027);
+      if (r() > 0.22) continue;
+      const at = { lat: (row + 0.1 + r() * 0.8) * STEP, lng: (col + 0.1 + r() * 0.8) * wide };
+      const who = r() < 0.06 ? YANG[5] : YANG[Math.floor(r() * 5)];
+      const m = distanceM(at, { lat, lng });
+      if (m <= SEE) out.push({ key: `${slot}.y${row}.${col}`, ...who, ...at, m });
     }
   }
   return out.sort((a, b) => a.m - b.m);
@@ -132,16 +159,25 @@ export function catchOne(mon, spot, now) {
   // 배지(열 마리마다 하나, services/badges.js): 지금 열 마리 안의 희귀 수(r)와 별이 붙은 배지 번호(s)
   const [total, rares] = [old.total + 1, old.bd.r + (monster(spot.id).rare ? 1 : 0)];
   const bd = total % 10 ? { r: rares, s: old.bd.s } : { r: 0, s: rares >= 3 ? [...old.bd.s, total / 10] : old.bd.s };
-  return { ...(was && { was }), bd, m: old.m, n: old.n + 1, r: old.rares + (monster(spot.id).rare ? 1 : 0), all: { ...old.all, [spot.id]: (old.all[spot.id] || 0) + 1 }, got: [...old.got.filter((k) => k.startsWith(`${slot}.`)), spot.key] };
+  return { ...(was && { was }), bd, ...((monster(spot.id).yang || mon?.yt) && { yt: monster(spot.id).yang ? now : mon.yt }), m: old.m, n: old.n + 1, r: old.rares + (monster(spot.id).rare ? 1 : 0), all: { ...old.all, [spot.id]: (old.all[spot.id] || 0) + 1 }, got: [...old.got.filter((k) => k.startsWith(`${slot}.`)), spot.key] };
 }
 /** 큰 그림에서 한 칸만 보여 주는 CSS */
 export function cell(id, size, shade = false) {
+  if (id >= 4000) return { backgroundImage: `url(${MON_SHEET}yang${shade ? '-shade' : ''}.webp)`, backgroundSize: `${size * 6}px ${size}px`, backgroundPosition: `${-(id - 4000) * size}px 0` };
   const special = id >= 2000 && monster(id);
   if (special) return { backgroundImage: `url(${MON_SHEET}sp${shade ? '-shade' : ''}.webp)`, backgroundSize: `${size * 10}px ${size}px`, backgroundPosition: `${-special.at * size}px 0` };
   const [sheet, i, cols, rows] = id >= 1000 ? ['b', id - 1000, 20, 14] : ['a', id, 24, 18];
   return { backgroundImage: `url(${MON_SHEET}${sheet}${shade ? '-shade' : ''}.webp)`, backgroundSize: `${size * cols}px ${size * rows}px`, backgroundPosition: `${-(i % cols) * size}px ${-Math.floor(i / cols) * size}px` };
 }
 export const cellStyle = (id, size, shade) => ({ width: size, height: size, ...cell(id, size, shade) });
+
+/** 양 이벤트 점수. 황금 양은 세 마리로 친다 */
+export function yangScore(mon) {
+  const n = YANG.reduce((a, y) => a + count(mon?.all?.[y.id]) * (y.rare ? 3 : 1), 0);
+  return { n, gold: count(mon?.all?.[4005]), t: Number.isFinite(mon?.yt) ? mon.yt : Infinity };
+}
+/** 많이 잡은 순서. 같으면 그 수를 먼저 채운 사람이 앞 */
+export const yangRank = (members, uid, mine) => members.map((m) => ({ m, ...yangScore(m.id === uid && mine ? mine : m.mon) })).sort((a, b) => b.n - a.n || (a.t === b.t ? 0 : a.t - b.t));
 
 /** 그 달에 잡은 마릿수. 모르면 0 */
 export function monthCount(mon, month) {

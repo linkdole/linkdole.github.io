@@ -275,6 +275,8 @@
 @keyframes peek-pop { from { transform: scale(0.7); } }
 @media (prefers-reduced-motion: reduce) { .peek, .peek-card { animation: none; } }
 .mon.event::before { inset: -9px; height: auto; background: radial-gradient(closest-side, #ff8a6b 20%, #ffd65caa 60%, #ffd65c00); }
+.mon.yang::before { inset: -5px; height: auto; background: radial-gradient(closest-side, #ffffffdd 45%, #ffffff00); }
+.mon.yang.rare::before { inset: -10px; background: radial-gradient(closest-side, #ffcf4d 30%, #ffcf4d00); }
 .mon.event > s { border: 0; background: none; }
 .mon.event > s svg { width: 23px; height: 23px; filter: drop-shadow(0 1px 1px rgb(31 21 34 / 0.5)); }
 .mon.boss { width: 76px; height: 76px; }
@@ -486,6 +488,10 @@ button > .em.pic { vertical-align: middle; display: block; }
 
 /* 다 같이 */
 .play-wish { background: radial-gradient(circle at 88% 4%, #ffb45e, transparent 46%), linear-gradient(160deg, #8a3a6b, #4d385b 78%); }
+.yang-pop { animation: yang-pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes yang-pop { from { transform: scale(0.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .yang-pop { animation: none; } }
+.play-yang { background: radial-gradient(circle at 88% 0, #fff3c9, transparent 52%), linear-gradient(160deg, #ffd36b, #f0913d); }
 .play-raid { background: radial-gradient(circle at 84% 18%, #c0392b, transparent 60%), linear-gradient(160deg, #6d2230, #3b1f33); }
 .play-ask { background: linear-gradient(160deg, #ffd08f, #f3a85c); }
 .raid-hit { animation: raid-hit 0.13s; }

@@ -30,20 +30,20 @@ function Peek({ id, n }) {
     <div className="peek" role="status">
       <div className={`peek-card ${m.rare || m.event ? 'rare' : ''}`}>
         <span style={cellStyle(id, 190)} aria-hidden="true" />
-        <span className="mt-1 text-[26px] leading-8 font-extrabold">{n || m.boss || m.event ? m.name : '???'}</span>
-        <span className="text-[15px] font-semibold text-muted">{n ? `${n}마리 잡았어요` : m.solo ? '부대장. 1월 1일에만 나와요' : m.boss ? m.event ? '새해 대장. 1월 1일에 가족 둘이 잡아요' : '대장. 가족 둘이 모여야 잡혀요' : m.event ? '1월 1일에만 나와요' : m.rare ? '희귀. 잡으면 이름을 알 수 있어요' : '잡으면 이름을 알 수 있어요'}</span>
+        <span className="mt-1 text-[26px] leading-8 font-extrabold">{n || m.boss || m.event || m.yang ? m.name : '???'}</span>
+        <span className="text-[15px] font-semibold text-muted">{n ? `${n}마리 잡았어요` : m.solo ? '부대장. 1월 1일에만 나와요' : m.boss ? m.event ? '새해 대장. 1월 1일에 가족 둘이 잡아요' : '대장. 가족 둘이 모여야 잡혀요' : m.event ? '1월 1일에만 나와요' : m.yang ? '2027년 1월에만 나와요' : m.rare ? '희귀. 잡으면 이름을 알 수 있어요' : '잡으면 이름을 알 수 있어요'}</span>
       </div>
     </div>, document.body);
 }
 
 function DexItem({ m, n }) {
-  const gold = m.rare || m.event;
+  const gold = m.rare || m.event || m.yang;
   return (
     <li data-mon={m.id} className={`dex flex flex-col items-center rounded-card pt-1 pb-1.5 text-center ${gold ? (n ? 'dex-rare' : 'bg-[#fbe9b7]') : 'bg-paper'}`}>
-      {gold && n && <span className="dex-star" aria-label={m.event ? '새해 한정' : '희귀'}><Star size={14} fill="currentColor" strokeWidth={0} /></span>}
+      {gold && n && <span className="dex-star" aria-label={m.event ? '새해 한정' : m.yang ? '1월 한정' : '희귀'}><Star size={14} fill="currentColor" strokeWidth={0} /></span>}
       <span aria-hidden="true" style={cellStyle(m.id, 64, !n)} />
-      <span className="text-[13px] leading-4 font-bold">{n || m.boss || m.event ? m.name : m.rare ? '희귀' : '?'}</span>
-      <span className="h-4 text-[12px] leading-4 font-semibold text-muted">{n ? `${n}마리` : m.solo ? '부대장' : m.boss ? '둘이서' : m.event ? '1월 1일' : ''}</span>
+      <span className="text-[13px] leading-4 font-bold">{n || m.boss || m.event || m.yang ? m.name : m.rare ? '희귀' : '?'}</span>
+      <span className="h-4 text-[12px] leading-4 font-semibold text-muted">{n ? `${n}마리` : m.solo ? '부대장' : m.boss ? '둘이서' : m.event ? '1월 1일' : m.yang ? '1월 한 달' : ''}</span>
     </li>
   );
 }

@@ -5,6 +5,7 @@ import { answerOf, LONG, questionOf, raidState, readRaid, ROUNDS, weekEnd, wishO
 import { addDays, dayKey } from '../services/time.js';
 import RaidFight from './RaidFight.jsx';
 import { Avatar, Button, Sheet } from './ui.jsx';
+import { YangRank } from './Yang.jsx';
 
 const left = (ms) => { const h = Math.ceil(ms / 3600_000); return h <= 1 ? `${Math.max(1, Math.ceil(ms / 60_000))}분` : h < 24 ? `${h}시간` : `${Math.floor(h / 24)}일${h % 24 ? ` ${h % 24}시간` : ''}`; };
 
@@ -88,13 +89,14 @@ function Ask({ members, me, now, onAsk }) {
 }
 
 /** 다 같이: 멀리 있어도 가족이 함께 하는 것들 */
-export default function PlaySheet({ members, uid, now, onWish, onAsk, onHit, onClose }) {
+export default function PlaySheet({ members, uid, mon, now, onWish, onAsk, onHit, onClose }) {
   const [foe, setFoe] = useState(null);
   const me = members.find((m) => m.id === uid);
   const time = wishTime(now);
   return (
     <>
       <Sheet title="다 같이" onClose={onClose} tall>
+        <YangRank {...{ members, uid, mon, now }} />
         {time && <Wish {...{ members, me, now, time, onWish }} />}
         <Raid {...{ members, me, now }} onFight={setFoe} />
         <Ask {...{ members, me, now, onAsk }} />

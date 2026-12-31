@@ -7,7 +7,7 @@ import SpotPanel from '../components/SpotPanel.jsx';
 import DexSheet from '../components/DexSheet.jsx';
 import PlaySheet from '../components/PlaySheet.jsx';
 import { raidState, todo } from '../services/play.js';
-import { besideMe, hiddenWhy, isNewYear, miss, readMon, reachNow, ruleOf, tooFast } from '../services/monsters.js';
+import { besideMe, hiddenWhy, isNewYear, miss, readMon, reachOf, ruleOf, tooFast } from '../services/monsters.js';
 import { familyQuiz, pickQuiz } from '../services/quiz.js';
 import BossQuiz from '../components/BossQuiz.jsx';
 import { CRUISE } from '../components/Compass.jsx';
@@ -230,10 +230,10 @@ export default function MapScreen({
     <div className="hero-map relative h-full overflow-hidden" style={{ '--dock': `${offsetY}px` }}>
       {limiting && <LimitSheet road={limiting} onClose={() => setLimiting(null)} onPick={(n) => { setLimiting(null); onLimit(limiting, n); }} />}
       {quiz && <BossQuiz key={quiz.boss.key} {...quiz} onWin={() => { setQuiz(null); onCatch(quiz.boss); }} onLose={() => { setQuiz(null); runAway(quiz.boss, '문제를 못 맞혔어요.'); }} />}
-      {play && <PlaySheet members={members} uid={uid} now={now} onWish={onWish} onAsk={onAsk2} onHit={onHit} onClose={() => setPlay(false)} />}
+      {play && <PlaySheet members={members} uid={uid} mon={mon} now={now} onWish={onWish} onAsk={onAsk2} onHit={onHit} onClose={() => setPlay(false)} />}
       {dex && <DexSheet walk={walk} group={group} won={raidState(members, now).won} members={members} uid={uid} mon={mon} me={mine} why={why || (ride ? '달릴 때는 구경만 할 수 있어요. 걸으면서 잡아요' : null)} now={now} onClose={() => setDex(false)} />}
       <LeafletMap
-        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} signs={signs} gone={gone} mons={mons && !why ? { got: bag.got, ride, alone: !beside.length, onCatch: (m) => (m.boss ? startQuiz(m) : onCatch(m)), onMiss: runAway, onFar: (m) => tellFar(ride ? `${m.name}, 걸으면서 잡아요` : m.boss && !m.solo && m.m <= reachNow(now) ? `${m.name}, 가족 둘이 모여야 잡혀요. 가족을 불러 보세요` : m.boss && !m.solo ? `${m.name}까지 ${Math.round(m.m / 10) * 10}m. 가족과 함께 가야 잡혀요` : `${m.name}까지 ${Math.round(m.m / 10) * 10}m. ${reachNow(now)}m 안으로 가면 잡을 수 있어요`) } : null}
+        members={members} locations={locations} places={places} now={now} mode={mode} cams={cams} signs={signs} gone={gone} mons={mons && !why ? { got: bag.got, ride, alone: !beside.length, onCatch: (m) => (m.boss ? startQuiz(m) : onCatch(m)), onMiss: runAway, onFar: (m) => tellFar(ride ? `${m.name}, 걸으면서 잡아요` : m.boss && !m.solo && m.m <= reachOf(m, now) ? `${m.name}, 가족 둘이 모여야 잡혀요. 가족을 불러 보세요` : m.boss && !m.solo ? `${m.name}까지 ${Math.round(m.m / 10) * 10}m. 가족과 함께 가야 잡혀요` : `${m.name}까지 ${Math.round(m.m / 10) * 10}m. ${reachOf(m, now)}m 안으로 가면 잡을 수 있어요`) } : null}
         pins={shownPins} traps={traps} newSec={newSec} sat={sat}
         onTrap={(t) => { const at = t.pts?.[0] || t; setSelected(null); setPoi(null); setTrapId(t.id); setTimeout(() => setFocus({ lat: at.lat, lng: at.lng }), 80); }}
         onSatFail={() => { setSat(false); toast('위성 사진을 불러오지 못해 지도로 바꿨습니다'); }}

@@ -88,3 +88,24 @@ test('달이 바뀌면 지난달 성적을 남긴다', () => {
   expect(monthCount(catchOne(jan, { ...y, key: '9.9.8' }, T + 6 * 86400_000), '202612').n).toBe(1);
   expect(monthCount(dec, '202611').n).toBe(0);
 });
+test('양을 잡아라: 1월에만, 집에서도 하루 몇 마리, 황금은 세 마리', async () => {
+  const { yangAround, yangScore, yangRank, catchOne, readMon, reachOf, YANG } = await import('../../src/services/monsters.js');
+  let [day, gold, all] = [0, 0, 0];
+  for (let i = 0; i < 60; i++) for (const h of [6, 9, 12, 15, 18, 21]) {
+    const now = new Date(2027, 0, 5, h, 10).getTime();
+    const list = yangAround({ lat: 33.25 + i * 0.01, lng: 126.5 }, now);
+    day += list.filter((m) => m.m <= reachOf(m, now)).length; all += list.length; gold += list.filter((m) => m.rare).length;
+    expect(list).toEqual(yangAround({ lat: 33.25 + i * 0.01, lng: 126.5 }, now + 60_000));
+  }
+  expect(day / 60).toBeGreaterThan(4); expect(day / 60).toBeLessThan(10);
+  expect(gold / all).toBeGreaterThan(0.02); expect(gold / all).toBeLessThan(0.12);
+  expect(yangAround({ lat: 33.25, lng: 126.5 }, new Date(2027, 1, 1).getTime())).toEqual([]);
+  const t = new Date(2027, 0, 5, 12).getTime();
+  const a = catchOne(catchOne(null, { key: '1.y1.1', id: 4005 }, t), { key: '1.y1.2', id: 4000 }, t + 9000);
+  expect(yangScore(a)).toMatchObject({ n: 4, gold: 1, t: t + 9000 });
+  const b = { all: { 4000: 4 }, yt: t };
+  expect(yangRank([{ id: 'a', mon: a }, { id: 'b', mon: b }, { id: 'c' }]).map((x) => x.m.id)).toEqual(['b', 'a', 'c']);
+  const later = catchOne(a, { key: '2.1.1', id: 1000 }, new Date(2027, 1, 3).getTime());
+  expect(yangScore(later).n).toBe(4); expect(yangScore(later).t).toBe(t + 9000);
+  expect(readMon(later, new Date(2027, 1, 3).getTime()).total).toBe(3); expect(YANG.length).toBe(6);
+});
