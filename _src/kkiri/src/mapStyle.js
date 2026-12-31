@@ -1,5 +1,6 @@
 import { menuRule } from './services/menuIcon.js';
 import { pinData } from './services/pins.js';
+import { EXTRA, FAMOUS, modelOf, modelRule, STAYS } from './services/models.js';
 import { goneFilter } from './services/gonePlaces.js';
 
 /**
@@ -35,7 +36,10 @@ let spots = { type: 'FeatureCollection', features: [] };
 export async function loadSpots() {
   if (!spots.features.length) {
     const rows = await (await fetch('./landmarks.json')).json();
-    spots = { type: 'FeatureCollection', features: rows.map(([name, x, y, kind, z]) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x, y] }, properties: { name, kind, z } })) };
+    spots = { type: 'FeatureCollection', features: [...EXTRA, ...rows].map(([name, x, y, kind, z]) => {
+      const m = modelOf(name, kind);
+      return { type: 'Feature', geometry: { type: 'Point', coordinates: [x, y] }, properties: { name, kind, z, ...(m && { m: `m3-${m}`, stay: STAYS.has(m) }) } };
+    }) };
   }
   return spots;
 }
@@ -101,6 +105,25 @@ export function mapStyle(mode, sat = false, gone = [], pins = []) {
     paint: { 'text-color': c.strong, 'text-halo-color': c.halo, 'text-halo-width': 1.7 },
   });
   const far = { source: 'spots', layout: { ...place('x', null, true).layout, 'icon-image': ['concat', 'poi-', ['get', 'kind']] } };
+  // 입체 모형: 이름은 아래에 적고, 가까이 갈수록 커진다. 종교 시설과 가게는 작게
+  const size = (...at) => ['interpolate', ['linear'], ['zoom'], ...at];
+  const drop = (y) => ['literal', [0, y]];
+  const tall = (image, small) => ({
+    ...place('x', null, true).layout, 'icon-image': image, 'icon-size': small ? 0.74 : size(6, 0.6, 10, 0.74, 14, 0.92, 17, 1.08), 'icon-padding': 2,
+    'text-variable-anchor': undefined, 'text-radial-offset': undefined, 'text-justify': 'center', 'text-anchor': 'top', 'text-offset': small ? [0, 1.8] : size(6, drop(1.45), 10, drop(1.8), 14, drop(2.25), 17, drop(2.65)), 'text-optional': true,
+  });
+  const clean = (l) => ({ ...l, layout: Object.fromEntries(Object.entries(l.layout).filter(([, v]) => v !== undefined)) });
+  const famous = ['match', NAME, [...Object.keys(FAMOUS), '첨성대', '하회마을', '전주한옥마을', '수원화성'], true, false];
+  /** 한 갈래를 납작한 그림과 모형 둘로 나눈다. 명소 목록에서 이미 세운 곳은 뺀다 */
+  const pair = (l, shops) => {
+    const model = modelRule(NAME, kind, shops);
+    const minor = ['match', model, ['church', 'cathedral', 'temple', 'store', 'wear', 'burger', 'ice', 'bread', 'cafe'], true, false];
+    return [
+      { ...l, filter: ['all', l.filter, ['!', famous], ['==', model, '']] },
+      clean({ ...l, id: `${l.id}-small`, minzoom: Math.max(l.minzoom, 15.3), filter: ['all', l.filter, ['!', famous], minor], layout: tall(['concat', 'm3-', model], true) }),
+      clean({ ...l, id: `${l.id}-tall`, filter: ['all', l.filter, ['!', famous], ['!=', model, ''], ['!', minor]], layout: tall(['concat', 'm3-', model]) }),
+    ].filter((x) => !x.maxzoom || x.minzoom < x.maxzoom);
+  };
   const refText = ['case', ['in', ';', ['get', 'ref']], ['slice', ['get', 'ref'], 0, ['index-of', ';', ['get', 'ref']]], ['get', 'ref']];
   const refLen = ['length', refText];
   const ref = (id, filter, color) => ({
@@ -145,13 +168,15 @@ export function mapStyle(mode, sat = false, gone = [], pins = []) {
         layout: { 'symbol-placement': 'line', 'symbol-spacing': 190, 'icon-image': 'sign-oneway', 'icon-size': 0.72, 'icon-rotate': ['case', ['==', ['get', 'oneway'], -1], 180, 0], 'icon-rotation-alignment': 'map', 'icon-keep-upright': false, 'icon-padding': 4 } },
       { id: 'sign-toilet', type: 'symbol', ...src('poi'), minzoom: 14.8, filter: isClass('toilets'), layout: { 'icon-image': 'sign-toilet', 'icon-size': 0.88, 'icon-padding': 2 } },
       { id: 'sign-road', type: 'symbol', source: 'signs', minzoom: 14.8, layout: { 'icon-image': ['get', 'icon'], 'icon-size': 0.98, 'icon-padding': 1, 'symbol-sort-key': ['get', 'order'] } },
-      place('poi-3', 'poi', ['all', named, isClass(...Object.keys(KIND)), ['!', isClass('monument', 'information')]], { minzoom: 16 }),
-      place('poi-2', 'poi', ['all', named, isClass(...CLOSER), ['!', small3]], { minzoom: 14.7, maxzoom: 16 }),
-      place('poi-1', 'poi', ['all', named, isClass(...NEAR), ['!', small3]], { minzoom: 13.95, maxzoom: 14.7 }),
+      ...pair(place('poi-3', 'poi', ['all', named, isClass(...Object.keys(KIND)), ['!', isClass('monument', 'information')]], { minzoom: 16 }), true),
+      ...pair(place('poi-2', 'poi', ['all', named, isClass(...CLOSER), ['!', small3]], { minzoom: 14.7, maxzoom: 16 })),
+      ...pair(place('poi-1', 'poi', ['all', named, isClass(...NEAR), ['!', small3]], { minzoom: 13.95, maxzoom: 14.7 })),
       place('peak', 'mountain_peak', ['all', named, ['!', has('동산')]], { minzoom: 10.8, layout: { 'icon-image': 'poi-peak', 'icon-size': 0.72, 'text-size': 11 } }),
       // 관광지 이름은 멀리서도 보인다. 폭포·해변은 바탕 지도에 없어 끝까지 남긴다
-      { ...place('spots-far', null, ['>=', ['zoom'], ['get', 'z']], { maxzoom: 13.95 }), ...far },
-      { ...place('spots-near', null, ['match', ['get', 'kind'], ['fall', 'beach'], true, false], { minzoom: 13.95 }), ...far },
+      { ...place('spots-far', null, ['all', ['!', ['has', 'm']], ['>=', ['zoom'], ['get', 'z']]], { maxzoom: 13.95 }), ...far },
+      { ...place('spots-near', null, ['all', ['!', ['has', 'm']], ['match', ['get', 'kind'], ['fall', 'beach'], true, false]], { minzoom: 13.95 }), ...far },
+      clean({ ...place('spots-tall', null, ['all', ['has', 'm'], ['>=', ['zoom'], ['get', 'z']]], { maxzoom: 13.95 }), source: 'spots', layout: tall(['get', 'm']) }),
+      clean({ ...place('spots-stay', null, ['==', ['get', 'stay'], true], { minzoom: 13.95 }), source: 'spots', layout: tall(['get', 'm']) }),
       ref('ref-local', ['>=', refLen, 3], '#4A3806'),
       ref('ref-nation', ['<', refLen, 3], '#FFFFFF'),
       label('dong', 'place', isClass('suburb', 'quarter', 'neighbourhood', 'village', 'hamlet'), by(11, 11, 16, 16), c.strong, 'Noto Sans Bold', { minzoom: 11, layout: { 'text-padding': 10 } }),

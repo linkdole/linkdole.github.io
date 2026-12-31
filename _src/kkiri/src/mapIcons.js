@@ -1,4 +1,5 @@
 import { MAP_ICONS } from './mapIcons.data.js';
+import { MODELS } from './services/models.js';
 
 const SCALE = 3;
 const canvas = (w, h) => {
@@ -49,6 +50,18 @@ function sign(id) {
   return [pixels(g), { pixelRatio: SCALE }];
 }
 
+/** 입체 모형(public/models/models.webp, 한 칸 132px 을 화면 56px 로) */
+let models = null;
+function model(id) {
+  const n = MODELS.indexOf(id.slice(3));
+  if (!models || n < 0) return null;
+  const c = document.createElement('canvas');
+  c.width = 132; c.height = 132;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(models, (n % 8) * 132, Math.floor(n / 8) * 132, 132, 132, 0, 0, 132, 132);
+  return [g.getImageData(0, 0, 132, 132), { pixelRatio: 132 / 56 }];
+}
+
 /** 도로 번호판. 글자 길이만큼 가운데가 늘어난다: 국도는 파랑, 지방도는 노랑 */
 function shield(bg, edge) {
   const g = canvas(20, 16);
@@ -63,6 +76,7 @@ const make = (id) => {
   if (id === 'ref-local') return shield('#F7C93B', '#8A6A12');
   if (id === 'ref-nation') return shield('#2F66B8', '#17396D');
   if (id.startsWith('sign-')) return sign(id);
+  if (id.startsWith('m3-')) return model(id);
   const icon = MAP_ICONS[id.slice(4)];
   return id.startsWith('poi-') && icon ? pin(icon, SQUARE.has(id.slice(4))) : null;
 };
@@ -75,7 +89,13 @@ export function serveIcons(gl) {
   };
   gl.on('style.load', () => [...Object.keys(MAP_ICONS).map((k) => `poi-${k}`), 'ref-local', 'ref-nation'].forEach(add));
   const wanted = new Set(['sign-oneway', 'sign-toilet']);
-  gl.on('styleimagemissing', ({ id }) => { if (id.startsWith('sign-') && !sheet) wanted.add(id); else add(id); });
+  const late = new Set();
+  gl.on('styleimagemissing', ({ id }) => { if (id.startsWith('sign-') && !sheet) wanted.add(id); else if (id.startsWith('m3-') && !models) late.add(id); else add(id); });
+  if (!models) {
+    const img = new Image();
+    img.onload = () => { models = img; try { late.forEach(add); } catch { /* 지도가 먼저 닫혔다 */ } };
+    img.src = './models/models.webp';
+  }
   if (!sheet) {
     const img = new Image();
     img.onload = () => { sheet = img; try { wanted.forEach(add); } catch { /* 지도가 먼저 닫혔다 */ } };
