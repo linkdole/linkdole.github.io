@@ -21,6 +21,7 @@ import ScratchPanel from '../components/ScratchPanel.jsx';
 import { SosButton } from '../components/Sos.jsx';
 import { TripCard, activeTrips } from '../components/Trip.jsx';
 import UpdateNote from '../components/UpdateNote.jsx';
+import { DayChip } from '../components/FamilyDays.jsx';
 import WeatherChip from '../components/WeatherChip.jsx';
 import { Avatar, IconButton } from '../components/ui.jsx';
 import { useLive } from '../hooks/useLive.js';
@@ -37,7 +38,7 @@ const shadow = 'shadow-lg shadow-deep/20';
 
 export default function MapScreen({
   store, group, groups, uid, members, locations, places, now, draft, onDraft, onSaveDraft, onDeleteDraft, onSearch, onSwitch, banner, focus, setFocus,
-  goMe, onWentMe, onFamily, selected, setSelected, view, setView, mode, cams, signs, gone, onGone, pins, traps, onTrap, onDropTrap, mons, mon, walk, onCatch, onWish, onAsk2, onHit, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
+  goMe, onWentMe, onFamily, onDays, selected, setSelected, view, setView, mode, cams, signs, gone, onGone, pins, traps, onTrap, onDropTrap, mons, mon, walk, onCatch, onWish, onAsk2, onHit, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
 }) {
   const today = dayKey(now);
   const points = useLive((cb) => (selected ? store.subscribeDayTrack(group.id, selected, today, cb) : () => {}), [], [group.id, selected, today]);
@@ -246,6 +247,7 @@ export default function MapScreen({
             {store.isDemo && <span className={`flex h-11 shrink-0 items-center rounded-full bg-accent px-3.5 text-[14px] font-bold text-ink ${shadow}`}>체험</span>}
             <WeatherChip at={locations[uid] || live.map((m) => locations[m.id])[0]} now={now} className={shadow} />
             </div>
+            {!draft && !view.scratch && <DayChip members={members} now={now} onOpen={onDays} className={shadow} />}
             {!draft && cams && <CameraAhead loc={locations[uid]} now={now} traps={traps} className={shadow} />}
             {!draft && banner}
             <UpdateNote />

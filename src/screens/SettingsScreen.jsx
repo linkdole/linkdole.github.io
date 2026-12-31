@@ -136,7 +136,7 @@ function Rename({ name, onSave, onClose }) {
   );
 }
 
-export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, store, uid, group, groups, info, members, wake, setWake, onPick, onForm, onForgetVisited, onLeaving, toast, always }) {
+export default function SettingsScreen({ onDays, onInvite, onMeet, onCity, push, map, store, uid, group, groups, info, members, wake, setWake, onPick, onForm, onForgetVisited, onLeaving, toast, always }) {
   const [sheet, setSheet] = useState(null);
   const [newCode, setNewCode] = useState(false);
   const [perm, setPerm] = useState(() => notifyService.permission());
@@ -264,6 +264,7 @@ export default function SettingsScreen({ onInvite, onMeet, onCity, push, map, st
           <button type="button" onClick={() => setSheet('profile')} className="flex w-full items-center gap-3 border-b border-line py-3 text-left">
             <Avatar member={group} /> <span className="flex-1 truncate font-bold">{group.nickname}</span> <span className="text-sm font-semibold text-muted">프로필 바꾸기</span>
           </button>
+          <button type="button" onClick={onDays} className="flex min-h-[52px] w-full items-center justify-between border-b border-line text-left"><span className="font-bold">가족 기념일</span><span className="text-sm font-semibold text-muted">생일, 결혼기념일, 기일</span></button>
           <Toggle label="이 그룹에 내 위치 공유" hint={group.sharing ? '끄면 지도에서 내 위치가 바로 사라집니다' : '지금은 아무도 내 위치를 볼 수 없습니다'} checked={group.sharing} onChange={(v) => act(() => store.setSharing(uid, group.id, v))} />
           {!locationService.supportsBackground && (
             <div className="border-t border-line">
