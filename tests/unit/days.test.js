@@ -28,5 +28,7 @@ test('미세먼지는 나쁜 쪽으로, 비 소식', () => {
   const hours = Array.from({ length: 14 }, (_, i) => ({ at: now + i * 3600_000, kind: i >= 2 && i < 5 ? 'rain' : 'cloud', chance: i >= 2 && i < 5 ? 80 : 10, mm: i >= 2 && i < 5 ? 1 : 0 }));
   expect(wetNews({ kind: 'cloud', hours }, now)).toEqual({ soon: true, text: '오후 3시쯤 비가 옵니다. 우산 챙기세요' });
   expect(wetNews({ kind: 'rain', hours }, now + 2.5 * 3600_000).text).toBe('비는 저녁 6시쯤 그칩니다');
+  const twice = hours.map((h, i) => (i === 9 ? { ...h, kind: 'rain', chance: 90, mm: 1 } : h));
+  expect(wetNews({ kind: 'rain', hours: twice }, now + 2.5 * 3600_000).text).toBe('비가 저녁 6시쯤 그쳤다가 저녁 10시쯤 다시 옵니다');
   expect(wetNews({ kind: 'cloud', hours }, now + 6 * 3600_000).soon).toBe(false);
 });

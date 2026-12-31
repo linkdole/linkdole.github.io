@@ -31,6 +31,8 @@ export function wetNews(w, now) {
   if (WET.includes(w.kind)) {
     const dry = next.find((h, i) => i > 0 && !wet(h) && !(next[i + 1] && wet(next[i + 1])));
     const what = w.kind === 'snow' ? '눈' : '비';
+    const again = dry && next.find((h) => h.at > dry.at && wet(h));
+    if (again) return { soon: true, text: `${what}${w.kind === 'snow' ? '이' : '가'} ${hourName(dry.at, now)}쯤 그쳤다가 ${hourName(again.at, now)}쯤 다시 옵니다` };
     return { soon: true, text: dry ? `${what}${w.kind === 'snow' ? '은' : '는'} ${hourName(dry.at, now)}쯤 그칩니다` : `${what}${w.kind === 'snow' ? '이' : '가'} 한동안 이어집니다` };
   }
   const first = next.find((h) => h.at > now && wet(h));
