@@ -1,6 +1,6 @@
 import { menuRule } from './services/menuIcon.js';
 import { pinData } from './services/pins.js';
-import { EXTRA, FAMOUS, modelOf, modelRule, STAYS } from './services/models.js';
+import { EXTRA, FAMOUS, modelOf, modelRule, spotZoom, STAYS } from './services/models.js';
 import { goneFilter } from './services/gonePlaces.js';
 
 /**
@@ -38,7 +38,7 @@ export async function loadSpots() {
     const rows = await (await fetch('./landmarks.json')).json();
     spots = { type: 'FeatureCollection', features: [...EXTRA, ...rows].map(([name, x, y, kind, z]) => {
       const m = modelOf(name, kind);
-      return { type: 'Feature', geometry: { type: 'Point', coordinates: [x, y] }, properties: { name, kind, z, ...(m && { m: `m3-${m}`, stay: STAYS.has(m) }) } };
+      return { type: 'Feature', geometry: { type: 'Point', coordinates: [x, y] }, properties: { name, kind, z: spotZoom(name, z), ...(m && { m: `m3-${m}`, stay: STAYS.has(m) }) } };
     }) };
   }
   return spots;
@@ -175,13 +175,15 @@ export function mapStyle(mode, sat = false, gone = [], pins = []) {
       // 관광지 이름은 멀리서도 보인다. 폭포·해변은 바탕 지도에 없어 끝까지 남긴다
       { ...place('spots-far', null, ['all', ['!', ['has', 'm']], ['>=', ['zoom'], ['get', 'z']]], { maxzoom: 13.95 }), ...far },
       { ...place('spots-near', null, ['all', ['!', ['has', 'm']], ['match', ['get', 'kind'], ['fall', 'beach'], true, false]], { minzoom: 13.95 }), ...far },
-      clean({ ...place('spots-tall', null, ['all', ['has', 'm'], ['>=', ['zoom'], ['get', 'z']]], { maxzoom: 13.95 }), source: 'spots', layout: tall(['get', 'm']) }),
+      clean({ ...place('spots-tall', null, ['all', ['has', 'm'], ['>=', ['zoom'], ['get', 'z']], ['any', ['>', ['get', 'z'], 7], ['>=', ['zoom'], 11]]], { maxzoom: 13.95 }), source: 'spots', layout: tall(['get', 'm']) }),
       clean({ ...place('spots-stay', null, ['==', ['get', 'stay'], true], { minzoom: 13.95 }), source: 'spots', layout: tall(['get', 'm']) }),
       ref('ref-local', ['>=', refLen, 3], '#4A3806'),
       ref('ref-nation', ['<', refLen, 3], '#FFFFFF'),
       label('dong', 'place', isClass('suburb', 'quarter', 'neighbourhood', 'village', 'hamlet'), by(11, 11, 16, 16), c.strong, 'Noto Sans Bold', { minzoom: 11, layout: { 'text-padding': 10 } }),
       label('city', 'place', isClass('city', 'town', 'island'), by(5, 11.5, 13, 18), c.strong, 'Noto Sans Bold', { maxzoom: 14, layout: { 'text-field': SHORT, 'symbol-sort-key': ['coalesce', ['get', 'rank'], 20] } }),
       label('state', 'place', ['all', isClass('state', 'province'), ['!', ['in', '시', ['slice', NAME, -1]]]], by(5, 12, 9, 17), c.state, 'Noto Sans Bold', { minzoom: 4.8, maxzoom: 10, layout: { 'text-field': SHORT, 'text-padding': 6 } }),
+      // 멀리서 볼 때 유명한 곳은 동네 이름보다 먼저 선다
+      clean({ ...place('spots-star', null, ['all', ['has', 'm'], ['<=', ['get', 'z'], 7], ['>=', ['zoom'], ['get', 'z']]], { maxzoom: 11 }), source: 'spots', layout: tall(['get', 'm']) }),
       // 큰 도시는 도 이름보다 먼저 자리를 잡는다
       label('metro', 'place', ['all', isClass('city'), ['match', tail(3), ['특별시', '광역시'], true, false]], by(5, 12.5, 13, 19), c.strong, 'Noto Sans Bold', { minzoom: 4.8, maxzoom: 14, layout: { 'text-field': SHORT, 'text-padding': 1 } }),
       label('country', 'place', isClass('country'), by(2, 12, 6, 20), c.strong, 'Noto Sans Bold', { maxzoom: 5.2, layout: { 'text-field': SHORT } }),
