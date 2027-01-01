@@ -721,7 +721,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
             draft={draft} onDraft={setDraft} onSaveDraft={saveDraft} onDeleteDraft={deleteDraft}
             onSearch={() => setSearching(true)} onSwitch={onSwitch} banner={banner} focus={focus} setFocus={setFocus}
             onAsk={(text) => sendQuick({ id: uid }, text)} goMe={goMe} onWentMe={() => setGoMe(false)} onFamily={() => setFamily(true)} selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}
-            onDays={() => setDaysOpen(true)} onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} signs={signs} gone={gone} onGone={markGone} pins={pins} traps={allTraps} secs={secs} onSection={markSection} onTrap={markTrap} onDropTrap={dropTrap} mons={mons} mon={mon} walk={walk} cup={cup} onCup={catchCup} onGive={giveCup} onCatch={catchMon} onWish={saveWish} onAsk2={saveAnswer} onHit={fightRaid} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
+            onDays={() => setDaysOpen(true)} onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} signs={signs} gone={gone} onGone={markGone} pins={pins} traps={allTraps} secs={secs} onSection={markSection} onTrap={markTrap} onDropTrap={dropTrap} mons={mons} mon={mon} walk={walk} cup={cup} onCup={catchCup} onCupBoard={() => setCupBoard(true)} onGive={giveCup} onCatch={catchMon} onWish={saveWish} onAsk2={saveAnswer} onHit={fightRaid} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
           />
         )}
         {tab === 'places' && (
@@ -745,7 +745,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       <YangNews gid={gid} members={members} uid={uid} mon={mon} now={now} quiet={daysOpen || !locations[uid] || locations[uid].status === 'vehicle' || rare || cupGot || prizes.length > 0} />
       {cup && <CupNews gid={gid} cup={cup} uid={uid} quiet={daysOpen || !locations[uid] || locations[uid].status === 'vehicle' || rare || cupGot || prizes.length > 0} />}
       {cupGot && <CupGot got={cupGot} onBoard={() => { setCupGot(null); setCupBoard(true); }} onClose={() => setCupGot(null)} />}
-      {cup && cupBoard && <CupBoard cup={cup} uid={uid} onGive={giveCup} onClose={() => setCupBoard(false)} />}
+      {cup && cupBoard && <CupBoard cup={cup} uid={uid} me={locations[uid]} now={now} onGive={giveCup} onFind={mons && ((c) => { setCupBoard(false); setSelected(null); setTab('map'); const at = locations[uid]; setFocus({ stay: true, bounds: [[at.lat, at.lng], [c.lat, c.lng]] }); })} onClose={() => setCupBoard(false)} />}
       <DayParty gid={gid} members={members} now={now} quiet={daysOpen || !locations[uid] || locations[uid].status === 'vehicle'} />
       {arrival && <CityCard key={arrival.id} member={members.find((m) => m.id === arrival.uid)} {...arrival} />}
       <BottomNav tab={tab} onTab={setTab} onMap={showMe} />

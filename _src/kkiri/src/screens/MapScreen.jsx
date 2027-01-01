@@ -42,7 +42,7 @@ const lift = 'shadow-[0_5px_12px_rgb(43_24_51/0.42)]'; // 입체 단추는 지�
 
 export default function MapScreen({
   store, group, groups, uid, members, locations, places, now, draft, onDraft, onSaveDraft, onDeleteDraft, onSearch, onSwitch, banner, focus, setFocus,
-  goMe, onWentMe, onFamily, onDays, selected, setSelected, view, setView, mode, cams, signs, gone, onGone, pins, traps, secs, onSection, onTrap, onDropTrap, mons, mon, walk, cup, onCup, onGive, onCatch, onWish, onAsk2, onHit, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
+  goMe, onWentMe, onFamily, onDays, selected, setSelected, view, setView, mode, cams, signs, gone, onGone, pins, traps, secs, onSection, onTrap, onDropTrap, mons, mon, walk, cup, onCup, onCupBoard, onGive, onCatch, onWish, onAsk2, onHit, sat, setSat, sosIds, bubbles, onOpenPlace, onPerson, onSettings, onSend, onSos, onTrip, onEndTrip, onMood, onAsk, onLimit, toast,
 }) {
   const today = dayKey(now);
   const points = useLive((cb) => (selected ? store.subscribeDayTrack(group.id, selected, today, cb) : () => {}), [], [group.id, selected, today]);
@@ -275,7 +275,7 @@ export default function MapScreen({
             <WeatherChip at={locations[uid] || live.map((m) => locations[m.id])[0]} now={now} className={shadow} />
             </div>
             {!draft && !view.scratch && <DayChip members={members} now={now} onOpen={onDays} className={shadow} />}
-            {!draft && !view.scratch && mons && !why && !ride && cup?.mine.rest && <CupChip me={mine} got={cup.mine.got} now={now} className={shadow} onShow={(c) => { setSelected(null); setAim('off'); setFocus({ stay: true, bounds: [[mine.lat, mine.lng], [c.lat, c.lng]] }); }} />}
+            {!draft && !view.scratch && cup && <CupChip me={mine} cup={cup} hunt={mons && !why && !ride} now={now} tone={sat ? 'night' : mode} onOpen={onCupBoard} />}
             {!draft && cams && <CameraAhead loc={locations[uid]} now={now} traps={traps} className={shadow} />}
             {!draft && banner}
             <UpdateNote />
