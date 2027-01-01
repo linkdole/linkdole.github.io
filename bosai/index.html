@@ -371,6 +371,11 @@ dialog .btn + .btn{margin-top:10px}
 .langs button[aria-pressed=true]{border-color:var(--orange);background:var(--orange-soft)}
 .info{border-top:1px solid var(--line);padding-top:14px;font-size:15.5px;color:var(--muted)}
 .info p + p{margin-top:8px}
+@media (display-mode:standalone){.web-only{display:none}}
+#about{margin-top:16px}
+#about h3{font-size:16px;color:var(--ink);margin-bottom:4px}
+#about a{display:flex;align-items:center;min-height:48px;padding:6px 0;border-bottom:1px solid var(--line);color:var(--orange-ink);font-weight:700;overflow-wrap:anywhere}
+#about a + h3,#about p + h3{margin-top:16px}
 .info .ok{color:var(--green);font-weight:700}
 .ver{font-size:11px;color:#8D8776;text-align:right;margin-top:10px}
 /* 맨 위로 */
@@ -531,9 +536,10 @@ body.big .sos small{font-size:16px}
   </div>
   <div class="info">
     <p id="offline"></p>
-    <p data-t="installHint"></p>
+    <p data-t="installHint" class="web-only"></p>
     <p data-t="privacy"></p>
   </div>
+  <div class="info" id="about"></div>
   <p class="ver" id="ver"></p>
 </dialog>
 
@@ -670,7 +676,7 @@ const I18N = {
       ["구급대가 올 때까지 계속", "심장충격기가 오면 켜고 안내 음성을 따르세요. 정상적으로 숨을 쉬면 옆으로 눕히고 지켜보세요."]
     ],
     cprAdult: "어른 기준입니다. 아이와 아기는 누르는 깊이와 방법이 다르니 119 안내를 따르세요.",
-    cprNote: ["인공호흡을 배웠다면 30번 누르고 2번 불어넣기를 반복하세요. 모르면 가슴만 계속 누르세요.", "물에 빠진 사람은 인공호흡도 중요합니다. 119 안내를 따르세요."],
+    cprNote: ["인공호흡을 배웠다면 30번 누르고 2번 불어넣기를 반복하세요. 모르면 가슴만 계속 누르세요.", "물에 빠진 사람은 인공호흡도 중요합니다. 119 안내를 따르세요.", "이 그림은 참고용입니다. 이 앱은 의료기기가 아니며 전문 교육과 119 안내를 대신하지 않습니다."],
     light: "손전등", whistle: "SOS 호루라기",
     lightOn: "손전등 켜기", lightOff: "손전등 끄기", whistleOn: "호루라기 켜기", whistleOff: "호루라기 멈추기",
     torchWait: "뒤쪽 불빛을 켜는 중입니다. 카메라를 물으면 ‘허용’을 눌러 주세요. 사진은 찍지 않습니다.",
@@ -728,6 +734,11 @@ const I18N = {
     autosave: "입력하면 바로 이 휴대폰에 저장됩니다.",
     sosTitle: { kr: "한국 긴급 번호", jp: "일본 긴급 번호" }, nation: { kr: "한국", jp: "일본" },
     sos: { kr: [["119", "화재·구조", "sos119"], ["112", "범죄", "sos112"]], jp: [["119", "화재·구급", "sos119"], ["110", "경찰", "police"]] }, sosCall: "전화 걸기",
+    about: { title: "꼭 알아 두세요",
+      text: ["재난콕은 개인 사업자가 만든 앱입니다. 정부나 공공기관의 앱이 아니며, 그곳을 대표하지 않습니다.", "이 앱은 의료기기가 아니며, 병을 진단하거나 치료하거나 예방하지 않습니다. 위급하면 119에 먼저 전화하고, 몸 상태는 의료진과 상의하세요.", "재난 때는 재난문자와 방송, 현장 안내를 먼저 따르세요."],
+      srcTitle: "공식 자료 보기",
+      src: [["한국 대피소 자료 — 행정안전부(공공데이터포털)", "https://www.data.go.kr/data/15021098/standard.do"], ["일본 대피장소 자료 — 국토지리원", "https://www.gsi.go.jp/bousaichiri/hinanbasho.html"], ["지진 행동 요령 — 국민재난안전포털", "https://www.safekorea.go.kr/"], ["응급처치 — 소방청", "https://www.nfa.go.kr/"]],
+      moreTitle: "개인정보와 문의", more: [["개인정보 처리방침", "privacy.html"], ["문의 메일 linkdole@naver.com", "mailto:linkdole@naver.com"]] },
     offlineOk: "인터넷이 끊겨도 열 수 있습니다.",
     offlineNo: "아직 오프라인 준비가 안 됐습니다. 인터넷이 될 때 한 번 더 열어 주세요.",
     installHint: "브라우저 메뉴에서 ‘홈 화면에 추가’를 한 뒤, 홈 화면 아이콘으로 열어 입력해 주세요. 기록이 더 안전하게 남습니다.",
@@ -825,7 +836,7 @@ const I18N = {
       ["救急隊が来るまで続ける", "AEDが届いたら電源を入れ、音声に従ってください。普段どおりの呼吸が戻ったら、横向きに寝かせて見守りましょう。"]
     ],
     cprAdult: "大人の場合です。子どもや赤ちゃんは押す深さや方法が違うため、119番の指示に従ってください。",
-    cprNote: ["人工呼吸の訓練を受けた人は、30回押して2回吹き込むことを繰り返してください。できない時は、胸だけを押し続けましょう。", "おぼれた人には人工呼吸も大切です。119番の指示に従ってください。"],
+    cprNote: ["人工呼吸の訓練を受けた人は、30回押して2回吹き込むことを繰り返してください。できない時は、胸だけを押し続けましょう。", "おぼれた人には人工呼吸も大切です。119番の指示に従ってください。", "この絵は参考用です。このアプリは医療機器ではなく、講習や119番の指示に代わるものではありません。"],
     light: "ライト", whistle: "SOS ホイッスル",
     lightOn: "ライトをつける", lightOff: "ライトを消す", whistleOn: "笛を鳴らす", whistleOff: "笛を止める",
     torchWait: "背面のライトをつけています。カメラの確認が出たら「許可」を押してください。撮影はしません。",
@@ -885,6 +896,11 @@ const I18N = {
     autosave: "入力した内容は、すぐにこのスマホに保存されます。",
     sosTitle: { kr: "韓国の緊急番号", jp: "日本の緊急番号" }, nation: { kr: "韓国", jp: "日本" },
     sos: { kr: [["119", "火事・\u200b救急", "sos119"], ["112", "警察", "sos112"]], jp: [["119", "火事・\u200b救急", "sos119"], ["110", "警察", "police"]] }, sosCall: "電話する",
+    about: { title: "ご確認ください",
+      text: ["防災チェックは個人事業者が作ったアプリです。政府や公的機関のアプリではなく、それらを代表するものでもありません。", "このアプリは医療機器ではなく、病気の診断・治療・予防はできません。緊急の時は先に119番へ電話し、体調については医療機関に相談してください。", "災害の時は、緊急速報や放送、現地の案内を優先してください。"],
+      srcTitle: "公式の資料を見る",
+      src: [["日本の避難場所 — 国土地理院", "https://www.gsi.go.jp/bousaichiri/hinanbasho.html"], ["韓国の避難所 — 行政安全部（公共データポータル）", "https://www.data.go.kr/data/15021098/standard.do"], ["地震の時の行動 — 気象庁", "https://www.jma.go.jp/"], ["応急手当 — 総務省消防庁", "https://www.fdma.go.jp/"]],
+      moreTitle: "個人情報・お問い合わせ", more: [["プライバシーポリシー", "privacy.html#ja"], ["お問い合わせメール linkdole@naver.com", "mailto:linkdole@naver.com"]] },
     offlineOk: "インターネットがなくても開けます。",
     offlineNo: "オフラインの準備がまだできていません。ネットにつながる時にもう一度開いてください。",
     installHint: "ブラウザのメニューで「ホーム画面に追加」をしてから、ホーム画面のアイコンで開いて入力してください。記録がより安全に残ります。",
@@ -894,7 +910,7 @@ const I18N = {
 };
 
 /* ───────── 기본 구성 ───────── */
-const VERSION = "v12";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
+const VERSION = "v13";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
 const KEY = "bosai-check";
 const SOON_DAYS = 30;
 // 3일분 비축 기준 (하루 기준량). 숫자를 바꾸면 권장 수량이 모두 바뀝니다
@@ -1346,6 +1362,11 @@ function renderGuide() {
     el("h3", {}, g.netTitle), list("ul", g.net),
     el("div", { className: "ssid" }, el("small", {}, g.ssidNote), el("b", {}, g.ssid)), list("ul", g.after));
 }
+function renderAbout() {
+  const a = L().about, link = ([name, href]) => el("a", { href, target: "_blank", rel: "noopener" }, name);
+  $("about").replaceChildren(el("h3", {}, a.title), ...a.text.map(x => el("p", {}, x)),
+    el("h3", {}, a.srcTitle), ...a.src.map(link), el("h3", {}, a.moreTitle), ...a.more.map(link));
+}
 function renderAll() {
   const t = L();
   document.documentElement.lang = state.lang;
@@ -1357,7 +1378,7 @@ function renderAll() {
   document.querySelectorAll("[data-aria]").forEach(n => n.setAttribute("aria-label", t[n.dataset.aria]));
   document.querySelectorAll("[data-lang]").forEach(n => n.setAttribute("aria-pressed", n.dataset.lang === state.lang));
   $("ver").textContent = VERSION;
-  renderSections(); renderProgress(); renderExpiry(); renderCard(); showOffline(); renderPhotos(); renderAlarm(); renderQuake(); renderGuide(); renderPhones(); renderRadio(); renderShelter(); applySize();
+  renderSections(); renderProgress(); renderExpiry(); renderCard(); showOffline(); renderPhotos(); renderAlarm(); renderQuake(); renderGuide(); renderAbout(); renderPhones(); renderRadio(); renderShelter(); applySize();
 }
 // 한 화면의 반 넘게 내려가면 '위로' 버튼이 나타납니다
 function updateTop() {

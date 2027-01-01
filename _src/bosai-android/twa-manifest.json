@@ -1,0 +1,43 @@
+{
+  "packageId": "com.linkdole.bosai",
+  "host": "linkdole.github.io",
+  "name": "재난콕",
+  "launcherName": "재난콕",
+  "display": "standalone",
+  "themeColor": "#F8F5EE",
+  "themeColorDark": "#F8F5EE",
+  "navigationColor": "#F8F5EE",
+  "navigationColorDark": "#F8F5EE",
+  "navigationDividerColor": "#F8F5EE",
+  "navigationDividerColorDark": "#F8F5EE",
+  "backgroundColor": "#F8F5EE",
+  "enableNotifications": false,
+  "startUrl": "/bosai/",
+  "iconUrl": "https://linkdole.github.io/bosai/icons/icon-512.png?v=7",
+  "maskableIconUrl": "https://linkdole.github.io/bosai/icons/icon-maskable-512.png?v=7",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "bosai"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://linkdole.github.io/bosai/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://linkdole.github.io/bosai/",
+  "minSdkVersion": 23,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "appVersion": "1.0.0"
+}

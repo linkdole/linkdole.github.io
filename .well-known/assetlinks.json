@@ -77,5 +77,17 @@
         "3B:C3:91:BD:87:AD:F0:B1:7C:9D:71:33:44:57:7F:AB:E1:3D:04:1A:0E:47:DE:BF:BE:17:4B:0B:96:56:BA:D1"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.linkdole.bosai",
+      "sha256_cert_fingerprints": [
+        "8C:53:DD:71:81:B0:26:28:3A:F7:F8:60:FF:C4:55:D1:23:B2:D3:46:D2:E8:08:E1:E6:C0:36:79:53:F2:56:76"
+      ]
+    }
   }
 ]
