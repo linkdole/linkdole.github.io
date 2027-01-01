@@ -128,7 +128,7 @@ function MemberMarker({ me, trail, car, stack, ride, far, member, loc, stale, se
     if (!ref.current || (last.current[0] === loc.lat && last.current[1] === loc.lng)) return;
     if (car && !Number.isFinite(loc.heading)) { // 지난 경로 재생에는 방향이 없다
       const [dy, dx] = [loc.lat - last.current[0], (loc.lng - last.current[1]) * 0.83];
-      lookTo(dx / (Math.hypot(dx, dy) || 1));
+      if (snap || Math.hypot(dx, dy) * 111_195 > 15) lookTo(dx / (Math.hypot(dx, dy) || 1)); // 신호에 서서 몇 m 흔들리는 것에는 돌아보지 않는다
     }
     last.current = [loc.lat, loc.lng];
     // 다음 위치가 올 때쯤 도착하도록 미끄러진다. 그래야 멈췄다 뛰지 않고 이어서 간다

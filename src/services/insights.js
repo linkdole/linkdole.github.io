@@ -90,11 +90,12 @@ export function tripProgress(trip, loc, now, target = null) {
 /**
  * 실내에서는 위성 신호가 막혀 같은 집에 있어도 폰마다 수십 m 씩 어긋나고, 가만히 있어도 1~3km/h 로 잡힌다.
  * 등록한 장소 안에 머무는 사람은 그 장소 자리에 모아 보여 준다. 걸어 나가거나 차를 타면 바로 실제 자리로 돌아간다.
+ * @param skip 방금까지 차를 탄 사람. 집 앞에 잠깐 섰을 뿐인데 차에서 집으로 튕겨 갔다가 돌아오지 않게
  */
-export function gatherAtPlaces(locations, places) {
+export function gatherAtPlaces(locations, places, skip = []) {
   const out = {};
   for (const [id, loc] of Object.entries(locations)) {
-    const home = loc?.place && loc.status !== 'vehicle' && (loc.speedKmh || 0) < 4 && places.find((p) => p.id === loc.place.id);
+    const home = loc?.place && !skip.includes(id) && loc.status !== 'vehicle' && (loc.speedKmh || 0) < 4 && places.find((p) => p.id === loc.place.id);
     out[id] = home ? { ...loc, lat: home.lat, lng: home.lng, accuracy: Math.min(loc.accuracy || 0, 30), speedKmh: 0, status: 'still', heading: null, settled: true } : loc;
   }
   return out;
