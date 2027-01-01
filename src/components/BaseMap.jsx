@@ -76,6 +76,7 @@ export default function BaseMap({ mode, sat = false, offsetY, anchor, onPlaceNam
       let ok = false;
       m.on('data', (e) => { if (e.sourceId === 'omt' && e.isSourceLoaded) ok = true; });
       m.on('idle', tellName);
+      m.once('idle', () => { map.getContainer().dataset.drawn = '1'; }); // 여는 화면(Curtain)을 걷는 신호
       setTimeout(() => !ok && fallback(), 12_000);
     })().catch(fallback);
     map.on('moveend', tellName);

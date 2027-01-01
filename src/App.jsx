@@ -25,6 +25,7 @@ import { createNativeTracker, isNative, onAppLink } from './native/bridge.js';
 import { useWalk } from './hooks/useWalk.js';
 import { useWakeLock } from './hooks/useWakeLock.js';
 import HistoryScreen from './screens/HistoryScreen.jsx';
+import Curtain, { Wait } from './components/Curtain.jsx';
 import { CRUISE } from './components/Compass.jsx';
 import MapScreen from './screens/MapScreen.jsx';
 import PlacesScreen, { peopleAt } from './screens/PlacesScreen.jsx';
@@ -61,8 +62,9 @@ import { createTracker } from './services/tracker.js';
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* 저장 못 해도 동작에는 지장 없음 */ } };
 
-/** 여는 화면. index.html 에도 같은 것이 있어 앱이 켜지는 첫 순간부터 보인다 */
-const Wait = () => <main className="wait"><img src="./wait.webp" alt="" width="308" height="780" /><p>잠시만요</p></main>;
+// 아직 자료가 안 왔다는 표시. 빈 목록과 구별한다
+const NO_PLACES = [];
+const NO_SPOTS = {};
 
 function Message({ title, children }) {
   return (
@@ -293,9 +295,9 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
   const lost = (e) => e.code === 'permission-denied' && !leaving.current && setDenied(true);
   const info = useLive((cb, err) => store.subscribeGroup(gid, cb, err), null, [gid], lost);
   const members = useLive((cb, err) => store.subscribeMembers(gid, (l) => cb(l.map(freshColor)), err), [], [gid], lost);
-  const liveLocations = useLive((cb, err) => store.subscribeLocations(gid, cb, err), {}, [gid]);
+  const liveLocations = useLive((cb, err) => store.subscribeLocations(gid, cb, err), NO_SPOTS, [gid]);
   const selfFix = useSelfFix();
-  const places = useLive((cb, err) => store.subscribePlaces(gid, cb, err), [], [gid]);
+  const places = useLive((cb, err) => store.subscribePlaces(gid, cb, err), NO_PLACES, [gid]);
 
   useEffect(() => { store.pruneTracks(uid, gid).catch(() => {}); }, [store, uid, gid]);
   useEffect(() => {
@@ -691,6 +693,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
 
   return (
     <div className="relative mx-auto h-dvh max-w-lg bg-paper">
+      <Curtain ready={members.length > 0 && liveLocations !== NO_SPOTS && places !== NO_PLACES} skip={startInvite} />
       <main className="isolate h-full">
         {tab === 'map' && (
           <MapScreen
