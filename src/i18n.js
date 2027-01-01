@@ -259,8 +259,8 @@ const picked = new URLSearchParams(location.search).get('lang');
 if (STORE && picked) save(LANG_KEY, picked);
 const asked = picked || (STORE && load(LANG_KEY)) || navigator.language;
 export const lang = /^ja/i.test(asked) ? 'ja' : 'ko';
-// 줄 끝에서 'Wi-Fi'와 '13か所'가 갈라지지 않게 보이지 않는 글자로 묶는다.
-const glue = (s) => s.replace(/Wi-Fi/g, 'Wi\u2060-\u2060Fi').replace(/(\d)か所/g, '$1\u2060か\u2060所');
+// 줄 끝에서 'Wi-Fi', '13か所', '場所'가 갈라지지 않게 보이지 않는 글자로 묶는다.
+const glue = (s) => s.replace(/Wi-Fi/g, 'Wi\u2060-\u2060Fi').replace(/(\d)か所/g, '$1\u2060か\u2060所').replace(/場所/g, '場\u2060所');
 export const t = (key, vars = {}) => {
   const text = ((lang === 'ja' && JA[key]) || key).replace(/\{(\w+)\}/g, (_, name) => vars[name]);
   return lang === 'ja' ? glue(text) : text;
