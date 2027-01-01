@@ -1,4 +1,4 @@
-import { ChevronDown, MapPin, Star } from 'lucide-react';
+import { MapPin, Star } from 'lucide-react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cellStyle, monster } from '../services/monsters.js';
@@ -19,34 +19,26 @@ function Told({ id, n, here, onClose }) {
     </button>, document.body);
 }
 
-function Region({ r, all, here, onPick }) {
-  const [open, setOpen] = useState(here);
-  const have = r.mons.filter((m) => all[m.id]).length;
-  return (
-    <div className="mb-2 rounded-sheet bg-paper">
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-[54px] w-full items-center gap-1.5 px-3.5 text-left text-[18px] font-extrabold">
-        <MapPin size={18} className="shrink-0 text-accent" />{r.name}{here && <span className="rounded-full bg-deep px-2.5 py-0.5 text-[13px] font-bold text-white">지금 여기</span>}
-        <span className={`ml-auto text-[15px] ${have ? '' : 'text-muted'}`}>{have} / {r.mons.length}</span><ChevronDown size={20} className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
-      </button>
-      {open && (
-        <ul className="grid grid-cols-5 gap-1.5 px-3 pb-3">
-          {r.mons.map((m) => <li key={m.id}><button type="button" onClick={() => onPick(m.id)} aria-label={`${m.name}, ${all[m.id] ? `${all[m.id]}마리` : '아직 못 잡음'}`} className={`flex h-full w-full flex-col items-center rounded-card pt-1 pb-1.5 ${all[m.id] ? 'local-open' : 'bg-card'}`}><span style={cellStyle(m.id, 54, !all[m.id])} aria-hidden="true" /><span className="px-0.5 text-center text-[12px] leading-[15px] font-bold break-keep">{m.name}</span></button></li>)}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-/** 도감의 초희귀: 그 고장에 가야만 잡히는 것들. 지금 있는 곳이 맨 위에 펼쳐져 있다 */
+/** 도감의 초희귀: 그 고장에 가야만 잡히는 것들. 고장 하나를 고르면 그곳의 몬스터가 아래에 나온다 */
 export default function LocalDex({ all, me }) {
   const [id, setId] = useState(null);
   const now = me && regionAt(me)?.id;
-  const list = [...REGIONS].sort((a, b) => (b.id === now) - (a.id === now));
+  const [pick, setPick] = useState(null);
+  const r = REGIONS.find((x) => x.id === (pick || now || REGIONS[0].id));
+  const have = (x) => x.mons.filter((m) => all[m.id]).length;
   return (
-    <section className="mt-5">
+    <section>
       <h3 className="mb-1 flex items-center gap-2 font-bold"><span className="epic-tag flex items-center gap-1 rounded-full px-3 py-1 text-[15px] font-extrabold text-white"><Star size={15} fill="currentColor" strokeWidth={0} />초희귀</span>지역 몬스터<span className="ml-auto text-[15px]">{LOCALS.filter((m) => all[m.id]).length} / {LOCALS.length}</span></h3>
-      <p className="mb-2 text-[14px] leading-5 text-muted">그 고장에 가야만 잡혀요. 잡으면 그 고장 말로 한마디 합니다.</p>
-      {list.map((r) => <Region key={r.id} r={r} all={all} here={r.id === now} onPick={setId} />)}
+      <p className="mb-2.5 text-[14px] leading-5 text-muted">그 고장에 가야만 잡혀요. 잡으면 그 고장 말로 한마디 합니다.</p>
+      <div className="grid grid-cols-4 gap-1.5">
+        {REGIONS.map((x) => <button key={x.id} type="button" aria-pressed={x.id === r.id} onClick={() => setPick(x.id)} className={`relative flex min-h-[52px] flex-col items-center justify-center rounded-card px-1 ${x.id === r.id ? 'bg-deep text-white' : 'bg-paper'}`}><span className="text-[15px] leading-[18px] font-extrabold break-keep">{x.name === '울릉도·독도' ? '울릉·독도' : x.name}</span><span className="text-[12px] leading-4 font-semibold">{have(x)} / {x.mons.length}</span>{x.id === now && <MapPin size={17} className="absolute top-1 right-1 text-accent" fill="#fff" aria-label="지금 여기" />}</button>)}
+      </div>
+      <div className="mt-2.5 rounded-sheet bg-paper p-2.5">
+        <h4 className="mb-2 flex items-center gap-1.5 text-[18px] font-extrabold"><MapPin size={18} className="text-accent" />{r.name}{now === r.id && <span className="rounded-full bg-deep px-2.5 py-0.5 text-[13px] font-bold text-white">지금 여기</span>}<span className="ml-auto text-[15px]">{have(r)} / {r.mons.length}</span></h4>
+        <ul className="grid grid-cols-6 gap-1">
+          {r.mons.map((m) => <li key={m.id}><button type="button" onClick={() => setId(m.id)} aria-label={`${m.name}, ${all[m.id] ? `${all[m.id]}마리` : '아직 못 잡음'}`} className={`flex h-full w-full flex-col items-center rounded-[14px] pt-1 pb-1 ${all[m.id] ? 'local-open' : 'bg-card'}`}><span style={cellStyle(m.id, 46, !all[m.id])} aria-hidden="true" /><span className="px-px text-center text-[11.5px] leading-[14px] font-bold break-keep">{m.name}</span></button></li>)}
+        </ul>
+      </div>
       {id != null && <Told id={id} n={all[id]} here={now === monster(id).local} onClose={() => setId(null)} />}
     </section>
   );
