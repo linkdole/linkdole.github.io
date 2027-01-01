@@ -503,10 +503,10 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     const kind = monster(spot.id);
     const total = readMon(next, Date.now()).total;
     if (total % EACH === 0) setPrizes((l) => [...l, { n: total / EACH, star: next.bd.s.includes(total / EACH) }]);
-    const raid = hitRaid(kind.boss ? BONUS.boss : kind.rare ? BONUS.rare : BONUS.plain);
+    const raid = hitRaid(kind.boss ? BONUS.boss : kind.rare || kind.local ? BONUS.rare : BONUS.plain);
     if (kind.rare || kind.event || kind.local) {
       navigator.vibrate?.([60, 60, 60, 60, 160]);
-      setRare({ id: spot.id, name: spot.name, where: kind.where, say: kind.say, mean: kind.mean, hard: kind.rare, n: (had || 0) + 1, event: kind.event, boss: kind.boss, solo: kind.solo, with: kind.boss && !kind.solo && besideMe(locations, uid, Date.now()).map((id) => members.find((m) => m.id === id)?.nickname).filter(Boolean).join(', ') });
+      setRare({ id: spot.id, name: spot.name, where: kind.where, say: kind.say, mean: kind.mean, hard: kind.rare, lang: kind.lang, n: (had || 0) + 1, event: kind.event, boss: kind.boss, solo: kind.solo, with: kind.boss && !kind.solo && besideMe(locations, uid, Date.now()).map((id) => members.find((m) => m.id === id)?.nickname).filter(Boolean).join(', ') });
     } else {
       navigator.vibrate?.(60);
       if (kind.yang) { const w = yangRound(Date.now()); const rank = yangRank(members, uid, next, w); toast(`${spot.name} 잡았다! 이번 주 ${yangScore(next, w).n}마리, 지금 ${rank.findIndex((x) => x.m.id === uid) + 1}등`); } else toast(had ? `${spot.name} 잡았다! ${had + 1}마리째` : `${spot.name}, 도감에 새로 들어왔어요`);

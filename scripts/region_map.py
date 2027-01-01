@@ -3,7 +3,7 @@
 import sys, json, numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
-OF = {'서울': 'c', '부산': 'b', '대구': 'h', '인천': 'd', '광주': 'g', '대전': 'f', '울산': 'h', '세종': 'f', '경기': 'd', '강원': 'e', '충청': 'f', '전라': 'g', '전북': 'g', '경상': 'h', '제주': 'a'}
+OF = {'서울': 'c', '부산': 'b', '대구': 'm', '인천': 'j', '광주': 'g', '대전': 'k', '울산': 'h', '세종': 'l', '경기': 'd', '강원': 'e', '충청': 'f', '전라': 'g', '전북': 'g', '경상': 'h', '제주': 'a'}
 def paint(polys, x0, y0, step, w, h):
     im = Image.new('L', (w, h)); dr = ImageDraw.Draw(im)
     for v, rings in polys:
@@ -27,10 +27,10 @@ kr = json.load(open(sys.argv[1])); polys = []
 for f in kr['features']:
     v = ord(OF[f['properties']['name'][:2]]) - 96; g = f['geometry']
     polys += [(v, p) for p in ([g['coordinates']] if g['type'] == 'Polygon' else g['coordinates'])]
-polys.sort(key=lambda p: -sum(len(r) for r in p[1]) if p[0] not in (2, 3) else 1)
-K = paint(polys, 124.5, 33, .01, 750, 570)
+polys.sort(key=lambda p: -sum(len(r) for r in p[1]) if p[0] < 10 and p[0] not in (2, 3) else 1)  # 도가 먼저, 그 안의 큰 도시가 나중
+K = paint(polys, 124.5, 33, .01, 750, 570); K[:, 600:][K[:, 600:] > 0] = 14  # 울릉도·독도
 # 경계 자료에 빠진 섬: 추자도
-for la, ln, v in [(33.96, 126.30, 1), (33.95, 126.33, 1)]: K[int((la - 33) / .01), int((ln - 124.5) / .01)] = v
+for la, ln, v in [(33.96, 126.30, 1), (33.95, 126.33, 1), (37.24, 131.865, 14)]: K[int((la - 33) / .01), int((ln - 124.5) / .01)] = v
 K = spread(K, 5)
 t = json.load(open(sys.argv[2])); sc, tr = t['transform']['scale'], t['transform']['translate']
 def arc(i):

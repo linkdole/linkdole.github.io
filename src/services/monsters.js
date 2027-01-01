@@ -1,5 +1,5 @@
 import { distanceM } from './geo.js';
-import { LOCALS, regionAt } from './regions.js';
+import { LOCALS, localOf, regionAt } from './regions.js';
 
 /**
  * 몬스터 잡기. 서버 없이 '세 시간마다 바뀌는 때 + 지도 칸'으로 정해져서 세계 어디서나 나오고, 가족에게 똑같이 보인다.
@@ -75,15 +75,15 @@ export function monstersAround({ lat, lng }, now) {
       if (luck > (cozy ? 0.95 : 0.55)) continue;
       const at = { lat: (row + 0.1 + r() * 0.8) * STEP, lng: (col + 0.1 + r() * 0.8) * wide };
       // 고장 몬스터가 있는 곳은 멀리서 온 보람이 있게 더 많이 나온다
-      if (!cozy && luck > 0.4 && !regionAt(at)?.mons.length) continue;
+      if (!cozy && luck > 0.4 && !regionAt(at)) continue;
       const list = POOL[r() < 0.7 ? 0 : 1][r() < 0.08 ? 1 : 0];
       const m = distanceM(at, { lat, lng });
       const one = list[Math.floor(r() * list.length)];
       // 새해 첫날에는 셋 중 하나가 새해 몬스터로 바뀐다
       const who = isNewYear(now) && r() < (cozy ? 0.6 : 0.35) ? NEW_YEAR[Math.floor(r() * NEW_YEAR.length)] : one;
       // 그 고장에서는 절반 넘게 그 고장 몬스터로 바뀐다
-      const here = m <= SEE && regionAt(at)?.mons;
-      const local = here?.length && r() < 0.58 ? here[r() < 0.06 ? 9 : Math.floor(r() * 9)] : null;
+      const here = m <= SEE && regionAt(at);
+      const local = here && r() < 0.58 ? localOf(here, r) : null;
       if (m <= SEE) out.push({ key: `${slot}.${row}.${col}`, ...(local || who), ...at, m });
     }
   }
@@ -151,12 +151,14 @@ export function hiddenWhy(loc, now) {
 
 export const monthOf = (now) => { const d = new Date(now); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}`; };
 const count = (n) => (Number.isFinite(n) && n > 0 ? Math.min(99_999, Math.floor(n)) : 0);
+/** 순위에서 희귀로 세는 것: 희귀와 초희귀(지역 몬스터) */
+const top = (id) => Boolean(monster(id).rare || monster(id).local);
 /** 다른 폰이 쓴 값이므로 알아볼 수 있는 것만 읽는다 */
 export function readMon(mon, now) {
   const all = {};
   for (const [k, v] of Object.entries((mon && typeof mon.all === 'object' && mon.all) || {})) if (monster(k) && count(v)) all[k] = count(v);
   const n = mon?.m === monthOf(now) ? count(mon.n) : 0;
-  const rareAll = Object.keys(all).reduce((a, k) => a + (monster(k).rare ? all[k] : 0), 0); // r 을 적기 전(2026-12-30)에 잡은 것
+  const rareAll = Object.keys(all).reduce((a, k) => a + (top(k) ? all[k] : 0), 0); // r 을 적기 전(2026-12-30)에 잡은 것
   const bd = { r: Math.min(9, count(mon?.bd?.r)), s: Array.isArray(mon?.bd?.s) ? mon.bd.s.filter((x) => count(x) === x && x > 0) : [] };
   return { m: monthOf(now), n, all, bd, got: Array.isArray(mon?.got) ? mon.got.filter((k) => typeof k === 'string') : [], total: Object.values(all).reduce((a, b) => a + b, 0), kinds: Object.keys(all).filter((k) => k < 2000).length, was: mon?.was && typeof mon.was.m === 'string' ? { m: mon.was.m, n: count(mon.was.n), r: count(mon.was.r) } : null, rares: Math.min(n, count(mon?.r ?? rareAll)) };
 }
@@ -171,11 +173,11 @@ export function catchOne(mon, spot, now) {
   // 배지(열 마리마다 하나, services/badges.js): 지금 열 마리 안의 희귀 수(r)와 별이 붙은 배지 번호(s)
   const [total, rares] = [old.total + 1, old.bd.r + (monster(spot.id).rare ? 1 : 0)];
   const bd = total % 10 ? { r: rares, s: old.bd.s } : { r: 0, s: rares >= 3 ? [...old.bd.s, total / 10] : old.bd.s };
-  return { ...(was && { was }), bd, ...(yw && { yw }), m: old.m, n: old.n + 1, r: old.rares + (monster(spot.id).rare ? 1 : 0), all: { ...old.all, [spot.id]: (old.all[spot.id] || 0) + 1 }, got: [...old.got.filter((k) => k.startsWith(`${slot}.`)), spot.key] };
+  return { ...(was && { was }), bd, ...(yw && { yw }), m: old.m, n: old.n + 1, r: old.rares + (top(spot.id) ? 1 : 0), all: { ...old.all, [spot.id]: (old.all[spot.id] || 0) + 1 }, got: [...old.got.filter((k) => k.startsWith(`${slot}.`)), spot.key] };
 }
 /** 큰 그림에서 한 칸만 보여 주는 CSS */
 export function cell(id, size, shade = false) {
-  if (id >= 5000) return { backgroundImage: `url(${MON_SHEET}${monster(id).local}.webp)`, backgroundSize: `${size * 10}px ${size}px`, backgroundPosition: `${-(id % 10) * size}px 0`, ...(shade && { filter: 'grayscale(1)', opacity: 0.6 }) };
+  if (id >= 5000) return { backgroundImage: `url(${MON_SHEET}${monster(id).sheet}.webp)`, backgroundSize: `${size * 10}px ${size}px`, backgroundPosition: `${-monster(id).at * size}px 0`, ...(shade && { filter: 'grayscale(1)', opacity: 0.6 }) };
   if (id >= 4000) return { backgroundImage: `url(${MON_SHEET}yang${shade ? '-shade' : ''}.webp)`, backgroundSize: `${size * 6}px ${size}px`, backgroundPosition: `${-(id - 4000) * size}px 0` };
   const special = id >= 2000 && monster(id);
   if (special) return { backgroundImage: `url(${MON_SHEET}sp${shade ? '-shade' : ''}.webp)`, backgroundSize: `${size * 10}px ${size}px`, backgroundPosition: `${-special.at * size}px 0` };
