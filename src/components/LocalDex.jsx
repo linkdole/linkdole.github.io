@@ -14,7 +14,7 @@ function Told({ id, n, here, onClose }) {
         <span style={cellStyle(id, 170, !n)} aria-hidden="true" />
         <span className="epic-tag mt-2 flex items-center gap-1 rounded-full px-3 py-1 text-[14px] font-extrabold text-white"><Star size={14} fill="currentColor" strokeWidth={0} />초희귀{m.rare ? ' 으뜸' : ''}</span>
         <span className="mt-1 text-center text-[25px] leading-8 font-extrabold">{m.name}</span>
-        <span className="mt-1 text-center text-[16px] leading-[23px] font-semibold text-balance">{n ? `${m.where}에서 ${n}마리 잡았어요` : <><b>{m.where}에서만 잡히는 초희귀종</b>이에요. {here ? '지도에서 찾아보세요, 가까이 있을 거예요!' : `${m.where}에 가면 만날 수 있어요`}</>}</span>
+        <span className="mt-1 text-center text-[16px] leading-[23px] font-semibold text-balance">{n ? `${m.where}에서 ${n}마리 잡았어요` : <><b>{m.where}에 가야 잡혀요</b>{here && <><br />지금 여기 계시니 지도에서 찾아보세요!</>}</>}</span>
       </span>
     </button>, document.body);
 }
@@ -29,7 +29,7 @@ export default function LocalDex({ all, me }) {
   return (
     <section>
       <h3 className="mb-1 flex items-center gap-2 font-bold"><span className="epic-tag flex items-center gap-1 rounded-full px-3 py-1 text-[15px] font-extrabold text-white"><Star size={15} fill="currentColor" strokeWidth={0} />초희귀</span>지역 몬스터<span className="ml-auto text-[15px]">{LOCALS.filter((m) => all[m.id]).length} / {LOCALS.length}</span></h3>
-      <p className="mb-2.5 text-[14px] leading-5 text-muted">그 고장에 가야만 잡혀요. 잡으면 그 고장 말로 한마디 합니다.</p>
+      <p className="mb-2.5 text-[14px] leading-5 text-muted">그곳에 가야 잡혀요. 잡으면 그곳 말로 한마디 합니다.</p>
       <div className="grid grid-cols-4 gap-1.5">
         {REGIONS.map((x) => <button key={x.id} type="button" aria-pressed={x.id === r.id} onClick={() => setPick(x.id)} className={`relative flex min-h-[52px] flex-col items-center justify-center rounded-card px-1 ${x.id === r.id ? 'bg-deep text-white' : 'bg-paper'}`}><span className="text-[15px] leading-[18px] font-extrabold break-keep">{x.name === '울릉도·독도' ? '울릉·독도' : x.name}</span><span className="text-[12px] leading-4 font-semibold">{have(x)} / {x.mons.length}</span>{x.id === now && <MapPin size={17} className="absolute top-1 right-1 text-accent" fill="#fff" aria-label="지금 여기" />}</button>)}
       </div>
