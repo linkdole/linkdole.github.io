@@ -43,8 +43,8 @@ export const REACH = 80; // 이만큼 가까이 가야 잡힌다 (GPS 오차까�
 /** 2027년 첫날 0시~1시. 이때는 춥고 어두워서 집 안에서 보이는 것을 다 잡는다 */
 export const cozyHour = (now) => { const d = new Date(now); return isNewYear(now) && d.getFullYear() === 2027 && d.getHours() === 0; };
 export const reachNow = (now) => (cozyHour(now) ? 1000 : REACH);
-/** 양은 집에만 있어도 하루에 몇 마리는 잡히게 조금 멀리서도 잡힌다 */
-export const reachOf = (m, now) => (m.yang ? Math.max(150, reachNow(now)) : reachNow(now));
+/** 양과 보통 몬스터는 집에만 있어도 하루에 몇 마리는 잡히게 조금 멀리서도 잡힌다 */
+export const reachOf = (m, now) => Math.max(m.yang ? 150 : m.rare || m.local || m.boss ? 0 : 120, reachNow(now));
 const SEE = 300;
 /** 희귀는 도망 다닌다: 이 시간 안에 이만큼 눌러야 하고, 놓치면 기회가 줄어든다 */
 export const HARD = { taps: 7, ms: 4000, chances: 3 };
@@ -72,18 +72,18 @@ export function monstersAround({ lat, lng }, now) {
     for (let col = Math.floor((lng - reach) / wide); col <= Math.floor((lng + reach) / wide); col++) {
       const r = hash(slot, row, col);
       const luck = r();
-      if (luck > (cozy ? 0.95 : 0.55)) continue;
+      if (luck > (cozy ? 0.95 : 0.7)) continue;
       const at = { lat: (row + 0.1 + r() * 0.8) * STEP, lng: (col + 0.1 + r() * 0.8) * wide };
       // 고장 몬스터가 있는 곳은 멀리서 온 보람이 있게 더 많이 나온다
-      if (!cozy && luck > 0.4 && !regionAt(at)) continue;
+      if (!cozy && luck > 0.5 && !regionAt(at)) continue;
       const list = POOL[r() < 0.7 ? 0 : 1][r() < 0.08 ? 1 : 0];
       const m = distanceM(at, { lat, lng });
       const one = list[Math.floor(r() * list.length)];
-      // 새해 첫날에는 셋 중 하나가 새해 몬스터로 바뀐다
-      const who = isNewYear(now) && r() < (cozy ? 0.6 : 0.35) ? NEW_YEAR[Math.floor(r() * NEW_YEAR.length)] : one;
-      // 그 고장에서는 절반 넘게 그 고장 몬스터로 바뀐다
+      // 새해 첫날에는 다섯 중 하나가 새해 몬스터로 바뀐다
+      const who = isNewYear(now) && r() < (cozy ? 0.6 : 0.2) ? NEW_YEAR[Math.floor(r() * NEW_YEAR.length)] : one;
+      // 그 고장에서는 셋 중 하나 넘게 그 고장 몬스터로 바뀐다. 더 많으면 보통 몬스터가 귀해진다
       const here = m <= SEE && regionAt(at);
-      const local = here && r() < 0.58 ? localOf(here, r) : null;
+      const local = here && r() < 0.38 ? localOf(here, r) : null;
       if (m <= SEE) out.push({ key: `${slot}.${row}.${col}`, ...(local || who), ...at, m });
     }
   }
@@ -99,7 +99,7 @@ export function yangAround({ lat, lng }, now) {
     const col0 = Math.floor(lng / wide);
     for (let col = col0 - 3; col <= col0 + 3; col++) {
       const r = hash(slot, row, col, 2027);
-      if (r() > 0.32) continue; // 찻길이나 물에 걸린 것은 빠지므로 넉넉히
+      if (r() > 0.2) continue; // 찻길이나 물에 걸린 것은 빠지므로 넉넉히
       const at = { lat: (row + 0.1 + r() * 0.8) * STEP, lng: (col + 0.1 + r() * 0.8) * wide };
       const who = r() < 0.06 ? YANG[5] : YANG[Math.floor(r() * 5)];
       const m = distanceM(at, { lat, lng });
@@ -107,6 +107,22 @@ export function yangAround({ lat, lng }, now) {
     }
   }
   return out.sort((a, b) => a.m - b.m);
+}
+/**
+ * 지도에 그리는 순서. 한 화면에 몇 마리만 그리므로 한 종류가 자리를 다 차지하지 않게 번갈아 세운다.
+ * 대장 → 지금 잡을 수 있는 것 → 먼 것. 그 안에서는 보통·양·보통·지역 차례로, 희귀는 보통 중 맨 앞
+ */
+export function lineUp(me, now) {
+  const mons = monstersAround(me, now).sort((a, b) => Boolean(b.rare) - Boolean(a.rare) || a.m - b.m);
+  const sheep = yangAround(me, now);
+  const turn = (ok) => {
+    const [plain, yang, local] = [mons.filter((m) => !m.local && ok(m)), sheep.filter(ok), mons.filter((m) => m.local && ok(m))];
+    const out = [];
+    while (plain.length || yang.length || local.length) for (const q of [plain, yang, plain, local]) if (q.length) out.push(q.shift());
+    return out;
+  };
+  const near = (m) => m.m <= reachOf(m, now);
+  return [...bossesAround(me, now), ...turn(near), ...turn((m) => !near(m))];
 }
 const BIG = 0.006; // 대장이 사는 칸 약 670m
 export const BOSS_SEE = 700;
