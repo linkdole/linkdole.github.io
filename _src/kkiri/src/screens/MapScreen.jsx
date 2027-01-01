@@ -114,6 +114,17 @@ export default function MapScreen({
   // who: 가족 목록에서 고른 사람. 안내 창 없이 자리만 보여 주고 따라간다. 얼굴을 누르면 안내 창이 열린다
   useEffect(() => { if (focus) { setChasing(Boolean(focus.who)); if (focus.who) { setPoi(null); setWatch(focus.who === uid ? null : focus.who); } } }, [focus?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   const chaseId = !draft && chasing ? (member || watched)?.id : null;
+  // 안내 창을 닫으면 위로 비켜 있던 얼굴을 다시 가운데로
+  const eye = useRef({});
+  eye.current = { id: !draft && chasing ? watched?.id : null, at: locations[watch], selected };
+  const shut = useRef(null);
+  useEffect(() => {
+    const was = shut.current;
+    shut.current = selected;
+    if (!was || selected) return undefined;
+    const t = setTimeout(() => { const { id, at, selected: open } = eye.current; if (id === was && !open && at) setFocus({ lat: at.lat, lng: at.lng, who: id }); }, 120);
+    return () => clearTimeout(t);
+  }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
   const onDrag = () => { restUntil.current = Date.now() + 20_000; setChasing(false); };
   const goAll = () => {
     setSelected(null);

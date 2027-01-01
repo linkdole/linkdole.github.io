@@ -473,7 +473,7 @@ function Camera({ focus, offsetY, compact, hold, start }) {
       map.fitBounds(focus.bounds, { ...pad, maxZoom: 16, animate });
       return;
     }
-    const zoom = focus.zoom || Math.max(map.getZoom(), 15);
+    const zoom = focus.zoom || Math.max(map.getZoom(), focus.near || 15);
     const p = map.unproject(map.project([focus.lat, focus.lng], zoom).add([0, offsetY / 2 - 40]), zoom);
     // 가까운 곳은 폰이 부드럽게 옮겨 주는 방식(CSS)으로, 먼 곳만 날아간다
     const size = map.getSize();
