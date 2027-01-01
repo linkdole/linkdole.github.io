@@ -102,9 +102,9 @@ export default function DexSheet({ walk, group, won, members, uid, mon, me, why,
       {tab === 'mon' && <>
       <RankChart rank={rank} month={new Date(now).getMonth() + 1} />
       <p className="mt-2 text-center text-[14px] leading-5 font-semibold text-muted">{why || (next ? next.m <= reachNow(now) ? next.rare ? '희귀가 가까이 있어요. 도망가니 빠르게 일곱 번 누르세요' : '가까이에 있어요. 지도에서 세 번 누르면 잡힙니다' : `가장 가까운 몬스터까지 ${distanceLabel(next.m)}` : '세 시간마다 새로 나옵니다')}</p>
-      <Shelf big={5} tag="epic" title="초희귀" total={LOCALS.length} max={15} all={mine.all} press={press} list={LOCALS.filter((m) => mine.all[m.id])} empty="아직 없어요"><p className="mt-2 text-[14px] leading-5 font-semibold">그곳에 가야 잡혀요</p></Shelf>
+      <Shelf big={5} tag="epic" title="초희귀" total={LOCALS.length} max={15} all={mine.all} press={press} list={LOCALS.filter((m) => mine.all[m.id])} empty="아직 없어요"><p className="mt-4 mb-1 text-center text-[14px] leading-5 font-semibold">그곳에 가야 잡혀요</p></Shelf>
       <Shelf big tag="gold" title="희귀" total={RARES.length} max={30} all={mine.all} press={press} list={RARES.filter((m) => mine.all[m.id])} empty="별이 붙은 몬스터를 빠르게 일곱 번 누르면 잡혀요">
-        <p className="mt-2 text-[13px] leading-[18px] font-semibold"><b>대장</b>은 가족 둘이 모여 문제를 맞혀야 잡힙니다.{boss ? ` 가장 가까운 대장까지 ${distanceLabel(boss.m)}.` : ''}{isNewYear(now) ? ' 새해 몬스터와 부대장은 오늘 하루만 나와요.' : ''}</p>
+        <p className="mt-4 mb-1 text-center text-[14px] leading-[21px] font-semibold text-balance break-keep"><b>대장</b>은 가족 둘이 모여 문제를 맞혀야 잡힙니다{boss && <><br />가장 가까운 대장까지 {distanceLabel(boss.m)}</>}{isNewYear(now) && <><br />새해 몬스터와 부대장은 오늘 하루만 나와요</>}</p>
       </Shelf>
       <Shelf title="보통" max={60} more={PLAIN.filter((m) => !mine.all[m.id]).length} all={mine.all} press={press} list={PLAIN.filter((m) => mine.all[m.id])} empty="지도에서 몬스터를 잡아 보세요" />
       <p className="mt-2 text-center text-[13px] text-muted">누르고 있으면 크게 보여요</p>
