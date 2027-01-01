@@ -322,6 +322,13 @@ dialog .btn + .btn{margin-top:10px}
 .info p + p{margin-top:8px}
 .info .ok{color:var(--green);font-weight:700}
 .ver{font-size:11px;color:#8D8776;text-align:right;margin-top:10px}
+/* 맨 위로 */
+#toTop{
+  position:fixed;z-index:3;right:max(14px,calc(50% - 300px + 14px));bottom:calc(var(--tabbar) + var(--bottom) + var(--dock,0px) + 14px);
+  width:58px;height:58px;border-radius:16px;background:#332D24;color:#FFC48A;border:2px solid #FFF8EA;box-shadow:0 3px 10px rgba(51,45,36,.28);
+  display:grid;place-items:center;align-content:center;gap:1px;font-size:14px;font-weight:800;line-height:1.1;padding:0}
+#toTop[hidden]{display:none}
+#toTop svg{display:block}
 #toast{
   position:fixed;z-index:9;left:16px;right:16px;bottom:calc(var(--tabbar) + var(--bottom) + 14px);max-width:568px;margin:0 auto;
   background:#3A342A;color:#fff;border-radius:12px;padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between;min-height:52px;
@@ -493,6 +500,7 @@ body.big .sos small{font-size:16px}
   <button class="btn" id="photoDel" data-t="photoDel"></button>
 </dialog>
 
+<button id="toTop" type="button" hidden><svg width="24" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M12 4v14"/></svg><span data-t="toTop"></span></button>
 <div id="toast" role="status" hidden><span></span><button data-t="undo"></button></div>
 
 <script>
@@ -528,7 +536,7 @@ const I18N = {
       plFamily: ["가족 연락망·집결지 지정"],
       plValve: ["가스 밸브·누전차단기 위치 확인"]
     },
-    sizeNormal: "보통 글씨", sizeBig: "큰 글씨",
+    toTop: "위로", sizeNormal: "보통 글씨", sizeBig: "큰 글씨",
     due: "기한 적기", dueOf: "{x} 기한", dueSaved: "유통기한 탭에도 저장했습니다",
     shelter: "가까운 대피소", find: "내 주변 대피소 찾기", again: "지금 위치로 다시 찾기", finding: "찾는 중입니다…",
     findJp: "일본에 계신가요? 일본 대피소 찾기", inKr: "지금 위치는 한국입니다. 위의 카카오맵 버튼을 눌러 주세요.",
@@ -652,7 +660,7 @@ const I18N = {
       plFamily: ["家族の連絡方法・集合場所を決める"],
       plValve: ["ガスの元栓・ブレーカーの位置を確認"]
     },
-    sizeNormal: "標準の文字", sizeBig: "大きな文字",
+    toTop: "上へ", sizeNormal: "標準の文字", sizeBig: "大きな文字",
     due: "期限を記入", dueOf: "{x}の期限", dueSaved: "期限タブにも保存しました",
     shelter: "近くの避難場所", find: "近くの避難場所を探す", again: "今の場所で探し直す", finding: "探しています…",
     findJp: "日本にいる場合：日本の避難場所を探す", inKr: "現在地は韓国です。上のカカオマップのボタンを押してください。",
@@ -1189,6 +1197,14 @@ function renderAll() {
   $("ver").textContent = VERSION;
   renderSections(); renderProgress(); renderExpiry(); renderCard(); showOffline(); renderPhotos(); renderAlarm(); renderGuide(); renderPhones(); renderRadio(); renderShelter(); applySize();
 }
+// 한 화면의 반 넘게 내려가면 '위로' 버튼이 나타납니다
+function updateTop() {
+  $("toTop").style.setProperty("--dock", $("dock").hidden ? "0px" : $("dock").offsetHeight + "px");
+  $("toTop").hidden = scrollY < innerHeight / 2;
+}
+addEventListener("scroll", updateTop, { passive: true });
+addEventListener("resize", updateTop);
+$("toTop").onclick = () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
 function showTab(name) {
   tab = name;
   for (const k of ["check", "expiry", "card"]) $("view-" + k).hidden = k !== name;
