@@ -602,9 +602,12 @@ const I18N = {
     cheer: "우리 집 안전 점수 상승!", allDone: "우리 집 준비 완료!",
     sectionDone: { bag: "비상용 배낭 준비 완료!", stock: "비상 비축품 준비 완료!", plan: "대피 계획 준비 완료!" },
     tools: "비상 도구", toolsNote: "통신이 끊겨도 작동합니다",
-    light: "화면 손전등", whistle: "SOS 호루라기",
+    light: "손전등", whistle: "SOS 호루라기",
     lightOn: "손전등 켜기", lightOff: "손전등 끄기", whistleOn: "호루라기 켜기", whistleOff: "호루라기 멈추기",
-    lightHint: "휴대폰 화면 밝기를 끝까지 올리면 가장 밝습니다.",
+    torchWait: "뒤쪽 불빛을 켜는 중입니다. 카메라를 물으면 ‘허용’을 눌러 주세요. 사진은 찍지 않습니다.",
+    torchOn: "뒤쪽 불빛을 켰습니다. 다른 앱으로 가면 꺼질 수 있습니다.",
+    torchDenied: "카메라가 허용되지 않아 화면으로 비춥니다. 휴대폰 설정에서 카메라를 허용하면 뒤쪽 불빛도 켜집니다.",
+    torchNone: "뒤쪽 불빛을 켤 수 없어 화면으로 비춥니다. 화면 밝기를 끝까지 올려 주세요.",
     whistleHint: "무음 모드를 끄고 음량을 끝까지 올려 주세요. 소리가 크니 귀에서 멀리 두세요.",
     soundFail: "소리를 낼 수 없습니다. 다시 눌러 주세요.",
     photoAdd: "사진 추가", photoChange: "사진 바꾸기", photoDel: "사진 삭제", photoOpen: "{x} 사진 크게 보기",
@@ -734,9 +737,12 @@ const I18N = {
     cheer: "わが家の安全スコア、アップ！", allDone: "わが家の準備、完了！",
     sectionDone: { bag: "持ち出し袋の準備、完了！", stock: "備蓄品の準備、完了！", plan: "避難計画の確認、完了！" },
     tools: "非常ツール", toolsNote: "電波がなくても使えます",
-    light: "画面ライト", whistle: "SOS ホイッスル",
+    light: "ライト", whistle: "SOS ホイッスル",
     lightOn: "ライトをつける", lightOff: "ライトを消す", whistleOn: "笛を鳴らす", whistleOff: "笛を止める",
-    lightHint: "スマホの画面の明るさを最大にすると、いちばん明るくなります。",
+    torchWait: "背面のライトをつけています。カメラの確認が出たら「許可」を押してください。撮影はしません。",
+    torchOn: "背面のライトをつけました。ほかのアプリに移ると消えることがあります。",
+    torchDenied: "カメラが許可されていないため、画面で照らします。スマホの設定でカメラを許可すると、背面のライトもつきます。",
+    torchNone: "背面のライトをつけられないため、画面で照らします。画面の明るさを最大にしてください。",
     whistleHint: "消音モードを解除し、音量を最大にしてください。大きな音が出るので耳から離してください。",
     soundFail: "音を出せません。もう一度押してください。",
     photoAdd: "写真を追加", photoChange: "写真を変更", photoDel: "写真を削除", photoOpen: "{x}の写真を大きく表示",
@@ -798,7 +804,7 @@ const I18N = {
 };
 
 /* ───────── 기본 구성 ───────── */
-const VERSION = "v8";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
+const VERSION = "v9";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
 const KEY = "bosai-check";
 const SOON_DAYS = 30;
 // 3일분 비축 기준 (하루 기준량). 숫자를 바꾸면 권장 수량이 모두 바뀝니다
@@ -1281,7 +1287,7 @@ function withUndo(msg, fn) {
   save(); renderAll();
 }
 
-/* ───────── 비상 도구: 화면 손전등 · SOS 호루라기 ───────── */
+/* ───────── 비상 도구: 손전등 · SOS 호루라기 ───────── */
 const alarm = { light: false, whistle: false };
 let audio, whistleNode, wakeLock;
 // 모스 부호 SOS(··· ――― ···)를 호루라기 소리로 만들어 반복합니다. 소리 파일 없이 휴대폰에서 바로 만듭니다.
@@ -1317,6 +1323,60 @@ async function startWhistle() {
 function stopWhistle() {
   if (whistleNode) { try { whistleNode.stop(); } catch {} whistleNode.disconnect(); whistleNode = null; }
 }
+// 휴대폰 뒤쪽 불빛은 카메라를 열어야 켤 수 있습니다. 안 되면 하얀 화면이 그대로 손전등이 됩니다.
+let torch = "Wait", torchStream, torchTurn = 0, torchVideo;
+function stopTorch() {
+  torchTurn++;
+  if (torchStream) { torchStream.getTracks().forEach(x => x.stop()); torchStream = null; }
+  if (torchVideo) torchVideo.srcObject = null;
+}
+async function startTorch() {
+  stopTorch();
+  const turn = torchTurn, media = navigator.mediaDevices, tried = new Set();
+  const say = v => { if (turn === torchTurn) { torch = v; renderAlarm(); } };
+  // 카메라 하나를 열어 불빛을 켭니다. 켜지면 true
+  const open = async video => {
+    const stream = await media.getUserMedia({ video, audio: false });
+    const track = stream.getVideoTracks()[0], drop = () => { stream.getTracks().forEach(x => x.stop()); return false; };
+    if (turn !== torchTurn) return drop();
+    torchStream = stream;
+    const set = track.getSettings ? track.getSettings() : {};
+    tried.add(set.deviceId);
+    try {
+      torchVideo = torchVideo || Object.assign(document.createElement("video"), { muted: true, playsInline: true });
+      torchVideo.srcObject = stream; torchVideo.play().catch(() => {});
+    } catch {}
+    // 기기에 따라 카메라가 열리고 잠시 뒤에야 불빛이 있다고 알려 줍니다
+    let has = false;
+    for (let i = 0; i < 8 && !has && turn === torchTurn; i++) {
+      has = !!(track.getCapabilities && track.getCapabilities().torch);
+      if (!has) await new Promise(ok => setTimeout(ok, 100));
+    }
+    if (turn !== torchTurn) return drop();
+    if (has) {
+      try {
+        await track.applyConstraints({ advanced: [{ torch: true }] });
+        if (turn !== torchTurn) return drop();
+        track.addEventListener("ended", () => { if (torchStream === stream) { stopTorch(); torch = "None"; renderAlarm(); } });
+        return true;
+      } catch {}
+    }
+    torchStream = null;
+    return drop();
+  };
+  say("Wait");
+  if (!media || !media.getUserMedia) return say("None");
+  try {
+    if (await open({ facingMode: { ideal: "environment" } })) return say("On");
+    // 뒤쪽 카메라가 여러 개면 불빛이 달린 것을 찾습니다
+    for (const d of await media.enumerateDevices()) {
+      if (turn !== torchTurn) return;
+      if (d.kind !== "videoinput" || !d.deviceId || tried.has(d.deviceId) || /front|user|전면|前面/i.test(d.label)) continue;
+      try { if (await open({ deviceId: { exact: d.deviceId } })) return say("On"); } catch {}
+    }
+    say("None");
+  } catch (e) { say(e && e.name === "NotAllowedError" ? "Denied" : "None"); }
+}
 async function keepAwake() {
   if (!("wakeLock" in navigator) || wakeLock || document.hidden) return;
   try {
@@ -1326,8 +1386,10 @@ async function keepAwake() {
   } catch {}
 }
 function setAlarm(change) {
-  const before = alarm.whistle;
+  const before = alarm.whistle, lit = alarm.light;
   Object.assign(alarm, change);
+  if (alarm.light && !lit) startTorch();
+  if (!alarm.light && lit) stopTorch();
   if (alarm.whistle && !before) startWhistle().catch(() => { setAlarm({ whistle: false }); toast(L().soundFail); });
   if (!alarm.whistle && before) stopWhistle();
   const on = alarm.light || alarm.whistle;
@@ -1341,7 +1403,7 @@ function renderAlarm() {
   $("alarm").classList.toggle("light", alarm.light);
   $("alarm").classList.toggle("sound", alarm.whistle);
   document.querySelector("meta[name=theme-color]").content = alarm.light ? "#FFFFFF" : alarm.whistle ? "#E67E22" : "#F8F5EE";
-  $("alarmText").textContent = alarm.whistle ? t.whistleHint : t.lightHint;
+  $("alarmText").textContent = alarm.light && (!alarm.whistle || torch === "Wait") ? t["torch" + torch] : t.whistleHint;
   $("alarmWhistle").textContent = alarm.whistle ? t.whistleOff : t.whistleOn;
   $("alarmLight").textContent = alarm.light ? t.lightOff : t.lightOn;
   $("alarmWhistle").setAttribute("aria-pressed", alarm.whistle);
@@ -1356,6 +1418,7 @@ $("alarm").addEventListener("close", () => { if (alarm.light || alarm.whistle) s
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) return;
   if (alarm.light || alarm.whistle) keepAwake();
+  if (alarm.light && torch === "On") startTorch();
   if (alarm.whistle && audio && audio.state !== "running") audio.resume().catch(() => {});
 });
 
