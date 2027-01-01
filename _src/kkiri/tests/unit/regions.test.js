@@ -21,14 +21,14 @@ it('어느 고장인지 안다', () => {
   expect(at(39.03, 125.75)).toBeUndefined();
   expect(at(25.04, 121.56)).toBeUndefined();
 });
-it('그 고장에서만, 절반쯤 나온다', () => {
+it('그 고장에서만, 셋 중 하나 넘게 나온다', () => {
   const T = new Date(2027, 2, 3, 12).getTime();
   const many = (lat, lng) => Array.from({ length: 300 }, (_, i) => monstersAround({ lat, lng }, T + i * 3 * 3600_000)).flat();
   const jeju = many(33.4996, 126.5312);
   const local = jeju.filter((m) => m.local);
   expect(local.every((m) => m.local === 'jeju')).toBe(true);
-  expect(local.length / jeju.length).toBeGreaterThan(0.5);
-  expect(local.length / jeju.length).toBeLessThan(0.65);
+  expect(local.length / jeju.length).toBeGreaterThan(0.3);
+  expect(local.length / jeju.length).toBeLessThan(0.46);
   expect(new Set(local.map((m) => m.id)).size).toBe(10);
   const rare = local.filter((m) => m.rare).length / local.length;
   expect(rare).toBeGreaterThan(0.02); expect(rare).toBeLessThan(0.1);

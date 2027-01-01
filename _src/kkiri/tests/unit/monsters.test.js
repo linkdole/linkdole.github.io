@@ -6,7 +6,7 @@ test('세계 어디서나 나오고, 같은 때 같은 곳이면 가족에게 �
   for (const [lat, lng] of [[33.25, 126.5], [47.92, 106.92], [35.68, 139.76], [-33.87, 151.2], [40.7, -74], [64.1, -21.9], [0, 0], [-0.0001, 179.9999]]) {
     const a = monstersAround({ lat, lng }, T);
     expect(a.length, `${lat},${lng}`).toBeGreaterThan(1);
-    expect(a.length).toBeLessThan(18);
+    expect(a.length).toBeLessThan(24);
     const b = monstersAround({ lat: lat + 0.0004, lng }, T + 60_000);
     for (const x of a.filter((m) => m.m < 250)) expect(b.find((y) => y.key === x.key)).toMatchObject({ id: x.id, lat: x.lat, lng: x.lng });
   }
@@ -117,4 +117,15 @@ test('양을 잡아라: 1월에만, 집에서도 하루 몇 마리, 황금은 �
   const skip = catchOne(next, { key: '3.y1.1', id: 4001 }, at(20));
   expect([yangScore(skip, 3).n, yangScore(skip, 2).n, yangScore(skip, 0).n]).toEqual([1, 0, 0]);
   expect(readMon(next, at(5)).total).toBe(5); expect(YANG.length).toBe(6);
+});
+
+test('양 이벤트 중에도 지도에 그리는 여덟 마리 안에 보통 몬스터가 가장 많다', async () => {
+  const { lineUp } = await import('../../src/services/monsters.js');
+  const c = { plain: 0, yang: 0, local: 0 }; let none = 0; let n = 0;
+  for (let i = 0; i < 60; i++) for (const h of [9, 12, 15, 18]) {
+    const top = lineUp({ lat: 33.2 + i * 0.003, lng: 126.5 }, new Date(2027, 0, 5, h, 10).getTime()).slice(0, 8);
+    const plain = top.filter((m) => !m.yang && !m.local && !m.boss).length;
+    c.plain += plain; c.yang += top.filter((m) => m.yang).length; c.local += top.filter((m) => m.local).length; n += 1; none += plain ? 0 : 1;
+  }
+  expect(c.plain).toBeGreaterThan(c.yang); expect(c.plain).toBeGreaterThan(c.local); expect(none / n).toBeLessThan(0.02);
 });

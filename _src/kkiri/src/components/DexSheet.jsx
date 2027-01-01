@@ -1,7 +1,7 @@
 import { ArrowUp, Map as MapIcon, Star } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { bossesAround, cellStyle, isLost, isNewYear, monster, monstersAround, MONSTERS, reachNow, readMon, SPECIAL } from '../services/monsters.js';
+import { bossesAround, cellStyle, isLost, isNewYear, monster, monstersAround, MONSTERS, reachOf, readMon, SPECIAL } from '../services/monsters.js';
 import { LOCALS } from '../services/regions.js';
 import { distanceLabel } from '../services/time.js';
 import BadgeBoard, { NextBadge } from './BadgeBoard.jsx';
@@ -79,7 +79,7 @@ export default function DexSheet({ walk, group, won, members, uid, mon, me, why,
       </div>
       {tab === 'mon' && <>
       <RankChart rank={rank} month={new Date(now).getMonth() + 1} />
-      <p className="mt-2 text-center text-[14px] leading-5 font-semibold text-muted">{why || (next ? next.m <= reachNow(now) ? next.rare ? '희귀가 가까이 있어요. 도망가니 빠르게 일곱 번 누르세요' : '가까이에 있어요. 지도에서 세 번 누르면 잡힙니다' : `가장 가까운 몬스터까지 ${distanceLabel(next.m)}` : '세 시간마다 새로 나옵니다')}</p>
+      <p className="mt-2 text-center text-[14px] leading-5 font-semibold text-muted">{why || (next ? next.m <= reachOf(next, now) ? next.rare ? '희귀가 가까이 있어요. 도망가니 빠르게 일곱 번 누르세요' : '가까이에 있어요. 지도에서 세 번 누르면 잡힙니다' : `가장 가까운 몬스터까지 ${distanceLabel(next.m)}` : '세 시간마다 새로 나옵니다')}</p>
       <Shelf big cols={6} size={48} tag="epic" title="초희귀" total={LOCALS.length} max={24} all={mine.all} onPick={setPick} list={LOCALS.filter((m) => mine.all[m.id])} empty="아직 없어요"><p className="mt-4 mb-1 text-center text-[14px] leading-5 font-semibold">그곳에 가야 잡혀요</p></Shelf>
       <Shelf big cols={7} size={41} tag="gold" title="희귀" total={RARES.length} max={42} all={mine.all} onPick={setPick} list={RARES.filter((m) => mine.all[m.id])} empty="별이 붙은 몬스터를 빠르게 일곱 번 누르면 잡혀요">
         <p className="mt-4 mb-1 text-center text-[14px] leading-[21px] font-semibold text-balance break-keep"><b>대장</b>은 가족 둘이 모여 문제를 맞혀야 잡힙니다{boss && <><br />가장 가까운 대장까지 {distanceLabel(boss.m)}</>}{isNewYear(now) && <><br />새해 몬스터와 부대장은 오늘 하루만 나와요</>}</p>
