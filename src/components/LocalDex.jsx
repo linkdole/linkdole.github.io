@@ -5,7 +5,7 @@ import { cellStyle, monster } from '../services/monsters.js';
 import { LOCALS, regionAt, REGIONS } from '../services/regions.js';
 
 /** 누르면 나오는 설명. 못 잡은 것은 흑백이고 어디에 가야 하는지 알려 준다 */
-function Told({ id, n, here, onClose }) {
+export function Told({ id, n, here, onClose }) {
   const m = monster(id);
   return createPortal(
     <button type="button" onClick={onClose} aria-label="닫기" className="fixed inset-0 z-[3000] grid w-full place-items-center bg-deep/60 px-6 text-ink">
