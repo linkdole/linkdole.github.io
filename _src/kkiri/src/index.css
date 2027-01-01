@@ -278,7 +278,9 @@
 .mon.event::before { inset: -9px; height: auto; background: radial-gradient(closest-side, #ff8a6b 20%, #ffd65caa 60%, #ffd65c00); }
 .mon.yang::before { inset: -5px; height: auto; background: radial-gradient(closest-side, #ffffffdd 45%, #ffffff00); }
 .mon.yang.rare::before { inset: -10px; background: radial-gradient(closest-side, #ffcf4d 30%, #ffcf4d00); }
-.mon.local:not(.rare)::before { inset: -5px; height: auto; background: radial-gradient(closest-side, #fff3dbee 45%, #ffb27300); }
+.mon.local::before, .mon.local.rare::before { inset: -11px; height: auto; background: radial-gradient(closest-side, #fff 30%, #c79bf0cc 58%, #c79bf000); animation: rare-glow 1.5s ease-in-out infinite alternate; }
+.mon.local > s { background: #7a3fb0; }
+.mon.local.far { opacity: 0.95; scale: 0.86; }
 .mon.event > s { border: 0; background: none; }
 .mon.event > s svg { width: 23px; height: 23px; filter: drop-shadow(0 1px 1px rgb(31 21 34 / 0.5)); }
 .mon.boss { width: 76px; height: 76px; }
@@ -346,7 +348,7 @@
 @media (prefers-reduced-motion: reduce) { .dex-rare, .rare-mon, .rare-rays, .rare-bit { animation: none; } }
 @keyframes mon-hop { 0%, 100% { transform: scale(1.03, 0.97); } 50% { transform: translateY(-6px) scale(0.98, 1.03); } }
 @keyframes mon-hit { 40% { transform: scale(1.25, 0.7); } }
-@media (prefers-reduced-motion: reduce) { .mon.near > i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mon.near > i, .mon.local::before { animation: none; } }
 .mon-box { touch-action: manipulation; }
 .spinning .mon { rotate: var(--spin, 0deg); }
 .spinning .shop { rotate: var(--spin, 0deg); }
@@ -527,5 +529,9 @@ button > .em.pic { vertical-align: middle; display: block; }
 
 .mon-say { box-shadow: 0 8px 24px rgb(43 24 51 / 0.35); transform-origin: 50% 120%; animation: peek-pop 0.3s 0.25s backwards cubic-bezier(0.2, 1.5, 0.4, 1); }
 .mon-say::after { content: ''; position: absolute; left: 50%; bottom: -11px; margin-left: -12px; border: 12px solid transparent; border-top-color: #fff; border-bottom: 0; }
-.local-open { background: #fbe9b7; }
+/* 초희귀: 지역 몬스터. 희귀(노랑)와 헷갈리지 않게 보랏빛 */
+.epic-tag { background: linear-gradient(100deg, #5a2b86, #a04fd0 55%, #d9691f); }
+.rare-rays.epic { background: repeating-conic-gradient(#d9a8ff 0 9deg, transparent 9deg 24deg); }
+.local-open { background: linear-gradient(150deg, #f3e3ff, #d9b6f5); box-shadow: inset 0 0 0 2px #a04fd0; }
+.peek-card.epic { background: radial-gradient(circle at 50% 42%, #fff 10%, #dcbcf6); }
 @media (prefers-reduced-motion: reduce) { .mon-say { animation: none; } }
