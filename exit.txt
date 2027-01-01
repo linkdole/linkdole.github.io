@@ -1,0 +1,28 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.linkdole.ansimcheck
+    Historical Process Exit for uid=10141
+        ApplicationExitInfo #0:
+          timestamp=2027-01-01 08:02:29.924 pid=2800 realUid=99002 packageUid=10141 definingUid=10103 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=400 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2027-01-01 08:02:29.718 pid=2770 realUid=10141 packageUid=10141 definingUid=10141 user=0
+          process=com.linkdole.ansimcheck reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=400 pss=84MB rss=229MB description=stop com.linkdole.ansimcheck due to from pid 2926 state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2027-01-01 08:02:12.195 pid=2638 realUid=99001 packageUid=10141 definingUid=10103 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2027-01-01 08:02:12.194 pid=2609 realUid=10141 packageUid=10141 definingUid=10141 user=0
+          process=com.linkdole.ansimcheck reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.linkdole.ansimcheck due to from pid 2754 state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2027-01-01 08:01:32.550 pid=2419 realUid=99000 packageUid=10141 definingUid=10103 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2027-01-01 08:01:32.547 pid=2316 realUid=10141 packageUid=10141 definingUid=10141 user=0
+          process=com.linkdole.ansimcheck reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=89MB rss=236MB description=stop com.linkdole.ansimcheck due to from pid 2591 state=empty trace=null

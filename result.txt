@@ -1,0 +1,39 @@
+None
+누르기 주변 이름: true
+None
+누르기 주변 이름: true
+주변 이름 읽어 오기
+
+Wi-Fi 이름을 읽으려면 안드로이드 규칙상 위치 권한이 필요합니다. 위치와 이름은 저장하거나 보내지 않습니다.
+
+AndroidWifi
+    BSSID              Frequency      RSSI           Age(sec)     SSID                                 Flags
+  02:15:b2:00:00:01       2437        -50             11.034    AndroidWifi                       [ESS]
+None
+누르기 카메라 켜기: true
+{"w":960,"state":"live","facing":"environment"}
+누르기 플래시: true
+홈
+누르기 あやしい物: true
+None
+    topResumedActivity=ActivityRecord{22ad9a2 u0 com.android.dialer/.main.impl.MainActivity t11}
+  ResumedActivity: ActivityRecord{22ad9a2 u0 com.android.dialer/.main.impl.MainActivity t11}
+None
+None
+        android.permission.ACCESS_COARSE_LOCATION: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.ACCESS_FINE_LOCATION: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.BLUETOOTH_SCAN: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.CAMERA: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+      android.permission.ACCESS_COARSE_LOCATION
+      android.permission.ACCESS_FINE_LOCATION
+      android.permission.ACCESS_WIFI_STATE
+      android.permission.ACCESS_WIFI_STATE: granted=true
+      android.permission.BLUETOOTH_SCAN
+      android.permission.CAMERA
+      android.permission.CHANGE_WIFI_STATE
+      android.permission.CHANGE_WIFI_STATE: granted=true
+      android.permission.VIBRATE
+      android.permission.VIBRATE: granted=true
+      com.android.permissioncontroller:
+    versionCode=1 minSdk=26 targetSdk=37
+    versionName=1.0.0

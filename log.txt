@@ -1,0 +1,80 @@
+01-01 08:02:01.258  2609  2682 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+01-01 08:02:01.258  2609  2682 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+01-01 08:02:01.258  2609  2682 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceId(chromium-SystemWebView.apk-default-567263606:1)
+01-01 08:02:01.260  2609  2682 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+01-01 08:02:01.260  2609  2682 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+01-01 08:02:01.260  2609  2682 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getCaptureApiType(chromium-SystemWebView.apk-default-567263606:1)
+01-01 08:02:01.262  2609  2682 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+01-01 08:02:01.262  2609  2682 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+01-01 08:02:01.262  2609  2682 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getFacingMode(chromium-SystemWebView.apk-default-567263606:1)
+01-01 08:02:01.270  2609  2682 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+01-01 08:02:01.270  2609  2682 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+01-01 08:02:01.270  2609  2682 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceName(chromium-SystemWebView.apk-default-567263606:1)
+01-01 08:02:01.275  2609  2682 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+01-01 08:02:01.275  2609  2682 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+01-01 08:02:01.275  2609  2682 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getDeviceId(chromium-SystemWebView.apk-default-567263606:1)
+01-01 08:02:01.276  2609  2682 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+01-01 08:02:01.276  2609  2682 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+01-01 08:02:01.276  2609  2682 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getCaptureApiType(chromium-SystemWebView.apk-default-567263606:1)
+01-01 08:02:01.279  2609  2682 E cr_VideoCapture: 	at dt0.i(chromium-SystemWebView.apk-default-567263606:15)
+01-01 08:02:01.279  2609  2682 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.isLegacyOrDeprecatedDevice(chromium-SystemWebView.apk-default-567263606:1)
+01-01 08:02:01.279  2609  2682 E cr_VideoCapture: 	at org.chromium.media.VideoCaptureFactory.getFacingMode(chromium-SystemWebView.apk-default-567263606:1)
+01-01 08:02:06.802  2609  2609 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 08:02:06.803  2609  2609 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 116724570, pluginId: Haptics, methodName: impact
+01-01 08:02:06.803  2609  2609 V Capacitor: callback: 116724570, pluginId: Haptics, methodName: impact, methodData: {"style":"LIGHT"}
+01-01 08:02:06.809  2609  2609 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+01-01 08:02:09.662  2609  2609 V Capacitor/AppPlugin: Notifying listeners for event backButton
+01-01 08:02:09.667  2609  2609 I Capacitor/Console: File:  - Line 323 - Msg: {"canGoBack":false}
+01-01 08:02:12.195   505  1947 I ActivityManager: Killing 2638:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a141i1 (adj 0): isolated not needed
+01-01 08:02:13.175   505  2758 I AppsFilter: interaction: PackageSetting{a6b75d4 com.linkdole.ansimcheck/10141} -> PackageSetting{b3770e9 org.chromium.webview_shell/10099} BLOCKED
+01-01 08:02:13.230  2770  2818 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+01-01 08:02:13.230   505   520 I ActivityManager: Start proc 2800:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.linkdole.ansimcheck/org.chromium.content.app.SandboxedProcessService0:0}
+01-01 08:02:13.254  2800  2800 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+01-01 08:02:13.292  2770  2770 D Capacitor: Starting BridgeActivity
+01-01 08:02:13.332  2770  2770 W Capacitor: Unable to read file at path public/plugins
+01-01 08:02:13.385  2770  2770 D Capacitor: App started
+01-01 08:02:13.389  2770  2770 D Capacitor/AppPlugin: Firing change: true
+01-01 08:02:13.389  2770  2770 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+01-01 08:02:13.389  2770  2770 D Capacitor/AppPlugin: No listeners found for event appStateChange
+01-01 08:02:13.390  2770  2770 D Capacitor: App resumed
+01-01 08:02:13.549  2770  2831 W chromium: [WARNING:display_webview.cc(32)] WebView overlays are enabled!
+01-01 08:02:13.829  2770  2770 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 08:02:13.830  2770  2770 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 125123226, pluginId: App, methodName: addListener
+01-01 08:02:13.831  2770  2770 V Capacitor: callback: 125123226, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+01-01 08:02:24.166  2770  2770 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 08:02:24.168  2770  2770 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 125123227, pluginId: Haptics, methodName: impact
+01-01 08:02:24.168  2770  2770 V Capacitor: callback: 125123227, pluginId: Haptics, methodName: impact, methodData: {"style":"LIGHT"}
+01-01 08:02:24.190  2770  2770 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+01-01 08:02:25.332  2770  2770 V Capacitor/AppPlugin: Notifying listeners for event pause
+01-01 08:02:25.332  2770  2770 D Capacitor/AppPlugin: No listeners found for event pause
+01-01 08:02:25.332  2770  2770 D Capacitor: App paused
+01-01 08:02:26.605  2770  2770 D Capacitor/AppPlugin: Firing change: false
+01-01 08:02:26.633  2770  2770 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+01-01 08:02:26.633  2770  2770 D Capacitor/AppPlugin: No listeners found for event appStateChange
+01-01 08:02:26.634  2770  2770 D Capacitor: App stopped
+01-01 08:02:26.636  2770  2770 D Capacitor: Saving instance state!
+01-01 08:02:29.920   505  1685 W ActivityManager: Exception when unbinding service com.linkdole.ansimcheck/org.chromium.content.app.SandboxedProcessService0:0
+01-01 08:02:29.924   505  1685 I ActivityManager: Killing 2800:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a141i2 (adj 900): isolated not needed
+01-01 08:02:30.792   505  1947 I AppsFilter: interaction: PackageSetting{ffa4257 com.linkdole.ansimcheck/10141} -> PackageSetting{b3770e9 org.chromium.webview_shell/10099} BLOCKED
+01-01 08:02:30.899   505   537 I ActivityManager: Start proc 2990:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.linkdole.ansimcheck/org.chromium.content.app.SandboxedProcessService0:0}
+01-01 08:02:30.904  2949  2987 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+01-01 08:02:30.922  2990  2990 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+01-01 08:02:30.958  2949  2949 D Capacitor: Starting BridgeActivity
+01-01 08:02:30.995  2949  2949 W Capacitor: Unable to read file at path public/plugins
+01-01 08:02:31.041  2949  2949 D Capacitor: App started
+01-01 08:02:31.045  2949  2949 D Capacitor/AppPlugin: Firing change: true
+01-01 08:02:31.045  2949  2949 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+01-01 08:02:31.045  2949  2949 D Capacitor/AppPlugin: No listeners found for event appStateChange
+01-01 08:02:31.045  2949  2949 D Capacitor: App resumed
+01-01 08:02:31.170  2949  3014 W chromium: [WARNING:display_webview.cc(32)] WebView overlays are enabled!
+01-01 08:02:31.554  2949  2949 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 08:02:31.557  2949  2949 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 66854157, pluginId: App, methodName: addListener
+01-01 08:02:31.557  2949  2949 V Capacitor: callback: 66854157, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+01-01 08:02:41.745  2949  2949 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 08:02:41.746  2949  2949 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 66854158, pluginId: Haptics, methodName: impact
+01-01 08:02:41.746  2949  2949 V Capacitor: callback: 66854158, pluginId: Haptics, methodName: impact, methodData: {"style":"LIGHT"}
+01-01 08:02:41.755  2949  2949 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+01-01 08:02:43.133  2949  2949 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+01-01 08:02:43.134  2949  2949 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 66854159, pluginId: Haptics, methodName: impact
+01-01 08:02:43.134  2949  2949 V Capacitor: callback: 66854159, pluginId: Haptics, methodName: impact, methodData: {"style":"LIGHT"}
+01-01 08:02:43.142  2949  2949 I Capacitor/Console: File:  - Line 323 - Msg: undefined
