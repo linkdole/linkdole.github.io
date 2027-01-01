@@ -688,6 +688,8 @@ var kkiriBrainModule = (function (exports) {
     *   mode 가 rest 면 GPS 를 끄고, 이 자리에서 벗어날 때 깨어나게 해 두면 된다
     */
     var REST_AFTER_MS = 18e4;
+    var WAIT_MS = 9e5;
+    var LOW = 20;
     var HOLD_M = 40;
     var REST_BEAT_MS = 6e5;
     var BACK_MIN_MS = 2e4;
@@ -805,7 +807,6 @@ var kkiriBrainModule = (function (exports) {
                     at: now
                 };
         }
-        var rest = Boolean(anchor && !input.foreground && now - anchor.at >= REST_AFTER_MS);
         var placeChanged = false;
         if (current)
             config.rooms.forEach(function (r) {
@@ -836,6 +837,8 @@ var kkiriBrainModule = (function (exports) {
                     });
                 });
             });
+        var waiting = !config.rooms.some(function (r) { return rooms[r.gid].stay; }) && (input.charging || input.battery === void 0 || input.battery === null || input.battery > LOW);
+        var rest = Boolean(anchor && !input.foreground && now - anchor.at >= (waiting && !(sent && sent.rest) ? WAIT_MS : REST_AFTER_MS));
         if (current) {
             var w_1 = watchCity(city, current, current.status === "vehicle", now);
             city = w_1.state;

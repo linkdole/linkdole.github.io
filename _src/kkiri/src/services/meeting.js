@@ -20,6 +20,8 @@ export function meeting(state, me, others, withMe, now) {
     const was = state[id] || {};
     if (withMe.includes(id)) {
       const close = was.close || now;
+      // 이미 같은 차로 달리고 있다: 쉬던 폰이 뒤늦게 깨어 차 자리로 건너온 것이지, 지금 만난 것이 아니다
+      if (was.apart && now - close < CLOSE_MS && me.status === 'vehicle' && loc.status === 'vehicle') { next[id] = { close, last: now }; continue; }
       if (was.apart && now - close >= CLOSE_MS) met.push(id);
       else if (was.apart) soon.push(id);
       next[id] = { close, last: was.apart ? was.last : now, ...(was.apart && { apart: true }) };

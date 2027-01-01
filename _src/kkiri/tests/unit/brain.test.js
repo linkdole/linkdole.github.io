@@ -37,6 +37,21 @@ describe('앱이 닫혀 있을 때의 위치 판단', () => {
     expect(last.place.mapValue.fields.id.stringValue).toBe('home');
   });
 
+  it('등록 안 한 곳에서는 15분 깨어 있어, 8분 기다리다 차에 타도 바로 따라간다', () => {
+    step(T0, 3000);
+    for (let m = 1; m <= 8; m++) expect(step(T0 + m * 60_000, 3000).mode).toBe('active');
+    let t = T0 + 8 * 60_000; let d = 3000;
+    for (let i = 0; i < 15; i++) { t += 2000; d += 22; step(t, d, { fix: { speed: 11 } }); }
+    const last = of('location').at(-1);
+    expect(last.writes[0].update.fields.status.stringValue).toBe('vehicle');
+    expect(t - last.t).toBeLessThanOrEqual(14_000);
+  });
+
+  it('등록 안 한 곳도 15분이 지나거나 배터리가 적으면 쉰다', () => {
+    step(T0, 3000); expect(step(T0 + 14 * 60_000, null).mode).toBe('active'); expect(step(T0 + 15 * 60_000 + 1000, null).mode).toBe('rest');
+    state = null; step(T0, 3000, { battery: 15 }); expect(step(T0 + 181_000, null, { battery: 15 }).mode).toBe('rest');
+  });
+
   it('쉬는 동안 기지국 오차로 위치가 튀어도 그대로 쉰다', () => {
     step(T0, 0); step(T0 + 181_000, null);
     const out = step(T0 + 600_000, 900, { fix: { accuracy: 1200 } });
