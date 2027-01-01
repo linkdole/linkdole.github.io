@@ -46,6 +46,7 @@ import { addFix } from './services/roadLimit.js';
 import { talking } from './services/talk.js';
 import { nextStop, stopOld } from './services/stopped.js';
 import { gatherAtPlaces, gatherNear, together } from './services/insights.js';
+import { justDrove, lastDrive } from './services/cars.js';
 import { addDay, dropDay } from './services/days.js';
 import { meeting } from './services/meeting.js';
 import { setFamilySections } from './services/section.js';
@@ -342,7 +343,12 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     const t = setTimeout(() => wake0((n) => n + 1), untilStop + 50);
     return () => clearTimeout(t);
   });
-  const locations = gatherNear(gatherAtPlaces(stopOld(heardLocations, Date.now()), places), now, sosList.map((x) => x.id));
+  // 차로 가다 잠깐 선 사람은 집이나 옆 사람 자리로 끌어다 놓지 않는다
+  const drove = useRef({});
+  const going = stopOld(heardLocations, Date.now());
+  drove.current = lastDrive(drove.current, going);
+  const inCar = justDrove(drove.current, Date.now());
+  const locations = gatherNear(gatherAtPlaces(going, places, inCar), now, [...sosList.map((x) => x.id), ...inCar]);
   for (const x of sosList) {
     const loc = locations[x.id];
     if (x.lat != null && (!loc || (x.locAt || x.at) > loc.updatedAt)) {

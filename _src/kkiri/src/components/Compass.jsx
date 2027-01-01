@@ -35,7 +35,10 @@ export default function Compass({ aim, me, cruise, chase, chaseId, offsetY, setA
     const off = map.latLngToContainerPoint([goal.lat, goal.lng]).subtract(mid);
     if (off.distanceTo([0, 0]) < 1) return;
     if (off.distanceTo([0, 0]) > size.x) { map.panBy(off, { animate: false }); return; }
-    map.panBy(off, { animate: true, duration: quick ? 0.6 : Math.min(14, Math.max(1.1, ((t - was.at) / 1000) * 1.08)), easeLinearity: 1, noMoveStart: true });
+    // 얼굴이 미끄러지는 시간(LeafletMap 의 glide)과 같아야 한다. 오래 서 있다 출발할 때 지도만 천천히 오면 얼굴이 앞서 나간다
+    const gap = (t - was.at) / 1000;
+    const sec = gap > 25 ? 1.1 : Math.min(14, Math.max(1.1, goal.status === 'still' ? Math.min(gap, 2.5) : gap * 1.08));
+    map.panBy(off, { animate: true, duration: quick ? 0.6 : sec, easeLinearity: 1, noMoveStart: true });
     };
     // 그 사람에게 날아가는 중에 새 위치가 오면, 다 간 뒤에 마저 맞춘다
     const wait = (map.flying || 0) - t;

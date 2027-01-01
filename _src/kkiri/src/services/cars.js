@@ -46,6 +46,15 @@ export function inCars(before, locations, now) {
   return out;
 }
 
+const PARK_MS = 60_000; // 차가 선 뒤 이만큼 지나야 내린 것으로 본다
+/** 마지막으로 차로 달린 때: { id: ms } */
+export function lastDrive(before, locations) {
+  const out = { ...before };
+  for (const [id, l] of Object.entries(locations)) if (l.status === 'vehicle') out[id] = Math.max(out[id] || 0, l.updatedAt);
+  return out;
+}
+export const justDrove = (drove, now) => Object.keys(drove).filter((id) => now - drove[id] < PARK_MS);
+
 /** 지붕 위에 나란히 앉는 얼굴 자리(px). 앞에 앉은 사람부터 뒤로 */
 export function seats(car, count) {
   const n = Math.min(4, count);

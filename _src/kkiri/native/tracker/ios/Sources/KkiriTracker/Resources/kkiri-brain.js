@@ -330,7 +330,8 @@ var kkiriBrainModule = (function (exports) {
             3
         ].every(function (i) { return ((c[i].lat - c[i - 1].lat) * vy + (c[i].lng - c[i - 1].lng) * vx * kx) / all > .12; });
     }
-    var RODE_MS = 9e4;
+    var RODE_MS = 12e4;
+    var rodeJustNow = function (prev, now) { return Boolean(prev && prev.rode) && now - prev.rode < RODE_MS; };
     /**
     * 폰이 말하는 속도가 진짜인지, 실제로 옮겨 간 거리로 확인한다.
     * 건물 안에서는 가만히 있어도 속도가 잡히고 자리가 한 번씩 껑충 뛴다. 이어서 한쪽으로 나아갔을 때만 믿는다.
@@ -349,7 +350,7 @@ var kkiriBrainModule = (function (exports) {
             return distanceM(near, fix) > Math.max(10, acc) && (!fast || gone(near, fix, Math.min(20, (now - near.t) / 1e3)));
         var back = list.find(function (h) { return now - h.t <= (fast ? 13e3 : 22e3); }) || near;
         var mid = list.reduce(function (m, h) { return Math.abs(h.t - (back.t + now) / 2) < Math.abs(m.t - (back.t + now) / 2) ? h : m; }, near);
-        if (fast && acc <= 20 && prev && now - (prev.rode || 0) < RODE_MS && gone(near, fix, (now - near.t) / 1e3))
+        if (kmh >= 8 && acc <= 30 && rodeJustNow(prev, now) && distanceM(near, fix) >= Math.max(5, acc * .4) && gone(near, fix, (now - near.t) / 1e3))
             return true;
         if (back === mid || !fast && now - back.t < 9e3)
             return false;
@@ -405,6 +406,8 @@ var kkiriBrainModule = (function (exports) {
         var usual = hist.reduce(function (n, h) { return n + h.a; }, 0) / hist.length;
         var long = prev && now - (prev.since || now) > 9e4;
         if (!prev || speedKmh >= 1.5 && walking(hist, Math.max(25, usual * (long ? 2.6 : 1.6))))
+            return start;
+        if (speedKmh >= 5 && acc <= 30 && rodeJustNow(prev, now) && distanceM(prev, fix) >= Math.max(5, acc * .4))
             return start;
         var since = prev.since === void 0 ? now : prev.since;
         var held = Boolean(prev.show) || now - since >= HOLD_MS;
