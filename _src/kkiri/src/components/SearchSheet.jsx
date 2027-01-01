@@ -35,14 +35,14 @@ export default function SearchSheet({ near, onPick, onPickOnMap, onClose }) {
   return (
     <Sheet title="장소 검색" tall onClose={onClose}>
       <form onSubmit={submit} className="flex gap-2">
-        <input ref={field} autoFocus type="search" enterKeyHint="search" aria-label="장소 이름 또는 주소" placeholder="학교, 가게, 동네 이름" value={q} onChange={(e) => setQ(e.target.value)} className="h-12 min-w-0 flex-1 rounded-card bg-paper px-4 text-base" />
+        <input ref={field} autoFocus type="search" enterKeyHint="search" aria-label="장소 이름 또는 주소" placeholder="주소, 아파트, 가게 이름" value={q} onChange={(e) => setQ(e.target.value)} className="h-12 min-w-0 flex-1 rounded-card bg-paper px-4 text-base" />
         <Button type="submit" disabled={web.kind === 'busy'}><Search size={18} /> 검색</Button>
       </form>
       <div className="mt-3" aria-live="polite">
         {!word && rows.length > 0 && <h3 className="text-xs font-semibold text-muted">가까운 곳</h3>}
         {rows.map((r) => (
           <button key={r.id} type="button" onClick={() => onPick(r)} className="block w-full border-b border-line py-3 text-left">
-            <span className="block font-bold">{r.name}</span>
+            <span className="block font-bold">{r.title || r.name}</span>
             <span className="block text-[13px] leading-[18px] text-muted">{r.address}</span>
           </button>
         ))}
@@ -50,8 +50,9 @@ export default function SearchSheet({ near, onPick, onPickOnMap, onClose }) {
         {web.kind === 'error' && <p className="py-4">검색 서버에 연결하지 못했습니다. 잠시 뒤 다시 누르거나 지도에서 골라 주세요.</p>}
         {web.kind === 'done' && !rows.length && <p className="py-4">검색 결과가 없습니다. 이름을 짧게 줄여 찾거나 지도에서 골라 주세요.</p>}
         {web.kind === 'idle' && word && !rows.length && <p className="py-4 text-muted">[검색]을 누르면 인터넷에서 찾습니다</p>}
+        {!word && <p className="pt-3 text-[13px] text-muted">‘중앙로 105’, ‘서홍동 447’처럼 주소만 쳐도 됩니다</p>}
       </div>
-      <Button tone="soft" className="mt-3 w-full" onClick={onPickOnMap}><MapPin size={18} /> 지도에서 고르기</Button>
+      <Button tone="soft" className="mt-3 w-full" onClick={onPickOnMap}><MapPin size={18} /> 주소를 모르면 지도에서 고르기</Button>
     </Sheet>
   );
 }

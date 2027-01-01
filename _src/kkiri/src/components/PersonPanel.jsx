@@ -1,4 +1,4 @@
-import { Camera, Flag, Footprints, MessageCircle, Navigation, X } from 'lucide-react';
+import { Camera, Flag, Footprints, MapPinPlus, MessageCircle, Navigation, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { isStale } from '../config.js';
 import { useAddress } from '../hooks/useAddress.js';
@@ -31,7 +31,7 @@ function Stat({ value, unit, label }) {
 }
 
 /** 가족을 누르면 지도 아래에 열리는 상세 창 */
-export default function PersonPanel({ store, groupId, member, loc, places, points, now, isMe, self, trip, onTrip, onEndTrip, me, onMood, onSend, onLimit, onClose, toast }) {
+export default function PersonPanel({ store, groupId, member, loc, places, points, now, isMe, self, trip, onTrip, onEndTrip, me, onMood, onAddHere, onSend, onLimit, onClose, toast }) {
   const [edit, setEdit] = useState(false);
   const [letter, setLetter] = useState(false);
   const [talk, setTalk] = useState(false);
@@ -96,6 +96,11 @@ export default function PersonPanel({ store, groupId, member, loc, places, point
         </button>
       )}
       {away > 50 && self && <AwayDial key={member.id} me={me} self={self} member={member} loc={loc} away={away} eta={eta} toast={toast} />}
+      {!isMe && loc && member.sharing && !atPlace && !stale && loc.status !== 'vehicle' && (
+        <button type="button" onClick={() => onAddHere({ lat: loc.lat, lng: loc.lng })} className="mt-1.5 flex min-h-12 w-full items-center gap-2.5 rounded-card bg-[#FBE6D3] px-3 py-1.5 text-left font-bold">
+          <MapPinPlus size={21} className="shrink-0 text-[#9A4510]" /><span className="min-w-0 flex-1 truncate">지금 있는 곳을 장소로 넣기</span>
+        </button>
+      )}
       {last.length > 0 && (
         <ul className="mt-2.5 space-y-0.5 text-[13px]">
           {last.map((e) => <li key={e.id} className="flex gap-2"><time className="w-[68px] shrink-0 whitespace-nowrap font-semibold text-muted">{clock(e.at)}</time><span className="truncate"><EmojiText>{eventText(e).replace(`${member.nickname} · `, '')}</EmojiText></span></li>)}

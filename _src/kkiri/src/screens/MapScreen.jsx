@@ -345,7 +345,7 @@ export default function MapScreen({
             ) : view.scratch ? (
               <ScratchPanel members={members} visited={visited} percent={percent} who={who} setWho={setWho} onTab={() => setNightly(true)} onClose={toggleScratch} />
             ) : member ? (
-              <PersonPanel key={member.id} store={store} groupId={group.id} member={member} loc={locations[member.id]} places={places} points={points} now={now} isMe={member.id === uid} self={members.find((m) => m.id === uid)} trip={trips.find((t) => t.member.id === member.id)} onTrip={onTrip} onEndTrip={onEndTrip} me={locations[uid]} onMood={onMood} onLimit={setLimiting}
+              <PersonPanel key={member.id} store={store} groupId={group.id} member={member} loc={locations[member.id]} places={places} points={points} now={now} isMe={member.id === uid} self={members.find((m) => m.id === uid)} trip={trips.find((t) => t.member.id === member.id)} onTrip={onTrip} onEndTrip={onEndTrip} me={locations[uid]} onAddHere={(p) => { setSelected(null); onDraft({ ...p, step: 'spot', fresh: true }); }} onMood={onMood} onLimit={setLimiting}
                 onSend={(text) => onSend(member, text)} onClose={() => setSelected(null)} toast={toast} />
             ) : found ? (
               <SectionPanel sec={found} limit={found.limit} isNew onClose={() => setFound(null)} onLimit={(limit) => { onSection({ lat: found.from.lat, lng: found.from.lng, limit, sec: { len: found.len, name: found.name.slice(0, 20), roads: found.roads, code: encode(found.pts) } }); setFound(null); }} />

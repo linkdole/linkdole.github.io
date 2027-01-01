@@ -99,7 +99,7 @@ export default function PlacesScreen({ alerts, store, uid, groupId, places, memb
             </section>
             {onHere && <Button className="col-span-2 !h-14" onClick={onHere}><Crosshair size={20} /> 지금 여기를 장소로 추가</Button>}
             <Button tone="plain" className="!px-2" onClick={onPickOnMap}><MapPin size={18} /> 지도에서 고르기</Button>
-            <Button tone="plain" className="!px-2" onClick={onSearch}><Search size={18} /> 이름으로 검색</Button>
+            <Button tone="plain" className="!px-2" onClick={onSearch}><Search size={18} /> 주소·이름 검색</Button>
           </div>
           <Suggest store={store} groupId={groupId} uid={uid} places={places} now={now} onSuggest={onSuggest} />
           {places.length === 0 ? (
