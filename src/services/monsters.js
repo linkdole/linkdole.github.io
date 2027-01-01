@@ -44,7 +44,7 @@ export const REACH = 80; // 이만큼 가까이 가야 잡힌다 (GPS 오차까�
 export const cozyHour = (now) => { const d = new Date(now); return isNewYear(now) && d.getFullYear() === 2027 && d.getHours() === 0; };
 export const reachNow = (now) => (cozyHour(now) ? 1000 : REACH);
 /** 양과 보통 몬스터는 집에만 있어도 하루에 몇 마리는 잡히게 조금 멀리서도 잡힌다 */
-export const reachOf = (m, now) => Math.max(m.yang ? 150 : m.rare || m.local || m.boss ? 0 : 120, reachNow(now));
+export const reachOf = (m, now) => Math.max(m.yang ? 150 : m.rare || m.local || m.boss || m.cup ? 0 : 120, reachNow(now));
 const SEE = 300;
 /** 희귀는 도망 다닌다: 이 시간 안에 이만큼 눌러야 하고, 놓치면 기회가 줄어든다 */
 export const HARD = { taps: 7, ms: 4000, chances: 3 };
@@ -57,7 +57,8 @@ const SLOT = 3 * 3600_000;
 /** 새해 첫 한 시간에는 10분마다 새로 나오고, 두 배 넘게 많다 */
 const slotOf = (now) => (cozyHour(now) ? Math.floor(now / 600_000) : Math.floor(now / SLOT));
 
-function hash(...n) {
+export const FAR_CELL = 0.0045; // 커피컵(cups.js)을 뽑는 칸 약 500m
+export function hash(...n) {
   let h = 2166136261;
   for (const v of n) { h = Math.imul(h ^ (v | 0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); h ^= h >>> 15; }
   return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };

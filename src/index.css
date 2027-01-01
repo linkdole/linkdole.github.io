@@ -286,6 +286,12 @@
 .mon.local::before, .mon.local.rare::before { inset: -11px; height: auto; background: radial-gradient(closest-side, #fff 30%, #c79bf0cc 58%, #c79bf000); animation: rare-glow 1.5s ease-in-out infinite alternate; }
 .mon.local > s { background: #7a3fb0; }
 .mon.local.far { opacity: 0.95; scale: 0.86; }
+.mon.cup::before { inset: -8px; height: auto; background: radial-gradient(closest-side, #fff 35%, #ffffffb3 62%, #ffffff00); }
+.mon.cup.far { opacity: 1; scale: 0.84; }
+.cup-warm { background: linear-gradient(165deg, #fff3d6, #ffdca6 55%, #ffb878); }
+.cup-got { background: radial-gradient(circle at 50% 42%, #ffc478f7 0, #d9691ff2 48%, #4d385bf5 100%); }
+.cup-pop { animation: yang-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@media (prefers-reduced-motion: reduce) { .cup-pop { animation: none; } }
 .mon.event > s { border: 0; background: none; }
 .mon.event > s svg { width: 23px; height: 23px; filter: drop-shadow(0 1px 1px rgb(31 21 34 / 0.5)); }
 .mon.boss { width: 76px; height: 76px; }

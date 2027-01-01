@@ -37,6 +37,8 @@ import NewsBanner from './components/NewsBanner.jsx';
 import RareCard from './components/RareCard.jsx';
 import PrizeCard from './components/PrizeCard.jsx';
 import { YangNews } from './components/Yang.jsx';
+import { CupBoard, CupGot, CupNews } from './components/Cup.jsx';
+import { addCup, cupEvent, cupRank, giveGift, readCups, turnCups } from './services/cups.js';
 import WishOpen from './components/WishOpen.jsx';
 import { EACH } from './services/badges.js';
 import { addHit, BONUS, makeAnswer, makeWish, markWon, raidState, readRaid, wishTime } from './services/play.js';
@@ -528,6 +530,24 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     }
     try { await settle(Promise.all(groups.map((g) => store.updateProfile(uid, g.id, { mon: next, raid: raid[g.id] }))), 6000); } catch { /* 다음에 잡을 때 함께 저장된다 */ }
   };
+  // 커피컵: 방장이 켠 그룹에서만. 연달아 잡아도 빠지지 않게 방금 것을 쥐고 있는다
+  const cupOn = cupEvent(members, info?.ownerUid);
+  const [cupGot, setCupGot] = useState(null);
+  const [cupBoard, setCupBoard] = useState(false);
+  const cupRef = useRef({});
+  const held = cupRef.current[gid];
+  const myCups = (held?.length || 0) > (mineNow?.cups?.length || 0) ? held : mineNow?.cups;
+  const cup = cupOn && { event: cupOn, mine: readCups(myCups, cupOn, now), rank: cupRank(members, uid, myCups, cupOn, now), owner: info.ownerUid };
+  const catchCup = (spot) => {
+    const next = addCup(cupRef.current[gid] || myCups, spot, cupOn, Date.now());
+    if (!next) return;
+    cupRef.current[gid] = next;
+    navigator.vibrate?.([60, 60, 160]);
+    setCupGot({ k: spot.cup, ...readCups(next, cupOn, Date.now()) });
+    saveMine({ cups: next });
+  };
+  const setCup = (on) => saveMine({ cupOn: turnCups(mineNow?.cupOn, on, Date.now()) }, on ? '커피컵을 잡아라, 시작했습니다!' : '커피컵을 쉽니다. 모은 칸은 남아 있습니다');
+  const giveCup = (id, at) => saveMine({ cupOn: giveGift(mineNow.cupOn, id, at) }, '줬다고 표시했습니다');
   // 없어진 곳: 가족 모두의 지도에서 뺀다. 설정에서 되돌린다. 목록이 그대로면 지도를 다시 그리지 않는다
   const goneKey = JSON.stringify(goneFrom(members));
   const gone = useMemo(() => JSON.parse(goneKey), [goneKey]);
@@ -701,7 +721,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
             draft={draft} onDraft={setDraft} onSaveDraft={saveDraft} onDeleteDraft={deleteDraft}
             onSearch={() => setSearching(true)} onSwitch={onSwitch} banner={banner} focus={focus} setFocus={setFocus}
             onAsk={(text) => sendQuick({ id: uid }, text)} goMe={goMe} onWentMe={() => setGoMe(false)} onFamily={() => setFamily(true)} selected={selected} setSelected={setSelected} view={view} setView={setView} sosIds={sosList.map((x) => x.id)} bubbles={bubbles}
-            onDays={() => setDaysOpen(true)} onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} signs={signs} gone={gone} onGone={markGone} pins={pins} traps={allTraps} secs={secs} onSection={markSection} onTrap={markTrap} onDropTrap={dropTrap} mons={mons} mon={mon} walk={walk} onCatch={catchMon} onWish={saveWish} onAsk2={saveAnswer} onHit={fightRaid} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
+            onDays={() => setDaysOpen(true)} onOpenPlace={(p) => setOpenPlaceId(p.id)} onPerson={showPerson} onSettings={() => setTab('settings')} onSend={sendQuick} mode={mode} cams={cams} signs={signs} gone={gone} onGone={markGone} pins={pins} traps={allTraps} secs={secs} onSection={markSection} onTrap={markTrap} onDropTrap={dropTrap} mons={mons} mon={mon} walk={walk} cup={cup} onCup={catchCup} onGive={giveCup} onCatch={catchMon} onWish={saveWish} onAsk2={saveAnswer} onHit={fightRaid} sat={sat} setSat={setSat} onSos={sendSos} onTrip={() => setTripping(true)} onEndTrip={endTrip} onMood={() => setMooding(true)} onLimit={fixLimit} toast={toast}
           />
         )}
         {tab === 'places' && (
@@ -712,7 +732,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
         )}
         {tab === 'history' && <HistoryScreen onAddPlace={(p) => { setTab('map'); setDraft(p); }} store={store} group={group} uid={uid} members={members} places={places} />}
         {tab === 'settings' && (
-          <SettingsScreen onDays={() => setDaysOpen(true)} onInvite={() => setInviting(true)} onMeet={onMeet} onCity={onCity} push={push} map={{ at: locations[uid] || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }, cams, setCams, signs, setSigns, mons, setMons, gone, onBack: (p) => markGone(p, true), sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
+          <SettingsScreen onDays={() => setDaysOpen(true)} onInvite={() => setInviting(true)} onMeet={onMeet} onCity={onCity} push={push} map={{ at: locations[uid] || places[0] || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }, cams, setCams, signs, setSigns, mons, setMons, cupOn: Boolean(cupOn), setCup, gone, onBack: (p) => markGone(p, true), sat, setSat, mode, setMode: setModeState, path: view.path, setPath: (path) => setView({ path }) }} store={store} uid={uid} group={group} info={info} members={members} toast={toast} groups={groups} always={{ step: always.step, open: () => setGuide(true) }} onPick={onPick} onForm={onForm} onForgetVisited={onForgetVisited} onLeaving={(v) => { leaving.current = v; }}
             wake={wake} setWake={(v) => { setWakeState(v); write('kkiri.wake', v ? '1' : '0'); }} />
         )}
       </main>
@@ -722,7 +742,10 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       {!rare && prizes[0] && locations[uid]?.status !== 'vehicle' && <PrizeCard key={prizes[0].n || prizes[0].boss?.id || prizes[0].step.id} prize={prizes[0]} onClose={() => setPrizes((l) => l.slice(1))} />}
       <WishOpen gid={gid} members={members} now={now} />
       {daysOpen && <DaysSheet members={members} uid={uid} now={now} onAdd={(d) => saveMine({ days: addDay(mineNow?.days, d) }, '기념일을 적었습니다')} onDrop={(id) => saveMine({ days: dropDay(mineNow?.days, id) }, '지웠습니다')} onClose={() => setDaysOpen(false)} />}
-      <YangNews gid={gid} members={members} uid={uid} mon={mon} now={now} quiet={daysOpen || !locations[uid] || locations[uid].status === 'vehicle' || rare || prizes.length > 0} />
+      <YangNews gid={gid} members={members} uid={uid} mon={mon} now={now} quiet={daysOpen || !locations[uid] || locations[uid].status === 'vehicle' || rare || cupGot || prizes.length > 0} />
+      {cup && <CupNews gid={gid} cup={cup} uid={uid} quiet={daysOpen || !locations[uid] || locations[uid].status === 'vehicle' || rare || cupGot || prizes.length > 0} />}
+      {cupGot && <CupGot got={cupGot} onBoard={() => { setCupGot(null); setCupBoard(true); }} onClose={() => setCupGot(null)} />}
+      {cup && cupBoard && <CupBoard cup={cup} uid={uid} onGive={giveCup} onClose={() => setCupBoard(false)} />}
       <DayParty gid={gid} members={members} now={now} quiet={daysOpen || !locations[uid] || locations[uid].status === 'vehicle'} />
       {arrival && <CityCard key={arrival.id} member={members.find((m) => m.id === arrival.uid)} {...arrival} />}
       <BottomNav tab={tab} onTab={setTab} onMap={showMe} />
