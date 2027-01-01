@@ -114,6 +114,21 @@ final class Uploader {
         }
     }
 
+    /// 그룹의 장소 목록 (Firestore 답 그대로). 못 읽으면 nil
+    func places(_ gid: String, _ done: @escaping ([String: Any]?) -> Void) {
+        withToken { [weak self] token in
+            let mask = ["name", "lat", "lng", "radius", "notify", "createdAt"].map { "&mask.fieldPaths=\($0)" }.joined()
+            guard let self, let token,
+                  let url = URL(string: "https://firestore.googleapis.com/v1/projects/\(self.projectId)/databases/(default)/documents/groups/\(gid)/places?pageSize=300\(mask)") else { return done(nil) }
+            var req = URLRequest(url: url)
+            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            self.send(req) { code, json in
+                if code == 401 { self.idToken = nil }
+                done(code == 200 ? json : nil)
+            }
+        }
+    }
+
     private func notifyRequest(_ job: [String: Any], _ token: String) -> URLRequest? {
         guard !server.isEmpty, let url = URL(string: server + "/notify"), let gid = job["gid"] as? String,
               let write = (job["writes"] as? [[String: Any]])?.first, let name = (write["update"] as? [String: Any])?["name"] as? String,

@@ -195,3 +195,18 @@ export function brain(input) {
 
 /** 네이티브가 부르는 입구: 글자(JSON)로 주고받는다 */
 globalThis.kkiriBrain = (json) => JSON.stringify(brain(JSON.parse(json)));
+
+/**
+ * Firestore 가 준 장소 목록(글자) → 판단에 쓰는 places. 못 읽으면 'null'.
+ * 앱을 닫아 둔 동안 다른 가족이 새로 넣은 장소를 네이티브가 스스로 받아 올 때 쓴다. 화면이 넘겨주는 것(bridge.js)과 모양·순서가 같아야 한다
+ */
+export function placesFrom(reply) {
+  if (!reply || reply.error || reply.nextPageToken) return null;
+  const one = (v) => (!v ? undefined : v.stringValue !== undefined ? v.stringValue : v.booleanValue !== undefined ? v.booleanValue : Number(v.doubleValue !== undefined ? v.doubleValue : v.integerValue));
+  return (reply.documents || []).map((d) => {
+    const f = d.fields || {};
+    return { at: one(f.createdAt) || 0, place: { id: d.name.split('/').pop(), name: one(f.name), lat: one(f.lat), lng: one(f.lng), radius: one(f.radius), notify: Boolean(one(f.notify)) } };
+  }).filter((x) => typeof x.place.name === 'string' && isFinite(x.place.lat) && isFinite(x.place.lng) && x.place.radius > 0)
+    .sort((a, b) => a.at - b.at).map((x) => x.place);
+}
+globalThis.kkiriPlaces = (text) => JSON.stringify(placesFrom(JSON.parse(text)));

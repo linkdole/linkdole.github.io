@@ -68,6 +68,7 @@ public class TrackerService extends Service {
     private long lastWake = 0;
     private long lastPeek = 0;
     private long lastFix = 0;
+    private long placesAt = 0;
 
     static boolean canLocate(Context c) {
         return ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -203,6 +204,7 @@ public class TrackerService extends Service {
         public void run() {
             try {
                 inbox.check(config);
+                refreshPlaces();
             } catch (RuntimeException e) {
                 Log.e(TAG, "가족 소식 확인 실패", e);
             }
@@ -228,6 +230,35 @@ public class TrackerService extends Service {
         for (int i = 0; rooms != null && i < rooms.length(); i++) gids.add(rooms.optJSONObject(i).optString("gid"));
         uploader.keepOnly(gids);
         process(null, false);
+    }
+
+    /** 앱을 닫아 둔 동안 다른 가족이 넣거나 고친 장소를 받아 온다. 화면이 열려 있으면 화면이 넘겨준다 */
+    private void refreshPlaces() {
+        long now = SystemClock.elapsedRealtime();
+        if (config == null || foreground || (placesAt != 0 && now - placesAt < ("rest".equals(mode) ? 60 : 10) * 60_000L)) return;
+        placesAt = now;
+        JSONArray rooms = config.optJSONArray("rooms");
+        boolean changed = false;
+        for (int i = 0; rooms != null && i < rooms.length(); i++) {
+            JSONObject room = rooms.optJSONObject(i);
+            String reply = uploader.places(room.optString("gid"));
+            if (foreground) return;
+            if (reply == null) {
+                placesAt = now - 8 * 60_000L; // 못 읽었으면 조금 뒤에 다시
+                if (placesAt == 0) placesAt = 1;
+                continue;
+            }
+            try {
+                JSONArray list = new JSONArray(brain.places(reply));
+                if (list.toString().equals(String.valueOf(room.optJSONArray("places")))) continue;
+                room.put("places", list);
+                changed = true;
+                Log.i(TAG, "장소 " + list.length() + "곳으로 새로 받음");
+            } catch (JSONException e) {
+                Log.w(TAG, "장소를 읽지 못함", e);
+            }
+        }
+        if (changed) vault.set(Vault.CONFIG, config.toString());
     }
 
     private void quit() {
