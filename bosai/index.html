@@ -313,6 +313,13 @@ dialog{
 dialog::backdrop{background:rgba(40,34,24,.45)}
 dialog h2{margin-bottom:14px;font-size:20px}
 dialog .btn + .btn{margin-top:10px}
+#callDlg{text-align:center}
+#callName{font-size:17px;font-weight:700}
+#callNum{display:block;font-size:44px;line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+#callNum.long{font-size:27px;margin:8px 0}
+#callDlg h2{margin:2px 0 18px}
+#callDlg .btn{min-height:60px;font-size:19px;display:grid;place-items:center;text-decoration:none}
+#callDlg .btn + .btn{margin-top:14px}
 .dlg-head{display:flex;align-items:center;justify-content:space-between;margin:-8px -10px 8px 0}
 .dlg-head h2{margin:0}
 .langs{display:flex;gap:10px;margin-bottom:14px}
@@ -347,7 +354,7 @@ body.narrow .sos img{width:60px;height:60px}
 body.narrow .sos strong,body.narrow .sos a[href$="110"] strong{font-size:17px}
 body.narrow .sos small{display:none}
 /* 큰 글씨 */
-body.big main .wrap,body.big #settings,body.big #resetDlg,body.big .cheer,body.big #toast{zoom:1.2}
+body.big main .wrap,body.big #settings,body.big #resetDlg,body.big #callDlg,body.big .cheer,body.big #toast{zoom:1.2}
 body.big nav button{font-size:16px}
 body.big .progress p{font-size:20px}
 body.big .sos strong{font-size:20px}
@@ -486,6 +493,14 @@ body.big .sos small{font-size:16px}
   <button class="btn block" data-close data-t="cancel"></button>
 </dialog>
 
+<dialog id="callDlg" aria-labelledby="callTitle">
+  <p id="callName"></p>
+  <strong id="callNum"></strong>
+  <h2 id="callTitle" data-t="callAsk"></h2>
+  <a class="btn green block" id="callGo" data-t="callGo"></a>
+  <button class="btn line block" data-close data-t="callNo"></button>
+</dialog>
+
 <dialog id="alarm" aria-labelledby="alarmText">
   <p id="alarmText"></p>
   <strong aria-hidden="true">SOS</strong>
@@ -536,6 +551,7 @@ const I18N = {
       plFamily: ["가족 연락망·집결지 지정"],
       plValve: ["가스 밸브·누전차단기 위치 확인"]
     },
+    callAsk: "전화할까요?", callGo: "전화 걸기", callNo: "아니요, 잘못 눌렀어요",
     toTop: "위로", sizeNormal: "보통 글씨", sizeBig: "큰 글씨",
     due: "기한 적기", dueOf: "{x} 기한", dueSaved: "유통기한 탭에도 저장했습니다",
     shelter: "가까운 대피소", find: "내 주변 대피소 찾기", again: "지금 위치로 다시 찾기", finding: "찾는 중입니다…",
@@ -567,7 +583,7 @@ const I18N = {
     sourceKr: "출처: 행정안전부 민방위대피시설(공공데이터포털, 2026년 12월 31일 자료). 시설 사정에 따라 들어갈 수 없을 수도 있으니 두 곳 이상 봐 두세요.",
     source: "출처: 일본 국토지리원 지정긴급피난장소. 지자체가 공개한 곳만 나오며, 실제로 열렸는지는 현지 안내를 확인하세요.",
     phones: "비상 전화번호 모음", phoneNation: { kr: "한국에서", jp: "일본에서" }, phoneHash: "전화 화면에서 직접 누르세요",
-    phoneNote: "초록 번호를 누르면 전화 화면이 열립니다. 생명이 위험하면 다른 곳보다 119에 먼저 거세요.",
+    phoneNote: "초록 번호를 누르면 한 번 더 물어본 뒤 전화합니다. 생명이 위험하면 다른 곳보다 119에 먼저 거세요.",
     phoneList: {
       kr: { "119": ["화재·구조·구급", "바다에서 난 사고도 119"], "112": ["범죄 신고", ""], "123": ["정전·전기 고장", "한국전력, 24시간"], "1544-4500": ["가스 냄새·누출", "한국가스안전공사. 창문을 열고 밖에서 전화"], "1588-2504": ["고속도로 고장·사고", "한국도로공사. 긴급 견인 안내"], "110": ["어디에 걸지 모를 때", "급하지 않은 정부 민원 안내"], "1339": ["감염병이 의심될 때", "질병관리청"], "131": ["날씨 안내", "기상청"] },
       jp: { "119": ["화재·구급", ""], "110": ["경찰", ""], "118": ["바다에서 난 사고", "해상보안청"], "171": ["가족 안부 남기기·듣기", "큰 재난 때 열리는 음성 사서함. 1은 녹음, 2는 듣기"], "#7119": ["구급차를 부를지 고민될 때", "안 되는 지역도 있음"], "#8000": ["아이가 갑자기 아플 때", "지역마다 받는 시간이 다름"], "#9910": ["도로 고장·장애물", "도로 긴급 신고"], "050-3816-2787": ["한국어로 도움받기", "일본 방문자 핫라인, 24시간"], "+82-2-3210-0404": ["한국 영사안전콜센터", "해외 사건·사고, 24시간"] }
@@ -660,6 +676,7 @@ const I18N = {
       plFamily: ["家族の連絡方法・集合場所を決める"],
       plValve: ["ガスの元栓・ブレーカーの位置を確認"]
     },
+    callAsk: "電話しますか？", callGo: "電話する", callNo: "いいえ、やめる",
     toTop: "上へ", sizeNormal: "標準の文字", sizeBig: "大きな文字",
     due: "期限を記入", dueOf: "{x}の期限", dueSaved: "期限タブにも保存しました",
     shelter: "近くの避難場所", find: "近くの避難場所を探す", again: "今の場所で探し直す", finding: "探しています…",
@@ -691,7 +708,7 @@ const I18N = {
     sourceKr: "出典：韓国行政安全部「民防衛退避施設」（公共データポータル、2026年12月31日時点）。施設の都合で入れないこともあるため、2か所以上確認しておきましょう。",
     source: "出典：国土地理院「指定緊急避難場所データ」を加工して作成。市町村が公開した場所のみです。開設状況は自治体の案内で確認してください。",
     phones: "非常時の電話番号", phoneNation: { kr: "韓国で", jp: "日本で" }, phoneHash: "電話画面で直接押してください",
-    phoneNote: "緑の番号を押すと電話画面が開きます。命の危険がある時は、まず119番へ。",
+    phoneNote: "緑の番号を押すと、確認してから電話します。命の危険がある時は、まず119番へ。",
     phoneList: {
       kr: { "119": ["火事・救助・救急", "海の事故も119"], "112": ["警察", "韓国の警察は112"], "123": ["停電・電気の故障", "韓国電力、24時間"], "1544-4500": ["ガスのにおい・ガス漏れ", "韓国ガス安全公社。窓を開け、外から電話"], "1588-2504": ["高速道路の故障・事故", "韓国道路公社"], "110": ["どこにかけるか迷う時", "急ぎでない行政相談"], "1339": ["感染症が疑われる時", "韓国疾病管理庁"], "131": ["天気案内", "韓国気象庁"] },
       jp: { "119": ["火事・救急", ""], "110": ["警察", ""], "118": ["海の事故", "海上保安庁"], "171": ["家族の安否を残す・聞く", "災害用伝言ダイヤル。1で録音、2で再生"], "#7119": ["救急車を呼ぶか迷う時", "使えない地域もあります"], "#8000": ["子どもの急な病気", "受付時間は地域で異なります"], "#9910": ["道路の異常・落下物", "道路緊急ダイヤル"], "050-3816-2787": ["外国語での案内（英・中・韓）", "JNTO 訪日外国人向け、24時間"], "+82-2-3210-0404": ["韓国籍の方の相談窓口", "韓国 領事安全コールセンター、24時間"] }
@@ -760,7 +777,7 @@ const I18N = {
 };
 
 /* ───────── 기본 구성 ───────── */
-const VERSION = "v4";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
+const VERSION = "v5";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
 const KEY = "bosai-check";
 const SOON_DAYS = 30;
 // 3일분 비축 기준 (하루 기준량). 숫자를 바꾸면 권장 수량이 모두 바뀝니다
@@ -1033,7 +1050,7 @@ function grow(a) { a.style.height = "auto"; if (a.scrollHeight) a.style.height =
 function renderCard() {
   renderContacts();
   document.querySelectorAll("[data-memo]").forEach(a => { a.value = state.memo[a.dataset.memo]; grow(a); });
-  $("sos").replaceChildren(...L().sos.map(([n, label, img]) => el("a", { href: "tel:" + n, "aria-label": `${label.replace("\u200b", "")} ${n} ${L().sosCall}` },
+  $("sos").replaceChildren(...L().sos.map(([n, label, img]) => el("a", { href: "tel:" + n, "data-num": n, "data-name": label.replace("\u200b", ""), "aria-label": `${label.replace("\u200b", "")} ${n} ${L().sosCall}` },
     el("img", { src: `icons/pics/${img}.webp`, alt: "", width: 72, height: 72 }),
     // 그림 안에 번호가 없으면(일본 110) 번호를 글자로 크게 씁니다
     el("span", {}, el("strong", {}, img.endsWith(n) ? label : n), el("small", {}, img.endsWith(n) ? L().sosCall : label)))));
@@ -1051,7 +1068,7 @@ function renderPhones() {
     ...(state.lang === "ja" ? ["jp", "kr"] : ["kr", "jp"]).flatMap(c => [el("h3", {}, t.phoneNation[c]),
       el("div", { className: "phones" }, ...PHONES[c].map(n => {
         const [name, note] = t.phoneList[c][n], hash = n[0] === "#";
-        return el(hash ? "div" : "a", hash ? {} : { href: "tel:" + n.replace(/-/g, "") },
+        return el(hash ? "div" : "a", hash ? {} : { href: "tel:" + n.replace(/-/g, ""), "data-num": n, "data-name": name },
           el("span", {}, el("b", {}, name), note ? el("small", {}, note) : null, hash ? el("small", {}, t.phoneHash) : null), el("strong", {}, n));
       }))]));
 }
@@ -1385,6 +1402,18 @@ document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => {
 });
 $("sizeNormal").onclick = () => { state.big = false; save(); applySize(); };
 $("sizeBig").onclick = () => { state.big = true; save(); applySize(); };
+// 긴급전화는 실수로 걸리지 않게 한 번 더 묻습니다. 연달아 두 번 눌린 것도 0.7초 동안 막습니다
+let callShown = 0;
+for (const box of ["sos", "phonesBody"]) $(box).addEventListener("click", e => {
+  const a = e.target.closest('a[href^="tel:"]');
+  if (!a) return;
+  e.preventDefault();
+  const num = a.dataset.num;
+  $("callName").textContent = a.dataset.name; $("callNum").textContent = num; $("callNum").classList.toggle("long", num.length > 5);
+  $("callGo").href = a.getAttribute("href");
+  $("callDlg").showModal(); callShown = performance.now();
+});
+$("callGo").addEventListener("click", e => performance.now() - callShown < 700 ? e.preventDefault() : setTimeout(() => $("callDlg").close(), 300));
 $("openReset").onclick = () => $("resetDlg").showModal();
 $("resetChecks").onclick = () => { $("resetDlg").close(); withUndo(L().resetDone, () => { state.checked = {}; }); };
 $("resetAll").onclick = () => { $("resetDlg").close(); withUndo(L().resetDone, () => { state.checked = {}; state.custom = fresh().custom; }); };
