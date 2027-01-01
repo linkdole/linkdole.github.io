@@ -1,4 +1,5 @@
 import { distanceM } from './geo.js';
+import { LOCALS, regionAt } from './regions.js';
 
 /**
  * 몬스터 잡기. 서버 없이 '세 시간마다 바뀌는 때 + 지도 칸'으로 정해져서 세계 어디서나 나오고, 가족에게 똑같이 보인다.
@@ -32,7 +33,7 @@ export const yangEnd = (now) => FIRST_MONDAY + (yangRound(now) + 1) * 7 * 86_400
 export const yangOver = (now) => now >= YANG_TO && now < YANG_TO + 7 * 86_400_000;
 export const SPECIAL = [...NEW_YEAR, ...BOSSES, ...YANG];
 export const isNewYear = (now) => { const d = new Date(now); return d.getMonth() === 0 && d.getDate() === 1; };
-const BY_ID = new Map([...MONSTERS, ...SPECIAL].map((m) => [m.id, m]));
+const BY_ID = new Map([...MONSTERS, ...SPECIAL, ...LOCALS].map((m) => [m.id, m]));
 export const monster = (id) => BY_ID.get(Number(id));
 const POOL = [CUTE, WILD].map((l) => [l.filter((m) => !m.rare), l.filter((m) => m.rare)]);
 
@@ -70,14 +71,20 @@ export function monstersAround({ lat, lng }, now) {
     const reach = (span * wide) / STEP;
     for (let col = Math.floor((lng - reach) / wide); col <= Math.floor((lng + reach) / wide); col++) {
       const r = hash(slot, row, col);
-      if (r() > (cozy ? 0.95 : 0.4)) continue;
+      const luck = r();
+      if (luck > (cozy ? 0.95 : 0.55)) continue;
       const at = { lat: (row + 0.1 + r() * 0.8) * STEP, lng: (col + 0.1 + r() * 0.8) * wide };
+      // 고장 몬스터가 있는 곳은 멀리서 온 보람이 있게 더 많이 나온다
+      if (!cozy && luck > 0.4 && !regionAt(at)?.mons.length) continue;
       const list = POOL[r() < 0.7 ? 0 : 1][r() < 0.08 ? 1 : 0];
       const m = distanceM(at, { lat, lng });
       const one = list[Math.floor(r() * list.length)];
       // 새해 첫날에는 셋 중 하나가 새해 몬스터로 바뀐다
       const who = isNewYear(now) && r() < (cozy ? 0.6 : 0.35) ? NEW_YEAR[Math.floor(r() * NEW_YEAR.length)] : one;
-      if (m <= SEE) out.push({ key: `${slot}.${row}.${col}`, ...who, ...at, m });
+      // 그 고장에서는 절반 넘게 그 고장 몬스터로 바뀐다
+      const here = m <= SEE && regionAt(at)?.mons;
+      const local = here?.length && r() < 0.58 ? here[r() < 0.06 ? 9 : Math.floor(r() * 9)] : null;
+      if (m <= SEE) out.push({ key: `${slot}.${row}.${col}`, ...(local || who), ...at, m });
     }
   }
   return out.sort((a, b) => a.m - b.m);
@@ -168,6 +175,7 @@ export function catchOne(mon, spot, now) {
 }
 /** 큰 그림에서 한 칸만 보여 주는 CSS */
 export function cell(id, size, shade = false) {
+  if (id >= 5000) return { backgroundImage: `url(${MON_SHEET}${monster(id).local}.webp)`, backgroundSize: `${size * 10}px ${size}px`, backgroundPosition: `${-(id % 10) * size}px 0`, ...(shade && { filter: 'grayscale(1)', opacity: 0.6 }) };
   if (id >= 4000) return { backgroundImage: `url(${MON_SHEET}yang${shade ? '-shade' : ''}.webp)`, backgroundSize: `${size * 6}px ${size}px`, backgroundPosition: `${-(id - 4000) * size}px 0` };
   const special = id >= 2000 && monster(id);
   if (special) return { backgroundImage: `url(${MON_SHEET}sp${shade ? '-shade' : ''}.webp)`, backgroundSize: `${size * 10}px ${size}px`, backgroundPosition: `${-special.at * size}px 0` };

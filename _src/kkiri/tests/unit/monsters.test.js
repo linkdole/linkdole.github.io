@@ -16,7 +16,7 @@ test('세계 어디서나 나오고, 같은 때 같은 곳이면 가족에게 �
 test('여러 종류가 고루 나오고 이름이 겹치지 않는다', () => {
   expect(new Set(MONSTERS.map((m) => m.name)).size).toBe(MONSTERS.length);
   const seen = [];
-  for (let d = 0; d < 400; d++) seen.push(...monstersAround({ lat: 33.25, lng: 126.5 }, T + d * 3 * 3600_000));
+  for (let d = 0; d < 400; d++) seen.push(...monstersAround({ lat: 48.85, lng: 2.35 }, T + d * 3 * 3600_000));
   expect(new Set(seen.map((m) => m.id)).size).toBeGreaterThan(600);
   const rare = seen.filter((m) => m.rare).length / seen.length;
   expect(rare).toBeGreaterThan(0.05);
