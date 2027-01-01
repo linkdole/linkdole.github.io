@@ -1,4 +1,4 @@
-import { HeartHandshake, Compass, Crosshair, Hexagon, House, Search, Settings, Users, X } from 'lucide-react';
+import { Compass, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import LeafletMap from '../components/LeafletMap.jsx';
 import PersonPanel from '../components/PersonPanel.jsx';
@@ -25,7 +25,7 @@ import { TripCard, activeTrips } from '../components/Trip.jsx';
 import UpdateNote from '../components/UpdateNote.jsx';
 import { DayChip } from '../components/FamilyDays.jsx';
 import WeatherChip from '../components/WeatherChip.jsx';
-import { Avatar, IconButton } from '../components/ui.jsx';
+import { Avatar, face3d, PicButton } from '../components/ui.jsx';
 import { useLive } from '../hooks/useLive.js';
 import { usePlayNews } from '../hooks/usePlayNews.js';
 import { statusBar } from '../native/bridge.js';
@@ -266,13 +266,13 @@ export default function MapScreen({
             {!draft && banner}
             <UpdateNote />
           </div>
-          <div className="pointer-events-auto relative flex shrink-0 flex-col items-center gap-2">
+          <div className="pointer-events-auto relative flex shrink-0 flex-col items-center gap-2 short:gap-1.5">
             {/* 다른 단추 사이에 두면 잘못 누르기 쉬워 맨 위에 따로 둔다 */}
             {!sosIds.includes(uid) && !draft && <div className="mb-1.5"><SosButton onSend={onSos} isDemo={store.isDemo} /></div>}
-            <IconButton className={shadow} label="설정" onClick={onSettings}><Settings size={21} /></IconButton>
-            <IconButton className={shadow} label="장소 검색" onClick={onSearch}><Search size={21} /></IconButton>
-            <IconButton className={shadow} label={view.scratch ? '다녀온 동네 숨기기' : '다녀온 동네 보기'} active={view.scratch} aria-pressed={view.scratch} onClick={toggleScratch}><Hexagon size={21} /></IconButton>
-            <IconButton className={shadow} label="우리 가족" onClick={onFamily}><Users size={21} /></IconButton>
+            <PicButton pic="set" className={shadow} label="설정" onClick={onSettings} />
+            <PicButton pic="find" className={shadow} label="장소 검색" onClick={onSearch} />
+            <PicButton pic="hex" className={shadow} label={view.scratch ? '다녀온 동네 숨기기' : '다녀온 동네 보기'} active={view.scratch} aria-pressed={view.scratch} onClick={toggleScratch} />
+            <PicButton pic="us" className={shadow} label="우리 가족" onClick={onFamily} />
           </div>
         </div>
       </div>
@@ -305,23 +305,23 @@ export default function MapScreen({
                       <button type="button" aria-label={`${watched.nickname} 그만 보기`} onClick={() => { setWatch(null); setAim('off'); }} className="absolute -top-[22px] -right-[26px] grid size-11 place-items-center"><span className="grid size-6 place-items-center rounded-full border-2 border-white bg-deep text-white"><X size={13} strokeWidth={3} /></span></button>
                     </div>
                   )}
-                  <div className="absolute right-3 bottom-0 flex flex-col items-end gap-2.5">
-                    <button type="button" onClick={onSwitch} aria-label={`그룹 바꾸기, 지금 ${group.name}`} className={`pointer-events-auto flex size-[52px] flex-col items-center justify-center rounded-full bg-deep text-white transition-transform active:scale-90 ${shadow}`}>
-                      <House size={20} className="shrink-0" /><span className="max-w-[46px] truncate text-[11px] leading-[14px] font-bold">{group.name}</span>
+                  <div className="absolute right-3 bottom-0 flex flex-col items-end gap-2.5 short:gap-[7px]">
+                    <button type="button" onClick={onSwitch} aria-label={`그룹 바꾸기, 지금 ${group.name}`} className={`pointer-events-auto relative btn-side size-[56px] rounded-full text-white transition-transform active:scale-90 ${shadow}`} style={face3d('home')}>
+                      <span className="absolute inset-x-[5px] bottom-[9px] truncate text-center text-[11px] leading-[14px] font-bold">{group.name}</span>
                     </button>
-                    <button type="button" onClick={() => setPlay(true)} aria-label={`다 같이 하기${due.count ? `, 할 것 ${due.count}개` : ''}`} className={`pointer-events-auto play-pill relative flex h-[52px] min-w-[52px] items-center justify-center rounded-full text-ink transition-transform active:scale-90 ${heard ? 'max-w-[236px] gap-2 bg-[#fff3e6] pr-4 pl-3.5' : 'flex-col bg-card'} ${shadow}`}>
-                      <HeartHandshake size={22} className="shrink-0 text-accent" />
-                      {heard ? <span key={heard} role="status" className="play-news line-clamp-2 min-w-0 text-left text-[13px] leading-4 font-bold text-[#5a2f1c]">{heard}</span> : <span className="text-[11px] leading-[13px] font-bold">{due.wish ? '소원' : '다 같이'}</span>}
+                    <button type="button" onClick={() => setPlay(true)} aria-label={`다 같이 하기${due.count ? `, 할 것 ${due.count}개` : ''}`} className={`pointer-events-auto play-pill relative btn-wide flex h-[56px] min-w-[56px] items-center justify-center rounded-full text-ink transition-transform active:scale-90 ${heard ? 'pill3d max-w-[240px] gap-2 pr-4 pl-3' : ''} ${shadow}`} style={heard ? undefined : face3d('hands')}>
+                      {heard && <img src="./btn/heart.webp" alt="" className="h-7 w-auto shrink-0" />}
+                      {heard ? <span key={heard} role="status" className="play-news line-clamp-2 min-w-0 text-left text-[13px] leading-4 font-bold text-[#5a2f1c]">{heard}</span> : <span className="absolute inset-x-0 bottom-[9px] text-center text-[11px] leading-[14px] font-bold">{due.wish ? '소원' : '다 같이'}</span>}
                       {due.count > 0 && <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[12px] font-bold">{due.count}</span>}
                     </button>
                     {mons && (
-                      <button type="button" aria-label={`몬스터 도감, ${bag.kinds}종류`} onClick={() => setDex(true)} className={`pointer-events-auto relative grid size-[52px] shrink-0 place-items-center rounded-full bg-card transition-transform active:scale-90 ${why ? 'opacity-70' : ''} ${shadow}`}>
+                      <button type="button" aria-label={`몬스터 도감, ${bag.kinds}종류`} onClick={() => setDex(true)} className={`pointer-events-auto relative grid btn-side size-[56px] shrink-0 place-items-center rounded-full transition-transform active:scale-90 ${why ? 'opacity-70' : ''} ${shadow}`} style={face3d('blank')}>
                         <img src="./rank/monster.webp" alt="" className="h-[38px] w-auto" />
                         {bag.kinds > 0 && <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[12px] font-bold">{bag.kinds}</span>}
                       </button>
                     )}
-                    <button type="button" onClick={onAim} aria-label={watched && !chasing ? `${watched.nickname}에게 가기` : { off: watched ? '나침반 켜기' : '내 위치로', me: '나침반 켜기', compass: '나침반 끄기' }[aim]} className={`pointer-events-auto grid size-[52px] shrink-0 place-items-center rounded-full bg-card transition-transform active:scale-90 ${aim === 'off' && !(watched && chasing) ? 'text-ink' : 'text-[#C2560F]'} ${shadow}`}>
-                      {aim === 'compass' ? <Compass size={29} strokeWidth={2.2} /> : <Crosshair size={29} strokeWidth={2.2} />}
+                    <button type="button" onClick={onAim} aria-label={watched && !chasing ? `${watched.nickname}에게 가기` : { off: watched ? '나침반 켜기' : '내 위치로', me: '나침반 켜기', compass: '나침반 끄기' }[aim]} className={`pointer-events-auto grid btn-side size-[56px] shrink-0 place-items-center rounded-full text-[#dd6a2c] transition-transform active:scale-90 ${aim === 'off' && !(watched && chasing) ? '' : 'ring-[3px] ring-accent'} ${shadow}`} style={face3d(aim === 'compass' ? 'blank' : 'aim')}>
+                      {aim === 'compass' && <Compass size={31} strokeWidth={2.6} />}
                     </button>
                   </div>
                 </div>

@@ -19,6 +19,13 @@ export function Button({ tone = 'brand', className = '', ...props }) {
   );
 }
 
+/** 지도 위 입체 단추의 바탕 그림 (public/btn, scripts/buttons.py) */
+export const face3d = (name) => ({ backgroundImage: `url(./btn/${name}.webp)`, backgroundSize: '100% 100%' });
+/** 그림 하나로 된 입체 단추 */
+export function PicButton({ label, pic, active, className = '', ...props }) {
+  return <button type="button" aria-label={label} title={label} style={face3d(pic)} className={`size-12 shrink-0 rounded-full short:size-[42px] transition-transform active:scale-90 ${active ? 'ring-[3px] ring-accent' : ''} ${className}`} {...props} />;
+}
+
 export function IconButton({ label, active, className = '', children, ...props }) {
   return (
     <button

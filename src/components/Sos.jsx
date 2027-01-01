@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cleanTel, readSosTel, saveSosTel, showTel } from '../services/sosTel.js';
 import { clock } from '../services/time.js';
-import { Button, Sheet, TextField } from './ui.jsx';
+import { Button, face3d, Sheet, TextField } from './ui.jsx';
 
 /** 한 번 누르면 묻고, 물음에 답해야 보내진다 */
 export function SosButton({ onSend, isDemo }) {
@@ -11,7 +11,7 @@ export function SosButton({ onSend, isDemo }) {
   return (
     <>
       <button type="button" aria-label="SOS, 누르면 위험한지 한 번 묻습니다" onClick={() => { navigator.vibrate?.(30); setAsking(true); }}
-        className="pointer-events-auto grid size-[52px] place-items-center rounded-full border-[3px] border-white bg-danger text-[15px] font-bold text-white shadow-lg shadow-deep/20">SOS</button>
+        style={face3d('sos')} className="pointer-events-auto block size-[60px] rounded-full short:size-[52px] shadow-lg shadow-deep/20 transition-transform active:scale-90" />
       {asking && <SosAsk isDemo={isDemo} onSend={onSend} onClose={() => setAsking(false)} />}
     </>
   );
