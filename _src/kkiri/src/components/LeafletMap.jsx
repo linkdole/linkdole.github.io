@@ -75,12 +75,19 @@ function MemberMarker({ me, trail, car, stack, ride, far, member, loc, stale, se
     if (Math.abs(x) > 0.2) west.current = x < 0;
     ref.current?.getElement()?.firstChild?.classList.toggle('west', west.current);
   }, []);
+  // 위에서 본 차가 보는 쪽. 359도에서 1도로 갈 때 한 바퀴 돌지 않게 가까운 쪽으로 이어 더하고, 서면 보던 쪽 그대로 둔다
+  const facing = useRef(0);
+  const turnTo = useCallback((deg) => {
+    if (Number.isFinite(deg)) facing.current += ((((deg - facing.current) % 360) + 540) % 360) - 180;
+    ref.current?.getElement()?.firstChild?.style.setProperty('--car', `${Math.round(facing.current)}deg`);
+  }, []);
   useEffect(() => {
     const pin = ref.current?.getElement()?.firstChild;
     if (!pin) return;
+    turnTo(loc.heading === null ? NaN : Number(loc.heading));
     pin.style.setProperty('--h', `${heading}deg`);
     lookTo(car && Number.isFinite(loc.heading) ? Math.sin(((heading - (parseFloat(getComputedStyle(pin).getPropertyValue('--spin')) || 0)) * Math.PI) / 180) : 0);
-  }, [icon, heading, car, lookTo, loc.heading]);
+  }, [icon, heading, car, lookTo, turnTo, loc.heading]);
   useEffect(() => {
     const box = ref.current?.getElement()?.querySelector('.pin-speed');
     if (!box) { shownKmh.current = 0; return undefined; }
@@ -128,7 +135,7 @@ function MemberMarker({ me, trail, car, stack, ride, far, member, loc, stale, se
     if (!ref.current || (last.current[0] === loc.lat && last.current[1] === loc.lng)) return;
     if (car && !Number.isFinite(loc.heading)) { // 지난 경로 재생에는 방향이 없다
       const [dy, dx] = [loc.lat - last.current[0], (loc.lng - last.current[1]) * 0.83];
-      if (snap || Math.hypot(dx, dy) * 111_195 > 15) lookTo(dx / (Math.hypot(dx, dy) || 1)); // 신호에 서서 몇 m 흔들리는 것에는 돌아보지 않는다
+      if (snap || Math.hypot(dx, dy) * 111_195 > 15) { lookTo(dx / (Math.hypot(dx, dy) || 1)); turnTo((Math.atan2(dx, dy) * 180) / Math.PI); } // 신호에 서서 몇 m 흔들리는 것에는 돌아보지 않는다
     }
     last.current = [loc.lat, loc.lng];
     // 다음 위치가 올 때쯤 도착하도록 미끄러진다. 그래야 멈췄다 뛰지 않고 이어서 간다
@@ -138,7 +145,7 @@ function MemberMarker({ me, trail, car, stack, ride, far, member, loc, stale, se
     const far0 = ref.current.getLatLng().distanceTo(last.current);
     const jump = snap || far0 > 3000 || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     glide(jump ? 0 : gap > 25 ? 1.1 : Math.min(14, Math.max(1.1, loc.status === 'still' ? Math.min(gap, 2.5) : gap * 1.08)));
-  }, [loc.lat, loc.lng, loc.status, loc.heading, car, lookTo, snap, glide]);
+  }, [loc.lat, loc.lng, loc.status, loc.heading, car, lookTo, turnTo, snap, glide]);
   // 고른 사람은 지도가 가는 자리(가장 새 위치)에 바로 가 있게 한다
   useEffect(() => { if ((selected || near) && run.current) glide(0.5); }, [selected, near, glide]);
   useEffect(() => () => cancelAnimationFrame(run.current?.raf), []);
