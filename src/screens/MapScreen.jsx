@@ -6,6 +6,7 @@ import PlaceForm from '../components/PlaceForm.jsx';
 import SpotPanel from '../components/SpotPanel.jsx';
 import DexSheet from '../components/DexSheet.jsx';
 import PlaySheet from '../components/PlaySheet.jsx';
+import { CupChip } from '../components/Cup.jsx';
 import { raidState, todo } from '../services/play.js';
 import { besideMe, hiddenWhy, isNewYear, miss, readMon, reachOf, ruleOf, tooFast } from '../services/monsters.js';
 import { familyQuiz, pickQuiz } from '../services/quiz.js';
@@ -274,6 +275,7 @@ export default function MapScreen({
             <WeatherChip at={locations[uid] || live.map((m) => locations[m.id])[0]} now={now} className={shadow} />
             </div>
             {!draft && !view.scratch && <DayChip members={members} now={now} onOpen={onDays} className={shadow} />}
+            {!draft && !view.scratch && mons && !why && !ride && cup?.mine.rest && <CupChip me={mine} got={cup.mine.got} now={now} className={shadow} onShow={(c) => { setSelected(null); setAim('off'); setFocus({ stay: true, bounds: [[mine.lat, mine.lng], [c.lat, c.lng]] }); }} />}
             {!draft && cams && <CameraAhead loc={locations[uid]} now={now} traps={traps} className={shadow} />}
             {!draft && banner}
             <UpdateNote />

@@ -1,11 +1,18 @@
 import { Coffee, CupSoda, Gift } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { cupKind, cupWinner, GIFTS, giftsDue, GOAL, nextGift, PRIZE } from '../services/cups.js';
+import { distanceLabel } from '../services/time.js';
+import { cupKind, cupsAround, cupWinner, GIFTS, giftsDue, GOAL, nextGift, PRIZE } from '../services/cups.js';
 import Party from './Party.jsx';
 import { Avatar, Button, Sheet } from './ui.jsx';
 
 const Art = ({ k, className }) => <img src={cupKind(k).art} alt="" className={className} />;
-const say = (n) => { const next = nextGift(n); return next ? next[0] === GOAL ? `${GOAL - n}칸 더 모으면 모음판 완성` : `${next[0] - n}칸 더 모으면 ${next[1]}!` : '17칸을 다 채웠습니다'; };
+/** 가장 가까운 컵까지. 누르면 나와 컵이 한 화면에 들어온다 */
+export function CupChip({ me, got, now, className, onShow }) {
+  const c = me && cupsAround(me, now).find((x) => !got.includes(x.key));
+  if (!c) return null;
+  return <button type="button" onClick={() => onShow(c)} aria-label={`가장 가까운 ${c.name}까지 ${distanceLabel(c.m)}, 지도에서 보기`} className={`pointer-events-auto flex h-11 items-center gap-1.5 rounded-full bg-card pr-4 pl-2.5 text-[15px] font-bold text-ink ${className}`}><Art k={c.cup} className="h-8" />컵까지 {distanceLabel(c.m)}</button>;
+}
+const say = (n) => { const next = nextGift(n); return next ? next[0] === GOAL ? `${GOAL - n}칸 더 모으면 프리퀀시 완성` : `${next[0] - n}칸 더 모으면 ${next[1]}!` : '17칸을 다 채웠습니다'; };
 
 function Cell({ i, k }) {
   return <li className={`grid place-items-center rounded-[16px] font-number text-[22px] ${i < 12 ? 'h-[82px]' : 'h-[62px]'} ${k ? 'bg-[#fffaf0] shadow-sm' : 'border-2 border-dashed border-[#c98e55] bg-white/55 text-[#9a5f2b]'}`}>{k ? <Art k={k} className={i < 12 ? 'h-[70px]' : 'h-[52px]'} /> : i + 1}<span className="sr-only">{k ? `${i + 1}칸, ${cupKind(k).name}` : '칸 비어 있음'}</span></li>;
@@ -42,7 +49,7 @@ function Board({ cup, uid, onGive }) {
   );
 }
 export function CupBoard({ cup, uid, onGive, onClose }) {
-  return <Sheet title="커피컵 모음판" icon="./cup/link.webp" onClose={onClose} tall><div className="cup-warm -mx-1 rounded-sheet p-3.5 text-[#3a2117]"><Board {...{ cup, uid, onGive }} /></div></Sheet>;
+  return <Sheet title="커피컵 프리퀀시" icon="./cup/link.webp" onClose={onClose} tall><div className="cup-warm -mx-1 rounded-sheet p-3.5 text-[#3a2117]"><Board {...{ cup, uid, onGive }} /></div></Sheet>;
 }
 /** '다 같이' 창 맨 위의 줄인 모음판 */
 export function CupCard({ cup, uid, onGive }) {
@@ -52,7 +59,7 @@ export function CupCard({ cup, uid, onGive }) {
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-[64px] w-full items-center gap-3 text-left">
         <Art k={1} className="h-[62px]" />
         <span className="min-w-0 flex-1"><span className="block text-[21px] leading-7 font-extrabold">커피컵을 잡아라</span><span className="block text-[15px] leading-5 font-semibold">{cup.mine.n}칸 모음. {say(cup.mine.n)}</span></span>
-        <span className="shrink-0 rounded-full bg-accent-deep px-4 py-2.5 text-[15px] font-bold text-white">{open ? '접기' : '모음판'}</span>
+        <span className="shrink-0 rounded-full bg-accent-deep px-4 py-2.5 text-[15px] font-bold text-white">{open ? '접기' : '프리퀀시'}</span>
       </button>
       {open && <div className="mt-3"><Board {...{ cup, uid, onGive }} /></div>}
     </section>
@@ -68,9 +75,9 @@ export function CupGot({ got, onBoard, onClose }) {
         <p className="font-number text-[44px] leading-[52px]">잡았다!</p>
         <Art k={got.k} className="cup-pop mx-auto my-4 h-[min(300px,40vh)]" />
         <p className="text-[23px] leading-[30px] font-extrabold">{cupKind(got.k).name}, {got.k}칸</p>
-        <p className="mt-1 text-[16px] leading-6 font-semibold">{got.n === GOAL ? '17칸, 모음판 완성!' : gift ? `${gift[0]}칸을 채웠습니다. ${gift[1]}!` : `모음판 ${got.n}칸. ${say(got.n)}`}</p>
+        <p className="mt-1 text-[16px] leading-6 font-semibold">{got.n === GOAL ? '17칸, 프리퀀시 완성!' : gift ? `${gift[0]}칸을 채웠습니다. ${gift[1]}!` : `프리퀀시 ${got.n}칸. ${say(got.n)}`}</p>
         {!got.rest && got.n < GOAL && <p className="text-[15px] leading-6 font-semibold">오늘 몫은 다 모았습니다. 내일 또 나옵니다</p>}
-        <button type="button" onClick={(e) => { e.stopPropagation(); onBoard(); }} className="mt-5 h-14 w-full rounded-[16px] bg-white text-[18px] font-bold text-accent-deep">모음판 보기</button>
+        <button type="button" onClick={(e) => { e.stopPropagation(); onBoard(); }} className="mt-5 h-14 w-full rounded-[16px] bg-white text-[18px] font-bold text-accent-deep">프리퀀시 보기</button>
         <button type="button" onClick={onClose} className="mt-1 min-h-12 w-full text-[16px] font-bold">지도로</button>
       </div>
     </div>
@@ -100,7 +107,7 @@ export function CupNews({ gid, cup, uid, quiet }) {
   return (
     <div role="dialog" aria-modal="true" aria-label="커피컵을 잡아라 이벤트" className="fixed inset-0 z-[2900] grid place-items-center overflow-y-auto bg-deep/60 p-5">
       <div className="cup-warm yang-pop w-full max-w-[350px] rounded-[34px] px-5 pt-6 pb-5 text-center text-[#3a2117]">
-        <p className="text-[16px] font-bold">우리 가족 커피 내기</p>
+        <p className="text-[16px] font-bold">우리 가족 프리퀀시</p>
         <h2 className="font-number text-[42px] leading-[52px]">커피컵을 잡아라</h2>
         <p className="mt-1 text-[16px] leading-6 font-semibold">동네를 걸으면 컵이 나옵니다</p>
         <div className="mt-3 flex justify-center gap-6 text-[15px] leading-5 font-bold">
@@ -111,7 +118,7 @@ export function CupNews({ gid, cup, uid, quiet }) {
           <div><dt>12칸</dt><dd className="font-extrabold">랜덤 음료</dd></div>
           <div><dt>가장 먼저 17칸</dt><dd className="font-extrabold text-accent-deep">{PRIZE}</dd></div>
         </dl>
-        <p className="mt-2.5 text-[14px] leading-5 font-semibold">하루에 두 칸까지 모읍니다.<br />모음판은 &lsquo;다 같이&rsquo;에 있습니다.</p>
+        <p className="mt-2.5 text-[14px] leading-5 font-semibold">하루에 두 칸까지 모읍니다.<br />프리퀀시는 &lsquo;다 같이&rsquo;에 있습니다.</p>
         <Button className="mt-3.5 h-14 w-full text-[18px]" onClick={() => setShow(null)}>잡으러 가기</Button>
       </div>
     </div>
