@@ -1,5 +1,6 @@
 import { ArrowUp, Coffee, CupSoda, Gift, MapPin } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { startCompass, turn } from '../services/compass.js';
 import { bearing } from '../services/geo.js';
 import { distanceLabel } from '../services/time.js';
 import { cupKind, cupsAround, cupWinner, GIFTS, giftsDue, GOAL, nextGift, PRIZE } from '../services/cups.js';
@@ -8,26 +9,52 @@ import { Avatar, Button, Sheet } from './ui.jsx';
 
 const Art = ({ k, className }) => <img src={cupKind(k).art} alt="" className={className} />;
 const nearest = (me, got, now) => me && cupsAround(me, now).find((x) => !got.includes(x.key));
-/** 지도 왼쪽 위의 컵. 화살표가 가장 가까운 컵 쪽을 가리키고, 누르면 프리퀀시가 열린다. 지금 잡을 컵이 없으면 모은 칸을 보여 준다 */
+/**
+ * 지도 왼쪽 위의 컵과 작은 나침반. 바늘이 가장 가까운 컵 쪽을 가리키고, 누르면 프리퀀시가 열린다. 잡을 컵이 없으면 모은 칸을 보여 준다.
+ * 방향 센서가 켜지면 폰을 돌리는 대로 돈다. 아이폰은 사람이 눌러야 센서를 내주므로 컵을 누를 때 함께 켠다. 켜기 전 바늘은 지도와 같은 방향이다
+ */
 export function CupChip({ me, cup, hunt, now, tone, onOpen }) {
   const c = hunt && cup.mine.rest ? nearest(me, cup.mine.got, now) : null;
-  const to = c ? bearing(me, c) : 0;
-  const arrow = useRef(null);
-  // 나침반으로 지도가 돌면 화살표도 지도와 함께 돈다
+  const on = Boolean(c);
+  const live = useRef({});
+  live.current = { me, to: c ? bearing(me, c) : 0 };
+  const [dial, needle] = [useRef(null), useRef(null)];
+  const run = useRef({});
+  const start = useCallback(async () => {
+    const r = run.current;
+    if (r.stop || r.busy) return;
+    r.busy = true;
+    const s = await startCompass((h) => { r.want = h; }, live.current.me);
+    r.busy = false;
+    if (r.gone) s.stop?.(); else if (s.state === 'ok') r.stop = s.stop;
+  }, []);
   useEffect(() => {
-    if (!c) return undefined;
-    const paint = () => { const spin = parseFloat(document.querySelector('.spinning')?.style.getPropertyValue('--spin')) || 0; if (arrow.current) arrow.current.style.transform = `rotate(${(to - spin).toFixed(1)}deg)`; };
-    paint();
-    const t = setInterval(paint, 120);
-    return () => clearInterval(t);
-  }, [Boolean(c), to]);
+    if (!on) return undefined;
+    const r = run.current;
+    r.gone = false;
+    start();
+    const t = setInterval(() => {
+      // 센서가 없으면 지도가 돈 만큼만 따라 돈다
+      const want = r.stop && r.want != null ? r.want : parseFloat(document.querySelector('.spinning')?.style.getPropertyValue('--spin')) || 0;
+      r.now = r.now == null ? want : r.now + turn(r.now, want) * 0.35;
+      dial.current?.setAttribute('transform', `rotate(${(-r.now).toFixed(1)})`);
+      needle.current?.setAttribute('transform', `rotate(${(live.current.to - r.now).toFixed(1)})`);
+    }, 50);
+    return () => { clearInterval(t); r.gone = true; r.stop?.(); r.stop = null; r.want = null; };
+  }, [on, start]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <button type="button" onClick={onOpen} aria-label={`커피컵 프리퀀시, ${cup.mine.n}칸${c ? `. 가장 가까운 컵까지 ${distanceLabel(c.m)}` : ''}`} className="pointer-events-auto flex items-center active:scale-95">
-      <span className="relative grid size-[74px] place-items-center">
-        <Art k={c?.cup || 1} className="cup-pin h-[50px]" />
-        {c && <span ref={arrow} className="absolute inset-0"><svg viewBox="0 0 24 24" className="absolute -top-1 left-1/2 -ml-[14px] size-[28px]" aria-hidden="true"><path d="M12 2l8 18-8-5-8 5z" fill="#d9691f" stroke="#fff" strokeWidth="2.4" strokeLinejoin="round" /></svg></span>}
+    <button type="button" onClick={() => { if (on) start(); onOpen(); }} aria-label={`커피컵 프리퀀시, ${cup.mine.n}칸${c ? `. 가장 가까운 컵까지 ${distanceLabel(c.m)}` : ''}`} className="pointer-events-auto flex items-center gap-1 pl-1 active:scale-95">
+      <span className="flex w-[52px] flex-col items-center">
+        <Art k={c?.cup || 1} className="cup-pin relative z-10 h-[50px]" />
+        {c && (
+          <svg viewBox="-50 -50 100 100" className="cup-dial mt-0.5 size-[52px]" aria-hidden="true">
+            <circle r="47" fill="#fff" stroke="#4d385b" strokeWidth="5" />
+            <g ref={dial}>{[0, 90, 180, 270].map((d) => <line key={d} y1="-41" y2={d ? -35 : -31} transform={`rotate(${d})`} stroke={d ? '#8a8090' : '#c0392b'} strokeWidth={d ? 4 : 6} strokeLinecap="round" />)}</g>
+            <g ref={needle}><path d="M0-34L20 23L0 11L-20 23Z" fill="#d9691f" stroke="#d9691f" strokeWidth="5" strokeLinejoin="round" /></g>
+          </svg>
+        )}
       </span>
-      <span className={`town -ml-0.5 pr-2 ${tone}`} style={{ fontSize: 24, lineHeight: '32px', WebkitTextStrokeWidth: 5 }}>{c ? distanceLabel(c.m) : `${cup.mine.n}칸`}</span>
+      <span className={`town pr-2 ${tone}`} style={{ fontSize: 24, lineHeight: '32px', WebkitTextStrokeWidth: 5 }}>{c ? distanceLabel(c.m) : `${cup.mine.n}칸`}</span>
     </button>
   );
 }
