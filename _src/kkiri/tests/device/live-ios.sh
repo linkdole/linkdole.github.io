@@ -6,7 +6,7 @@ V=$(curl -fsS "https://linkdole.github.io/kkiri/live.json?$RANDOM" | python3 -c 
 logs() { xcrun simctl spawn $ID log show --last 12m --predicate 'eventMessage CONTAINS "[kkiri] 새 화면"' --style compact; }
 seen() { for _ in $(seq "$2"); do logs | grep -q "$1" && { echo "통과 $3"; return; }; sleep 5; done; echo "실패 $3"; logs | tail; fail=1; }
 xcrun simctl launch $ID $B; seen "$V 받음" 40 "받기"; logs | grep 받음
-xcrun simctl launch $ID com.apple.Preferences; sleep 22; xcrun simctl launch $ID $B
+xcrun simctl launch $ID com.apple.Preferences; sleep 50; xcrun simctl launch $ID $B
 seen "$V 확인" 8 "다시 볼 때 바뀜"; sleep 2; xcrun simctl io $ID screenshot "$OUT/ios-live.png"
 xcrun simctl terminate $ID $B; sleep 2; xcrun simctl launch $ID $B; sleep 12; xcrun simctl io $ID screenshot "$OUT/ios-live-cold.png"
 xcrun simctl terminate $ID $B; D="$(xcrun simctl get_app_container $ID $B data)/Library/NoCloud/ionic_built_snapshots/live-$V"; ls "$D" | head -4; echo "<html></html>" > "$D/index.html"

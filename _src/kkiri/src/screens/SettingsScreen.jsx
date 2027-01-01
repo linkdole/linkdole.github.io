@@ -219,6 +219,7 @@ export default function SettingsScreen({ onDays, onInvite, onMeet, onCity, push,
           <div className="border-t border-line"><Toggle label="단속 카메라" hint="고정식, 이동식, 구간단속. 달릴 때 500m 앞부터 알리고, 구간단속은 평균 속도를 잽니다" checked={map.cams} onChange={map.setCams} /></div>
           <div className="border-t border-line"><Toggle label="도로 표지판" hint="좌회전 금지, 유턴 되는 곳, 일방통행, 높이 제한 등. 지도를 가까이 보면 나옵니다" checked={map.signs} onChange={map.setSigns} /></div>
           <div className="border-t border-line"><Toggle label="몬스터 잡기" hint="걸을 때만 잡힙니다. 10km/h 이상이면 구경만 합니다" checked={map.mons} onChange={map.setMons} /></div>
+          {isOwner && <div className="border-t border-line"><Toggle label="커피컵을 잡아라" hint="방장에게만 보입니다. 켜면 이 그룹에서 바로 시작하고, 선물은 방장이 줍니다" checked={map.cupOn} onChange={map.setCup} /></div>}
           {map.gone.length > 0 && (
             <details className="border-t border-line py-3">
               <summary className="cursor-pointer font-bold">지도에서 뺀 곳 {map.gone.length}</summary>
