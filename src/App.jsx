@@ -61,6 +61,9 @@ import { createTracker } from './services/tracker.js';
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* 저장 못 해도 동작에는 지장 없음 */ } };
 
+/** 여는 화면. index.html 에도 같은 것이 있어 앱이 켜지는 첫 순간부터 보인다 */
+const Wait = () => <main className="wait"><img src="./wait.webp" alt="" width="308" height="780" /><p>잠시만요</p></main>;
+
 function Message({ title, children }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center gap-3 p-6">
@@ -93,7 +96,7 @@ export default function App() {
       </Message>
     );
   }
-  if (!session) return <Message><p className="text-center text-muted">여는 중</p></Message>;
+  if (!session) return <Wait />;
   return <Main {...session} />;
 }
 
@@ -227,7 +230,7 @@ function Main({ store, uid }) {
       </Message>
     );
   }
-  if (!groups) return <Message><p className="text-center text-muted">여는 중</p></Message>;
+  if (!groups) return <Wait />;
   if (!groups.length) return <Welcome store={store} uid={uid} key={invite?.code || ''} onEnter={(id, made) => { pick(id); if (made) setFresh(id); }} initialCode={invite?.code} initialName={invite?.to} />;
 
   const group = groups.find((g) => g.id === activeId) || groups[0];

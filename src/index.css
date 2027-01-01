@@ -553,3 +553,10 @@ button > .em.pic { vertical-align: middle; display: block; }
 .shelf.epic .dex-icon { background: linear-gradient(150deg, #fbf3ff, #dcbcf6); }
 /* 도감 맨 아래 단추: 화면 바닥에 붙고, 흰 바탕이 있어 글이 반쯤 가려지지 않는다. 시트의 아래 여백만큼 내려간다 */
 .dex-foot { --pad: calc(16px + env(safe-area-inset-bottom)); bottom: calc(var(--pad) * -1); margin-bottom: calc(var(--pad) * -1); padding: 18px 16px max(10px, calc(env(safe-area-inset-bottom) - 6px)); background: linear-gradient(transparent, var(--color-card) 16px); }
+
+/* 여는 화면 */
+.wait { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; }
+.wait img { width: auto; height: min(46dvh, 400px); transform-origin: 50% 100%; animation: wait-sway 1.6s ease-in-out infinite; }
+.wait p { margin: 0; font: 400 30px/1.2 var(--font-number); color: var(--color-ink); }
+@keyframes wait-sway { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .wait img { animation: none; } }
