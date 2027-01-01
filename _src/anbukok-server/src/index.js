@@ -7,8 +7,12 @@ const reply = (o, status = 200) => Response.json(o, { status, headers: CORS });
 // 알림을 보내도 되는 곳은 애플·구글·모질라·마이크로소프트의 공식 알림 서버뿐
 const PUSH_HOST = /(^|\.)(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
 const san = n => /(さん|ちゃん|くん|君|様|さま)$/.test(n) ? n : n + 'さん';
+// 한국어 호칭: '어머니님이', '첫째 아들님이' 가 되지 않게 가족 호칭에는 님을 붙이지 않고, 받침에 맞춰 이/가를 고른다
+const KIN = /(님|어머니|아버지|할머니|할아버지|어머님|아버님|엄마|아빠|아들|딸|막내|며느리|사위|손자|손녀|손주|누나|언니|오빠|형|동생|이모|고모|삼촌|남편|아내)$/;
+const nim = n => KIN.test(n) ? n : n + '님';
+const josa = (n, a, b) => { const w = nim(n), c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c % 28 ? a : b); };
 const TEXT = {
-  ko: { app: '안부 콕', hi: n => `${n}님이 안부를 보냈어요! 삐삐!`, sos: n => `${n}님이 도움을 요청했어요!`, quiet: ns => `오늘 ${ns.join(', ')} 소식이 아직 없어요. 먼저 안부를 보내 보세요.` },
+  ko: { app: '안부 콕', hi: n => `${josa(n, '이', '가')} 안부를 보냈어요! 삐삐!`, sos: n => `${josa(n, '이', '가')} 도움을 요청했어요!`, quiet: ns => `오늘 ${ns.join(', ')} 소식이 아직 없어요. 먼저 안부를 보내 보세요.` },
   ja: { app: 'げんき？', hi: n => `${san(n)}から合図が届きました！ ピピッ！`, sos: n => `${san(n)}が助けを求めています！`, quiet: ns => `今日は${ns.map(san).join('、')}の合図がまだ届いていません。先に合図を送ってみてください。` }
 };
 const goodName = n => typeof n === 'string' && n.trim().length > 0 && n.length <= 12;

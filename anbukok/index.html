@@ -20,7 +20,7 @@ const FIREBASE_CONFIG = {
   appId: ''
 };
 
-const APP_VERSION  = 'v15';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
+const APP_VERSION  = 'v16';      // 고칠 때마다 sw.js 의 CACHE 숫자와 함께 올려 주세요
 const COOLDOWN_SEC = 10;        // 보낸 뒤 버튼이 쉬는 시간(초)
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -220,6 +220,7 @@ figcaption{font-size:16.5px;line-height:1.45}
 .danger{color:var(--red)}
 .small{font-size:15px;color:var(--soft);text-align:center;margin-top:16px}.small a{color:inherit;display:inline-block;padding:10px 6px}
 .go.line{background:#06C755;color:#fff;box-shadow:0 5px 0 #04933F}
+.up{position:fixed;right:max(14px,calc(50vw - 226px));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;width:54px;height:54px;border-radius:50%;border:3px solid #E5DCCD;background:#1B8561;color:#FFFAEF;display:grid;place-items:center;box-shadow:0 4px 0 #073B2B,0 8px 16px rgba(51,41,31,.25)}.up[hidden]{display:none}.up:active{transform:translateY(3px);box-shadow:0 1px 0 #073B2B}.up svg{width:26px}
 .ver{text-align:center;font-size:10px;color:var(--soft);opacity:.7;margin-top:14px}
 
 /* ---------- 팝업 ---------- */
@@ -288,6 +289,7 @@ dialog.alarm[open]{display:flex;flex-direction:column;align-items:center;justify
 <dialog class="alarm" id="dAlarm"><p class="who t" id="alWho"></p><p class="what t" data-i="sosGot"></p><p id="alWhen"></p><button class="t" id="alOk" data-i="alarmOk"></button></dialog>
 <!-- 예/아니요 -->
 <dialog class="box" id="dAsk"><h2 id="askT"></h2><p id="askP"></p><button class="go t" id="askY"></button><button class="sub" id="askN" data-i="no"></button></dialog>
+<button class="up" id="bUp" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script type="module">
@@ -296,14 +298,19 @@ dialog.alarm[open]{display:flex;flex-direction:column;align-items:center;justify
    ============================================================ */
 // 일본어 호칭: お母さん 처럼 이미 さん 으로 끝나면 덧붙이지 않는다
 const san = n => /(さん|ちゃん|くん|君|様|さま)$/.test(n) ? n : n + 'さん';
+// 한국어 호칭: '어머니님이', '첫째 아들님이' 가 되지 않게 가족 호칭에는 님을 붙이지 않고, 받침에 맞춰 이/가·을/를을 고른다
+const KIN = /(님|어머니|아버지|할머니|할아버지|어머님|아버님|엄마|아빠|아들|딸|막내|며느리|사위|손자|손녀|손주|누나|언니|오빠|형|동생|이모|고모|삼촌|남편|아내)$/;
+const nim = n => KIN.test(n) ? n : n + '님';
+const josa = (n, a, b) => { const w = nim(n), c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c % 28 ? a : b); };
+const ke = n => /(님|어머니|아버지|할머니|할아버지)$/.test(nim(n)) ? nim(n) + '께' : n + '에게';
 const T = {
   ko: {
     app:'안부 콕', idle:'안부 보내기', sent:'보냈어요!', sentSub:'오늘도 건강하세요', sending:'보내는 중…',
     queued:'아직 안 갔어요', queuedSub:'인터넷이 연결되면 자동으로 보내요', failed:'보내지 못했어요. 다시 눌러 주세요',
-    got:n=>`${n}님이 안부를 보냈어요`, gotWho:n=>[n, '님이'], gotWhat:'안부를 보냈어요!', beep:'삐삐!', more:n=>` · 그 밖에 ${n}건`, ok:'확인',
+    got:n=>`${josa(n,'이','가')} 안부를 보냈어요`, gotWho:n=>[n, josa(n,'이','가').slice(n.length)], gotWhat:'안부를 보냈어요!', beep:'삐삐!', more:n=>` · 그 밖에 ${n}건`, ok:'확인',
     today:'오늘 안부 확인됨', none:'오늘 아직 소식이 없어요', noneMe:'생각날 때 언제든 눌러 주세요',
     waiting:n=>`${n} 소식을 기다리고 있어요`,
-    noParent:'부모님이 아직 방에 없어요', noParentSub:'방 코드를 부모님께 알려 주세요', loading:'소식을 확인하는 중…',
+    noParent:'부모님이 아직 방에 없어요', noParentSub:'설정에서 ‘가족 초대하기’를 눌러 링크를 보내 주세요', loading:'소식을 확인하는 중…',
     offline:'인터넷이 끊겼어요. 마지막으로 받은 소식이에요.',
     log:n=>`${n} 안부 확인 완료`, logSos:n=>`${n} 도움 요청`, logNone:'아직 주고받은 안부가 없어요', logT:'최근 안부 기록',
     slide:'밀어서 가족알림 · 119', slideHint:'위급할 때 오른쪽으로 끝까지 밀어 주세요', slideAria:'도움 요청. 가족 알림과 119', sosAsk:'가족에게 도움을 요청할까요?', sosNote:'앱을 켜 둔 가족에게만 바로 울려요. 119 신고를 대신하지 않으니, 위급하면 119에 먼저 전화하세요.',
@@ -316,7 +323,7 @@ const T = {
     eName:'부를 이름을 적어 주세요', eCode:'숫자 6자리를 적어 주세요', eNoRoom:'그런 방이 없거나 새 가족을 받지 않는 방이에요. 코드를 다시 확인해 주세요.',
     eNet:'연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.', eSetup:'Firebase 설정이 아직 끝나지 않았어요. 익명 로그인과 규칙을 확인해 주세요.',
     ios:'아이폰은 먼저 공유 버튼에서 ‘홈 화면에 추가’를 하고, 홈 화면에 생긴 아이콘으로 열어 시작해 주세요. 여기서 정한 내용은 그 아이콘으로 옮겨지지 않아요.',
-    set:'설정', room:'가족 방 코드', members:'함께하는 가족', me:'나', parentTag:'부모님', out:'내보내기', outAsk:n=>`${n}님을 내보낼까요?`, outSub:'같은 분이 다시 들어오지 못하게 하려면 새 가족 받기를 꺼 두세요.', outOk:'내보내기',
+    set:'설정', room:'가족 방 코드', members:'함께하는 가족', me:'나', parentTag:'부모님', out:'내보내기', outAsk:n=>`${josa(n,'을','를')} 내보낼까요?`, outSub:'같은 분이 다시 들어오지 못하게 하려면 새 가족 받기를 꺼 두세요.', outOk:'내보내기',
     openT:'새 가족 받기', openS:'다 모였으면 꺼 두세요. 코드를 알아도 못 들어와요.',
     myName:'내 호칭', save:'저장', saved:'저장했어요',
     sound:'알림음 삐삐!', test:'소리 들어 보기', noti:'알림 띄우기', notiS:'앱이 뒤에 켜져 있을 때 알림을 띄워요. 완전히 닫으면 오지 않고, 다시 열 때 보여 드려요.', notiNo:'이 기기에서는 알림을 켤 수 없어요. 휴대폰 설정에서 알림을 허용해 주세요.',
@@ -325,7 +332,7 @@ const T = {
       h2:'부모님은 링크만 누르세요', p1:'카톡이나 문자로 받은 링크를 누르세요.', p2:'‘시작하기’를 누르면 바로 연결돼요.',
       h3:'자녀가 먼저 시작하기', f1:'‘가족’을 누르고 호칭을 골라 방을 만드세요.', f2:'부모님 호칭을 고르고 초대 링크를 보내세요.',
       h4:'알림 켜기 (모두)', n1:'‘알림 켜기’를 누르세요.', n2:'휴대폰이 물어보면 ‘허용’을 누르세요.',
-      h5:'이제 누르기만 하세요', u1:'생각날 때 초록 버튼을 누르면 가족에게 알림이 가요.', u2:'알림을 받으면 들어와서 똑같이 눌러 주세요.', add:'홈 화면에 추가', copyRow:'복사', book:'책갈피에 추가', allow:'허용', deny:'허용 안 함', askN:'알림을 보내도 될까요?', bell:'어머니님이 안부를 보냈어요!' },
+      h5:'이제 누르기만 하세요', u1:'생각날 때 초록 버튼을 누르면 가족에게 알림이 가요.', u2:'알림을 받으면 들어와서 똑같이 눌러 주세요.', add:'홈 화면에 추가', copyRow:'복사', book:'책갈피에 추가', allow:'허용', deny:'허용 안 함', askN:'알림을 보내도 될까요?', bell:'어머니가 안부를 보냈어요!' },
     pushOff:'알림이 꺼져 있어요. 눌러서 켜기', pushT:'알림을 켜 주세요', pushP:'켜 두면 앱을 닫아 두어도 가족의 안부가 알림으로 울려요. 다음 화면에서 ‘허용’을 눌러 주세요.', pushY:'알림 켜기', pushLater:'나중에 할게요', pushOn:'알림을 켰어요', pushNoTag:'알림 꺼짐', notiPush:'앱을 닫아 두어도 알림이 와요. 소리는 휴대폰의 알림 소리를 따라요.', sosPush:'알림을 켠 가족에게만 알려요. 119 신고를 대신하지 않으니, 위급하면 119에 먼저 전화하세요.', eMany:'너무 여러 번 시도했어요. 1분 뒤에 다시 눌러 주세요.',
     awake:'화면 계속 켜 두기', awakeS:'충전기에 꽂아 두고 안부 전용으로 쓸 때 켜 주세요.', awakeNo:'이 기기에서는 화면을 계속 켜 둘 수 없어요.',
     lang:'언어', join:'다른 가족 방에 참여하기', create:'새 가족 방 만들기', leave:'이 방에서 나가기', leaveAsk:'이 방에서 나갈까요?', leaveSub:'내 호칭과 안부 기록이 지워지고, 더 이상 안부를 주고받을 수 없어요.', leaveY:'나가기', kicked:'이 가족 방에서 나왔어요',
@@ -333,9 +340,9 @@ const T = {
     mom:'어머니', son:'첫째 아들', dau:'둘째 딸',
     makeF:'가족 방 만들기', firstTip:'자녀가 먼저 시작해서 부모님께 초대 링크를 보내면 쉬워요.', policy:'개인정보 처리방침', notRescue:'안부 콕은 119 신고나 응급 구조를 대신하지 않아요.',
     invT:'누구를 초대할까요?', invP:'호칭을 정해 링크를 보내면, 받은 분은 누르기만 하면 돼요.', invBtn:'가족 초대하기', invMake:'초대 링크 만들기', invName:'받는 분 호칭',
-    linkT:n=>`${n} 초대 링크가 나왔어요`, linkP:n=>`${n}께만 보내 주세요. 7일 동안 쓸 수 있어요.`, send:'카톡·문자로 보내기', copyLink:'링크 복사', another:'한 분 더 초대하기', done:'다 보냈어요', later:'나중에 초대할게요', byCode:'번호로 알려 주기', byCodeS:'링크를 못 받는 분은 이 번호로 들어올 수 있어요.',
-    linkMsg:(f,n,u)=>`${f}님이 안부 콕에 초대했어요.\n아래 주소를 누르면 바로 연결돼요. (${n} 전용, 7일 동안)\n${u}`, moveMsg:(f,n,u)=>`안부 콕을 새 휴대폰으로 옮기는 링크예요.\n새 휴대폰에서 눌러 주세요. (${n} 전용, 7일 동안)\n${u}`,
-    invited:f=>f ? `${f}님이 초대했어요` : '초대를 받았어요', invitedS:n=>`‘${n}’ 자리로 바로 연결돼요.`, moveHere:n=>`${n} 휴대폰을 바꿨나요?`, moveHereS:'이 휴대폰에서 이어서 쓰고, 예전 휴대폰은 자동으로 나가요.', switchS:'지금 들어가 있는 가족 방에서는 나오게 돼요.', accept:'시작하기',
+    linkT:n=>`${n} 초대 링크가 나왔어요`, linkP:n=>`${ke(n)}만 보내 주세요. 7일 동안 쓸 수 있어요.`, send:'카톡·문자로 보내기', copyLink:'링크 복사', another:'한 분 더 초대하기', done:'다 보냈어요', later:'나중에 초대할게요', byCode:'번호로 알려 주기', byCodeS:'링크를 못 받는 분은 이 번호로 들어올 수 있어요.',
+    linkMsg:(f,n,u)=>`${josa(f,'이','가')} 안부 콕에 초대했어요.\n아래 주소를 누르면 바로 연결돼요. (${n} 전용, 7일 동안)\n${u}`, moveMsg:(f,n,u)=>`안부 콕을 새 휴대폰으로 옮기는 링크예요.\n새 휴대폰에서 눌러 주세요. (${n} 전용, 7일 동안)\n${u}`,
+    invited:f=>f ? `${josa(f,'이','가')} 초대했어요` : '초대를 받았어요', invitedS:n=>`‘${n}’ 자리로 바로 연결돼요.`, moveHere:n=>`${n} 휴대폰을 바꿨나요?`, moveHereS:'이 휴대폰에서 이어서 쓰고, 예전 휴대폰은 자동으로 나가요.', switchS:'지금 들어가 있는 가족 방에서는 나오게 돼요.', accept:'시작하기',
     iosInv:'아이폰은 홈 화면에 넣으면 시작돼요', iosInvS:'새로 생긴 아이콘을 누르면 이 초대로 이어져요.', hereAnyway:'여기서 바로 시작하기 (알림은 안 와요)',
     gone:'이 링크는 더 쓸 수 없어요', goneS:'기간이 지났거나 바뀐 링크예요. 가족에게 새 링크를 보내 달라고 해 주세요.', fresh:'처음 화면으로', here:'이미 이 가족 방에 있는 휴대폰이에요', hereS:'이 링크는 초대받은 분의 휴대폰에서 눌러 주세요.', toMain:'안부 화면으로',
     outT:'한 번만 더 눌러 주세요', outP:'카카오톡 안에서는 알림을 받을 수 없어서, 휴대폰 인터넷 화면으로 옮겨요.', outY:'인터넷 화면으로 열기', stay:'여기서 계속하기',
@@ -351,7 +358,7 @@ const T = {
     got:n=>`${san(n)}から合図が届きました`, gotWho:n=>[san(n), 'から'], gotWhat:'合図が届きました！', beep:'ピピッ！', more:n=>` ・ ほか${n}件`, ok:'確認',
     today:'今日の確認ずみ', none:'今日はまだ届いていません', noneMe:'いつでも好きなときに押してください',
     waiting:n=>`${san(n)}からの合図を待っています`,
-    noParent:'親御さんがまだ参加していません', noParentSub:'ルーム番号を親御さんに伝えてください', loading:'確認しています…',
+    noParent:'親御さんがまだ参加していません', noParentSub:'設定の「家族を招待する」からリンクを送ってください', loading:'確認しています…',
     offline:'ネットにつながっていません。最後に届いた内容です。',
     log:n=>`${san(n)} 確認ずみ`, logSos:n=>`${san(n)} たすけて`, logNone:'まだ合図はありません', logT:'最近の合図',
     slide:'スライドで家族通知・119', slideHint:'緊急のときは右端までスライドしてください', slideAria:'助けを求める。家族に通知と119番', sosAsk:'家族に助けを求めますか？', sosNote:'アプリを開いている家族にだけ、すぐ鳴ります。119番通報の代わりにはなりません。緊急のときは先に119番へ電話してください。',
@@ -718,7 +725,7 @@ function applyLang(){
   $('appleTitle').content = t.app; $('manifest').href = INVITE && isIOS && !installed ? `${SERVER_URL}/m/${opt.lang}/${INVITE}.json` : opt.lang === 'ja' ? 'manifest.ja.json' : 'manifest.json'; // 아이폰: 새 아이콘이 초대를 기억하게
   document.querySelectorAll('[data-i]').forEach(e => e.textContent = t[e.dataset.i]);
   if (store.push) document.querySelector('[data-i=sosNote]').textContent = t.sosPush;
-  $('bSos').ariaLabel = t.slideAria;
+  $('bSos').ariaLabel = t.slideAria; $('bUp').ariaLabel = opt.lang === 'ja' ? '一番上へ' : '맨 위로';
   document.querySelectorAll('[data-a]').forEach(e => e.ariaLabel = t.set);
   drawMain();
 }
@@ -1010,6 +1017,10 @@ async function invite(code, name){
 /* ============================================================
    10. 설정 화면 (톱니바퀴)
    ============================================================ */
+/* 맨 위로 — 긴 화면(설정·사용 방법 등)을 내렸을 때만 보인다 */
+const upShow = () => { $('bUp').hidden = !$('vMain').hidden || scrollY < 240; };
+addEventListener('scroll', upShow, { passive:true });
+$('bUp').onclick = () => scrollTo({ top:0, behavior:'smooth' });
 $('bGear').onclick = () => { if (S) { settings(); show('vSet'); } };
 function settings(){
   const p = $('vSet'), me = self_(); if (!me) return show('vMain');
@@ -1099,10 +1110,11 @@ function guide(from, os = isIOS ? 'i' : 'a'){
   const fig = (img, cap) => { const f = el('figure', {}, el('figcaption', { textContent:g[cap] })); f.insertAdjacentHTML('afterbegin', pic[img]); return f; };
   const sec = (h, top, ...figs) => el('div', { className:'sec' }, el('h2', { textContent:`${++n}. ${h}` }), top, el('div', { className:'figs' }, ...figs));
   const pickOS = el('div', { className:'seg' }, ...[['i', t.iphone], ['a', t.android]].map(([k, s]) => { const b = btn('', s, () => guide(from, k)); b.setAttribute('aria-pressed', os === k); return b; }));
+  const skip = installed && !isIOS; // 구글 플레이 앱이나 홈 화면 아이콘으로 쓰는 중이면 '홈 화면에 넣기'는 뺀다
   const kids = sec(g.h3, null, fig('f1', 'f1'), fig('f2', 'f2')), elders = sec(g.h2, null, fig('p1', 'p1'), fig('p2', 'p2'));
-  const first = sec(g.h1, pickOS, ...(os === 'i' ? [fig('i1', 'i1'), fig('i2', 'i2'), fig('i3', 'i3')] : [fig('a1', 'a1'), fig('a2', 'a2'), fig('i3', 'a3')]));
-  first.querySelector('.figs').classList.add('three'); first.append(el('p', { className:'note', textContent:g[os + 'N'] }));
-  if (os === 'a' && installer) first.querySelector('.figs').before(btn('go t', g.one, async () => { const x = installer; installer = null; x.prompt(); await x.userChoice; guide(from, os); }));
+  const first = skip ? '' : sec(g.h1, pickOS, ...(os === 'i' ? [fig('i1', 'i1'), fig('i2', 'i2'), fig('i3', 'i3')] : [fig('a1', 'a1'), fig('a2', 'a2'), fig('i3', 'a3')]));
+  if (first) { first.querySelector('.figs').classList.add('three'); first.append(el('p', { className:'note', textContent:g[os + 'N'] })); }
+  if (first && os === 'a' && installer) first.querySelector('.figs').before(btn('go t', g.one, async () => { const x = installer; installer = null; x.prompt(); await x.userChoice; guide(from, os); }));
   p.replaceChildren(el('div', { className:'bar' }, el('h2', { textContent:t.guideT }), btn('txt', t.back, () => show(from))),
     kids, elders, first,
     sec(g.h4, null, fig('n1', 'n1'), fig('n2', 'n2')), sec(g.h5, null, fig('u1', 'u1'), fig('u2', 'u2')),
