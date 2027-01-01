@@ -266,7 +266,7 @@
 .mon > b { position: absolute; left: 0; right: 0; top: -9px; display: flex; justify-content: center; gap: 4px; }
 .mon u { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #4d385b; background: #fff; }
 .mon u.on { background: #d9691f; }
-.dex { content-visibility: auto; contain-intrinsic-size: auto 82px; }
+.dex { content-visibility: auto; contain-intrinsic-size: auto 42px; }
 .dex-list { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .dex { transition: scale 0.12s; }
 .dex:active { scale: 0.94; }
@@ -548,3 +548,6 @@ button > .em.pic { vertical-align: middle; display: block; }
 .walk-tight .walk-badge > em, .kings .walk-badge > em { display: none; }
 .walk-tight .walk-badge > b { font-size: 17px !important; }
 .name-plate.small { font-size: 11.5px; line-height: 15px; padding: 1px 5px; white-space: nowrap; }
+.dex-icon { background: #f4f1ea; }
+.shelf.gold .dex-icon { background: linear-gradient(150deg, #fffdf2, #ffeeb8); }
+.shelf.epic .dex-icon { background: linear-gradient(150deg, #fbf3ff, #dcbcf6); }
