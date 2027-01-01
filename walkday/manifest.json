@@ -9,7 +9,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FFF9EC",
-  "theme_color": "#BFD9F8",
+  "theme_color": "#E8EADF",
   "categories": ["lifestyle", "health"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

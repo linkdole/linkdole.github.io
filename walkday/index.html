@@ -8,7 +8,7 @@
 /* ============================================================
    여기만 바꾸면 됩니다 — 캐릭터와 앱 기본 설정
    ============================================================ */
-const APP_VERSION      = 'v11';   // 그림을 바꾸면 이 숫자도 올리세요. 새 그림이 바로 보입니다.
+const APP_VERSION      = 'v12';   // 그림을 바꾸면 이 숫자도 올리세요. 새 그림이 바로 보입니다.
 
 // 고양이 그림: 같은 이름으로 파일을 바꿔 넣으면 그대로 바뀝니다. 없는 동작은 앱이 알아서 idle 그림으로 대신합니다.
 // 권장 규격: 배경 투명 PNG, 680×760, 발바닥이 아래에서 16px, 두 발의 가운데가 그림 가로 한가운데
@@ -40,7 +40,7 @@ const STORAGE_KEY      = 'today-footprints-v1';
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="시작하고, 걷고, 마치면 끝. 걸은 날마다 도장 하나">
-<meta name="theme-color" content="#BFD9F8">
+<meta name="theme-color" content="#E8EADF">
 <meta property="og:type" content="website">
 <meta property="og:title" content="오늘의 발자취">
 <meta property="og:description" content="시작하고, 걷고, 마치면 끝. 걸은 날마다 도장 하나">
@@ -67,7 +67,7 @@ body{margin:0;color:var(--ink);font:16px/1.6 Gowun,'Apple SD Gothic Neo','Noto S
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.25}
 button,input,textarea{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid #6A8FD0;outline-offset:3px}
+:focus-visible{outline:3px solid #B5701A;outline-offset:3px}
 .app{position:relative;max-width:430px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--cream);overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .page{padding:calc(24px + env(safe-area-inset-top)) 20px 20px}
 .page>h1{font-size:28px}
@@ -80,7 +80,7 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .bubble{position:absolute;right:16px;top:calc(88px + env(safe-area-inset-top));max-width:min(296px,82%);background:var(--milk);border-radius:20px;padding:11px 16px;font-size:15px;line-height:1.5;text-wrap:balance;transition:opacity .2s}
 .bubble::after{content:'';position:absolute;left:26px;bottom:-9px;width:20px;height:18px;background:var(--milk);clip-path:polygon(0 0,100% 0,10% 100%)}
 /* 배경: 그림이 있으면 그림 + 하늘색 필터, 없으면 그라데이션 */
-.bg{--a:#CFE2F8;--b:#FFF1D9;--sun:#FFE7A6;--h1:#CFE3BE;--h2:#DDE9C4;--g1:#EAE8BF;--g2:#D5DFA9;--ti:var(--ink);--tint:transparent;--mix:normal;background-color:var(--b);background-image:
+.bg{--bar:#E8EADF;--a:#CFE2F8;--b:#FFF1D9;--sun:#FFE7A6;--h1:#CFE3BE;--h2:#DDE9C4;--g1:#EAE8BF;--g2:#D5DFA9;--ti:var(--ink);--tint:transparent;--mix:normal;background-color:var(--b);background-image:
  linear-gradient(transparent 60%,var(--g1) 70%,var(--g2)),
  radial-gradient(58% 25% at 12% 64%,var(--h1) 30%,transparent 100%),
  radial-gradient(66% 21% at 92% 65%,var(--h2) 25%,transparent 100%),
@@ -185,6 +185,8 @@ nav button{height:58px;display:flex;flex-direction:column;align-items:center;jus
 nav svg{padding:4px 16px;width:58px;height:32px;border-radius:16px}
 nav [aria-current]{color:var(--ink)}nav [aria-current] svg{background:var(--honey)}
 
+#up{position:fixed;z-index:4;right:max(16px,calc(50vw - 199px));bottom:calc(98px + env(safe-area-inset-bottom));width:50px;height:50px;border-radius:25px;background:var(--honey);box-shadow:0 4px 0 var(--honey-d);display:grid;place-items:center}
+#up:active{transform:translateY(3px);box-shadow:0 1px 0 var(--honey-d)}
 /* 기록 시트 */
 dialog{border:0;padding:24px 20px calc(20px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:430px;max-height:92dvh;overflow:auto;background:var(--cream);color:var(--ink);border-radius:32px 32px 0 0}
 .how{list-style:none;margin:16px 0 22px;padding:0;display:grid;gap:10px}
@@ -203,7 +205,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
 .moods input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .moods label:has(:checked){background:var(--oat);font-family:var(--display)}
 .moods label:has(:checked) svg{animation:pick .35s cubic-bezier(.3,1.7,.5,1)}@keyframes pick{from{transform:scale(.7)}}
-.moods label:has(:focus-visible){outline:3px solid #6A8FD0}
+.moods label:has(:focus-visible){outline:3px solid #B5701A}
 .where{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px;font-family:var(--display);font-size:17px}
 .where small{font:14px Gowun,sans-serif;color:var(--soft)}
 #memo{width:100%;height:54px;margin-top:8px;border:2px solid var(--line);border-radius:20px;background:var(--milk);padding:0 16px}
@@ -213,6 +215,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
 #del{display:block;margin:14px auto 0}
 .snack{position:fixed;z-index:6;left:50%;translate:-50% 0;bottom:calc(92px + env(safe-area-inset-bottom));width:calc(100% - 32px);max-width:398px;background:var(--ink);color:#fff;border-radius:22px;padding:6px 8px 6px 18px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;line-height:1.4}
 .snack button{flex:none;min-height:44px;padding:0 12px;font-family:var(--display);color:var(--honey)}
+@media(max-height:680px){#guide{padding-top:18px}.how{margin:10px 0 12px;gap:8px}.how .bg{height:72px}.how .bg img{height:70px}#where1{margin-bottom:10px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -260,7 +263,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
         <h2>사용 방법</h2>
         <button class="text" id="showGuide">안내 다시 보기</button>
         <h2 style="margin-top:18px">기록 보관</h2>
-        <p class="quiet">기록은 이 기기에만 저장돼요. 홈 화면에 추가해서 쓰면 더 오래 안전하게 남고, 휴대폰을 바꿀 때는 아래에서 옮길 수 있어요.</p>
+        <p class="quiet">기록은 서버로 보내지 않고 이 휴대폰에만 저장돼요. 카카오톡, 인터넷 앱, 홈 화면 아이콘은 기록이 서로 따로 쌓일 수 있으니 한 곳에서만 열어 주세요. 여는 곳이나 휴대폰을 바꿀 때는 복사해서 옮기고, 가끔 복사해 두면 안심이에요.</p>
         <div class="row"><button class="text" id="copy">기록 복사하기</button><button class="text" id="paste">기록 불러오기</button></div>
         <div id="box" hidden><label for="code" class="quiet" id="codeLabel"></label><textarea id="code" spellcheck="false"></textarea><button class="text" id="load">이 기록 합치기</button></div>
         <p class="ver" id="ver"></p>
@@ -289,6 +292,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
     <li><div class="bg"><img id="how1" alt=""></div><div><b>2. 가볍게 걷고 와요</b><span>걸음 수도 시간도 재지 않아요.</span></div></li>
     <li><div class="bg"><img id="how3" alt=""></div><div><b>3. 산책 마치기를 눌러요</b><span>기분을 남기면 고양이가 한 칸 가고 달력에 도장이 찍혀요.</span></div></li>
   </ol>
+  <p class="hint" id="where1" style="margin:0 0 16px">홈 화면에 추가했다면 꼭 그 아이콘으로 열어 주세요. 여는 곳이 다르면 기록이 따로 쌓여요.</p>
   <button class="walk" id="gok">알겠어요</button>
 </dialog>
 
@@ -303,6 +307,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{trans
     <button type="button" class="text" id="del">이 발자취 지우기</button>
   </form>
 </dialog>
+<button id="up" aria-label="맨 위로" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l7-7 7 7M12 5v14"/></svg></button>
 <div class="snack" id="snack" role="status" hidden><span></span><button></button></div>
 
 <script>
@@ -330,7 +335,7 @@ const SAY = {
 
 /* ---------- 기분 · 선물 ---------- */
 const MOODS = {
-  fresh:{name:'상쾌해요',c:'#8FC5F3'}, calm:{name:'평온해요',c:'#A8D08D'}, proud:{name:'뿌듯해요',c:'#FFC857'},
+  fresh:{name:'상쾌해요',c:'#CDDD62'}, calm:{name:'평온해요',c:'#A8D08D'}, proud:{name:'뿌듯해요',c:'#FFC857'},
   cozy:{name:'포근해요',c:'#F8ABA0'}, tired:{name:'살짝 피곤',c:'#BBA9E4'}
 };
 const FACE = {
@@ -365,25 +370,36 @@ const key = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-$
 const toDate = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
 const today = () => key(new Date());
 const gap = (a, b) => Math.round((toDate(b) - toDate(a)) / 864e5);
+const soon = () => { const d = new Date(); d.setDate(d.getDate()+2); return key(d); }; // 해외에 다녀오면 어제 기록의 날짜가 오늘보다 앞설 수 있어 이틀은 봐줍니다
 const clean = raw => {
   const s = {records:{}, opened:['clear'], sky:'clear', props:[], cat:DEFAULT_CAT, walk:''};   // walk = 산책을 시작한 날짜(아직 마치지 않았을 때만)
   if (!raw || typeof raw !== 'object') return s;
   for (const [k, r] of Object.entries(raw.records || {}))
-    if (DAY.test(k) && key(toDate(k)) === k && k <= today() && r && typeof r === 'object')
+    if (DAY.test(k) && key(toDate(k)) === k && k <= soon() && r && typeof r === 'object')
       s.records[k] = {mood: Object.hasOwn(MOODS, r.mood) ? r.mood : '', memo: String(r.memo || '').slice(0, 30)};
   if (Object.hasOwn(CAT_SPRITES, raw.cat)) s.cat = raw.cat;
-  if (DAY.test(raw.walk) && raw.walk <= today() && !s.records[raw.walk]) s.walk = raw.walk;
+  if (DAY.test(raw.walk) && raw.walk <= soon() && !s.records[raw.walk]) s.walk = raw.walk;
   const known = kind => id => GIFTS.some(g => g.id === id && g.kind === kind);
   if (Array.isArray(raw.opened)) s.opened = [...new Set(['clear', ...raw.opened.filter(id => GIFTS.some(g => g.id === id))])];
   if (known('sky')(raw.sky) && s.opened.includes(raw.sky)) s.sky = raw.sky;
   if (Array.isArray(raw.props)) s.props = raw.props.filter(id => known('prop')(id) && s.opened.includes(id));
   return s;
 };
-let state;
-try { state = clean(JSON.parse(localStorage.getItem(STORAGE_KEY))); } catch { state = clean(null); }
+let state, stored = null; // stored = 마지막으로 읽거나 쓴 저장값
+try { stored = localStorage.getItem(STORAGE_KEY); state = clean(JSON.parse(stored)); }
+catch { state = clean(null); try { if (stored) localStorage.setItem(STORAGE_KEY + '-broken', stored); } catch {} } // 읽지 못한 기록은 지우지 않고 따로 둡니다
 const persist = () => {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
-  catch { snack('이 브라우저에는 저장할 수 없어요. 사생활 보호 모드인지 확인해 주세요.'); return false; }
+  const now = JSON.stringify(state);
+  try { localStorage.setItem(STORAGE_KEY, now); stored = now; return true; }
+  catch { state = clean(JSON.parse(stored)); snack('저장하지 못했어요. 사생활 보호 모드이거나 휴대폰 저장 공간이 부족한지 확인해 주세요.'); return false; }
+};
+/* 같은 앱이 다른 창에도 열려 있으면 그쪽 기록을 먼저 받아 옵니다 */
+const sync = () => {
+  try {
+    const now = localStorage.getItem(STORAGE_KEY);
+    if (!now || now === stored) return false;
+    state = clean(JSON.parse(now)); stored = now; return true;
+  } catch { return false; }
 };
 const days = () => Object.keys(state.records).sort();
 const steps = () => days().length;   // 캐릭터가 서 있는 칸 = 남긴 발자취 수
@@ -502,7 +518,7 @@ function paint(from = steps(), to = from) {
   w.setAttribute('viewBox', `0 0 ${W} ${H}`);
   w.innerHTML = drawWorld('w', W, H, from, to, {sky:state.sky, props:state.props, stamps:days().map(k => state.records[k].mood)});
   const sc = $('scene'); sc.dataset.sky = state.sky; sc.style.setProperty('--pan', pan(to));
-  document.querySelector('meta[name=theme-color]').content = getComputedStyle(sc).getPropertyValue('--a').trim();
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(sc).getPropertyValue(sc.dataset.sky === 'clear' ? '--bar' : '--a').trim();
 }
 /* 산책을 나가 있는 동안에는 화면 속 고양이도 계속 걷습니다 */
 let strolling = 0, slide = null;
@@ -590,7 +606,7 @@ function calendar() {
   let h = [...'일월화수목금토'].map(d => `<i>${d}</i>`).join('') + '<span></span>'.repeat(new Date(y, m, 1).getDay()), c = 0;
   for (let d=1; d<=n; d++) {
     const k = key(new Date(y, m, d)), r = state.records[k]; if (r) c++;
-    h += `<button data-k="${k}" class="${k===t?'today ':''}${k===sel?'sel':''}" ${k>t?'disabled':''} aria-pressed="${k===sel}" aria-label="${m+1}월 ${d}일${r?', '+moodOf(r.mood).name:''}"><span>${d}</span>${r?paw(r.mood,34):''}</button>`;
+    h += `<button data-k="${k}" class="${k===t?'today ':''}${k===sel?'sel':''}" ${k>t && !r?'disabled':''} aria-pressed="${k===sel}" aria-label="${m+1}월 ${d}일${r?', '+moodOf(r.mood).name:''}"><span>${d}</span>${r?paw(r.mood,34):''}</button>`;
   }
   $('cal').innerHTML = h;
   $('together').textContent = `${cur ? '이번 달' : m+1+'월에'} 함께 걸은 날: ${c}일`;
@@ -696,23 +712,28 @@ function snack(text, label = '확인', fn) {
 $('form').onsubmit = async e => {
   e.preventDefault();
   if (hopping) return;
+  sync();
   const k = editing, had = !!state.records[k], from = steps(), prev = days().at(-1);
   state.records[k] = {mood: $('moods').querySelector(':checked')?.value || '', memo: $('memo').value.trim().slice(0, 30)};
-  if (k === state.walk || k === today()) state.walk = '';
+  if (k === state.walk) state.walk = '';
   const back = !had && k === today() && prev && gap(prev, k) > 3;
   const fresh = openGifts();
-  const stored = persist();
+  const kept = persist();
   sheet.close();
-  if (had) { go(tab); if (stored) snack('기분을 남겼어요.'); return; }
+  if (!kept) return go(tab);
+  if (had) { go(tab); snack('기분을 남겼어요.'); return; }
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
   go('home');
   await hop(from, steps(), back ? SAY.back : k === today() ? SAY.saved : SAY.past);
-  if (isCard(steps()) && stored) snack('추억 엽서가 도착했어요.', '열어 보기', () => { go('album'); openCard(cardCount()-1); });
-  else if (fresh.length && stored) snack(`선물이 열렸어요: ${fresh.map(g => g.name).join(', ')}`, '보러 가기', () => go('album'));
+  if (isCard(steps())) snack('추억 엽서가 도착했어요.', '열어 보기', () => { go('album'); openCard(cardCount()-1); });
+  else if (fresh.length) snack(`선물이 열렸어요: ${fresh.map(g => g.name).join(', ')}`, '보러 가기', () => go('album'));
 };
 $('del').onclick = () => {
-  const k = editing, r = state.records[k]; delete state.records[k]; persist(); sheet.close(); go(tab); greet();
-  snack('발자취를 지웠어요.', '되돌리기', () => { state.records[k] = r; persist(); go(tab); greet(); });
+  sync();
+  const k = editing, r = state.records[k]; delete state.records[k];
+  const kept = persist(); sheet.close(); go(tab); greet();
+  if (!kept || !r) return;
+  snack('발자취를 지웠어요.', '되돌리기', () => { sync(); if (!state.records[k]) state.records[k] = r; persist(); go(tab); greet(); });
 };
 $('close').onclick = () => sheet.close();
 sheet.onclick = e => { if (e.target === sheet) sheet.close(); };
@@ -722,12 +743,14 @@ if (window.visualViewport) visualViewport.addEventListener('resize', () => { she
 /* ---------- 누르기 ---------- */
 $('walk').onclick = () => {
   if (hopping) return;
-  if (mode() !== 'ready') return openSheet(state.walk || today());
+  if (sync()) { go('home'); greet(); return; }   // 다른 창에서 이미 바뀌었으면 화면부터 맞춥니다
+  if (mode() !== 'ready') return openSheet(mode() === 'out' || mode() === 'stale' ? state.walk : today());
   state.walk = today(); if (!persist()) return;
   go('home'); say(SAY.start);
 };
 $('sub').onclick = () => {
   if (hopping) return;
+  if (sync()) { go('home'); greet(); return; }
   if (['ready','done'].includes(mode())) return openSheet(today());
   state.walk = ''; persist(); go('home'); greet();
 };
@@ -736,24 +759,26 @@ cat.onclick = () => {
   if (hopping) return; say(pick(SAY.poke));
   if (!calm.matches) poses.animate([{transform:'rotate(0)'},{transform:'rotate(-5deg)'},{transform:'rotate(5deg)'},{transform:'rotate(0)'}], {duration:420});
 };
-document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.tab); };
+document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) { $('snack').hidden = true; go(b.dataset.tab); } };
 const turn = n => { view = new Date(view.getFullYear(), view.getMonth()+n, 1); calendar(); };
 $('prev').onclick = () => turn(-1); $('next').onclick = () => turn(1);
 $('cal').onclick = e => { const b = e.target.closest('[data-k]'); if (b && !b.disabled) { sel = b.dataset.k; calendar(); $('cal').querySelector('.sel')?.focus(); } };
 $('day').onclick = e => { if (e.target.closest('[data-edit]') && !hopping) openSheet(sel); };
 $('cats').onclick = e => {
   const c = e.target.closest('[data-cat]')?.dataset.cat; if (!c || c === state.cat || hopping) return;
-  state.cat = c; persist(); show(strolling ? pose : 'idle'); loadCat(); album(); $('cats').querySelector(`[data-cat="${c}"]`).focus(); say(SAY.hello(CAT_NAMES[c]));
+  sync(); state.cat = c; persist(); show(strolling ? pose : 'idle'); loadCat(); album(); $('cats').querySelector(`[data-cat="${c}"]`).focus(); say(SAY.hello(CAT_NAMES[c]));
 };
 $('gifts').onclick = e => {
   const b = e.target.closest('[data-g]'); if (!b) return;
   const g = GIFTS.find(x => x.id === b.dataset.g);
+  sync();
   if (g.kind === 'sky') state.sky = g.id;
   else state.props = state.props.includes(g.id) ? state.props.filter(x => x !== g.id) : [...state.props, g.id];
   persist(); album(); $('gifts').querySelector(`[data-g="${g.id}"]`).focus();
 };
-const box = (label, val, load) => { $('box').hidden = false; $('codeLabel').textContent = label; $('code').value = val; $('code').readOnly = !load; $('load').hidden = !load; $('code').focus(); };
+const box = (label, val, load) => { $('box').hidden = false; $('codeLabel').textContent = label; $('code').value = val; $('code').readOnly = !load; $('load').hidden = !load; $('snack').hidden = true; $('code').focus({preventScroll:true}); $('box').scrollIntoView({block:'center'}); };
 $('copy').onclick = async () => {
+  sync();
   const t = JSON.stringify(state);
   try { await navigator.clipboard.writeText(t); $('box').hidden = true; snack('기록을 복사했어요. 메모 앱에 붙여 넣어 두세요.'); }
   catch { box('아래 글자를 모두 복사해 메모 앱에 붙여 넣어 두세요.', t, false); $('code').select(); }
@@ -763,7 +788,9 @@ $('load').onclick = () => {
   let raw; try { raw = JSON.parse($('code').value); } catch {}
   const s = clean(raw), n = Object.keys(s.records).length;
   if (!n) return snack('기록을 찾지 못했어요. 복사한 글자 전체를 붙여 넣어 주세요.');
-  state.records = {...s.records, ...state.records};
+  sync();
+  if (!steps() && !state.walk) { state = s; loadCat(); }   // 새 휴대폰이면 고양이와 풍경까지 그대로
+  else state.records = {...s.records, ...state.records};
   state.opened = [...new Set([...state.opened, ...s.opened])]; openGifts();
   if (persist()) { $('box').hidden = true; album(); greet(); snack('기록을 합쳤어요.'); }
 };
@@ -783,10 +810,19 @@ let guided = false; try { guided = !!localStorage.getItem(GUIDE_KEY); } catch {}
 if (!guided && !steps()) showGuide();
 new ResizeObserver(() => { if (tab === 'home' && !hopping) { paint(); place(); if (slide) { clearInterval(strolling); strolling = 0; slide.cancel(); slide = null; } stroll(); } }).observe($('scene'));
 let seen = today();
-document.addEventListener('visibilitychange', () => {   // 자정이 지나 다시 열면 새 하루로
-  if (document.hidden || seen === today() || sheet.open) return;
-  seen = sel = today(); view = new Date(); go(tab); greet();
-});
+const refresh = () => {   // 자정이 지났거나 다른 창에서 기록이 바뀌었으면 화면을 맞춥니다
+  if (document.hidden || sheet.open || hopping) return;
+  const was = state.cat, changed = sync(), newDay = seen !== today();
+  if (!changed && !newDay) return;
+  if (newDay) { seen = sel = today(); view = new Date(); }
+  if (state.cat !== was) loadCat();
+  go(tab); greet();
+};
+document.addEventListener('visibilitychange', refresh); addEventListener('pageshow', refresh); addEventListener('storage', refresh); setInterval(refresh, 30000);
+/* 맨 위로 */
+const up = () => { $('up').hidden = scrollY < 120; };
+addEventListener('scroll', up, {passive:true});
+$('up').onclick = () => { scrollTo({top:0, behavior: calm.matches ? 'auto' : 'smooth'}); document.querySelector('nav [aria-current]').focus({preventScroll:true}); };
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {} }
 }
 </script>
