@@ -92,9 +92,9 @@ export default function DexSheet({ walk, group, won, members, uid, mon, me, why,
       <NextBadge mon={mine} />
       <BadgeBoard mon={mine} won={won} walk={walk} sharing={group.sharing} />
       </>}
-      <div className="pointer-events-none sticky bottom-[calc(4px+env(safe-area-inset-bottom))] z-10 mt-3 flex justify-center gap-2">
-        {deep && <button type="button" onClick={goTop} className="pointer-events-auto flex h-[52px] items-center gap-1.5 rounded-full bg-card px-5 font-bold shadow-lg shadow-deep/30"><ArrowUp size={19} />맨 위로</button>}
-        <button type="button" onClick={onClose} className="pointer-events-auto flex h-[52px] items-center gap-1.5 rounded-full bg-deep px-6 font-bold text-white shadow-lg shadow-deep/30"><MapIcon size={19} />지도로</button>
+      <div className="dex-foot pointer-events-none sticky z-10 -mx-4 mt-2 flex justify-center gap-2">
+        {deep && <button type="button" onClick={goTop} className="pointer-events-auto flex h-[46px] items-center gap-1.5 rounded-full bg-card px-5 font-bold shadow-md shadow-deep/30"><ArrowUp size={19} />맨 위로</button>}
+        <button type="button" onClick={onClose} className="pointer-events-auto flex h-[46px] items-center gap-1.5 rounded-full bg-deep px-6 font-bold text-white shadow-md shadow-deep/30"><MapIcon size={19} />지도로</button>
       </div>
       {pick != null && (monster(pick).local ? <Told id={pick} n={mine.all[pick]} onClose={() => setPick(null)} /> : <Card id={pick} n={mine.all[pick]} onClose={() => setPick(null)} />)}
     </Sheet>
