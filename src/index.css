@@ -540,3 +540,8 @@ button > .em.pic { vertical-align: middle; display: block; }
 .shelf.epic { background: linear-gradient(135deg, #5a2b86, #8f49bd 70%, #b35a86); color: #fff; }
 .shelf.gold { background: linear-gradient(135deg, #ffe08a, #f3b73c); color: var(--color-ink); }
 .shelf .dex { color: var(--color-ink); }
+/* 도감 위쪽 세 단추: 볼록한 입체 */
+.dex-tabs { background: #efede8; }
+.dex-tabs button { color: var(--color-ink); background: linear-gradient(#f5efe3, #ebe3d1); box-shadow: inset 0 2px 2px #fffdf6, inset 0 -3px 4px #c9b89566, 0 3px 6px rgb(120 95 50 / 0.22); transition: scale 0.12s; }
+.dex-tabs button:active { scale: 0.96; }
+.dex-tabs [aria-selected='true'] { color: #fff; background: linear-gradient(#643c8c, #46265f); box-shadow: inset 0 2px 3px #a583c9aa, inset 0 -4px 6px #29123fcc, 0 4px 8px rgb(70 38 95 / 0.4); }
