@@ -28,7 +28,7 @@
   --green:#2E7D5B; --red:#B93528;
   --top:env(safe-area-inset-top,0px); --bottom:env(safe-area-inset-bottom,0px);
   --left:env(safe-area-inset-left,0px); --right:env(safe-area-inset-right,0px);
-  --tabbar:62px;
+  --tabbar:70px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -77,20 +77,21 @@ h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
 }
 .cheer.show{opacity:1;transform:none}
 
+.pic.tag{padding:7px}
 /* 비상 도구 */
 .tools{background:#332D24;color:#fff;border-radius:14px;padding:13px 12px 12px;margin-bottom:16px}
 .tools-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;padding:0 4px 10px}
 .tools-head h2{flex:none}
 .tools-head p{font-size:14.5px;font-weight:600;color:#F4D9A6}
-.tool-btns{display:flex;gap:10px}
+.tool-btns{display:flex;gap:10px;word-break:keep-all}
 .tool-btns button{
   flex:1;min-width:0;min-height:64px;border-radius:11px;color:#2A241B;font-weight:800;line-height:1.25;
-  display:flex;align-items:center;justify-content:center;gap:9px;padding:8px 10px;text-align:left;
+  display:flex;align-items:center;justify-content:center;gap:7px;padding:8px;text-align:left;
 }
-.tool-btns svg{width:30px;height:30px;flex:none}
+.tool-btns img{width:48px;height:48px;flex:none;margin:-4px 0 -4px -4px}
 .tool-btns button:active{transform:scale(.97)}
 #toolLight{background:#FFF3CF}
-#toolWhistle{background:var(--orange)}
+#toolWhistle{background:#FFDDB8}
 #alarm{
   max-width:none;width:100%;height:100%;max-height:none;margin:0;border-radius:0;background:var(--orange);color:#2A241B;
   padding:calc(var(--top) + 24px) calc(20px + var(--right)) calc(var(--bottom) + 24px) calc(20px + var(--left));
@@ -106,18 +107,15 @@ h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
 #alarm button{flex:1;min-height:72px;border-radius:14px;font-weight:800;font-size:18px;line-height:1.3;padding:8px;background:#fff;border:2px solid #2A241B}
 #alarm button[aria-pressed=true]{background:#2A241B;color:#fff}
 
-@media (max-width:359px){
-  .tool-btns button{flex-direction:column;gap:3px;text-align:center;font-size:16px;white-space:nowrap}
-  #alarm button{font-size:16px;padding:8px 4px}
-}
 
 /* 본문 */
 main{padding:18px calc(16px + var(--right)) calc(var(--tabbar) + var(--bottom) + 28px) calc(16px + var(--left))}
-main.with-dock{padding-bottom:calc(var(--tabbar) + var(--bottom) + 148px)}
+main.with-dock{padding-bottom:calc(var(--tabbar) + var(--bottom) + 164px)}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:16px;overflow:hidden}
 .card-head{display:flex;align-items:center;gap:12px;padding:15px 16px 13px}
 .card-head svg{width:28px;height:28px;color:var(--orange);flex:none}
-h2{font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.35;flex:1}
+h2{font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.35;flex:1;text-wrap:balance}
+.head-pic{width:52px;height:52px;flex:none;margin:-6px -2px -6px -4px}
 .count{font-size:15px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .count.full{color:var(--green)}
 .row{display:flex;align-items:center;border-top:1px solid var(--line)}
@@ -130,7 +128,7 @@ h2{font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.35;flex:1}
   background-color:var(--green);border-color:var(--green);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10.5l4 4 8-9'/%3E%3C/svg%3E");
 }
-.pic{width:36px;height:36px;flex:none;margin-right:-2px;stroke:#3A3327;stroke-width:1.7;transition:transform .2s}
+.pic{width:44px;height:44px;flex:none;margin:-4px -4px -4px -3px;object-fit:contain;stroke:#3A3327;stroke-width:1.7;transition:transform .2s}
 .check input:checked + .pic{animation:hop .45s}
 .check input:checked{animation:pop .3s}
 @keyframes hop{40%{transform:translateY(-6px) rotate(-8deg)}}
@@ -140,6 +138,15 @@ h2{font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.35;flex:1}
 .check input:checked ~ span b{color:var(--muted);font-weight:500}
 .del{width:48px;height:48px;display:grid;place-items:center;color:var(--muted);flex:none;margin-right:4px}
 .del svg{width:19px;height:19px}
+.family{border-top:1px solid var(--line);background:#FBF3E4;padding:11px 12px 12px}
+.family p{font-size:14.5px;font-weight:700;margin:0 4px 8px}
+.counters{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.counter{min-width:0;text-align:center}
+.counter > span{display:block;font-size:15px;font-weight:700;margin-bottom:4px;white-space:nowrap}
+.counter div{display:flex;align-items:center;background:#fff;border:1px solid var(--line-strong);border-radius:10px}
+.counter button{width:38px;height:44px;flex:none;font-size:22px;font-weight:700;line-height:1}
+.counter button:disabled{color:#B9B2A2;cursor:default}
+.counter output{flex:1;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
 .add{display:flex;gap:8px;border-top:1px solid var(--line);padding:10px 12px}
 .field{
   width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;
@@ -186,15 +193,17 @@ label.lab{display:block;font-size:15px;font-weight:700;margin:0 0 6px}
   border-top:1px solid var(--line);padding:9px calc(16px + var(--right)) 11px calc(16px + var(--left));
 }
 .dock p{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:7px}
-.sos{display:flex;gap:10px}
+.sos{display:flex;gap:10px;word-break:keep-all}
 .sos a{
-  flex:1;min-height:68px;border-radius:14px;text-decoration:none;color:var(--ink);
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 10px;padding:6px 8px;
+  flex:1;min-width:0;min-height:82px;border-radius:14px;text-decoration:none;color:var(--ink);
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 6px;
 }
-.sos a:first-child{background:var(--orange)}
+.sos a:first-child{background:#FFE9D2;border:2px solid var(--orange)}
 .sos a:last-child{background:var(--paper);border:2px solid var(--ink)}
-.sos strong{font-size:31px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
-.sos span{font-size:16px;font-weight:700}
+.sos img{width:72px;height:72px;flex:none;object-fit:contain}
+.sos strong{display:block;font-size:18px;font-weight:800;line-height:1.25}
+.sos small{display:block;font-size:14.5px;font-weight:600}
+.sos a[href$="110"] strong{font-size:30px;line-height:1.05}
 
 .with-photo{display:flex;gap:8px;align-items:stretch}
 .with-photo textarea{min-height:64px}
@@ -207,6 +216,27 @@ label.lab{display:block;font-size:15px;font-weight:700;margin:0 0 6px}
 .photo-btn input,.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 .shot{display:block;width:100%;margin-top:10px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
 .shot img{display:block;width:100%;height:200px;object-fit:cover}
+.guide summary{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;list-style:none;min-height:64px}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary::after{content:"";width:10px;height:10px;border:solid var(--muted);border-width:0 2.500px 2.500px 0;transform:rotate(45deg);margin:-5px 4px 0 auto;flex:none;transition:transform .2s}
+.guide[open] summary::after{transform:rotate(225deg);margin-top:5px}
+.guide summary:focus-visible{outline-offset:-4px}
+.guide .body{border-top:1px solid var(--line);padding:14px 16px 16px}
+#guideTitle{word-break:keep-all}
+.guide h3{font-size:17px;margin:0 0 8px}
+.guide h3:not(:first-child){margin-top:20px}
+.guide ul,.guide ol{margin:0;padding:0;list-style:none}
+.guide li{position:relative;padding:0 0 9px 18px}
+.guide ul li::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.guide ol{counter-reset:n}
+.guide ol li{counter-increment:n;padding:3px 0 12px 40px;font-weight:700}
+.guide ol li::before{content:counter(n);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;text-align:center;line-height:28px;font-size:15px}
+.guide ol li:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:-1px;width:2px;background:#BFD5CA}
+.ssid{margin:2px 0 12px;padding:10px 14px;border-radius:10px;background:#332D24;color:#fff;text-align:center}
+.ssid small{display:block;font-size:14px;font-weight:600;color:#F4D9A6}
+.ssid b{font-size:21px;letter-spacing:.02em}
+.warn{margin-top:4px;border-radius:10px;background:#FBE4DF;color:#7E2117;padding:11px 14px;font-weight:700}
+.warn p + p{margin-top:6px}
 #viewer{max-width:none;width:100%;height:100%;max-height:none;margin:0;border-radius:0;background:#1F1B15;color:#fff;padding:calc(var(--top) + 8px) calc(12px + var(--right)) calc(var(--bottom) + 12px) calc(12px + var(--left))}
 #viewer[open]{display:flex;flex-direction:column;gap:10px}
 #viewer .dlg-head{margin:0;flex:none}
@@ -221,14 +251,15 @@ nav{
 }
 nav .wrap{display:flex}
 nav button{
-  flex:1;height:var(--tabbar);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  flex:1;height:var(--tabbar);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
   font-size:14px;font-weight:600;color:var(--muted);position:relative;
 }
-nav svg{width:25px;height:25px}
+nav img{width:42px;height:42px;object-fit:contain;opacity:.62;filter:saturate(.55);transition:opacity .2s,filter .2s,transform .2s}
+nav button[aria-current] img{opacity:1;filter:none;transform:scale(1.06)}
 nav button[aria-current]{color:var(--ink);font-weight:800}
 nav button[aria-current]::before{content:"";position:absolute;top:-1px;width:44px;height:3px;background:var(--orange);border-radius:0 0 3px 3px}
 nav button:focus-visible{outline-offset:-4px}
-.dot{position:absolute;top:5px;left:calc(50% + 8px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:13px;line-height:20px;font-weight:700}
+.dot{position:absolute;top:4px;left:calc(50% + 11px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:13px;line-height:20px;font-weight:700}
 body.typing nav,body.typing .dock{display:none}
 
 /* 창 */
@@ -254,6 +285,19 @@ dialog .btn + .btn{margin-top:10px}
 }
 #toast button{min-height:44px;padding:0 14px;font-weight:800;color:#FFC48A}
 @media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+@media (max-width:359px){
+  .tool-btns button{flex-direction:column;gap:3px;text-align:center;font-size:16px;white-space:nowrap}
+  #alarm button{font-size:16px;padding:8px 4px}
+  .counters{grid-template-columns:1fr}
+  .counter{display:flex;align-items:center;justify-content:space-between;text-align:left}
+  .counter > span{margin:0 0 0 4px}
+  .counter div{width:150px;text-align:center}
+  .counter button{width:48px}
+  .sos a{flex-direction:column;gap:0;text-align:center;min-height:0}
+  .sos img{width:60px;height:60px}
+  .sos strong,.sos a[href$="110"] strong{font-size:17px}
+  .sos small{display:none}
+}
 </style>
 </head>
 <body>
@@ -278,8 +322,8 @@ dialog .btn + .btn{margin-top:10px}
     <div class="tools" id="tools">
       <div class="tools-head"><h2 data-t="tools"></h2><p data-t="toolsNote"></p></div>
       <div class="tool-btns">
-        <button id="toolLight"><svg viewBox="0 0 24 24"><path d="M7 3h10v4l-2.500 4v10h-5V11L7 7zM7 7h10M12 13.500v2"/></svg><span data-t="light"></span></button>
-        <button id="toolWhistle"><svg viewBox="0 0 24 24"><path d="M21 7.500H9a6 6 0 1 0 6 6V12h6zM9 7.500V4"/><circle cx="9" cy="13.500" r="1.800"/></svg><span data-t="whistle"></span></button>
+        <button id="toolLight"><img src="icons/pics/light.webp" alt="" width="48" height="48"><span data-t="light"></span></button>
+        <button id="toolWhistle"><img src="icons/pics/whistle.webp" alt="" width="48" height="48"><span data-t="whistle"></span></button>
       </div>
     </div>
     <section id="view-check">
@@ -327,6 +371,10 @@ dialog .btn + .btn{margin-top:10px}
           <button class="shot" type="button" data-shot="power" hidden><img alt=""></button></div>
       </div>
       <p class="hint" data-t="autosave"></p>
+      <details class="card guide" id="guide">
+        <summary><img class="head-pic" src="icons/pics/guide.webp" alt="" width="52" height="52"><h2 id="guideTitle"></h2></summary>
+        <div class="body" id="guideBody"></div>
+      </details>
     </section>
   </div>
 </main>
@@ -340,9 +388,9 @@ dialog .btn + .btn{margin-top:10px}
 
 <nav>
   <div class="wrap">
-    <button data-tab="check"><svg viewBox="0 0 24 24"><path d="M9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3"/><path d="M9 3h6v4H9zM8.500 14l2.500 2.500 4.500-5"/></svg><span data-t="tabCheck"></span></button>
-    <button data-tab="expiry"><svg viewBox="0 0 24 24"><path d="M4 6h16v15H4zM4 10.500h16M8 3v4M16 3v4M12 13.500v3l2 1"/></svg><span data-t="tabExpiry"></span><span class="dot" id="dot" hidden></span></button>
-    <button data-tab="card"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9.500v5M4.500 12h5M13 10h5M13 14h5"/></svg><span data-t="tabCard"></span></button>
+    <button data-tab="check"><img src="icons/pics/tabCheck.webp" alt="" width="42" height="42"><span data-t="tabCheck"></span></button>
+    <button data-tab="expiry"><img src="icons/pics/tabExpiry.webp" alt="" width="42" height="42"><span data-t="tabExpiry"></span><span class="dot" id="dot" hidden></span></button>
+    <button data-tab="card"><img src="icons/pics/tabCard.webp" alt="" width="42" height="42"><span data-t="tabCard"></span></button>
   </div>
 </nav>
 
@@ -406,12 +454,13 @@ const I18N = {
       bagWarm: ["담요·핫팩"],
       bagGlove: ["장갑·호루라기"],
       bagCash: ["현금·신분증 사본"],
-      stWater: ["생수", "1인 하루 3L × 3일분"],
+      stWater: ["생수"],
       stFood: ["간편 조리식·통조림"],
       stStove: ["휴대용 가스레인지·부탄가스"],
       stToilet: ["비상용 간이 화장실"],
       stFire: ["소화기", "압력·기한 확인"],
       stClean: ["위생용품", "물티슈·휴지"],
+      stPet: ["반려동물 사료·물·배변패드"],
       plShelter: ["동네 대피소 위치 확인"],
       plFamily: ["가족 연락망·집결지 지정"],
       plValve: ["가스 밸브·누전차단기 위치 확인"]
@@ -426,6 +475,30 @@ const I18N = {
     soundFail: "소리를 낼 수 없습니다. 다시 눌러 주세요.",
     photoAdd: "사진 추가", photoChange: "사진 바꾸기", photoDel: "사진 삭제", photoOpen: "{x} 사진 크게 보기",
     photoFail: "사진을 저장하지 못했습니다. 다른 사진으로 다시 해 주세요.",
+    family: "우리 집 3일분 계산", adult: "성인", child: "아이", pet: "반려동물", minus: "{x} 줄이기", plus: "{x} 늘리기",
+    amount: {
+      stWater: "총 {L}L (2L × {bottles}병) 권장",
+      stFood: "총 {meals}끼 권장",
+      stToilet: "총 {toilet}회분 권장",
+      stPet: "3일분 · 물 {petL}L는 위 생수에 포함"
+    },
+    guide: {
+      title: "재난 시 긴급 행동 요령 & 통신 팁",
+      netTitle: "통신이 끊겼을 때",
+      net: [
+        "재난문자를 받을 수 있게 휴대폰을 켜 두고 알림을 끄지 마세요.",
+        "화면 밝기를 가장 낮추고 절전 모드를 켜 배터리를 아끼세요.",
+        "통신 장애가 크게 나면 이동통신사와 공공 와이파이가 무료로 열릴 수 있습니다. 가입한 통신사와 상관없이 비밀번호 없이 연결됩니다."
+      ],
+      ssidNote: "와이파이 목록에서 찾을 이름", ssid: "Public WiFi Emergency",
+      after: ["누구나 쓰는 와이파이이니 비밀번호나 카드번호는 입력하지 마세요."],
+      goTitle: "대피 기본 수칙 (흔들림이 멈춘 뒤)",
+      go: ["가스 밸브 잠그기", "누전 차단기 내리기", "엘리베이터 대신 계단 이용", "머리 보호하며 지정 대피소로 이동"],
+      warn: [
+        "불이 번지거나 가스 냄새가 나면 차단기와 스위치를 만지지 말고 바로 나가세요.",
+        "바닷가에서 크게 흔들렸다면 바로 높은 곳으로 가세요."
+      ]
+    },
     addPh: "직접 추가", add: "추가",
     reset: "초기화", resetTitle: "점검표를 초기화할까요?", resetChecks: "체크만 모두 해제",
     resetAll: "직접 추가한 항목까지 지우고 처음으로", resetDone: "초기화했습니다",
@@ -441,7 +514,7 @@ const I18N = {
     power: "전기 차단기", powerPh: "예: 현관 신발장 위",
     autosave: "입력하면 바로 이 휴대폰에 저장됩니다.",
     sosTitle: "한국 긴급 번호",
-    sos: [["119", "화재·구조"], ["112", "범죄"]],
+    sos: [["119", "화재·구조", "sos119"], ["112", "범죄", "sos112"]], sosCall: "전화 걸기",
     offlineOk: "인터넷이 끊겨도 열 수 있습니다.",
     offlineNo: "아직 오프라인 준비가 안 됐습니다. 인터넷이 될 때 한 번 더 열어 주세요.",
     installHint: "브라우저 메뉴에서 ‘홈 화면에 추가’를 한 뒤, 홈 화면 아이콘으로 열어 입력해 주세요. 기록이 더 안전하게 남습니다.",
@@ -466,12 +539,13 @@ const I18N = {
       bagWarm: ["毛布・カイロ"],
       bagGlove: ["手袋・ホイッスル"],
       bagCash: ["現金・身分証のコピー"],
-      stWater: ["飲料水", "1人1日3L × 3日分"],
+      stWater: ["飲料水"],
       stFood: ["レトルト食品・缶詰"],
       stStove: ["カセットコンロ・ガスボンベ"],
       stToilet: ["非常用簡易トイレ"],
       stFire: ["消火器", "圧力・使用期限を確認"],
       stClean: ["衛生用品", "ウェットティッシュ・ティッシュ"],
+      stPet: ["ペットのフード・水・トイレシート"],
       plShelter: ["近くの避難所の場所を確認"],
       plFamily: ["家族の連絡方法・集合場所を決める"],
       plValve: ["ガスの元栓・ブレーカーの位置を確認"]
@@ -479,13 +553,39 @@ const I18N = {
     cheer: "わが家の安全スコア、アップ！", allDone: "わが家の準備、完了！",
     sectionDone: { bag: "持ち出し袋の準備、完了！", stock: "備蓄品の準備、完了！", plan: "避難計画の確認、完了！" },
     tools: "非常ツール", toolsNote: "電波がなくても使えます",
-    light: "画面ライト", whistle: "SOSホイッスル",
+    light: "画面ライト", whistle: "SOS ホイッスル",
     lightOn: "ライトをつける", lightOff: "ライトを消す", whistleOn: "笛を鳴らす", whistleOff: "笛を止める",
     lightHint: "スマホの画面の明るさを最大にすると、いちばん明るくなります。",
     whistleHint: "消音モードを解除し、音量を最大にしてください。大きな音が出るので耳から離してください。",
     soundFail: "音を出せません。もう一度押してください。",
     photoAdd: "写真を追加", photoChange: "写真を変更", photoDel: "写真を削除", photoOpen: "{x}の写真を大きく表示",
     photoFail: "写真を保存できませんでした。別の写真でもう一度お試しください。",
+    family: "わが家の3日分を計算", adult: "大人", child: "子ども", pet: "ペット", minus: "{x}を減らす", plus: "{x}を増やす",
+    amount: {
+      stWater: "合計{L}L（2L × {bottles}本）が目安",
+      stFood: "合計{meals}食が目安",
+      stToilet: "合計{toilet}回分が目安",
+      stPet: "3日分・水{petL}Lは上の飲料水に含む"
+    },
+    guide: {
+      title: "災害時の緊急行動と\u200b通信ガイド",
+      netTitle: "通信がつながらない時",
+      net: [
+        "災害時には、携帯会社に関係なく使える無料Wi-Fiが開放されることがあります。",
+        "設定でWi-Fiをオンにし、一覧から下の名前を選びます。パスワードは不要です。"
+      ],
+      ssidNote: "災害用の無料Wi-Fi", ssid: "00000JAPAN",
+      after: [
+        "通信が暗号化されていないため、パスワードやカード番号は入力しないでください。",
+        "画面を暗くし、省電力モードにして電池を節約しましょう。"
+      ],
+      goTitle: "避難の基本",
+      go: ["揺れが収まったら火の元を確認", "ブレーカーを落とす", "エレベーターは使わず階段で避難"],
+      warn: [
+        "火が燃え広がっている時やガスのにおいがする時は、ブレーカーやスイッチに触れず、すぐに外へ避難してください。",
+        "海の近くで強い揺れを感じたら、すぐに高い所へ避難してください。"
+      ]
+    },
     addPh: "項目を追加", add: "追加",
     reset: "リセット", resetTitle: "チェックリストをリセットしますか？", resetChecks: "チェックだけをすべて外す",
     resetAll: "追加した項目も消して最初に戻す", resetDone: "リセットしました",
@@ -501,7 +601,7 @@ const I18N = {
     power: "ブレーカー", powerPh: "例：玄関の靴箱の上",
     autosave: "入力した内容は、すぐにこのスマホに保存されます。",
     sosTitle: "日本の緊急番号",
-    sos: [["119", "火事・救急"], ["110", "警察"]],
+    sos: [["119", "火事・\u200b救急", "sos119"], ["110", "警察", "police"]], sosCall: "電話する",
     offlineOk: "インターネットがなくても開けます。",
     offlineNo: "オフラインの準備がまだできていません。ネットにつながる時にもう一度開いてください。",
     installHint: "ブラウザのメニューで「ホーム画面に追加」をしてから、ホーム画面のアイコンで開いて入力してください。記録がより安全に残ります。",
@@ -511,43 +611,25 @@ const I18N = {
 };
 
 /* ───────── 기본 구성 ───────── */
-const VERSION = "v2";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
+const VERSION = "v3";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
 const KEY = "bosai-check";
 const SOON_DAYS = 30;
+// 3일분 비축 기준 (하루 기준량). 숫자를 바꾸면 권장 수량이 모두 바뀝니다
+const DAYS = 3, WATER = { adult: 3, child: 2, pet: 0.5 }, MEALS = 3, TOILET = 5, BOTTLE = 2;
+const LIMIT = { adult: [1, 20], child: [0, 20], pet: [0, 20] };
 const SECTIONS = {
   bag:   ["bagFood","bagLight","bagPower","bagAid","bagWarm","bagGlove","bagCash"],
   stock: ["stWater","stFood","stStove","stToilet","stFire","stClean"],
   plan:  ["plShelter","plFamily","plValve"]
 };
 const ICONS = {
-  bag:   "M9 6V4.500A1.500 1.500 0 0 1 10.500 3h3A1.500 1.500 0 0 1 15 4.500V6M5 21V11a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v10zM8.500 21v-6h7v6M9.500 10.500h5",
-  stock: "M3 3v18M21 3v18M3 12h18M3 20h18M6 12V7h5v5M14 12V5h4v7M7 20v-4h4v4M14 20v-5h4v5",
-  plan:  "M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21zM12 7v5M9.500 9.500h5",
   phone: "M5 3.500h3.500l1.800 4.500-2.300 1.700a12 12 0 0 0 5.300 5.300l1.700-2.300 4.500 1.800V18a2.500 2.500 0 0 1-2.700 2.500A15.500 15.500 0 0 1 2.500 6.200 2.500 2.500 0 0 1 5 3.500z",
   x:     "M6 6l12 12M18 6L6 18"
 };
 
-// 항목 그림 (32×32). 색: o 주황, g 초록, r 빨강, y 노랑, c 크림, w 흰색
-const COLOR = { o: "#E67E22", g: "#3C8F6B", r: "#C8483A", y: "#F6CB6E", c: "#F3E7CF", w: "#FFFFFF", n: "none" };
-const PICS = {
-  bagFood:  [["w","M6 13c0-2.500 2.500-3 2.500-6V3.500h4V7c0 3 2.500 3.500 2.500 6v15H6z"],["g","M6 15.500h9v6.500H6z"],["o","M18.500 14h9v14h-9z"],["n","M18.500 18h9M18.500 24h9"]],
-  bagLight: [["y","M20 11L29.500 5v22L20 21z"],["o","M16 11.500h4v9h-4z"],["g","M2.500 12.500H16v7H2.500z"],["n","M7 12.500v7M10.500 16h2.500"]],
-  bagPower: [["g","M10 5h12a2 2 0 0 1 2 2v19a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"],["y","M17.500 9.500L11.500 17h4l-1 6.500 6-8h-4z"]],
-  bagAid:   [["n","M12 10V6h8v4"],["w","M5 10h22a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1z"],["r","M14.300 13h3.400v3.800h3.800v3.400h-3.800V24h-3.400v-3.800h-3.800v-3.400h3.800z"]],
-  bagWarm:  [["o","M4 12h21v15.500H4z"],["y","M4 17h21v5.500H4z"],["n","M7 27.500v2.500M11 27.500v2.500M15 27.500v2.500M19 27.500v2.500M22.500 27.500v2.500"],["w","M17 3h11.500v13H17z"],["r","M22.700 5.500c2.500 2 3 3.200 3 4.500a3 3 0 0 1-6 0c0-1 .6-1.700 1.200-2.400.9-.6 1.500-1.100 1.800-2.100z"]],
-  bagGlove: [["n","M12 10V5"],["o","M29 10H12a8.500 8.500 0 1 0 8.500 8.500V17H29z"],["w","M12 15.800a2.700 2.700 0 1 0 0 5.400 2.700 2.700 0 0 0 0-5.400z"]],
-  bagCash:  [["g","M3 6h23v13H3z"],["w","M14.500 9.500a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"],["w","M11 14.500h18V27H11z"],["o","M16.500 17.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"],["n","M21.500 19H26M14 24h12"]],
-  stWater:  [["w","M16 3s9.500 10 9.500 16.500a9.500 9.500 0 0 1-19 0C6.500 13 16 3 16 3z"],["n","M11 19.500a5 5 0 0 0 4.500 5"]],
-  stFood:   [["w","M6 8v16c0 2 4.500 4 10 4s10-2 10-4V8"],["o","M6 12.500c0 2 4.500 4 10 4s10-2 10-4V21c0 2-4.500 4-10 4S6 23 6 21z"],["c","M16 4c5.500 0 10 1.800 10 4s-4.500 4-10 4S6 10.200 6 8s4.500-4 10-4z"],["n","M14 8h4"]],
-  stStove:  [["y","M16 2.500c3.500 3 4.500 5 4.500 7a4.500 4.500 0 0 1-9 0c0-1.800 1-2.500 1.700-3.800.8.700 1.200 1.300 1.500 2C15.700 6.200 16 4.800 16 2.500z"],["n","M7 18v-2.500h18V18"],["o","M4 18h24v9H4z"],["w","M22 20.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"],["n","M8 22.500h8"]],
-  stToilet: [["w","M6 3.500h9V14H6z"],["w","M7 16.500h19c0 4.500-3 7-7 7.500l1 4.500H9.500v-5C8 22 7 19.500 7 16.500z"],["o","M5 13.500h22.500v3H5z"],["n","M9 7h3"]],
-  stFire:   [["n","M13.500 8C7.500 8 6 11.500 6 19M14 11V7h5v4M12.500 7H21M17 7l5-3.500"],["r","M14 11h5a3 3 0 0 1 3 3v14H11V14a3 3 0 0 1 3-3z"],["w","M11 17.500h11V23H11z"]],
-  stClean:  [["w","M10.500 5.500H23c2.500 0 4.500 3.600 4.500 8V28H18v-6.500h-7.500"],["c","M10.500 5.500C13 5.500 15 9 15 13.500s-2 8-4.500 8S6 18 6 13.500s2-8 4.500-8z"],["o","M10.500 11c.8 0 1.500 1.100 1.500 2.500S11.300 16 10.500 16 9 14.900 9 13.500s.7-2.500 1.500-2.500z"]],
-  plShelter:[["w","M7 14v13.500h18V14L16 6z"],["g","M13 18.500h6v9h-6z"],["o","M2.500 15.500L16 3.500l13.500 12-2.300 2.500L16 8 4.800 18z"]],
-  plFamily: [["g","M22 9a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM15 27.500c0-6 3-9 7-9s7 3 7 9z"],["o","M11 4.500a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zM3 27.500c0-7.500 3.500-11.500 8-11.500s8 4 8 11.500z"]],
-  plValve:  [["c","M3 21h26v7H3z"],["n","M16 21v-5"],["o","M16 3.500a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"],["n","M16 3.500v14M9 10.500h14"],["w","M16 8.300a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400z"]],
-  custom:   [["y","M4.500 4.500H16L28 16.500 16.500 28 4.500 16z"],["w","M10.500 8.300a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400z"]]
-};
+// 직접 추가한 항목에 붙는 꼬리표 그림 (나머지는 icons/pics 의 그림 파일)
+const PET = [["#F3E7CF","M4 17h24l-2.500 9.500h-19z"],["#E67E22","M4 17c0-2 5.400-3.500 12-3.500S28 15 28 17s-5.400 3.500-12 3.500S4 19 4 17z"],["#8A5A3B","M16 9.500c2.200 0 4 2 4 3.500s-2 1.500-4 1.500-4 0-4-1.500 1.800-3.500 4-3.500zM10.500 6.500a1.500 2 0 1 0 .01 0zM14.200 3.500a1.500 2 0 1 0 .01 0zM17.800 3.500a1.500 2 0 1 0 .01 0zM21.500 6.500a1.500 2 0 1 0 .01 0z"]];
+const TAG = [["#F6CB6E","M4.500 4.500H16L28 16.500 16.500 28 4.500 16z"],["#FFFFFF","M10.500 8.300a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400z"]];
 
 /* ───────── 도구 ───────── */
 const $ = id => document.getElementById(id);
@@ -571,11 +653,12 @@ function icon(name) {
   p.setAttribute("d", ICONS[name]); s.append(p); return s;
 }
 function pic(id) {
+  if (id !== "custom" && id !== "stPet") return el("img", { className: "pic", src: `icons/pics/${id}.webp`, alt: "", width: 44, height: 44 });
   const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg");
-  s.setAttribute("viewBox", "0 0 32 32"); s.setAttribute("class", "pic"); s.setAttribute("aria-hidden", "true");
-  for (const [c, d] of PICS[id] || PICS.custom) {
+  s.setAttribute("viewBox", "0 0 32 32"); s.setAttribute("class", id === "stPet" ? "pic" : "pic tag"); s.setAttribute("aria-hidden", "true");
+  for (const [fill, d] of id === "stPet" ? PET : TAG) {
     const p = document.createElementNS(NS, "path");
-    p.setAttribute("d", d); p.setAttribute("fill", COLOR[c]); s.append(p);
+    p.setAttribute("d", d); p.setAttribute("fill", fill); s.append(p);
   }
   return s;
 }
@@ -593,6 +676,7 @@ function fresh() {
   return {
     lang: /^ja/i.test(navigator.language || "") ? "ja" : "ko",
     checked: {},
+    family: { adult: 2, child: 0, pet: 0 },
     custom: { bag: [], stock: [], plan: [] },
     expiry: [
       { id: "ex1", sample: "water", date: dateAfter(21) },
@@ -608,7 +692,7 @@ function load() {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (!s || typeof s !== "object") return base;
     return { ...base, ...s, lang: I18N[s.lang] ? s.lang : base.lang,
-      custom: { ...base.custom, ...s.custom }, memo: { ...base.memo, ...s.memo } };
+      custom: { ...base.custom, ...s.custom }, family: { ...base.family, ...s.family }, memo: { ...base.memo, ...s.memo } };
   } catch { return base; }
 }
 function save() {
@@ -647,7 +731,34 @@ function cheer(k) {
   $("cheer").classList.add("show"); clearTimeout(cheerTimer);
   cheerTimer = setTimeout(() => $("cheer").classList.remove("show"), 1700);
 }
-const idsOf = k => [...SECTIONS[k], ...state.custom[k].map(c => c.id)];
+// 반려동물이 있을 때만 전용 항목이 나타납니다
+const baseIds = k => k === "stock" && state.family.pet > 0 ? [...SECTIONS[k], "stPet"] : SECTIONS[k];
+function amountOf(id) {
+  const text = L().amount[id]; if (!text) return "";
+  const f = state.family, people = f.adult + f.child;
+  const liters = DAYS * (f.adult * WATER.adult + f.child * WATER.child + f.pet * WATER.pet);
+  return fmt(text, { L: liters, bottles: Math.ceil(liters / BOTTLE), meals: people * MEALS * DAYS, toilet: people * TOILET * DAYS, petL: f.pet * WATER.pet * DAYS });
+}
+function familyBar() {
+  const t = L(), parts = {};
+  const sync = () => { for (const k in parts) {
+    const [lo, hi] = LIMIT[k], n = state.family[k];
+    parts[k].out.textContent = n; parts[k].minus.disabled = n <= lo; parts[k].plus.disabled = n >= hi;
+  } };
+  const step = (k, d) => {
+    const had = state.family.pet > 0, [lo, hi] = LIMIT[k];
+    state.family[k] = Math.min(hi, Math.max(lo, state.family[k] + d)); save();
+    if (had !== state.family.pet > 0) { renderSections(); renderProgress(); ($("fam-pet-plus")).focus({ preventScroll: true }); return; }
+    sync(); document.querySelectorAll("[data-amount]").forEach(n => n.textContent = amountOf(n.dataset.amount));
+  };
+  const bar = el("div", { className: "family" }, el("p", {}, t.family), el("div", { className: "counters" }, ...Object.keys(LIMIT).map(k => {
+    const btn = (sign, d, key) => el("button", { type: "button", id: `fam-${k}-${key}`, "aria-label": fmt(t[key], { x: t[k] }), on: { click: () => step(k, d) } }, sign);
+    parts[k] = { minus: btn("−", -1, "minus"), plus: btn("+", 1, "plus"), out: el("output", { "aria-label": t[k] }) };
+    return el("div", { className: "counter" }, el("span", {}, t[k]), el("div", {}, parts[k].minus, parts[k].out, parts[k].plus));
+  })));
+  sync(); return bar;
+}
+const idsOf = k => [...baseIds(k), ...state.custom[k].map(c => c.id)];
 
 function renderSections() {
   const t = L();
@@ -667,15 +778,16 @@ function renderSections() {
           if (e.target.checked) cheer(k); else $("cheer").classList.remove("show");
         } } }),
         pic(custom ? "custom" : id),
-        el("span", {}, el("b", {}, title), note ? el("small", {}, note) : null)),
+        el("span", {}, el("b", {}, title), !custom && amountOf(id) ? el("small", { "data-amount": id }, amountOf(id)) : note ? el("small", {}, note) : null)),
       custom ? delBtn(title, () => {
         state.custom[k] = state.custom[k].filter(c => c.id !== id); delete state.checked[id];
       }) : null);
     const input = el("input", { className: "field", maxLength: 40, placeholder: t.addPh, "aria-label": `${t.sections[k]} – ${t.addPh}`, enterKeyHint: "done", id: "add-" + k });
     return el("div", { className: "card" },
-      el("div", { className: "card-head" }, icon(k), el("h2", {}, t.sections[k]), count),
+      el("div", { className: "card-head" }, el("img", { className: "head-pic", src: `icons/pics/${k}.webp`, alt: "", width: 52, height: 52 }), el("h2", {}, t.sections[k]), count),
+      k === "stock" ? familyBar() : null,
       el("ul", {},
-        ...SECTIONS[k].map(id => row(id, ...t.items[id].concat(t.items[id].length < 2 ? [""] : []))),
+        ...baseIds(k).map(id => row(id, ...t.items[id].concat(t.items[id].length < 2 ? [""] : []))),
         ...state.custom[k].map(c => row(c.id, c.label, "", true))),
       el("form", { className: "add", autocomplete: "off", on: { submit: e => {
         e.preventDefault();
@@ -738,9 +850,21 @@ function grow(a) { a.style.height = "auto"; if (a.scrollHeight) a.style.height =
 function renderCard() {
   renderContacts();
   document.querySelectorAll("[data-memo]").forEach(a => { a.value = state.memo[a.dataset.memo]; grow(a); });
-  $("sos").replaceChildren(...L().sos.map(([n, label]) => el("a", { href: "tel:" + n, "aria-label": `${label} ${n}` }, el("strong", {}, n), el("span", {}, label))));
+  $("sos").replaceChildren(...L().sos.map(([n, label, img]) => el("a", { href: "tel:" + n, "aria-label": `${label.replace("\u200b", "")} ${n} ${L().sosCall}` },
+    el("img", { src: `icons/pics/${img}.webp`, alt: "", width: 72, height: 72 }),
+    // 그림 안에 번호가 없으면(일본 110) 번호를 글자로 크게 씁니다
+    el("span", {}, el("strong", {}, img.endsWith(n) ? label : n), el("small", {}, img.endsWith(n) ? L().sosCall : label)))));
 }
 
+function renderGuide() {
+  const g = L().guide, list = (tag, xs) => el(tag, {}, ...xs.map(x => el("li", {}, x)));
+  $("guideTitle").textContent = g.title;
+  $("guideBody").replaceChildren(
+    el("h3", {}, g.netTitle), list("ul", g.net),
+    el("div", { className: "ssid" }, el("small", {}, g.ssidNote), el("b", {}, g.ssid)), list("ul", g.after),
+    el("h3", {}, g.goTitle), list("ol", g.go),
+    el("div", { className: "warn" }, ...g.warn.map(x => el("p", {}, x))));
+}
 function renderAll() {
   const t = L();
   document.documentElement.lang = state.lang;
@@ -752,7 +876,7 @@ function renderAll() {
   document.querySelectorAll("[data-aria]").forEach(n => n.setAttribute("aria-label", t[n.dataset.aria]));
   document.querySelectorAll("[data-lang]").forEach(n => n.setAttribute("aria-pressed", n.dataset.lang === state.lang));
   $("ver").textContent = VERSION;
-  renderSections(); renderProgress(); renderExpiry(); renderCard(); showOffline(); renderPhotos(); renderAlarm();
+  renderSections(); renderProgress(); renderExpiry(); renderCard(); showOffline(); renderPhotos(); renderAlarm(); renderGuide();
 }
 function showTab(name) {
   tab = name;
