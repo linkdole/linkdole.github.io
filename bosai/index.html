@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>방재 체크리스트</title>
-<meta name="description" content="비상 배낭, 비축품 유통기한, 가족 비상 카드를 한곳에. 防災チェック">
+<title>재난콕 - 지진·대피소·심폐소생술</title>
+<meta name="description" content="지진·대피소·심폐소생술을 그림으로. 비상 배낭, 비축품 유통기한, 가족 비상 연락처까지. 防災チェック">
 <meta property="og:type" content="website">
-<meta property="og:title" content="방재 체크리스트">
-<meta property="og:description" content="비상 배낭·비축품 유통기한·가족 비상 카드를 한곳에. 인터넷이 끊겨도 열립니다">
+<meta property="og:title" content="재난콕 - 지진·대피소·심폐소생술">
+<meta property="og:description" content="재난 때 할 일을 그림으로 보고, 가까운 대피소를 찾으세요. 인터넷이 끊겨도 열립니다">
 <meta property="og:url" content="https://linkdole.github.io/bosai/">
-<meta property="og:image" content="https://linkdole.github.io/bosai/og.jpg?v=7">
+<meta property="og:image" content="https://linkdole.github.io/bosai/og.jpg?v=12">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F8F5EE">
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="방재 체크" id="appleTitle">
+<meta name="apple-mobile-web-app-title" content="재난콕" id="appleTitle">
 <link rel="manifest" href="manifest.json" id="manifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png?v=7">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=7">
@@ -56,7 +56,9 @@ header{
 }
 .wrap{max-width:600px;margin:0 auto}
 .bar{display:flex;align-items:center;justify-content:space-between;min-height:48px}
-h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
+h1{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.25;min-width:0}
+h1 span{display:block}
+h1 small{display:block;font-size:13px;font-weight:600;letter-spacing:0;color:var(--muted)}
 .icon-btn{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;flex:none}
 .icon-btn svg{width:25px;height:25px}
 .progress{padding:2px 4px 14px 0}
@@ -409,7 +411,7 @@ body.big .sos small{font-size:16px}
 <header>
   <div class="wrap">
     <div class="bar">
-      <h1 data-t="appName"></h1>
+      <h1><span data-t="appName"></span><small data-t="subName"></small></h1>
       <button class="icon-btn" id="openSettings" data-aria="settings">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-2.8 1.2v.1a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.9l.1-.1A1.7 1.7 0 0 0 3.1 14H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1A2 2 0 1 1 7 4.200l.1.1A1.7 1.7 0 0 0 10 3.100V3a2 2 0 0 1 4 0v.1a1.700 1.700 0 0 0 2.900 1.200l.1-.1A2 2 0 1 1 19.800 7l-.1.1a1.700 1.700 0 0 0 1.200 2.900H21a2 2 0 0 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/></svg>
       </button>
@@ -578,7 +580,7 @@ body.big .sos small{font-size:16px}
 /* ───────── 문구: 화면에 나오는 모든 글은 여기서만 고칩니다 ───────── */
 const I18N = {
   ko: {
-    appName: "방재 체크리스트", shortName: "방재 체크", manifest: "manifest.json", locale: "ko-KR",
+    appName: "재난콕", shortName: "재난콕", subName: "지진·대피소·심폐소생술", manifest: "manifest.json", locale: "ko-KR",
     tabCheck: "점검", tabExpiry: "유통기한", tabCard: "비상 카드",
     settings: "설정", close: "닫기", cancel: "취소", undo: "되돌리기", del: "{x} 삭제", deleted: "삭제했습니다",
     progress: "준비 완료 {done}/{total} · {pct}%",
@@ -733,7 +735,7 @@ const I18N = {
     saveFail: "저장하지 못했습니다. 저장 공간이나 비공개 모드를 확인해 주세요."
   },
   ja: {
-    appName: "防災チェック", shortName: "防災チェック", manifest: "manifest-ja.json", locale: "ja-JP",
+    appName: "防災チェック", shortName: "防災チェック", subName: "地震・避難場所・心肺蘇生", manifest: "manifest-ja.json", locale: "ja-JP",
     tabCheck: "点検", tabExpiry: "期限", tabCard: "非常カード",
     settings: "設定", close: "閉じる", cancel: "キャンセル", undo: "元に戻す", del: "{x}を削除", deleted: "削除しました",
     progress: "準備完了 {done}/{total} · {pct}%",
@@ -892,7 +894,7 @@ const I18N = {
 };
 
 /* ───────── 기본 구성 ───────── */
-const VERSION = "v11";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
+const VERSION = "v12";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
 const KEY = "bosai-check";
 const SOON_DAYS = 30;
 // 3일분 비축 기준 (하루 기준량). 숫자를 바꾸면 권장 수량이 모두 바뀝니다
@@ -1347,7 +1349,7 @@ function renderGuide() {
 function renderAll() {
   const t = L();
   document.documentElement.lang = state.lang;
-  document.title = t.appName;
+  document.title = `${t.appName} - ${t.subName}`;
   $("appleTitle").content = t.shortName;
   $("manifest").setAttribute("href", t.manifest);
   document.querySelectorAll("[data-t]").forEach(n => n.textContent = t[n.dataset.t]);
