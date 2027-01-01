@@ -36,3 +36,17 @@ test('두 사람이 함께 오면 한 번만 축하한다', () => {
   }
   expect(shown).toEqual([201.5]);
 });
+
+test('쉬던 폰이 뒤늦게 깨어 달리는 차로 건너온 것은 만남이 아니다', () => {
+  const go = (steps) => {
+    let state = {}; const shown = [];
+    for (const [min, d, mine, theirs] of steps) {
+      const r = meeting(state, { ...at(0), status: mine }, [{ id: 'mom', loc: { ...at(d), status: theirs } }], d <= 50 ? ['mom'] : [], 1e12 + min * MIN);
+      state = r.state; if (r.met.length) shown.push(min);
+    }
+    return shown;
+  };
+  expect(go([[0, 5000, 'still', 'still'], [180, 900, 'vehicle', 'still'], [181, 10, 'vehicle', 'vehicle'], [182, 10, 'vehicle', 'vehicle'], [183, 10, 'still', 'still'], [184, 10, 'still', 'still']])).toEqual([]);
+  // 데리러 가서 차를 세우고 만난 것은 만남이다
+  expect(go([[0, 5000, 'still', 'still'], [180, 900, 'vehicle', 'still'], [181, 10, 'still', 'still'], [181.5, 10, 'still', 'still']])).toEqual([181.5]);
+});

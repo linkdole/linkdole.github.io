@@ -21,6 +21,8 @@ import { watchCity } from './regions.js';
 import { dayKey, hourStart } from '../services/time.js';
 
 const REST_AFTER_MS = 3 * 60_000; // 이만큼 제자리면 쉰다
+const WAIT_MS = 15 * 60_000; // 등록한 장소가 아니면 누구를 기다리는 중일 수 있다. 쉬면 차에 타고 떠나도 한참 뒤에야 깨므로 더 깨어 있는다
+const LOW = 20; // 배터리가 이보다 적으면 그냥 쉰다
 const HOLD_M = 40; // 이 안에서 움직인 것은 제자리로 본다
 const REST_BEAT_MS = 10 * 60_000; // 쉬는 동안의 생존 신호 (안드로이드만. 아이폰은 쉴 때 앱도 잔다)
 const BACK_MIN_MS = 20_000; // 화면이 꺼져 있을 때 업로드 최소 간격
@@ -102,7 +104,6 @@ export function brain(input) {
     const reach = Math.max(HOLD_M, Math.min(100, current.accuracy || 0));
     if (!anchor || current.status === 'vehicle' || distanceM(anchor, current) > reach) anchor = { lat: current.lat, lng: current.lng, at: now };
   }
-  const rest = Boolean(anchor && !input.foreground && now - anchor.at >= REST_AFTER_MS);
 
   // 3) 도착·출발
   let placeChanged = false;
@@ -128,6 +129,9 @@ export function brain(input) {
       });
     });
   }
+
+  const waiting = !config.rooms.some((r) => rooms[r.gid].stay) && (input.charging || input.battery === undefined || input.battery === null || input.battery > LOW);
+  const rest = Boolean(anchor && !input.foreground && now - anchor.at >= (waiting && !(sent && sent.rest) ? WAIT_MS : REST_AFTER_MS));
 
   // 다른 도시·나라에 도착했는지. 새 위치가 없어도 '3분 머묾'은 채워진다
   if (current) {
