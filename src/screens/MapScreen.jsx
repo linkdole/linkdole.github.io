@@ -37,6 +37,7 @@ import { flatNights, groupNights } from '../services/nights.js';
 import { dayKey } from '../services/time.js';
 
 const shadow = 'shadow-lg shadow-deep/20';
+const lift = 'shadow-[0_5px_12px_rgb(43_24_51/0.42)]'; // 입체 단추는 지도에서 떠 보이게
 
 export default function MapScreen({
   store, group, groups, uid, members, locations, places, now, draft, onDraft, onSaveDraft, onDeleteDraft, onSearch, onSwitch, banner, focus, setFocus,
@@ -269,10 +270,10 @@ export default function MapScreen({
           <div className="pointer-events-auto relative flex shrink-0 flex-col items-center gap-2 short:gap-1.5">
             {/* 다른 단추 사이에 두면 잘못 누르기 쉬워 맨 위에 따로 둔다 */}
             {!sosIds.includes(uid) && !draft && <div className="mb-1.5"><SosButton onSend={onSos} isDemo={store.isDemo} /></div>}
-            <PicButton pic="set" className={shadow} label="설정" onClick={onSettings} />
-            <PicButton pic="find" className={shadow} label="장소 검색" onClick={onSearch} />
-            <PicButton pic="hex" className={shadow} label={view.scratch ? '다녀온 동네 숨기기' : '다녀온 동네 보기'} active={view.scratch} aria-pressed={view.scratch} onClick={toggleScratch} />
-            <PicButton pic="us" className={shadow} label="우리 가족" onClick={onFamily} />
+            <PicButton pic="set" className={lift} label="설정" onClick={onSettings} />
+            <PicButton pic="find" className={lift} label="장소 검색" onClick={onSearch} />
+            <PicButton pic="hex" className={lift} label={view.scratch ? '다녀온 동네 숨기기' : '다녀온 동네 보기'} active={view.scratch} aria-pressed={view.scratch} onClick={toggleScratch} />
+            <PicButton pic="us" className={lift} label="우리 가족" onClick={onFamily} />
           </div>
         </div>
       </div>
