@@ -1,16 +1,35 @@
-import { Coffee, CupSoda, Gift } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { ArrowUp, Coffee, CupSoda, Gift, MapPin } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { bearing } from '../services/geo.js';
 import { distanceLabel } from '../services/time.js';
 import { cupKind, cupsAround, cupWinner, GIFTS, giftsDue, GOAL, nextGift, PRIZE } from '../services/cups.js';
 import Party from './Party.jsx';
 import { Avatar, Button, Sheet } from './ui.jsx';
 
 const Art = ({ k, className }) => <img src={cupKind(k).art} alt="" className={className} />;
-/** 가장 가까운 컵까지. 누르면 나와 컵이 한 화면에 들어온다 */
-export function CupChip({ me, got, now, className, onShow }) {
-  const c = me && cupsAround(me, now).find((x) => !got.includes(x.key));
-  if (!c) return null;
-  return <button type="button" onClick={() => onShow(c)} aria-label={`가장 가까운 ${c.name}까지 ${distanceLabel(c.m)}, 지도에서 보기`} className={`pointer-events-auto flex h-11 items-center gap-1.5 rounded-full bg-card pr-4 pl-2.5 text-[15px] font-bold text-ink ${className}`}><Art k={c.cup} className="h-8" />컵까지 {distanceLabel(c.m)}</button>;
+const nearest = (me, got, now) => me && cupsAround(me, now).find((x) => !got.includes(x.key));
+/** 지도 왼쪽 위의 컵. 화살표가 가장 가까운 컵 쪽을 가리키고, 누르면 프리퀀시가 열린다. 지금 잡을 컵이 없으면 모은 칸을 보여 준다 */
+export function CupChip({ me, cup, hunt, now, tone, onOpen }) {
+  const c = hunt && cup.mine.rest ? nearest(me, cup.mine.got, now) : null;
+  const to = c ? bearing(me, c) : 0;
+  const arrow = useRef(null);
+  // 나침반으로 지도가 돌면 화살표도 지도와 함께 돈다
+  useEffect(() => {
+    if (!c) return undefined;
+    const paint = () => { const spin = parseFloat(document.querySelector('.spinning')?.style.getPropertyValue('--spin')) || 0; if (arrow.current) arrow.current.style.transform = `rotate(${(to - spin).toFixed(1)}deg)`; };
+    paint();
+    const t = setInterval(paint, 120);
+    return () => clearInterval(t);
+  }, [Boolean(c), to]);
+  return (
+    <button type="button" onClick={onOpen} aria-label={`커피컵 프리퀀시, ${cup.mine.n}칸${c ? `. 가장 가까운 컵까지 ${distanceLabel(c.m)}` : ''}`} className="pointer-events-auto flex items-center active:scale-95">
+      <span className="relative grid size-[74px] place-items-center">
+        <Art k={c?.cup || 1} className="cup-pin h-[50px]" />
+        {c && <span ref={arrow} className="absolute inset-0"><svg viewBox="0 0 24 24" className="absolute -top-1 left-1/2 -ml-[14px] size-[28px]" aria-hidden="true"><path d="M12 2l8 18-8-5-8 5z" fill="#d9691f" stroke="#fff" strokeWidth="2.4" strokeLinejoin="round" /></svg></span>}
+      </span>
+      <span className={`town -ml-0.5 pr-2 ${tone}`} style={{ fontSize: 24, lineHeight: '32px', WebkitTextStrokeWidth: 5 }}>{c ? distanceLabel(c.m) : `${cup.mine.n}칸`}</span>
+    </button>
+  );
 }
 const say = (n) => { const next = nextGift(n); return next ? next[0] === GOAL ? `${GOAL - n}칸 더 모으면 프리퀀시 완성` : `${next[0] - n}칸 더 모으면 ${next[1]}!` : '17칸을 다 채웠습니다'; };
 
@@ -48,8 +67,20 @@ function Board({ cup, uid, onGive }) {
     </>
   );
 }
-export function CupBoard({ cup, uid, onGive, onClose }) {
-  return <Sheet title="커피컵 프리퀀시" icon="./cup/link.webp" onClose={onClose} tall><div className="cup-warm -mx-1 rounded-sheet p-3.5 text-[#3a2117]"><Board {...{ cup, uid, onGive }} /></div></Sheet>;
+export function CupBoard({ cup, uid, me, now, onGive, onFind, onClose }) {
+  const c = onFind && cup.mine.rest && nearest(me, cup.mine.got, now);
+  return (
+    <Sheet title="커피컵 프리퀀시" icon="./cup/link.webp" onClose={onClose} tall>
+      <div className="cup-warm -mx-1 rounded-sheet p-3.5 text-[#3a2117]">
+        {c && <button type="button" onClick={() => onFind(c)} className="mb-3 flex h-14 w-full items-center justify-center gap-2 rounded-[16px] bg-accent-deep text-[17px] font-bold text-white"><MapPin size={21} aria-hidden="true" />지도에서 컵 보기, {distanceLabel(c.m)}</button>}
+        <Board {...{ cup, uid, onGive }} />
+        <h4 className="mt-4 text-[17px] font-extrabold">이렇게 모아요</h4>
+        <div className="mt-2 grid grid-cols-2 gap-2">{[1, 2].map((k) => <p key={k} className="flex items-center gap-2.5 rounded-[16px] bg-white/70 p-2.5 text-[15px] leading-5 font-bold"><Art k={k} className="h-[54px]" /><span>{cupKind(k).name}<br />{k}칸{k === 2 && ', 귀해요'}</span></p>)}</div>
+        <p className="mt-2 text-[15px] leading-[22px] font-semibold">걸어서 컵 80m 안까지 가서 세 번 누르면 잡힙니다. 차에서는 안 잡힙니다. 컵 자리는 날마다 바뀝니다.</p>
+      </div>
+      <button type="button" onClick={(e) => e.currentTarget.closest('[role=dialog]').scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })} className="mx-auto mt-3 flex h-[46px] items-center gap-1.5 rounded-full bg-deep px-5 font-bold text-white"><ArrowUp size={19} aria-hidden="true" />맨 위로</button>
+    </Sheet>
+  );
 }
 /** '다 같이' 창 맨 위의 줄인 모음판 */
 export function CupCard({ cup, uid, onGive }) {
