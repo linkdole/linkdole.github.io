@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Marker, useMap } from 'react-leaflet';
-import { cupsAround } from '../services/cups.js';
+import { cupsAround, skipCup } from '../services/cups.js';
 import { cell, cozyHour, isLost, lineUp, reachOf, ruleOf } from '../services/monsters.js';
 
 const SIZE = 48;
@@ -85,20 +85,24 @@ export default function Monsters({ me, now, cups, got, ride, alone, glRef, onCat
     map.doubleClickZoom.disable();
     return () => { map.doubleClickZoom.enable(); };
   }, [map, hunt]);
-  if (map.getZoom() < 14.75) return null;
+  const close = map.getZoom() >= 14.75;
+  if (!close && !(cups && map.getZoom() >= 12)) return null; // 컵은 멀리서도 보인다
   const mine = map.latLngToLayerPoint([me.lat, me.lng]);
   // 가까운 것부터 자리를 잡고, 겹치는 먼 것은 그리지 않는다. 확대하면 나온다
   const placed = [];
-  return all().filter((m) => {
+  let plain = 0;
+  return (close ? all() : cupsAround(me, now)).filter((m) => {
     if (got.includes(m.key) || isLost(m.key)) return false;
-    if (bad.get(m.key) == null) { const b = badSpot(glRef.current, m); if (b != null) bad.set(m.key, b); }
-    if (bad.get(m.key)) return false;
+    const spot = m.cup ? `${m.key}.${m.i}` : m.key;
+    if (close && bad.get(spot) == null) { const b = badSpot(glRef.current, m); if (b != null) bad.set(spot, b); }
+    if (bad.get(spot)) { if (m.cup) { skipCup(m.key, m.i); setTimeout(() => redraw((n) => n + 1)); } return false; }
     const p = map.latLngToLayerPoint([m.lat, m.lng]);
     if (m.yang && !ride && m.m <= reachOf(m, now)) { if (placed.some((q) => q.distanceTo(p) < 24)) return false; } // 잡을 수 있는 양은 얼굴에 가려도 옆으로 비켜 그린다
-    else if ((ride || m.m > REACH_NEAR) && (p.distanceTo(mine) < 54 || placed.some((q) => q.distanceTo(p) < 46))) return false;
+    else if (!m.cup && (ride || m.m > REACH_NEAR) && (p.distanceTo(mine) < 54 || placed.some((q) => q.distanceTo(p) < 46))) return false;
+    if (!m.cup && ++plain > (cozyHour(now) ? 14 : MOST)) return false;
     placed.push(p);
     return true;
-  }).slice(0, cozyHour(now) ? 14 : MOST).map((m) => {
+  }).map((m) => {
     // 내 얼굴에 가려 누를 수 없는 것은 옆으로 비켜 그린다
     const p = map.latLngToLayerPoint([m.lat, m.lng]).subtract(mine);
     const d = Math.hypot(p.x, p.y);

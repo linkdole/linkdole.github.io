@@ -14,27 +14,36 @@ export const PRIZE = '상품권 5만 원';
 export const ODDS = { home: [0.1, 0.02], away: [0.15, 0.03] }; // [링크클린컵, 이케이클린컵]
 const KINDS = { 1: { id: 'cup1', name: '링크클린컵', art: './cup/link.webp' }, 2: { id: 'cup2', name: '이케이클린컵', art: './cup/ek.webp' } };
 export const cupKind = (k) => KINDS[k];
-const SEE = 300;
+const SEE = 1500; // 귀하니 멀리서도 보인다
+const TRIES = 6;
+/** 지도에서 보니 물 위나 큰 찻길이던 자리. 같은 칸의 다음 자리로 옮긴다 */
+const skipped = new Map();
+export const skipCup = (key, at) => skipped.set(key, at + 1);
 
-/** 우리나라인지. 지도 조각에 없는 바닷가도 우리나라로 치되 일본(대마도)은 뺀다 */
-export const atHome = ({ lat, lng }) => lat > 32.9 && lat < 38.7 && lng > 124.5 && lng < 132 && regionAt({ lat, lng })?.id !== 'japan';
+const near = ({ lat, lng }) => lat > 32.9 && lat < 38.7 && lng > 124.5 && lng < 132;
+/** 우리나라인지. 일본(대마도)은 뺀다 */
+export const atHome = (p) => near(p) && regionAt(p)?.id !== 'japan';
 const dayOf = (t) => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
 /** 내 둘레의 컵 (순수 함수). 가족 모두에게 같은 자리고, 자정마다 바뀐다 */
 export function cupsAround({ lat, lng }, now) {
   const [day, out, row0] = [dayOf(now), [], Math.floor(lat / CELL)];
-  for (let row = row0 - 1; row <= row0 + 1; row++) {
+  for (let row = row0 - 4; row <= row0 + 4; row++) {
     const wide = CELL / Math.max(0.05, Math.cos((row * CELL * Math.PI) / 180));
     const col0 = Math.floor(lng / wide);
-    for (let col = col0 - 1; col <= col0 + 1; col++) {
+    for (let col = col0 - 4; col <= col0 + 4; col++) {
       const r = hash(day, row, col, 909);
       const luck = r();
       if (luck >= ODDS.away[0] + ODDS.away[1]) continue;
-      const at = { lat: (row + 0.05 + r() * 0.9) * CELL, lng: (col + 0.05 + r() * 0.9) * wide };
+      // 둘레가 바다인 고장이 많다. 우리나라에서는 땅인 자리만 후보로 삼는다
+      const spots = Array.from({ length: TRIES }, () => ({ lat: (row + 0.05 + r() * 0.9) * CELL, lng: (col + 0.05 + r() * 0.9) * wide })).filter((p) => !near(p) || regionAt(p));
+      const i = skipped.get(`c${day}.${row}.${col}`) || 0;
+      const at = spots[i];
+      if (!at) continue;
       const [link, ek] = atHome(at) ? ODDS.home : ODDS.away;
       const k = luck < ek ? 2 : luck < ek + link ? 1 : 0;
       const m = distanceM(at, { lat, lng });
-      if (k && m <= SEE) out.push({ key: `c${day}.${row}.${col}`, cup: k, ...KINDS[k], ...at, m });
+      if (k && m <= SEE) out.push({ key: `c${day}.${row}.${col}`, cup: k, i, ...KINDS[k], ...at, m });
     }
   }
   return out.sort((a, b) => a.m - b.m);
