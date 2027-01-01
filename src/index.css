@@ -108,8 +108,13 @@
 .pin-car { position: absolute; left: 29px; top: 29px; transform: translate(-50%, -50%); }
 .pin-car .car { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .pin-car .pin-face { position: absolute; border-width: 2px; box-shadow: inset 0 0 0 1px #fff; font-size: 14px; }
-.pin.west .pin-car { transform: translate(-50%, -50%) scaleX(-1); }
-.pin.west .pin-car .pin-face { transform: scaleX(-1); }
+.pin.west .pin-car:not(.top) { transform: translate(-50%, -50%) scaleX(-1); }
+.pin-car.top { transform: translate(-50%, -50%) rotate(calc(var(--spin, 0deg) * -1)); filter: drop-shadow(0 3px 3px rgb(30 20 35 / 0.45)); }
+.pin-car .turn { position: absolute; inset: 0; rotate: var(--car, 0deg); transition: rotate 0.45s ease-out; }
+.pin-car .seat { position: absolute; width: 0; height: 0; rotate: calc(var(--car, 0deg) * -1); transition: rotate 0.45s ease-out; }
+.pin-car .seat .pin-face { transform: translate(-50%, -50%); rotate: var(--spin, 0deg); transform-origin: 0 0; }
+.pin.car:has(.top) .pin-tail { transform: rotate(calc(var(--h, 0deg) - var(--spin, 0deg))) translateY(32px); }
+.pin.west .pin-car:not(.top) .pin-face { transform: scaleX(-1); }
 .pin.car .pin-speed { bottom: calc(var(--up) + 1px); }
 .pin.car .pin-battery { left: 56px; top: auto; bottom: calc(var(--up) - 14px); }
 .pin.car .pin-count { left: 66px; top: 38px; }

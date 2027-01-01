@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { CAR_TABS, CARS, carHtml, carOf, inCars, seats, sharedCar } from '../../src/services/cars.js';
+import { CAR_TABS, CARS, carHtml, carOf, inCars, seats, sharedCar, topSeats } from '../../src/services/cars.js';
 
 const now = 1_800_000_000_000;
 const at = (m, status, over = {}) => ({ lat: 33.25 + m / 111195, lng: 126.5, status, updatedAt: now, ...over });
@@ -32,4 +32,14 @@ test('신호에 서도 차 그대로, 내려서 걷거나 오래 서면 얼굴�
 test('자리는 네 사람까지, 모두 지붕 위', () => {
   for (const c of CARS) { expect(c.roof).toBeGreaterThan(0.3); expect(c.roof).toBeLessThan(0.7); expect(seats(c, 6)).toHaveLength(4); }
   expect(carHtml(1, [{ color: '#111111', html: 'x' }, { color: '#222222', html: 'y' }]).match(/pin-face/g)).toHaveLength(2);
+});
+test('위에서 본 차는 귀여운 차와 스포츠카만, 얼굴은 네 사람까지 차 안에', () => {
+  expect(CARS.map((c) => Boolean(c.over))).toEqual(CARS.map((c) => c.id <= 24));
+  for (const c of CARS.slice(0, 24)) for (const n of [1, 2, 3, 4, 6]) {
+    const at = topSeats(c.over, n);
+    expect(at).toHaveLength(Math.min(4, n));
+    expect(at.every((s) => s.x - s.size / 2 >= -3 && s.x + s.size / 2 <= c.over.w + 3 && s.y > 10 && s.y < 72)).toBe(true);
+  }
+  expect(carHtml(1, [{ color: '#111111', html: 'x' }])).toContain('cars/top/1.webp');
+  expect(carHtml(29, [{ color: '#111111', html: 'x' }])).toContain('cars/29.webp');
 });

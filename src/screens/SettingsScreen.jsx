@@ -1,5 +1,5 @@
 import { SosTelRow } from '../components/Sos.jsx';
-import { CAR_TABS, CARS, carOf, seats } from '../services/cars.js';
+import { CAR_TABS, CARS, carOf, seats, topSeats } from '../services/cars.js';
 import { TRAIL_TABS, trailHtml } from '../services/trail.js';
 import { satTile } from '../components/SatLayer.jsx';
 import { Check, KeyRound, Plus, RefreshCw, UserPlus } from 'lucide-react';
@@ -84,14 +84,17 @@ function TrailCard({ me, onPick }) {
   const [tab, setTab] = useState((CAR_TABS.find((t) => t.cars.some((c) => c.id === car)) || CAR_TABS[0]).id);
   const [kind, setKind] = useState((TRAIL_TABS.find((t) => t.trails.some((x) => x.id === now)) || TRAIL_TABS[0]).id);
   const ride = CARS[car - 1];
-  const seat = ride && seats(ride, 1)[0];
+  const over = ride?.over; // 지도에서는 위에서 본 모습으로 달린다
+  const seat = ride && (over ? topSeats(over, 1) : seats(ride, 1))[0];
   return (
     <Card className="!pb-1">
       <h2 className="text-sm font-bold">달릴 때 내 차</h2>
       <p className="mt-0.5 text-[13px] text-muted">차로 이동하면 내 얼굴이 이 차를 탑니다. 가족 지도에도 보입니다.</p>
       <div className="trail-show sticky top-[calc(env(safe-area-inset-top)+64px)] z-10 shadow-md shadow-ink/15" aria-hidden="true">
         <div className={`pin ${ride ? 'car' : ''}`} style={{ '--h': '90deg' }}><div dangerouslySetInnerHTML={{ __html: `${trailHtml(now)}<div class="pin-nose"></div>` }} style={{ '--c': me.color }} /></div>
-        {ride ? (
+        {over ? (
+          <div className="pin"><div className="pin-car top" style={{ width: over.w, height: over.h }}><div className="turn" style={{ '--car': '90deg' }}><img className="car" src={over.src} alt="" /><div className="seat" style={{ left: seat.x, top: seat.y }}><span className="absolute -translate-1/2"><Avatar member={me} size={seat.size} /></span></div></div></div></div>
+        ) : ride ? (
           <div className="pin"><div className="pin-car" style={{ width: ride.w, height: ride.h }}><img className="car" src={ride.src} alt="" /><span className="absolute" style={{ left: seat.left, top: seat.top }}><Avatar member={me} size={seat.size} /></span></div></div>
         ) : <span><Avatar member={me} size={58} /></span>}
       </div>
