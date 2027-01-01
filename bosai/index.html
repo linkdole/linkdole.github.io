@@ -63,11 +63,53 @@ h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
 .progress p{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:8px}
 .segs{display:flex;gap:9px;height:14px}
 .segs div{display:flex;gap:2px;min-width:0}
-.segs i{flex:1;min-width:0;background:#E3DAC7;transition:background-color .2s}
-.segs i.on{background:var(--green)}
+.segs i{flex:1;min-width:0;background:#E3DAC7;overflow:hidden}
+.segs i::before{content:"";display:block;height:100%;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform .55s cubic-bezier(.3,.9,.3,1)}
+.segs i.on::before{transform:none}
 .segs div i:first-child{border-radius:4px 0 0 4px}
 .segs div i:last-child{border-radius:0 4px 4px 0}
 .segs div i:only-child{border-radius:4px}
+
+.cheer{
+  position:absolute;left:0;right:0;top:calc(100% + 8px);margin:0 auto;width:max-content;max-width:calc(100% - 32px);
+  background:var(--green);color:#fff;font-weight:800;font-size:16px;padding:8px 16px;border-radius:10px;
+  opacity:0;transform:translateY(-10px);transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1);pointer-events:none;
+}
+.cheer.show{opacity:1;transform:none}
+
+/* 비상 도구 */
+.tools{background:#332D24;color:#fff;border-radius:14px;padding:13px 12px 12px;margin-bottom:16px}
+.tools-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;padding:0 4px 10px}
+.tools-head h2{flex:none}
+.tools-head p{font-size:14.5px;font-weight:600;color:#F4D9A6}
+.tool-btns{display:flex;gap:10px}
+.tool-btns button{
+  flex:1;min-width:0;min-height:64px;border-radius:11px;color:#2A241B;font-weight:800;line-height:1.25;
+  display:flex;align-items:center;justify-content:center;gap:9px;padding:8px 10px;text-align:left;
+}
+.tool-btns svg{width:30px;height:30px;flex:none}
+.tool-btns button:active{transform:scale(.97)}
+#toolLight{background:#FFF3CF}
+#toolWhistle{background:var(--orange)}
+#alarm{
+  max-width:none;width:100%;height:100%;max-height:none;margin:0;border-radius:0;background:var(--orange);color:#2A241B;
+  padding:calc(var(--top) + 24px) calc(20px + var(--right)) calc(var(--bottom) + 24px) calc(20px + var(--left));
+}
+#alarm[open]{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center}
+#alarm.light{background:#fff}
+#alarm p{font-size:17px;font-weight:700;max-width:22em;min-height:3em}
+#alarm strong{font-size:min(30vw,150px);font-weight:900;letter-spacing:.02em;line-height:1}
+#alarm.sound strong{animation:sos .7s ease-in-out infinite alternate}
+#alarm:not(.sound) strong{visibility:hidden}
+@keyframes sos{to{transform:scale(1.08)}}
+#alarm div{display:flex;gap:10px;width:100%;max-width:480px}
+#alarm button{flex:1;min-height:72px;border-radius:14px;font-weight:800;font-size:18px;line-height:1.3;padding:8px;background:#fff;border:2px solid #2A241B}
+#alarm button[aria-pressed=true]{background:#2A241B;color:#fff}
+
+@media (max-width:359px){
+  .tool-btns button{flex-direction:column;gap:3px;text-align:center;font-size:16px;white-space:nowrap}
+  #alarm button{font-size:16px;padding:8px 4px}
+}
 
 /* 본문 */
 main{padding:18px calc(16px + var(--right)) calc(var(--tabbar) + var(--bottom) + 28px) calc(16px + var(--left))}
@@ -88,9 +130,14 @@ h2{font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.35;flex:1}
   background-color:var(--green);border-color:var(--green);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10.5l4 4 8-9'/%3E%3C/svg%3E");
 }
+.pic{width:36px;height:36px;flex:none;margin-right:-2px;stroke:#3A3327;stroke-width:1.7;transition:transform .2s}
+.check input:checked + .pic{animation:hop .45s}
+.check input:checked{animation:pop .3s}
+@keyframes hop{40%{transform:translateY(-6px) rotate(-8deg)}}
+@keyframes pop{50%{transform:scale(1.22)}}
 .check b{display:block;font-weight:600;line-height:1.4}
 .check small,.sub{display:block;font-size:14.5px;color:var(--muted);line-height:1.4}
-.check input:checked + span b{color:var(--muted);font-weight:500}
+.check input:checked ~ span b{color:var(--muted);font-weight:500}
 .del{width:48px;height:48px;display:grid;place-items:center;color:var(--muted);flex:none;margin-right:4px}
 .del svg{width:19px;height:19px}
 .add{display:flex;gap:8px;border-top:1px solid var(--line);padding:10px 12px}
@@ -149,6 +196,24 @@ label.lab{display:block;font-size:15px;font-weight:700;margin:0 0 6px}
 .sos strong{font-size:31px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .sos span{font-size:16px;font-weight:700}
 
+.with-photo{display:flex;gap:8px;align-items:stretch}
+.with-photo textarea{min-height:64px}
+.photo-btn{
+  flex:none;width:84px;min-height:64px;border:1.5px dashed var(--line-strong);border-radius:10px;background:var(--orange-soft);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:14px;font-weight:700;cursor:pointer;text-align:center;line-height:1.2;
+}
+.photo-btn svg{width:24px;height:24px}
+.photo-btn:focus-within{outline:3px solid var(--orange);outline-offset:2px}
+.photo-btn input,.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.shot{display:block;width:100%;margin-top:10px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.shot img{display:block;width:100%;height:200px;object-fit:cover}
+#viewer{max-width:none;width:100%;height:100%;max-height:none;margin:0;border-radius:0;background:#1F1B15;color:#fff;padding:calc(var(--top) + 8px) calc(12px + var(--right)) calc(var(--bottom) + 12px) calc(12px + var(--left))}
+#viewer[open]{display:flex;flex-direction:column;gap:10px}
+#viewer .dlg-head{margin:0;flex:none}
+#viewer img{flex:1;min-height:0;width:100%;object-fit:contain}
+#viewer p{text-align:center;font-weight:700;white-space:pre-wrap;max-height:30%;overflow:auto;flex:none}
+#viewer .btn{border:1px solid #8D8776;flex:none}
+
 /* 하단 탭 */
 nav{
   position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:1px solid var(--line);
@@ -188,7 +253,7 @@ dialog .btn + .btn{margin-top:10px}
   background:#3A342A;color:#fff;border-radius:12px;padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between;min-height:52px;
 }
 #toast button{min-height:44px;padding:0 14px;font-weight:800;color:#FFC48A}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -205,10 +270,18 @@ dialog .btn + .btn{margin-top:10px}
       <div class="segs" id="segs"></div>
     </div>
   </div>
+  <div class="cheer" id="cheer" role="status"></div>
 </header>
 
 <main id="main">
   <div class="wrap">
+    <div class="tools" id="tools">
+      <div class="tools-head"><h2 data-t="tools"></h2><p data-t="toolsNote"></p></div>
+      <div class="tool-btns">
+        <button id="toolLight"><svg viewBox="0 0 24 24"><path d="M7 3h10v4l-2.500 4v10h-5V11L7 7zM7 7h10M12 13.500v2"/></svg><span data-t="light"></span></button>
+        <button id="toolWhistle"><svg viewBox="0 0 24 24"><path d="M21 7.500H9a6 6 0 1 0 6 6V12h6zM9 7.500V4"/><circle cx="9" cy="13.500" r="1.800"/></svg><span data-t="whistle"></span></button>
+      </div>
+    </div>
     <section id="view-check">
       <div id="sections"></div>
       <button class="text-btn" id="openReset" data-t="reset"></button>
@@ -245,9 +318,13 @@ dialog .btn + .btn{margin-top:10px}
       <div class="card">
         <div class="card-head"><h2 data-t="shutoff"></h2></div>
         <div class="pad"><label class="lab" for="m-gas" data-t="gas"></label>
-          <textarea class="field" rows="1" maxlength="300" id="m-gas" data-memo="gas" data-ph="gasPh"></textarea></div>
+          <div class="with-photo"><textarea class="field" rows="1" maxlength="300" id="m-gas" data-memo="gas" data-ph="gasPh"></textarea>
+            <label class="photo-btn"><svg viewBox="0 0 24 24"><path d="M4 7.500h3.500L9 5h6l1.500 2.500H20V19H4z"/><circle cx="12" cy="13" r="3.500"/></svg><span data-pl="gas"></span><input type="file" accept="image/*" data-photo="gas"></label></div>
+          <button class="shot" type="button" data-shot="gas" hidden><img alt=""></button></div>
         <div class="pad"><label class="lab" for="m-power" data-t="power"></label>
-          <textarea class="field" rows="1" maxlength="300" id="m-power" data-memo="power" data-ph="powerPh"></textarea></div>
+          <div class="with-photo"><textarea class="field" rows="1" maxlength="300" id="m-power" data-memo="power" data-ph="powerPh"></textarea>
+            <label class="photo-btn"><svg viewBox="0 0 24 24"><path d="M4 7.500h3.500L9 5h6l1.500 2.500H20V19H4z"/><circle cx="12" cy="13" r="3.500"/></svg><span data-pl="power"></span><input type="file" accept="image/*" data-photo="power"></label></div>
+          <button class="shot" type="button" data-shot="power" hidden><img alt=""></button></div>
       </div>
       <p class="hint" data-t="autosave"></p>
     </section>
@@ -291,6 +368,20 @@ dialog .btn + .btn{margin-top:10px}
   <button class="btn block" data-close data-t="cancel"></button>
 </dialog>
 
+<dialog id="alarm" aria-labelledby="alarmText">
+  <p id="alarmText"></p>
+  <strong aria-hidden="true">SOS</strong>
+  <div><button id="alarmWhistle"></button><button id="alarmLight"></button></div>
+</dialog>
+
+<dialog id="viewer" aria-labelledby="viewerTitle">
+  <div class="dlg-head"><h2 id="viewerTitle"></h2>
+    <button class="icon-btn" data-close data-aria="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <img alt="" id="viewerImg">
+  <p id="viewerMemo"></p>
+  <button class="btn" id="photoDel" data-t="photoDel"></button>
+</dialog>
+
 <div id="toast" role="status" hidden><span></span><button data-t="undo"></button></div>
 
 <script>
@@ -325,6 +416,16 @@ const I18N = {
       plFamily: ["가족 연락망·집결지 지정"],
       plValve: ["가스 밸브·누전차단기 위치 확인"]
     },
+    cheer: "우리 집 안전 점수 상승!", allDone: "우리 집 준비 완료!",
+    sectionDone: { bag: "비상용 배낭 준비 완료!", stock: "비상 비축품 준비 완료!", plan: "대피 계획 준비 완료!" },
+    tools: "비상 도구", toolsNote: "통신이 끊겨도 작동합니다",
+    light: "화면 손전등", whistle: "SOS 호루라기",
+    lightOn: "손전등 켜기", lightOff: "손전등 끄기", whistleOn: "호루라기 켜기", whistleOff: "호루라기 멈추기",
+    lightHint: "휴대폰 화면 밝기를 끝까지 올리면 가장 밝습니다.",
+    whistleHint: "무음 모드를 끄고 음량을 끝까지 올려 주세요. 소리가 크니 귀에서 멀리 두세요.",
+    soundFail: "소리를 낼 수 없습니다. 다시 눌러 주세요.",
+    photoAdd: "사진 추가", photoChange: "사진 바꾸기", photoDel: "사진 삭제", photoOpen: "{x} 사진 크게 보기",
+    photoFail: "사진을 저장하지 못했습니다. 다른 사진으로 다시 해 주세요.",
     addPh: "직접 추가", add: "추가",
     reset: "초기화", resetTitle: "점검표를 초기화할까요?", resetChecks: "체크만 모두 해제",
     resetAll: "직접 추가한 항목까지 지우고 처음으로", resetDone: "초기화했습니다",
@@ -375,6 +476,16 @@ const I18N = {
       plFamily: ["家族の連絡方法・集合場所を決める"],
       plValve: ["ガスの元栓・ブレーカーの位置を確認"]
     },
+    cheer: "わが家の安全スコア、アップ！", allDone: "わが家の準備、完了！",
+    sectionDone: { bag: "持ち出し袋の準備、完了！", stock: "備蓄品の準備、完了！", plan: "避難計画の確認、完了！" },
+    tools: "非常ツール", toolsNote: "電波がなくても使えます",
+    light: "画面ライト", whistle: "SOSホイッスル",
+    lightOn: "ライトをつける", lightOff: "ライトを消す", whistleOn: "笛を鳴らす", whistleOff: "笛を止める",
+    lightHint: "スマホの画面の明るさを最大にすると、いちばん明るくなります。",
+    whistleHint: "消音モードを解除し、音量を最大にしてください。大きな音が出るので耳から離してください。",
+    soundFail: "音を出せません。もう一度押してください。",
+    photoAdd: "写真を追加", photoChange: "写真を変更", photoDel: "写真を削除", photoOpen: "{x}の写真を大きく表示",
+    photoFail: "写真を保存できませんでした。別の写真でもう一度お試しください。",
     addPh: "項目を追加", add: "追加",
     reset: "リセット", resetTitle: "チェックリストをリセットしますか？", resetChecks: "チェックだけをすべて外す",
     resetAll: "追加した項目も消して最初に戻す", resetDone: "リセットしました",
@@ -400,7 +511,7 @@ const I18N = {
 };
 
 /* ───────── 기본 구성 ───────── */
-const VERSION = "v1";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
+const VERSION = "v2";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
 const KEY = "bosai-check";
 const SOON_DAYS = 30;
 const SECTIONS = {
@@ -414,6 +525,28 @@ const ICONS = {
   plan:  "M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21zM12 7v5M9.500 9.500h5",
   phone: "M5 3.500h3.500l1.800 4.500-2.300 1.700a12 12 0 0 0 5.300 5.300l1.700-2.300 4.500 1.800V18a2.500 2.500 0 0 1-2.700 2.500A15.500 15.500 0 0 1 2.500 6.200 2.500 2.500 0 0 1 5 3.500z",
   x:     "M6 6l12 12M18 6L6 18"
+};
+
+// 항목 그림 (32×32). 색: o 주황, g 초록, r 빨강, y 노랑, c 크림, w 흰색
+const COLOR = { o: "#E67E22", g: "#3C8F6B", r: "#C8483A", y: "#F6CB6E", c: "#F3E7CF", w: "#FFFFFF", n: "none" };
+const PICS = {
+  bagFood:  [["w","M6 13c0-2.500 2.500-3 2.500-6V3.500h4V7c0 3 2.500 3.500 2.500 6v15H6z"],["g","M6 15.500h9v6.500H6z"],["o","M18.500 14h9v14h-9z"],["n","M18.500 18h9M18.500 24h9"]],
+  bagLight: [["y","M20 11L29.500 5v22L20 21z"],["o","M16 11.500h4v9h-4z"],["g","M2.500 12.500H16v7H2.500z"],["n","M7 12.500v7M10.500 16h2.500"]],
+  bagPower: [["g","M10 5h12a2 2 0 0 1 2 2v19a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"],["y","M17.500 9.500L11.500 17h4l-1 6.500 6-8h-4z"]],
+  bagAid:   [["n","M12 10V6h8v4"],["w","M5 10h22a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1z"],["r","M14.300 13h3.400v3.800h3.800v3.400h-3.800V24h-3.400v-3.800h-3.800v-3.400h3.800z"]],
+  bagWarm:  [["o","M4 12h21v15.500H4z"],["y","M4 17h21v5.500H4z"],["n","M7 27.500v2.500M11 27.500v2.500M15 27.500v2.500M19 27.500v2.500M22.500 27.500v2.500"],["w","M17 3h11.500v13H17z"],["r","M22.700 5.500c2.500 2 3 3.200 3 4.500a3 3 0 0 1-6 0c0-1 .6-1.700 1.200-2.400.9-.6 1.500-1.100 1.800-2.100z"]],
+  bagGlove: [["n","M12 10V5"],["o","M29 10H12a8.500 8.500 0 1 0 8.500 8.500V17H29z"],["w","M12 15.800a2.700 2.700 0 1 0 0 5.400 2.700 2.700 0 0 0 0-5.400z"]],
+  bagCash:  [["g","M3 6h23v13H3z"],["w","M14.500 9.500a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"],["w","M11 14.500h18V27H11z"],["o","M16.500 17.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"],["n","M21.500 19H26M14 24h12"]],
+  stWater:  [["w","M16 3s9.500 10 9.500 16.500a9.500 9.500 0 0 1-19 0C6.500 13 16 3 16 3z"],["n","M11 19.500a5 5 0 0 0 4.500 5"]],
+  stFood:   [["w","M6 8v16c0 2 4.500 4 10 4s10-2 10-4V8"],["o","M6 12.500c0 2 4.500 4 10 4s10-2 10-4V21c0 2-4.500 4-10 4S6 23 6 21z"],["c","M16 4c5.500 0 10 1.800 10 4s-4.500 4-10 4S6 10.200 6 8s4.500-4 10-4z"],["n","M14 8h4"]],
+  stStove:  [["y","M16 2.500c3.500 3 4.500 5 4.500 7a4.500 4.500 0 0 1-9 0c0-1.800 1-2.500 1.700-3.800.8.700 1.200 1.300 1.500 2C15.700 6.200 16 4.800 16 2.500z"],["n","M7 18v-2.500h18V18"],["o","M4 18h24v9H4z"],["w","M22 20.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"],["n","M8 22.500h8"]],
+  stToilet: [["w","M6 3.500h9V14H6z"],["w","M7 16.500h19c0 4.500-3 7-7 7.500l1 4.500H9.500v-5C8 22 7 19.500 7 16.500z"],["o","M5 13.500h22.500v3H5z"],["n","M9 7h3"]],
+  stFire:   [["n","M13.500 8C7.500 8 6 11.500 6 19M14 11V7h5v4M12.500 7H21M17 7l5-3.500"],["r","M14 11h5a3 3 0 0 1 3 3v14H11V14a3 3 0 0 1 3-3z"],["w","M11 17.500h11V23H11z"]],
+  stClean:  [["w","M10.500 5.500H23c2.500 0 4.500 3.600 4.500 8V28H18v-6.500h-7.500"],["c","M10.500 5.500C13 5.500 15 9 15 13.500s-2 8-4.500 8S6 18 6 13.500s2-8 4.500-8z"],["o","M10.500 11c.8 0 1.500 1.100 1.500 2.500S11.300 16 10.500 16 9 14.900 9 13.500s.7-2.500 1.500-2.500z"]],
+  plShelter:[["w","M7 14v13.500h18V14L16 6z"],["g","M13 18.500h6v9h-6z"],["o","M2.500 15.500L16 3.500l13.500 12-2.300 2.500L16 8 4.800 18z"]],
+  plFamily: [["g","M22 9a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM15 27.500c0-6 3-9 7-9s7 3 7 9z"],["o","M11 4.500a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zM3 27.500c0-7.500 3.500-11.500 8-11.500s8 4 8 11.500z"]],
+  plValve:  [["c","M3 21h26v7H3z"],["n","M16 21v-5"],["o","M16 3.500a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"],["n","M16 3.500v14M9 10.500h14"],["w","M16 8.300a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400z"]],
+  custom:   [["y","M4.500 4.500H16L28 16.500 16.500 28 4.500 16z"],["w","M10.500 8.300a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400z"]]
 };
 
 /* ───────── 도구 ───────── */
@@ -436,6 +569,15 @@ function icon(name) {
   const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path");
   s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
   p.setAttribute("d", ICONS[name]); s.append(p); return s;
+}
+function pic(id) {
+  const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg");
+  s.setAttribute("viewBox", "0 0 32 32"); s.setAttribute("class", "pic"); s.setAttribute("aria-hidden", "true");
+  for (const [c, d] of PICS[id] || PICS.custom) {
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("fill", COLOR[c]); s.append(p);
+  }
+  return s;
 }
 const pad = n => String(n).padStart(2, "0");
 function dateAfter(days) {
@@ -482,15 +624,28 @@ let tab = "check", editing = null;
 /* ───────── 화면 ───────── */
 function renderProgress() {
   let done = 0, total = 0;
-  $("segs").replaceChildren(...Object.keys(SECTIONS).map(k => {
-    const ids = idsOf(k), on = ids.filter(id => state.checked[id]).length;
+  const keys = Object.keys(SECTIONS);
+  // 칸을 새로 만들지 않고 켜고 꺼야 색이 부드럽게 차오릅니다
+  while ($("segs").children.length < keys.length) $("segs").append(el("div"));
+  keys.forEach((k, n) => {
+    const ids = idsOf(k), on = ids.filter(id => state.checked[id]).length, box = $("segs").children[n];
+    box.style.flex = ids.length;
+    while (box.children.length < ids.length) box.append(el("i"));
+    while (box.children.length > ids.length) box.lastChild.remove();
+    [...box.children].forEach((c, i) => c.classList.toggle("on", i < on));
     done += on; total += ids.length;
-    return el("div", { style: `flex:${ids.length}` }, ...ids.map((_, i) => el("i", { className: i < on ? "on" : "" })));
-  }));
+  });
   const pct = Math.floor(done / total * 100), text = fmt(L().progress, { done, total, pct });
   $("progressText").textContent = text;
   $("progress").setAttribute("aria-valuenow", pct);
   $("progress").setAttribute("aria-valuetext", text);
+}
+let cheerTimer;
+function cheer(k) {
+  const full = key => idsOf(key).every(id => state.checked[id]), t = L();
+  $("cheer").textContent = Object.keys(SECTIONS).every(full) ? t.allDone : full(k) ? t.sectionDone[k] : t.cheer;
+  $("cheer").classList.add("show"); clearTimeout(cheerTimer);
+  cheerTimer = setTimeout(() => $("cheer").classList.remove("show"), 1700);
 }
 const idsOf = k => [...SECTIONS[k], ...state.custom[k].map(c => c.id)];
 
@@ -509,7 +664,9 @@ function renderSections() {
         el("input", { type: "checkbox", checked: !!state.checked[id], on: { change: e => {
           if (e.target.checked) state.checked[id] = true; else delete state.checked[id];
           save(); updateCount(); renderProgress();
+          if (e.target.checked) cheer(k); else $("cheer").classList.remove("show");
         } } }),
+        pic(custom ? "custom" : id),
         el("span", {}, el("b", {}, title), note ? el("small", {}, note) : null)),
       custom ? delBtn(title, () => {
         state.custom[k] = state.custom[k].filter(c => c.id !== id); delete state.checked[id];
@@ -595,12 +752,14 @@ function renderAll() {
   document.querySelectorAll("[data-aria]").forEach(n => n.setAttribute("aria-label", t[n.dataset.aria]));
   document.querySelectorAll("[data-lang]").forEach(n => n.setAttribute("aria-pressed", n.dataset.lang === state.lang));
   $("ver").textContent = VERSION;
-  renderSections(); renderProgress(); renderExpiry(); renderCard(); showOffline();
+  renderSections(); renderProgress(); renderExpiry(); renderCard(); showOffline(); renderPhotos(); renderAlarm();
 }
 function showTab(name) {
   tab = name;
   for (const k of ["check", "expiry", "card"]) $("view-" + k).hidden = k !== name;
   $("progress").hidden = name !== "check";
+  $("tools").hidden = name === "expiry";
+  $("cheer").classList.remove("show");
   $("dock").hidden = name !== "card";
   $("main").classList.toggle("with-dock", name === "card");
   document.querySelectorAll("[data-tab]").forEach(b => b.dataset.tab === name ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
@@ -621,6 +780,145 @@ function withUndo(msg, fn) {
   const before = JSON.stringify(state);
   fn(); toast(msg, () => { const lang = state.lang; state = JSON.parse(before); state.lang = lang; save(); renderAll(); });
   save(); renderAll();
+}
+
+/* ───────── 비상 도구: 화면 손전등 · SOS 호루라기 ───────── */
+const alarm = { light: false, whistle: false };
+let audio, whistleNode, wakeLock;
+// 모스 부호 SOS(··· ――― ···)를 호루라기 소리로 만들어 반복합니다. 소리 파일 없이 휴대폰에서 바로 만듭니다.
+function sosBuffer(ctx) {
+  const unit = 0.16, beeps = [1,1,1,3,3,3,1,1,1], gaps = [1,1,3,1,1,3,1,1,7];
+  const rate = ctx.sampleRate, total = [...beeps, ...gaps].reduce((a, b) => a + b) * unit;
+  const buf = ctx.createBuffer(1, Math.round(total * rate), rate), d = buf.getChannelData(0);
+  let at = 0;
+  beeps.forEach((len, n) => {
+    const start = Math.round(at * rate), count = Math.round(len * unit * rate);
+    let phase = 0;
+    for (let i = 0; i < count; i++) {
+      const t = i / rate, f = 3000 + 180 * Math.sin(2 * Math.PI * 38 * t);   // 구슬이 구르는 떨림
+      phase += 2 * Math.PI * f / rate;
+      const edge = Math.min(1, t / 0.006, (count - i) / rate / 0.006);
+      d[start + i] = 0.95 * edge * Math.tanh(3 * Math.sin(phase));
+    }
+    at += (len + gaps[n]) * unit;
+  });
+  return buf;
+}
+async function startWhistle() {
+  // 아이폰에서 무음 스위치가 켜져 있어도 소리가 나도록 요청합니다(지원하는 iOS만)
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  const resumed = audio.resume();
+  stopWhistle();
+  whistleNode = audio.createBufferSource();
+  whistleNode.buffer = sosBuffer(audio); whistleNode.loop = true;
+  whistleNode.connect(audio.destination); whistleNode.start();
+  await resumed;
+}
+function stopWhistle() {
+  if (whistleNode) { try { whistleNode.stop(); } catch {} whistleNode.disconnect(); whistleNode = null; }
+}
+async function keepAwake() {
+  if (!("wakeLock" in navigator) || wakeLock || document.hidden) return;
+  try {
+    const lock = await navigator.wakeLock.request("screen");
+    if (!alarm.light && !alarm.whistle) { lock.release(); return; }
+    wakeLock = lock; lock.addEventListener("release", () => { if (wakeLock === lock) wakeLock = null; });
+  } catch {}
+}
+function setAlarm(change) {
+  const before = alarm.whistle;
+  Object.assign(alarm, change);
+  if (alarm.whistle && !before) startWhistle().catch(() => { setAlarm({ whistle: false }); toast(L().soundFail); });
+  if (!alarm.whistle && before) stopWhistle();
+  const on = alarm.light || alarm.whistle;
+  if (on && !$("alarm").open) $("alarm").showModal();
+  if (!on && $("alarm").open) $("alarm").close();
+  if (on) keepAwake(); else if (wakeLock) { wakeLock.release(); wakeLock = null; }
+  renderAlarm();
+}
+function renderAlarm() {
+  const t = L();
+  $("alarm").classList.toggle("light", alarm.light);
+  $("alarm").classList.toggle("sound", alarm.whistle);
+  document.querySelector("meta[name=theme-color]").content = alarm.light ? "#FFFFFF" : alarm.whistle ? "#E67E22" : "#F8F5EE";
+  $("alarmText").textContent = alarm.whistle ? t.whistleHint : t.lightHint;
+  $("alarmWhistle").textContent = alarm.whistle ? t.whistleOff : t.whistleOn;
+  $("alarmLight").textContent = alarm.light ? t.lightOff : t.lightOn;
+  $("alarmWhistle").setAttribute("aria-pressed", alarm.whistle);
+  $("alarmLight").setAttribute("aria-pressed", alarm.light);
+}
+$("toolLight").onclick = () => setAlarm({ light: true });
+$("toolWhistle").onclick = () => setAlarm({ whistle: true });
+$("alarmLight").onclick = () => setAlarm({ light: !alarm.light });
+$("alarmWhistle").onclick = () => setAlarm({ whistle: !alarm.whistle });
+$("alarm").addEventListener("close", () => { if (alarm.light || alarm.whistle) setAlarm({ light: false, whistle: false }); });
+// 전화가 오거나 다른 앱에 다녀오면 소리와 화면 켜짐을 이어 갑니다
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  if (alarm.light || alarm.whistle) keepAwake();
+  if (alarm.whistle && audio && audio.state !== "running") audio.resume().catch(() => {});
+});
+
+/* ───────── 차단 위치 사진: 이 휴대폰의 IndexedDB 에만 저장 ───────── */
+const photos = {};
+let viewing = null;
+function photoDB(mode, fn) {
+  return new Promise((ok, no) => {
+    const open = indexedDB.open(KEY, 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("photos");
+    open.onerror = () => no(open.error);
+    open.onsuccess = () => {
+      const db = open.result, tx = db.transaction("photos", mode), req = fn(tx.objectStore("photos"));
+      tx.oncomplete = () => { db.close(); ok(req.result); };
+      tx.onerror = tx.onabort = () => { db.close(); no(tx.error); };
+    };
+  });
+}
+// 원본은 너무 커서, 글씨가 보일 만큼만 줄여 저장합니다
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const out = c.toDataURL("image/jpeg", 0.85);
+    if (!out.startsWith("data:image/jpeg")) throw new Error("encode");
+    return out;
+  } finally { URL.revokeObjectURL(url); }
+}
+async function setPhoto(k, data) {
+  await photoDB("readwrite", st => data ? st.put(data, k) : st.delete(k));
+  photos[k] = data; renderPhotos();
+}
+function renderPhotos() {
+  const t = L();
+  for (const k of ["gas", "power"]) {
+    const btn = document.querySelector(`[data-shot=${k}]`);
+    document.querySelector(`[data-pl=${k}]`).textContent = photos[k] ? t.photoChange : t.photoAdd;
+    document.querySelector(`[data-photo=${k}]`).setAttribute("aria-label", `${t[k]} ${photos[k] ? t.photoChange : t.photoAdd}`);
+    btn.hidden = !photos[k]; btn.setAttribute("aria-label", fmt(t.photoOpen, { x: t[k] }));
+    if (photos[k]) btn.firstElementChild.src = photos[k]; else btn.firstElementChild.removeAttribute("src");
+  }
+}
+document.querySelectorAll("[data-photo]").forEach(f => f.onchange = async () => {
+  const file = f.files[0]; if (!file) return;
+  try { await setPhoto(f.dataset.photo, await shrink(file)); } catch { toast(L().photoFail); }
+  f.value = "";
+});
+document.querySelectorAll("[data-shot]").forEach(b => b.onclick = () => {
+  viewing = b.dataset.shot;
+  $("viewerTitle").textContent = L()[viewing]; $("viewerImg").src = photos[viewing];
+  $("viewerMemo").textContent = state.memo[viewing]; $("viewer").showModal();
+});
+$("photoDel").onclick = async () => {
+  const k = viewing, old = photos[k]; $("viewer").close();
+  try { await setPhoto(k, null); toast(L().deleted, () => setPhoto(k, old).catch(() => toast(L().photoFail))); }
+  catch { toast(L().photoFail); }
+};
+async function loadPhotos() {
+  try { for (const k of ["gas", "power"]) photos[k] = await photoDB("readonly", st => st.get(k)); renderPhotos(); } catch {}
 }
 
 /* ───────── 동작 연결 ───────── */
@@ -666,7 +964,7 @@ function showOffline() {
   $("offline").textContent = offlineReady ? L().offlineOk : L().offlineNo;
   $("offline").className = offlineReady ? "ok" : "";
 }
-renderAll(); showTab("check"); save();
+renderAll(); showTab("check"); save(); loadPhotos();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
   navigator.serviceWorker.ready.then(() => { offlineReady = true; showOffline(); });
