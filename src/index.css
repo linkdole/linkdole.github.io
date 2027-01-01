@@ -278,6 +278,7 @@
 .mon.event::before { inset: -9px; height: auto; background: radial-gradient(closest-side, #ff8a6b 20%, #ffd65caa 60%, #ffd65c00); }
 .mon.yang::before { inset: -5px; height: auto; background: radial-gradient(closest-side, #ffffffdd 45%, #ffffff00); }
 .mon.yang.rare::before { inset: -10px; background: radial-gradient(closest-side, #ffcf4d 30%, #ffcf4d00); }
+.mon.local:not(.rare)::before { inset: -5px; height: auto; background: radial-gradient(closest-side, #fff3dbee 45%, #ffb27300); }
 .mon.event > s { border: 0; background: none; }
 .mon.event > s svg { width: 23px; height: 23px; filter: drop-shadow(0 1px 1px rgb(31 21 34 / 0.5)); }
 .mon.boss { width: 76px; height: 76px; }
@@ -523,3 +524,8 @@ button > .em.pic { vertical-align: middle; display: block; }
 .away { background: linear-gradient(#fbf9f5, #ece7de); box-shadow: inset 0 1px 2px #fff, 0 1px 3px rgb(43 24 51 / 0.18); }
 .away-dial { background: linear-gradient(#fff, #f3efe8); box-shadow: 0 2px 6px rgb(43 24 51 / 0.24), inset 0 -2px 4px rgb(43 24 51 / 0.07); }
 .away-needle { stroke: #fff; stroke-width: 5; stroke-linejoin: round; paint-order: stroke; filter: drop-shadow(0 2px 2px rgb(43 24 51 / 0.35)); }
+
+.mon-say { box-shadow: 0 8px 24px rgb(43 24 51 / 0.35); transform-origin: 50% 120%; animation: peek-pop 0.3s 0.25s backwards cubic-bezier(0.2, 1.5, 0.4, 1); }
+.mon-say::after { content: ''; position: absolute; left: 50%; bottom: -11px; margin-left: -12px; border: 12px solid transparent; border-top-color: #fff; border-bottom: 0; }
+.local-open { background: #fbe9b7; }
+@media (prefers-reduced-motion: reduce) { .mon-say { animation: none; } }
