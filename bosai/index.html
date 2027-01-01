@@ -192,7 +192,13 @@ label.lab{display:block;font-size:15px;font-weight:700;margin:0 0 6px}
   position:fixed;left:0;right:0;bottom:calc(var(--tabbar) + var(--bottom));z-index:4;background:var(--bg);
   border-top:1px solid var(--line);padding:9px calc(16px + var(--right)) 11px calc(16px + var(--left));
 }
-.dock p{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:7px}
+.sos-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+.dock p{font-size:14px;font-weight:700;color:var(--muted)}
+.sos-head div{display:flex;flex:none}
+.sos-head button{min-height:44px;min-width:58px;padding:4px 12px;border:1.5px solid var(--line-strong);background:#fff;font-size:14.5px;font-weight:700}
+.sos-head button:first-child{border-radius:9px 0 0 9px;border-right:0}
+.sos-head button:last-child{border-radius:0 9px 9px 0}
+.sos-head button[aria-pressed=true]{background:#332D24;border-color:#332D24;color:#fff}
 .sos{display:flex;gap:10px;word-break:keep-all}
 .sos a{
   flex:1;min-width:0;min-height:82px;border-radius:14px;text-decoration:none;color:var(--ink);
@@ -356,6 +362,7 @@ body.narrow .sos small{display:none}
 /* 큰 글씨 */
 body.big main .wrap,body.big #settings,body.big #resetDlg,body.big #callDlg,body.big .cheer,body.big #toast{zoom:1.2}
 body.big nav button{font-size:16px}
+body.big.narrow #toolLight,body.big.narrow #toolWhistle{font-size:13.5px;letter-spacing:-.02em;padding-left:4px;padding-right:4px}
 body.big .progress p{font-size:20px}
 body.big .sos strong{font-size:20px}
 body.big .sos small{font-size:16px}
@@ -454,7 +461,7 @@ body.big .sos small{font-size:16px}
 
 <div class="dock" id="dock" hidden>
   <div class="wrap">
-    <p data-t="sosTitle"></p>
+    <div class="sos-head"><p id="sosTitle"></p><div><button type="button" data-nation="kr"></button><button type="button" data-nation="jp"></button></div></div>
     <div class="sos" id="sos"></div>
   </div>
 </div>
@@ -585,7 +592,7 @@ const I18N = {
     phones: "비상 전화번호 모음", phoneNation: { kr: "한국에서", jp: "일본에서" }, phoneHash: "전화 화면에서 직접 누르세요",
     phoneNote: "초록 번호를 누르면 한 번 더 물어본 뒤 전화합니다. 생명이 위험하면 다른 곳보다 119에 먼저 거세요.",
     phoneList: {
-      kr: { "119": ["화재·구조·구급", "바다에서 난 사고도 119"], "112": ["범죄 신고", ""], "123": ["정전·전기 고장", "한국전력, 24시간"], "1544-4500": ["가스 냄새·누출", "한국가스안전공사. 창문을 열고 밖에서 전화"], "1588-2504": ["고속도로 고장·사고", "한국도로공사. 긴급 견인 안내"], "110": ["어디에 걸지 모를 때", "급하지 않은 정부 민원 안내"], "1339": ["감염병이 의심될 때", "질병관리청"], "131": ["날씨 안내", "기상청"] },
+      kr: { "119": ["화재·구조·구급", "바다 사고도 119. 말하기 어려우면 119로 문자 신고"], "112": ["범죄 신고", "말하기 어려우면 112로 문자 신고"], "123": ["정전·전기 고장", "한국전력, 24시간"], "1544-4500": ["가스 냄새·누출", "한국가스안전공사. 창문을 열고 밖에서 전화"], "1588-2504": ["고속도로 고장·사고", "한국도로공사, 24시간. 민간 운영 고속도로는 운영사 번호가 따로 있음"], "110": ["어디에 걸지 모를 때", "급하지 않은 정부 민원 안내"], "1339": ["감염병이 의심될 때", "질병관리청"], "131": ["날씨 안내", "기상청"] },
       jp: { "119": ["화재·구급", ""], "110": ["경찰", ""], "118": ["바다에서 난 사고", "해상보안청"], "171": ["가족 안부 남기기·듣기", "큰 재난 때 열리는 음성 사서함. 1은 녹음, 2는 듣기"], "#7119": ["구급차를 부를지 고민될 때", "안 되는 지역도 있음"], "#8000": ["아이가 갑자기 아플 때", "지역마다 받는 시간이 다름"], "#9910": ["도로 고장·장애물", "도로 긴급 신고"], "050-3816-2787": ["한국어로 도움받기", "일본 방문자 핫라인, 24시간"], "+82-2-3210-0404": ["한국 영사안전콜센터", "해외 사건·사고, 24시간"] }
     },
     radio: "재난 라디오 주파수",
@@ -618,9 +625,15 @@ const I18N = {
         "통신 장애가 크게 나면 이동통신사와 공공 와이파이가 무료로 열릴 수 있습니다. 가입한 통신사와 상관없이 비밀번호 없이 연결됩니다."
       ],
       ssidNote: "와이파이 목록에서 찾을 이름", ssid: "Public WiFi Emergency",
-      after: ["누구나 쓰는 와이파이이니 비밀번호나 카드번호는 입력하지 마세요."],
+      after: ["일본에서는 00000JAPAN이라는 이름을 찾으세요.", "누구나 쓰는 와이파이이니 비밀번호나 카드번호는 입력하지 마세요."],
+      shakeTitle: "지진으로 흔들리는 동안",
+      shake: [
+        "탁자 아래로 들어가 탁자 다리를 꼭 잡으세요. 탁자가 없으면 방석이나 가방으로 머리를 보호하세요.",
+        "가스·전기를 끄고 밖으로 나가는 것은 흔들림이 멈춘 뒤에 하세요.",
+        "엘리베이터 안이라면 모든 층을 누르고, 먼저 열리는 층에서 내리세요."
+      ],
       goTitle: "대피 기본 수칙 (흔들림이 멈춘 뒤)",
-      go: ["가스 밸브 잠그기", "누전 차단기 내리기", "엘리베이터 대신 계단 이용", "머리 보호하며 지정 대피소로 이동"],
+      go: ["가스 밸브 잠그기", "누전 차단기 내리기", "문을 열어 나갈 길 만들기", "엘리베이터 대신 계단 이용", "머리 보호하며 지정 대피소로 이동"],
       warn: [
         "불이 번지거나 가스 냄새가 나면 차단기와 스위치를 만지지 말고 바로 나가세요.",
         "바닷가에서 크게 흔들렸다면 바로 높은 곳으로 가세요."
@@ -640,12 +653,12 @@ const I18N = {
     shutoff: "가스·전기 차단 위치", gas: "가스 밸브", gasPh: "예: 싱크대 아래 오른쪽",
     power: "전기 차단기", powerPh: "예: 현관 신발장 위",
     autosave: "입력하면 바로 이 휴대폰에 저장됩니다.",
-    sosTitle: "한국 긴급 번호",
-    sos: [["119", "화재·구조", "sos119"], ["112", "범죄", "sos112"]], sosCall: "전화 걸기",
+    sosTitle: { kr: "한국 긴급 번호", jp: "일본 긴급 번호" }, nation: { kr: "한국", jp: "일본" },
+    sos: { kr: [["119", "화재·구조", "sos119"], ["112", "범죄", "sos112"]], jp: [["119", "화재·구급", "sos119"], ["110", "경찰", "police"]] }, sosCall: "전화 걸기",
     offlineOk: "인터넷이 끊겨도 열 수 있습니다.",
     offlineNo: "아직 오프라인 준비가 안 됐습니다. 인터넷이 될 때 한 번 더 열어 주세요.",
     installHint: "브라우저 메뉴에서 ‘홈 화면에 추가’를 한 뒤, 홈 화면 아이콘으로 열어 입력해 주세요. 기록이 더 안전하게 남습니다.",
-    privacy: "입력한 내용은 이 휴대폰에만 저장되고 어디로도 보내지 않습니다. 긴급 번호는 선택한 언어의 나라 번호로 바뀝니다.",
+    privacy: "입력한 내용은 이 휴대폰에만 저장되고 어디로도 보내지 않습니다. 긴급 번호의 나라는 비상 카드 아래쪽 ‘한국·일본’ 버튼으로 바꿀 수 있습니다.",
     saveFail: "저장하지 못했습니다. 저장 공간이나 비공개 모드를 확인해 주세요."
   },
   ja: {
@@ -711,7 +724,7 @@ const I18N = {
     phones: "非常時の電話番号", phoneNation: { kr: "韓国で", jp: "日本で" }, phoneHash: "電話画面で直接押してください",
     phoneNote: "緑の番号を押すと、確認してから電話します。命の危険がある時は、まず119番へ。",
     phoneList: {
-      kr: { "119": ["火事・救助・救急", "海の事故も119"], "112": ["警察", "韓国の警察は112"], "123": ["停電・電気の故障", "韓国電力、24時間"], "1544-4500": ["ガスのにおい・ガス漏れ", "韓国ガス安全公社。窓を開け、外から電話"], "1588-2504": ["高速道路の故障・事故", "韓国道路公社"], "110": ["どこにかけるか迷う時", "急ぎでない行政相談"], "1339": ["感染症が疑われる時", "韓国疾病管理庁"], "131": ["天気案内", "韓国気象庁"] },
+      kr: { "119": ["火事・救助・救急", "海の事故も119。話せない時は119へSMS"], "112": ["警察", "韓国の警察は112。話せない時は112へSMS"], "123": ["停電・電気の故障", "韓国電力、24時間"], "1544-4500": ["ガスのにおい・ガス漏れ", "韓国ガス安全公社。窓を開け、外から電話"], "1588-2504": ["高速道路の故障・事故", "韓国道路公社、24時間。民間運営の高速道路は運営会社の番号へ"], "110": ["どこにかけるか迷う時", "急ぎでない行政相談"], "1339": ["感染症が疑われる時", "韓国疾病管理庁"], "131": ["天気案内", "韓国気象庁"] },
       jp: { "119": ["火事・救急", ""], "110": ["警察", ""], "118": ["海の事故", "海上保安庁"], "171": ["家族の安否を残す・聞く", "災害用伝言ダイヤル。1で録音、2で再生"], "#7119": ["救急車を呼ぶか迷う時", "使えない地域もあります"], "#8000": ["子どもの急な病気", "受付時間は地域で異なります"], "#9910": ["道路の異常・落下物", "道路緊急ダイヤル"], "050-3816-2787": ["外国語での案内（英・中・韓）", "JNTO 訪日外国人向け、24時間"], "+82-2-3210-0404": ["韓国籍の方の相談窓口", "韓国 領事安全コールセンター、24時間"] }
     },
     radio: "災害時のラジオ周波数",
@@ -747,8 +760,14 @@ const I18N = {
         "通信が暗号化されていないため、パスワードやカード番号は入力しないでください。",
         "画面を暗くし、省電力モードにして電池を節約しましょう。"
       ],
+      shakeTitle: "地震で揺れている間",
+      shake: [
+        "机の下に入り、机の脚をしっかり持ってください。机がなければ、クッションやかばんで頭を守りましょう。",
+        "火の始末や外への避難は、揺れが収まってからにしてください。",
+        "エレベーターの中では、すべての階のボタンを押し、最初に開いた階で降りてください。"
+      ],
       goTitle: "避難の基本",
-      go: ["揺れが収まったら火の元を確認", "ブレーカーを落とす", "エレベーターは使わず階段で避難"],
+      go: ["揺れが収まったら火の元を確認", "ブレーカーを落とす", "ドアを開けて出口を確保", "エレベーターは使わず階段で避難"],
       warn: [
         "火が燃え広がっている時やガスのにおいがする時は、ブレーカーやスイッチに触れず、すぐに外へ避難してください。",
         "海の近くで強い揺れを感じたら、すぐに高い所へ避難してください。"
@@ -768,18 +787,18 @@ const I18N = {
     shutoff: "ガス・電気を止める場所", gas: "ガスの元栓", gasPh: "例：流し台の下、右側",
     power: "ブレーカー", powerPh: "例：玄関の靴箱の上",
     autosave: "入力した内容は、すぐにこのスマホに保存されます。",
-    sosTitle: "日本の緊急番号",
-    sos: [["119", "火事・\u200b救急", "sos119"], ["110", "警察", "police"]], sosCall: "電話する",
+    sosTitle: { kr: "韓国の緊急番号", jp: "日本の緊急番号" }, nation: { kr: "韓国", jp: "日本" },
+    sos: { kr: [["119", "火事・\u200b救急", "sos119"], ["112", "警察", "sos112"]], jp: [["119", "火事・\u200b救急", "sos119"], ["110", "警察", "police"]] }, sosCall: "電話する",
     offlineOk: "インターネットがなくても開けます。",
     offlineNo: "オフラインの準備がまだできていません。ネットにつながる時にもう一度開いてください。",
     installHint: "ブラウザのメニューで「ホーム画面に追加」をしてから、ホーム画面のアイコンで開いて入力してください。記録がより安全に残ります。",
-    privacy: "入力した内容はこのスマホにだけ保存され、外部には送信されません。緊急番号は、選んだ言語の国の番号に変わります。",
+    privacy: "入力した内容はこのスマホにだけ保存され、外部には送信されません。緊急番号の国は、非常カードの下にある「韓国・日本」ボタンで切り替えられます。",
     saveFail: "保存できませんでした。空き容量やプライベートモードを確認してください。"
   }
 };
 
 /* ───────── 기본 구성 ───────── */
-const VERSION = "v7";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
+const VERSION = "v8";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
 const KEY = "bosai-check";
 const SOON_DAYS = 30;
 // 3일분 비축 기준 (하루 기준량). 숫자를 바꾸면 권장 수량이 모두 바뀝니다
@@ -862,6 +881,7 @@ function fresh() {
     checked: {},
     family: { adult: 2, child: 0, pet: 0 },
     big: false,
+    nation: "",
     custom: { bag: [], stock: [], plan: [] },
     expiry: [
       { id: "ex1", sample: "water", date: dateAfter(21) },
@@ -876,7 +896,7 @@ function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (!s || typeof s !== "object") return base;
-    return { ...base, ...s, lang: I18N[s.lang] ? s.lang : base.lang,
+    return { ...base, ...s, nation: s.nation === "kr" || s.nation === "jp" ? s.nation : "", lang: I18N[s.lang] ? s.lang : base.lang,
       custom: { ...base.custom, ...s.custom }, family: { ...base.family, ...s.family }, memo: { ...base.memo, ...s.memo } };
   } catch { return base; }
 }
@@ -1052,7 +1072,15 @@ function grow(a) { a.style.height = "auto"; if (a.scrollHeight) a.style.height =
 function renderCard() {
   renderContacts();
   document.querySelectorAll("[data-memo]").forEach(a => { a.value = state.memo[a.dataset.memo]; grow(a); });
-  $("sos").replaceChildren(...L().sos.map(([n, label, img]) => el("a", { href: "tel:" + n, "data-num": n, "data-name": label.replace("\u200b", ""), "aria-label": `${label.replace("\u200b", "")} ${n} ${L().sosCall}` },
+  renderSos();
+}
+// 지금 있는 나라: 직접 고르거나 대피소를 찾은 위치로 정하고, 없으면 쓰는 언어를 따릅니다
+const nation = () => state.nation || (state.lang === "ja" ? "jp" : "kr");
+function setNation(c) { state.nation = c; save(); renderSos(); renderPhones(); }
+function renderSos() {
+  $("sosTitle").textContent = L().sosTitle[nation()];
+  document.querySelectorAll("[data-nation]").forEach(b => { b.textContent = L().nation[b.dataset.nation]; b.setAttribute("aria-pressed", b.dataset.nation === nation()); });
+  $("sos").replaceChildren(...L().sos[nation()].map(([n, label, img]) => el("a", { href: "tel:" + n, "data-num": n, "data-name": label.replace("\u200b", ""), "aria-label": `${label.replace("\u200b", "")} ${n} ${L().sosCall}` },
     el("img", { src: `icons/pics/${img}.webp`, alt: "", width: 72, height: 72 }),
     // 그림 안에 번호가 없으면(일본 110) 번호를 글자로 크게 씁니다
     el("span", {}, el("strong", {}, img.endsWith(n) ? label : n), el("small", {}, img.endsWith(n) ? L().sosCall : label)))));
@@ -1067,7 +1095,7 @@ addEventListener("resize", applySize);
 function renderPhones() {
   const t = L();
   $("phonesBody").replaceChildren(el("p", { className: "status", style: "margin:0 0 10px" }, t.phoneNote),
-    ...(state.lang === "ja" ? ["jp", "kr"] : ["kr", "jp"]).flatMap(c => [el("h3", {}, t.phoneNation[c]),
+    ...(nation() === "jp" ? ["jp", "kr"] : ["kr", "jp"]).flatMap(c => [el("h3", {}, t.phoneNation[c]),
       el("div", { className: "phones" }, ...PHONES[c].map(n => {
         const [name, note] = t.phoneList[c][n], hash = n[0] === "#";
         return el(hash ? "div" : "a", hash ? {} : { href: "tel:" + n.replace(/-/g, ""), "data-num": n, "data-name": name },
@@ -1096,8 +1124,8 @@ function direction(a, b) {
 }
 function countryAt({ lat, lon }) {
   const inBox = (a, b, c, d) => lat >= a && lat <= b && lon >= c && lon <= d;
-  // 쓰시마·고토는 부산·제주와 가까워 따로 가릅니다
-  if (inBox(34, 34.8, 129.05, 129.6) || inBox(31, 33.5, 127.5, 132)) return "jp";
+  // 쓰시마·이키·고토는 부산·제주와 가까워 따로 가릅니다
+  if (inBox(34, 34.8, 129.05, 129.6) || inBox(33.5, 34, 129.3, 130) || inBox(31, 33.5, 127.5, 132)) return "jp";
   if (inBox(33, 38.7, 124, 129.75) || inBox(37, 37.7, 130.6, 132)) return "kr";
   if (inBox(20, 46, 122.9, 154)) return "jp";
   return "";
@@ -1150,6 +1178,7 @@ async function findShelters() {
   try {
     here = await getPos();
     const country = countryAt(here);
+    if (country && country !== nation()) setNation(country);
     if (!country) shelterMsg = "abroad";
     else try { shelter = { country, ...here, at: Date.now(), list: await (country === "kr" ? fetchKrShelters : fetchShelters)(here) }; }
     catch { shelterMsg = !shelter || shelter.country !== country ? "noNetNone" : distance(here, shelter) > RANGE ? "farAway" : "noNet"; }
@@ -1197,10 +1226,11 @@ function renderGuide() {
   const g = L().guide, list = (tag, xs) => el(tag, {}, ...xs.map(x => el("li", {}, x)));
   $("guideTitle").textContent = g.title;
   $("guideBody").replaceChildren(
-    el("h3", {}, g.netTitle), list("ul", g.net),
-    el("div", { className: "ssid" }, el("small", {}, g.ssidNote), el("b", {}, g.ssid)), list("ul", g.after),
+    el("h3", {}, g.shakeTitle), list("ul", g.shake),
     el("h3", {}, g.goTitle), list("ol", g.go),
-    el("div", { className: "warn" }, ...g.warn.map(x => el("p", {}, x))));
+    el("div", { className: "warn" }, ...g.warn.map(x => el("p", {}, x))),
+    el("h3", {}, g.netTitle), list("ul", g.net),
+    el("div", { className: "ssid" }, el("small", {}, g.ssidNote), el("b", {}, g.ssid)), list("ul", g.after));
 }
 function renderAll() {
   const t = L();
@@ -1399,8 +1429,9 @@ document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e =
 }));
 $("openSettings").onclick = () => { showOffline(); $("settings").showModal(); };
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => {
-  state.lang = b.dataset.lang; if (editing) stopEdit(); save(); renderAll();
+  state.lang = b.dataset.lang; state.nation = ""; if (editing) stopEdit(); save(); renderAll();
 });
+document.querySelectorAll("[data-nation]").forEach(b => b.onclick = () => setNation(b.dataset.nation));
 $("sizeNormal").onclick = () => { state.big = false; save(); applySize(); };
 $("sizeBig").onclick = () => { state.big = true; save(); applySize(); };
 // 긴급전화는 실수로 걸리지 않게 한 번 더 묻습니다. 연달아 두 번 눌린 것도 0.7초 동안 막습니다
@@ -1439,7 +1470,8 @@ const typed = n => n && n.matches("input:not([type=checkbox]):not([type=date]),t
 addEventListener("focusin", e => document.body.classList.toggle("typing", !!typed(e.target)));
 addEventListener("focusout", () => setTimeout(() => document.body.classList.toggle("typing", !!typed(document.activeElement)), 100));
 // 날짜가 바뀐 뒤 다시 열면 남은 일수를 새로 계산합니다
-document.addEventListener("visibilitychange", () => { if (!document.hidden) renderExpiry(); });
+let shownDay = dateAfter(0);
+document.addEventListener("visibilitychange", () => { if (document.hidden) return; renderExpiry(); if (shownDay !== dateAfter(0) && !typed(document.activeElement)) { shownDay = dateAfter(0); renderSections(); } });
 addEventListener("storage", e => { if (e.key === KEY && e.newValue) { state = load(); renderAll(); } });
 
 /* ───────── 오프라인 ───────── */
