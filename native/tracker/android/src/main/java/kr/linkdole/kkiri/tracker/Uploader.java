@@ -138,6 +138,17 @@ final class Uploader {
         }
     }
 
+    /** 그룹의 장소 목록 (Firestore 답 그대로). 못 읽으면 null */
+    String places(String gid) {
+        String token = token();
+        if (token == null) return null;
+        StringBuilder url = new StringBuilder("https://firestore.googleapis.com/v1/projects/" + projectId + "/databases/(default)/documents/groups/" + gid + "/places?pageSize=300");
+        for (String f : new String[] { "name", "lat", "lng", "radius", "notify", "createdAt" }) url.append("&mask.fieldPaths=").append(f);
+        Reply r = post(url.toString(), null, token);
+        if (r.code == 401) idToken = null;
+        return r.code == 200 ? r.text : null;
+    }
+
     /** 그룹에 새로 생긴 기록(도착·한마디·SOS)을 시간 순서로. 못 읽으면 null */
     JSONArray eventsAfter(String gid, long after) {
         String token = token();
@@ -161,6 +172,7 @@ final class Uploader {
         String text = "";
     }
 
+    /** body 가 없으면 읽기(GET) */
     private static Reply post(String url, JSONObject body, String token) {
         Reply r = new Reply();
         HttpURLConnection c = null;
@@ -168,11 +180,13 @@ final class Uploader {
             c = (HttpURLConnection) new URL(url).openConnection();
             c.setConnectTimeout(15_000);
             c.setReadTimeout(20_000);
-            c.setDoOutput(true);
+            c.setDoOutput(body != null);
             c.setRequestProperty("Content-Type", "application/json");
             if (token != null) c.setRequestProperty("Authorization", "Bearer " + token);
-            try (OutputStream out = c.getOutputStream()) {
-                out.write(body.toString().getBytes(StandardCharsets.UTF_8));
+            if (body != null) {
+                try (OutputStream out = c.getOutputStream()) {
+                    out.write(body.toString().getBytes(StandardCharsets.UTF_8));
+                }
             }
             int code = c.getResponseCode();
             try (InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream()) {

@@ -19,6 +19,14 @@ public class BrainTest {
     }
 
     @Test
+    public void readsPlaces() throws Exception {
+        Brain b = new Brain(new String(Files.readAllBytes(Paths.get("src/main/assets/kkiri-brain.js")), "UTF-8"));
+        String out = b.places("{\"documents\":[{\"name\":\"a/places/son\",\"fields\":{\"name\":{\"stringValue\":\"아들 집\"},\"lat\":{\"doubleValue\":33.5},\"lng\":{\"integerValue\":\"126\"},\"radius\":{\"integerValue\":\"100\"},\"notify\":{\"booleanValue\":true}}}]}");
+        assertTrue(out, out.contains("\"id\":\"son\"") && out.contains("아들 집") && out.contains("\"radius\":100"));
+        assertTrue(b.places("{}").equals("[]"));
+    }
+
+    @Test
     public void leavesHomeAndRests() throws Exception {
         Brain b = new Brain(new String(Files.readAllBytes(Paths.get("src/main/assets/kkiri-brain.js")), "UTF-8"));
         long t = 1_800_000_000_000L;

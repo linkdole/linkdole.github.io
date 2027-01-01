@@ -26,7 +26,7 @@ print('\n'.join('%.6f'%(a+(b-a)*i/n) for i in range(n+1)))" | while read -r x; d
 (stay 33.4996 120) & $T wait home 230 || { adb logcat -d -s kkiri AndroidRuntime | tail -40; exit 1; }; wait
 adb shell dumpsys activity services $B | grep -E "ServiceRecord|isForeground" | head
 (stay 33.4996 150) & $T wait rest 330 || fail=1; wait
-echo "── 북쪽으로 약 2km 이동"; (walk 33.4996 33.5176 220; stay 33.5176 20) & $T wait left 540 || fail=1; wait
+echo "── 북쪽으로 약 2km 이동"; (walk 33.4996 33.5176 220; stay 33.5176 60) & $T wait left 540 || fail=1; $T wait son 240 || fail=1; wait
 echo "── 집으로 돌아옴"; (walk 33.5176 33.4996 220; stay 33.4996 20) & $T wait back 540 || fail=1; wait
 echo "── 다른 가족이 한마디와 SOS 를 보냄"; $T talk; sleep 85
 adb shell dumpsys notification --noredact > "$OUT/notes.txt"; for w in '저녁 뭐 먹어' '긴급 호출'; do grep -q "$w" "$OUT/notes.txt" && echo "통과 알림: $w" || { echo "실패 알림: $w"; fail=1; }; done

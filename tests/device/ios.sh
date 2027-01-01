@@ -23,6 +23,7 @@ echo "── 다른 앱을 연다 (끼리는 뒤로)"; xcrun simctl launch $ID c
 $T wait rest 330 || fail=1
 echo "── 북쪽으로 약 2km 이동"; xcrun simctl location $ID start --speed=12 --interval=2 33.4996,126.5312 33.5090,126.5312 33.5176,126.5312
 $T wait left 330 || fail=1
+$T wait son 300 || fail=1
 echo "── 집으로 돌아옴"; xcrun simctl location $ID start --speed=12 --interval=2 33.5176,126.5312 33.5090,126.5312 33.4996,126.5312
 $T wait back 330 || fail=1
 echo "── 앱을 완전히 닫고 이동 (iOS 가 다시 켜 주는지, 참고용)"; sleep 200; $T show

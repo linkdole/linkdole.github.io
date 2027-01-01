@@ -61,6 +61,8 @@ def make():
         put(f'inviteCodes/{code}', {'groupId': gid, 'groupName': '폰시험'}),
         put(f'groups/{gid}/members/{uid}', {**me, 'inviteCode': code}),
     ]}, token)
+    # '아들 집'은 저장소에만 있다: 앱을 닫아 둔 동안 다른 가족이 새로 넣은 장소를 폰이 스스로 받아 오는지 본다
+    call(f'{API}:commit', {'writes': [put(f'groups/{gid}/places/{i}', {'name': n, 'kind': 'home', 'lat': la, 'lng': HOME[1], 'radius': 100, 'notify': True, 'createdAt': now}) for i, n, la in (('home', '집', HOME[0]), ('son', '아들 집', 33.5176))]}, token)
     place = {'id': 'home', 'name': '집', 'lat': HOME[0], 'lng': HOME[1], 'radius': 100, 'notify': True}
     json.dump({'uid': uid, 'gid': gid, 'code': code, 'token': token, 'app': {
         'apiKey': KEY, 'projectId': PID, 'uid': uid, 'refreshToken': u['refreshToken'],
@@ -87,6 +89,7 @@ TESTS = {
     'home': lambda loc, ev: loc and (loc.get('place') or {}).get('id') == 'home',
     'rest': lambda loc, ev: loc and loc.get('rest') is True,
     'left': lambda loc, ev: 'leave' in ev and far(loc) > 1000 ** 2,
+    'son': lambda loc, ev: 'arrive:son' in ev,
     'back': lambda loc, ev: 'arrive' in ev and (loc.get('place') or {}).get('id') == 'home',
 }
 
@@ -101,7 +104,7 @@ elif cmd == 'wait':
     start, limit = time.time(), int(sys.argv[4])
     while True:
         got = load()
-        if TESTS[sys.argv[3]](got[1], [e['type'] for e in got[2]]):
+        if TESTS[sys.argv[3]](got[1], [x for e in got[2] for x in (e['type'], f"{e['type']}:{e.get('placeId')}")]):
             print(f'통과 {sys.argv[3]} ({int(time.time() - start)}초)', flush=True)
             show(*got)
             break
@@ -121,7 +124,7 @@ elif cmd == 'talk':
     json.dump(c, open(FILE, 'w'), ensure_ascii=False)
 elif cmd == 'clean':
     c = json.load(open(FILE))
-    for n in ('locations', 'events', 'tracks', 'visited'):
+    for n in ('locations', 'events', 'tracks', 'visited', 'places'):
         for d in call(f"{API}/groups/{c['gid']}/{n}?pageSize=300", token=c['token']).get('documents', []):
             call(f"https://firestore.googleapis.com/v1/{d['name']}", token=c['token'], method='DELETE')
     call(f'{API}:commit', {'writes': [{'delete': f"{DOCS}/{p}"} for p in (f"inviteCodes/{c['code']}", f"groups/{c['gid']}", f"groups/{c['gid']}/members/{c['uid']}", *([f"groups/{c['gid']}/members/{c['other']['uid']}"] if 'other' in c else []))]}, c['token'])

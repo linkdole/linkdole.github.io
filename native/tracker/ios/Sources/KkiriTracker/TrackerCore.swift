@@ -45,11 +45,14 @@ public final class TrackerCore: NSObject, CLLocationManagerDelegate {
     private var applied = "" // 같은 설정을 거듭 걸지 않기 위해
     private let restRegion = "kkiri.rest"
 
+    private var placesAt = Date.distantPast
+    private var placesFrom: JSValue?
     private lazy var brain: JSValue? = {
         guard let url = Bundle.module.url(forResource: "kkiri-brain", withExtension: "js"),
               let code = try? String(contentsOf: url, encoding: .utf8), let ctx = JSContext() else { return nil }
         ctx.exceptionHandler = { _, e in NSLog("[kkiri] brain %@", e?.toString() ?? "") }
         ctx.evaluateScript(code)
+        placesFrom = ctx.objectForKeyedSubscript("kkiriPlaces")
         return ctx.objectForKeyedSubscript("kkiriBrain")
     }()
 
@@ -278,6 +281,42 @@ public final class TrackerCore: NSObject, CLLocationManagerDelegate {
             uploader.flush(end)
         }
         apply(out["mode"] as? String ?? "active")
+        if wake || mode == "active" { refreshPlaces(after: wake ? 120 : 600) }
+    }
+
+    /// 앱을 닫아 둔 동안 다른 가족이 넣거나 고친 장소를 받아 온다. 화면이 열려 있으면 화면이 넘겨준다
+    private func refreshPlaces(after seconds: TimeInterval) {
+        guard !foreground, -placesAt.timeIntervalSinceNow > seconds, let rooms = config?["rooms"] as? [[String: Any]] else { return }
+        placesAt = Date()
+        var task = UIBackgroundTaskIdentifier.invalid
+        let end = {
+            if task != .invalid { UIApplication.shared.endBackgroundTask(task) }
+            task = .invalid
+        }
+        task = UIApplication.shared.beginBackgroundTask(withName: "kkiri.places", expirationHandler: end)
+        var left = rooms.count
+        for gid in rooms.compactMap({ $0["gid"] as? String }) {
+            uploader.places(gid) { [weak self] reply in
+                if let self {
+                    if let reply { self.usePlaces(gid, reply) } else { self.placesAt = Date().addingTimeInterval(-480) } // 못 읽었으면 2분 뒤에 다시
+                }
+                left -= 1
+                if left <= 0 { end() }
+            }
+        }
+    }
+
+    private func usePlaces(_ gid: String, _ reply: [String: Any]) {
+        guard !foreground, var c = config, var rooms = c["rooms"] as? [[String: Any]], let i = rooms.firstIndex(where: { $0["gid"] as? String == gid }),
+              let data = try? JSONSerialization.data(withJSONObject: reply), let text = String(data: data, encoding: .utf8),
+              let result = placesFrom?.call(withArguments: [text]), result.isString, let listData = result.toString().data(using: .utf8),
+              let list = try? JSONSerialization.jsonObject(with: listData) as? [[String: Any]] else { return }
+        if let old = rooms[i]["places"] as? [[String: Any]], (old as NSArray).isEqual(to: list) { return }
+        rooms[i]["places"] = list
+        c["rooms"] = rooms
+        config = c
+        Vault.write("config.json", c)
+        NSLog("[kkiri] 장소 %d곳으로 새로 받음", list.count)
     }
 
     static func fix(_ l: CLLocation) -> [String: Any] {

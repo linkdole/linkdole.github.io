@@ -91,3 +91,20 @@ describe('앱이 닫혀 있을 때의 위치 판단', () => {
     expect(out.commits).toEqual([]);
   });
 });
+
+it('앱을 닫아 둔 동안 새로 생긴 장소를 읽고, 그 뒤 도착하면 알린다', () => {
+  const box = {}; vm.runInNewContext(`${code}\nthis.places = kkiriPlaces;`, box);
+  const doc = (id, name, lat, at) => ({ name: `x/places/${id}`, fields: { name: { stringValue: name }, lat: { doubleValue: lat }, lng: { doubleValue: 126.5 }, radius: { integerValue: '100' }, notify: { booleanValue: true }, createdAt: { integerValue: String(at) } } });
+  const places = JSON.parse(box.places(JSON.stringify({ documents: [doc('son', '아들 집', north(2000), 9), doc('home', '집', HOME.lat, 1)] })));
+  expect(places).toEqual([HOME, { ...HOME, id: 'son', name: '아들 집', lat: north(2000) }]);
+  expect(box.places('{}')).toBe('[]');
+  expect(box.places('{"error":{}}')).toBe('null');
+  const old = config.rooms[0].places;
+  step(T0, 0); step(T0 + 60_000, 500, { fix: { speed: 11 } });
+  config.rooms[0].places = places;
+  let t = T0 + 60_000;
+  for (let d = 600; d <= 2000; d += 100) step(t += 9000, d, { fix: { speed: 11 } });
+  for (let i = 0; i < 20; i++) step(t += 9000, 2000, { fix: { speed: 0 } });
+  config.rooms[0].places = old;
+  expect(types()).toContain('arrive');
+});
