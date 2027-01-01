@@ -25,6 +25,7 @@ import { createNativeTracker, isNative, onAppLink } from './native/bridge.js';
 import { useWalk } from './hooks/useWalk.js';
 import { useWakeLock } from './hooks/useWakeLock.js';
 import HistoryScreen from './screens/HistoryScreen.jsx';
+import { CRUISE } from './components/Compass.jsx';
 import MapScreen from './screens/MapScreen.jsx';
 import PlacesScreen, { peopleAt } from './screens/PlacesScreen.jsx';
 import SettingsScreen from './screens/SettingsScreen.jsx';
@@ -265,6 +266,9 @@ function Main({ store, uid }) {
   );
 }
 
+// 가족을 눌러 보러 갈 때의 크기: 골목과 건물이 보이게 가까이(더 가까이 보고 있었으면 그대로). 차로 달리는 중이면 길이 보이게
+const closeUp = (loc) => (loc.status === 'vehicle' ? { zoom: CRUISE } : { near: 18 });
+
 function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, onPick, onForm, toast, sosList, jump, onForgetVisited, onMeet, onCity, arrival, push, onFaces, opening, startInvite, onInvited }) {
   const [tab, setTab] = useState('map');
   const [draft, setDraftState] = useState(null);
@@ -367,7 +371,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     if (!jump) return;
     setTab('map');
     setSelected(jump.uid);
-    setFocus({ lat: jump.lat, lng: jump.lng, zoom: 16 });
+    setFocus({ lat: jump.lat, lng: jump.lng, near: 18 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jump?.key]);
 
@@ -610,7 +614,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     setSelected(id);
     const loc = locations[id];
     // 상세 창이 열린 높이에 맞춰 이동하도록 한 박자 뒤에
-    if (loc) setTimeout(() => setFocus({ lat: loc.lat, lng: loc.lng, zoom: 16, who: id }), 60);
+    if (loc) setTimeout(() => setFocus({ lat: loc.lat, lng: loc.lng, ...closeUp(loc), who: id }), 60);
   };
   useEffect(() => { onFaces(gid, members); }, [gid, members, onFaces]);
   // 위쪽 소식 띠를 눌렀다
@@ -629,7 +633,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     if (id === uid) { showMe(); return; }
     setView({ scratch: false });
     setSelected(null);
-    setTimeout(() => setFocus({ lat: loc.lat, lng: loc.lng, zoom: 16, who: id }), 60);
+    setTimeout(() => setFocus({ lat: loc.lat, lng: loc.lng, ...closeUp(loc), who: id }), 60);
   };
   // '지도에 표시만'은 장소가 아니라 내 프로필에 붙여 둔다. 그래서 도착 알림에 걸리지 않는다
   const putPin = (g, pin) => settle(store.updateProfile(uid, g, { pins: addPin(groups.find((x) => x.id === g)?.pins, pin) }), 6000);
