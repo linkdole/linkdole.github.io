@@ -307,21 +307,21 @@ export default function MapScreen({
                     </div>
                   )}
                   <div className="absolute right-3 bottom-0 flex flex-col items-end gap-2.5 short:gap-[7px]">
-                    <button type="button" onClick={onSwitch} aria-label={`그룹 바꾸기, 지금 ${group.name}`} className={`pointer-events-auto relative btn-side size-[56px] rounded-full text-white transition-transform active:scale-90 ${shadow}`} style={face3d('home')}>
-                      <span className="absolute inset-x-[5px] bottom-[9px] truncate text-center text-[11px] leading-[14px] font-bold">{group.name}</span>
+                    <button type="button" onClick={onSwitch} aria-label={`그룹 바꾸기, 지금 ${group.name}`} className={`pointer-events-auto relative btn-side size-[50px] rounded-full text-white transition-transform active:scale-90 ${shadow}`} style={face3d('home')}>
+                      <span className="absolute inset-x-[1px] bottom-[7px] truncate text-center text-[10.5px] leading-[14px] font-bold">{group.name}</span>
                     </button>
-                    <button type="button" onClick={() => setPlay(true)} aria-label={`다 같이 하기${due.count ? `, 할 것 ${due.count}개` : ''}`} className={`pointer-events-auto play-pill relative btn-wide flex h-[56px] min-w-[56px] items-center justify-center rounded-full text-ink transition-transform active:scale-90 ${heard ? 'pill3d max-w-[240px] gap-2 pr-4 pl-3' : ''} ${shadow}`} style={heard ? undefined : face3d('hands')}>
+                    <button type="button" onClick={() => setPlay(true)} aria-label={`다 같이 하기${due.count ? `, 할 것 ${due.count}개` : ''}`} className={`pointer-events-auto play-pill relative btn-wide flex h-[50px] min-w-[50px] items-center justify-center rounded-full text-ink transition-transform active:scale-90 ${heard ? 'pill3d max-w-[240px] gap-2 pr-4 pl-3' : ''} ${shadow}`} style={heard ? undefined : face3d('hands')}>
                       {heard && <img src="./btn/heart.webp" alt="" className="h-7 w-auto shrink-0" />}
-                      {heard ? <span key={heard} role="status" className="play-news line-clamp-2 min-w-0 text-left text-[13px] leading-4 font-bold text-[#5a2f1c]">{heard}</span> : <span className="absolute inset-x-0 bottom-[9px] text-center text-[11px] leading-[14px] font-bold">{due.wish ? '소원' : '다 같이'}</span>}
+                      {heard ? <span key={heard} role="status" className="play-news line-clamp-2 min-w-0 text-left text-[13px] leading-4 font-bold text-[#5a2f1c]">{heard}</span> : <span className="absolute inset-x-0 bottom-[7px] text-center text-[10.5px] leading-[14px] font-bold">{due.wish ? '소원' : '다 같이'}</span>}
                       {due.count > 0 && <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[12px] font-bold">{due.count}</span>}
                     </button>
                     {mons && (
-                      <button type="button" aria-label={`몬스터 도감, ${bag.kinds}종류`} onClick={() => setDex(true)} className={`pointer-events-auto relative grid btn-side size-[56px] shrink-0 place-items-center rounded-full transition-transform active:scale-90 ${why ? 'opacity-70' : ''} ${shadow}`} style={face3d('blank')}>
-                        <img src="./rank/monster.webp" alt="" className="h-[38px] w-auto" />
+                      <button type="button" aria-label={`몬스터 도감, ${bag.kinds}종류`} onClick={() => setDex(true)} className={`pointer-events-auto relative grid btn-side size-[50px] shrink-0 place-items-center rounded-full transition-transform active:scale-90 ${why ? 'opacity-70' : ''} ${shadow}`} style={face3d('blank')}>
+                        <img src="./rank/monster.webp" alt="" className="h-[34px] w-auto" />
                         {bag.kinds > 0 && <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[12px] font-bold">{bag.kinds}</span>}
                       </button>
                     )}
-                    <button type="button" onClick={onAim} aria-label={watched && !chasing ? `${watched.nickname}에게 가기` : { off: watched ? '나침반 켜기' : '내 위치로', me: '나침반 켜기', compass: '나침반 끄기' }[aim]} className={`pointer-events-auto grid btn-side size-[56px] shrink-0 place-items-center rounded-full text-[#dd6a2c] transition-transform active:scale-90 ${aim === 'off' && !(watched && chasing) ? '' : 'ring-[3px] ring-accent'} ${shadow}`} style={face3d(aim === 'compass' ? 'blank' : 'aim')}>
+                    <button type="button" onClick={onAim} aria-label={watched && !chasing ? `${watched.nickname}에게 가기` : { off: watched ? '나침반 켜기' : '내 위치로', me: '나침반 켜기', compass: '나침반 끄기' }[aim]} className={`pointer-events-auto grid btn-side size-[50px] shrink-0 place-items-center rounded-full text-[#dd6a2c] transition-transform active:scale-90 ${aim === 'off' && !(watched && chasing) ? '' : 'ring-[3px] ring-accent'} ${shadow}`} style={face3d(aim === 'compass' ? 'blank' : 'aim')}>
                       {aim === 'compass' && <Compass size={31} strokeWidth={2.6} />}
                     </button>
                   </div>

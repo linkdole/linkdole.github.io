@@ -11,7 +11,7 @@ export function SosButton({ onSend, isDemo }) {
   return (
     <>
       <button type="button" aria-label="SOS, 누르면 위험한지 한 번 묻습니다" onClick={() => { navigator.vibrate?.(30); setAsking(true); }}
-        style={face3d('sos')} className="pointer-events-auto block size-[60px] rounded-full short:size-[52px] shadow-lg shadow-deep/20 transition-transform active:scale-90" />
+        style={face3d('sos')} className="pointer-events-auto block size-[54px] rounded-full short:size-[52px] shadow-lg shadow-deep/20 transition-transform active:scale-90" />
       {asking && <SosAsk isDemo={isDemo} onSend={onSend} onClose={() => setAsking(false)} />}
     </>
   );
