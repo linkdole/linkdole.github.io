@@ -244,6 +244,49 @@ label.lab{display:block;font-size:15px;font-weight:700;margin:0 0 6px}
 #viewer p{text-align:center;font-weight:700;white-space:pre-wrap;max-height:30%;overflow:auto;flex:none}
 #viewer .btn{border:1px solid #8D8776;flex:none}
 
+/* 대피소 */
+.shelter .pad{padding:0 14px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.chips button{min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line-strong);background:#fff;font-weight:700;font-size:16px}
+.chips button[aria-pressed=true]{background:#332D24;border-color:#332D24;color:#fff}
+.advice{text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;background:var(--orange-soft);border-radius:10px;padding:11px 14px;font-weight:700;margin-bottom:12px}
+.shelter .btn{width:100%}
+.status{font-size:14.5px;color:var(--muted);margin-top:9px}
+.status.bad{color:#9B2A1E;font-weight:700}
+.place{border-top:1px solid var(--line);padding:13px 14px}
+.place b{display:block;font-size:18px;line-height:1.35}
+.place .far{font-weight:800;color:var(--green)}
+.place small{display:block;font-size:14.5px;color:var(--muted);line-height:1.45}
+.place .note{color:#8F4708;font-weight:700}
+.acts{display:flex;gap:8px;margin-top:9px}
+.acts > *{flex:1;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-strong);background:#fff;font-size:15.5px;font-weight:700;text-align:center;text-decoration:none;color:var(--ink);display:grid;place-items:center;line-height:1.25}
+.more{display:block;border-top:1px solid var(--line);padding:14px;font-weight:700;color:var(--ink);text-underline-offset:4px}
+.src{border-top:1px solid var(--line);padding:11px 14px;font-size:13.5px;color:var(--muted)}
+/* 라디오 */
+.freq{display:grid;grid-template-columns:repeat(2,1fr);gap:0 18px;margin:4px 0 12px}
+.freq div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--line);padding:8px 2px}
+.freq b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.freq small{font-weight:600;color:var(--muted);font-size:13px}
+body.narrow .freq{grid-template-columns:1fr}
+.listen{display:grid;place-items:center;min-height:50px;border-radius:10px;background:var(--green);color:#fff;font-weight:700;text-decoration:none;padding:8px}
+/* 비상 전화번호 */
+.phones{margin:2px 0 16px}
+.phones > *{display:flex;align-items:center;gap:12px;min-height:60px;padding:9px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.phones span{flex:1;min-width:0}
+.phones b{display:block;font-size:17px;line-height:1.3}
+.phones small{display:block;font-size:14px;color:var(--muted);line-height:1.4}
+.phones strong{flex:none;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;padding:8px 12px;border-radius:10px;background:var(--green);color:#fff}
+.phones div strong{background:none;color:var(--ink);border:1px dashed var(--line-strong)}
+body.narrow .phones > *{flex-wrap:wrap}
+body.narrow .phones span{flex-basis:100%}
+/* 점검표 안 기한 */
+.due{position:relative;flex:none;margin-right:10px;min-width:62px;min-height:44px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--line-strong);background:#fff;font-size:14px;font-weight:700;color:var(--muted);padding:3px 8px;text-align:center;line-height:1.2;overflow:hidden}
+.due.ok{color:var(--green);border-color:var(--green)}
+.due.soon{background:var(--orange);border-color:var(--orange);color:var(--ink)}
+.due.over{background:var(--red);border-color:var(--red);color:#fff}
+.due input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0}
+.due:focus-within{outline:3px solid var(--orange);outline-offset:2px}
+
 /* 하단 탭 */
 nav{
   position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:1px solid var(--line);
@@ -272,7 +315,7 @@ dialog h2{margin-bottom:14px;font-size:20px}
 dialog .btn + .btn{margin-top:10px}
 .dlg-head{display:flex;align-items:center;justify-content:space-between;margin:-8px -10px 8px 0}
 .dlg-head h2{margin:0}
-.langs{display:flex;gap:10px;margin-bottom:20px}
+.langs{display:flex;gap:10px;margin-bottom:14px}
 .langs button{flex:1;min-height:56px;border:2px solid var(--line);border-radius:12px;font-weight:700;background:#fff}
 .langs button[aria-pressed=true]{border-color:var(--orange);background:var(--orange-soft)}
 .info{border-top:1px solid var(--line);padding-top:14px;font-size:15.5px;color:var(--muted)}
@@ -285,19 +328,23 @@ dialog .btn + .btn{margin-top:10px}
 }
 #toast button{min-height:44px;padding:0 14px;font-weight:800;color:#FFC48A}
 @media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
-@media (max-width:359px){
-  .tool-btns button{flex-direction:column;gap:3px;text-align:center;font-size:16px;white-space:nowrap}
-  #alarm button{font-size:16px;padding:8px 4px}
-  .counters{grid-template-columns:1fr}
-  .counter{display:flex;align-items:center;justify-content:space-between;text-align:left}
-  .counter > span{margin:0 0 0 4px}
-  .counter div{width:150px;text-align:center}
-  .counter button{width:48px}
-  .sos a{flex-direction:column;gap:0;text-align:center;min-height:0}
-  .sos img{width:60px;height:60px}
-  .sos strong,.sos a[href$="110"] strong{font-size:17px}
-  .sos small{display:none}
-}
+body.narrow .tool-btns button{flex-direction:column;gap:3px;text-align:center;font-size:16px;white-space:nowrap}
+body.narrow #alarm button{font-size:16px;padding:8px 4px}
+body.narrow .counters{grid-template-columns:1fr}
+body.narrow .counter{display:flex;align-items:center;justify-content:space-between;text-align:left}
+body.narrow .counter > span{margin:0 0 0 4px}
+body.narrow .counter div{width:150px;text-align:center}
+body.narrow .counter button{width:48px}
+body.narrow .sos a{flex-direction:column;gap:0;text-align:center;min-height:0}
+body.narrow .sos img{width:60px;height:60px}
+body.narrow .sos strong,body.narrow .sos a[href$="110"] strong{font-size:17px}
+body.narrow .sos small{display:none}
+/* 큰 글씨 */
+body.big main .wrap,body.big #settings,body.big #resetDlg,body.big .cheer,body.big #toast{zoom:1.2}
+body.big nav button{font-size:16px}
+body.big .progress p{font-size:20px}
+body.big .sos strong{font-size:20px}
+body.big .sos small{font-size:16px}
 </style>
 </head>
 <body>
@@ -350,6 +397,10 @@ dialog .btn + .btn{margin-top:10px}
     </section>
 
     <section id="view-card" hidden>
+      <div class="card shelter">
+        <div class="card-head"><img class="head-pic" src="icons/pics/plShelter.webp" alt="" width="52" height="52"><h2 data-t="shelter"></h2></div>
+        <div id="shelter"></div>
+      </div>
       <div class="card">
         <div class="card-head"><h2 data-t="contacts"></h2></div>
         <div id="contacts"></div>
@@ -371,9 +422,17 @@ dialog .btn + .btn{margin-top:10px}
           <button class="shot" type="button" data-shot="power" hidden><img alt=""></button></div>
       </div>
       <p class="hint" data-t="autosave"></p>
+      <details class="card guide" id="phones">
+        <summary><img class="head-pic" src="icons/pics/tabCard.webp" alt="" width="52" height="52"><h2 data-t="phones"></h2></summary>
+        <div class="body" id="phonesBody"></div>
+      </details>
       <details class="card guide" id="guide">
         <summary><img class="head-pic" src="icons/pics/guide.webp" alt="" width="52" height="52"><h2 id="guideTitle"></h2></summary>
         <div class="body" id="guideBody"></div>
+      </details>
+      <details class="card guide" id="radio">
+        <summary><img class="head-pic" src="icons/pics/bagLight.webp" alt="" width="52" height="52"><h2 data-t="radio"></h2></summary>
+        <div class="body" id="radioBody"></div>
       </details>
     </section>
   </div>
@@ -400,6 +459,10 @@ dialog .btn + .btn{margin-top:10px}
   <div class="langs">
     <button data-lang="ko" lang="ko">한국어</button>
     <button data-lang="ja" lang="ja">日本語</button>
+  </div>
+  <div class="langs">
+    <button id="sizeNormal" data-t="sizeNormal"></button>
+    <button id="sizeBig" data-t="sizeBig" style="font-size:20px"></button>
   </div>
   <div class="info">
     <p id="offline"></p>
@@ -465,6 +528,45 @@ const I18N = {
       plFamily: ["가족 연락망·집결지 지정"],
       plValve: ["가스 밸브·누전차단기 위치 확인"]
     },
+    sizeNormal: "보통 글씨", sizeBig: "큰 글씨",
+    due: "기한 적기", dueOf: "{x} 기한", dueSaved: "유통기한 탭에도 저장했습니다",
+    shelter: "가까운 대피소", find: "내 주변 대피소 찾기", again: "지금 위치로 다시 찾기", finding: "찾는 중입니다…",
+    findJp: "일본에 계신가요? 일본 대피소 찾기", inKr: "지금 위치는 한국입니다. 위의 카카오맵 버튼을 눌러 주세요.",
+    hazard: { quake: "지진", tsunami: "쓰나미", flood: "홍수", slide: "산사태", fire: "큰 화재", air: "공습" },
+    advice: {
+      quake: "흔들림이 멈춘 뒤, 건물에서 떨어진 넓은 곳으로 가세요.",
+      tsunami: "기다리지 말고 바로 바다에서 먼 높은 곳으로 가세요.",
+      flood: "물이 차기 전에 움직이세요. 지하와 강가는 피하세요.",
+      slide: "산비탈과 계곡에서 먼 곳으로 미리 피하세요.",
+      fire: "연기를 피해 바람이 불어오는 쪽으로, 넓은 곳으로 가세요.",
+      air: "가까운 지하철역이나 건물 지하로 들어가세요."
+    },
+    dirs: ["북쪽", "북동쪽", "동쪽", "남동쪽", "남쪽", "남서쪽", "서쪽", "북서쪽"],
+    saved: "{d} 저장 · 인터넷이 끊겨도 이 목록이 보입니다.",
+    findHint: "미리 한 번 찾아 두면 인터넷이 끊겨도 볼 수 있습니다. 위치는 대피소를 찾는 데만 씁니다.",
+    none: "걸어갈 만한 거리에 이 재난용으로 공개된 곳이 없습니다. 위 안내대로 움직이세요.",
+    noneTsunami: "2km 안에 공개된 쓰나미 대피소가 없습니다. 멀리 있는 대피소를 찾아 바다 쪽으로 가지 마세요. 가장 가까운 높은 곳이나 튼튼한 건물 위층으로 가세요.",
+    noPos: "위치를 알 수 없습니다. 휴대폰 설정에서 위치 사용을 허용해 주세요.",
+    noNet: "새로 받지 못했습니다. 저장해 둔 목록을 보여 드립니다.",
+    noNetNone: "인터넷 연결이 필요합니다. 연결된 뒤 다시 눌러 주세요.",
+    farAway: "저장한 곳에서 멀리 떨어져 있습니다. 인터넷이 될 때 다시 찾아 주세요.",
+    abroad: "지금은 한국과 일본에서만 찾을 수 있습니다.",
+    route: "길 찾기", meet: "만남의 장소로", meetDone: "만남의 장소로 저장했습니다",
+    krMap: "카카오맵에서 {x} 대피소 보기", krHint: "카카오맵은 인터넷이 될 때 열립니다. 가까운 곳을 미리 확인해 아래 ‘만남의 장소’에 적어 두세요.",
+    krWord: { quake: "지진옥외대피장소", tsunami: "지진해일긴급대피장소", air: "민방위대피소" },
+    riskMap: "피해야 할 곳 보기 (일본 정부 위험 지도)",
+    cap: "지하 · {n}명까지", capUp: "지상 · {n}명까지",
+    sourceKr: "출처: 행정안전부 민방위대피시설(공공데이터포털, 2026년 12월 31일 자료). 시설 사정에 따라 들어갈 수 없을 수도 있으니 두 곳 이상 봐 두세요.",
+    source: "출처: 일본 국토지리원 지정긴급피난장소. 지자체가 공개한 곳만 나오며, 실제로 열렸는지는 현지 안내를 확인하세요.",
+    phones: "비상 전화번호 모음", phoneNation: { kr: "한국에서", jp: "일본에서" }, phoneHash: "전화 화면에서 직접 누르세요",
+    phoneNote: "초록 번호를 누르면 전화 화면이 열립니다. 생명이 위험하면 다른 곳보다 119에 먼저 거세요.",
+    phoneList: {
+      kr: { "119": ["화재·구조·구급", "바다에서 난 사고도 119"], "112": ["범죄 신고", ""], "123": ["정전·전기 고장", "한국전력, 24시간"], "1544-4500": ["가스 냄새·누출", "한국가스안전공사. 창문을 열고 밖에서 전화"], "1588-2504": ["고속도로 고장·사고", "한국도로공사. 긴급 견인 안내"], "110": ["어디에 걸지 모를 때", "급하지 않은 정부 민원 안내"], "1339": ["감염병이 의심될 때", "질병관리청"], "131": ["날씨 안내", "기상청"] },
+      jp: { "119": ["화재·구급", ""], "110": ["경찰", ""], "118": ["바다에서 난 사고", "해상보안청"], "171": ["가족 안부 남기기·듣기", "큰 재난 때 열리는 음성 사서함. 1은 녹음, 2는 듣기"], "#7119": ["구급차를 부를지 고민될 때", "안 되는 지역도 있음"], "#8000": ["아이가 갑자기 아플 때", "지역마다 받는 시간이 다름"], "#9910": ["도로 고장·장애물", "도로 긴급 신고"], "050-3816-2787": ["한국어로 도움받기", "일본 방문자 핫라인, 24시간"], "+82-2-3210-0404": ["한국 영사안전콜센터", "해외 사건·사고, 24시간"] }
+    },
+    radio: "재난 라디오 주파수",
+    radioInfo: { kr: ["KBS 1라디오", "건전지 라디오를 미리 맞춰 보세요. 같은 지역도 장소에 따라 다를 수 있습니다.", "인터넷으로 KBS 라디오 듣기"],
+                 jp: ["NHK AM (일본)", "건전지 라디오를 미리 맞춰 보세요. 같은 지역도 장소에 따라 다를 수 있습니다.", "인터넷으로 NHK 라디오 듣기"] },
     cheer: "우리 집 안전 점수 상승!", allDone: "우리 집 준비 완료!",
     sectionDone: { bag: "비상용 배낭 준비 완료!", stock: "비상 비축품 준비 완료!", plan: "대피 계획 준비 완료!" },
     tools: "비상 도구", toolsNote: "통신이 끊겨도 작동합니다",
@@ -550,6 +652,45 @@ const I18N = {
       plFamily: ["家族の連絡方法・集合場所を決める"],
       plValve: ["ガスの元栓・ブレーカーの位置を確認"]
     },
+    sizeNormal: "標準の文字", sizeBig: "大きな文字",
+    due: "期限を記入", dueOf: "{x}の期限", dueSaved: "期限タブにも保存しました",
+    shelter: "近くの避難場所", find: "近くの避難場所を探す", again: "今の場所で探し直す", finding: "探しています…",
+    findJp: "日本にいる場合：日本の避難場所を探す", inKr: "現在地は韓国です。上のカカオマップのボタンを押してください。",
+    hazard: { quake: "地震", tsunami: "津波", flood: "洪水", slide: "土砂災害", fire: "大規模火災", air: "空襲" },
+    advice: {
+      quake: "揺れが収まったら、建物から離れた広い場所へ。",
+      tsunami: "待たずに、すぐ海から\u200b離れた高い所へ。",
+      flood: "水が来る前に移動を。地下と川の近くは避けてください。",
+      slide: "斜面や谷から離れた場所へ、早めに避難を。",
+      fire: "煙を避け、風上の広い場所へ。",
+      air: "近くの地下鉄駅や建物の地下へ。"
+    },
+    dirs: ["北", "北東", "東", "南東", "南", "南西", "西", "北西"],
+    saved: "{d}に保存・ネットがなくてもこの一覧を見られます。",
+    findHint: "一度探しておけば、ネットがなくても見られます。位置情報は避難場所を探すためだけに使います。",
+    none: "歩いて行ける距離に、この災害用に公開された場所がありません。上の案内に従って行動してください。",
+    noneTsunami: "2km以内に公開された津波の避難場所がありません。遠くの避難場所を探して海の方へ向かわないでください。いちばん近い高台か、頑丈な建物の上の階へ。",
+    noPos: "位置がわかりません。スマホの設定で位置情報を許可してください。",
+    noNet: "新しく取得できませんでした。保存済みの一覧を表示します。",
+    noNetNone: "インターネット接続が必要です。つながったらもう一度押してください。",
+    farAway: "保存した場所から遠く離れています。ネットにつながる時に探し直してください。",
+    abroad: "今は日本と韓国でのみ探せます。",
+    route: "道順", meet: "集合場所にする", meetDone: "集合場所に保存しました",
+    krMap: "カカオマップで{x}の避難所を見る", krHint: "カカオマップはネットがある時に開けます。近くの場所を確認して、下の「集合場所」に書いておきましょう。",
+    krWord: { quake: "지진옥외대피장소", tsunami: "지진해일긴급대피장소", air: "민방위대피소" },
+    riskMap: "避けるべき場所を見る（国のハザードマップ）",
+    cap: "地下・{n}人まで", capUp: "地上・{n}人まで",
+    sourceKr: "出典：韓国行政安全部「民防衛退避施設」（公共データポータル、2026年12月31日時点）。施設の都合で入れないこともあるため、2か所以上確認しておきましょう。",
+    source: "出典：国土地理院「指定緊急避難場所データ」を加工して作成。市町村が公開した場所のみです。開設状況は自治体の案内で確認してください。",
+    phones: "非常時の電話番号", phoneNation: { kr: "韓国で", jp: "日本で" }, phoneHash: "電話画面で直接押してください",
+    phoneNote: "緑の番号を押すと電話画面が開きます。命の危険がある時は、まず119番へ。",
+    phoneList: {
+      kr: { "119": ["火事・救助・救急", "海の事故も119"], "112": ["警察", "韓国の警察は112"], "123": ["停電・電気の故障", "韓国電力、24時間"], "1544-4500": ["ガスのにおい・ガス漏れ", "韓国ガス安全公社。窓を開け、外から電話"], "1588-2504": ["高速道路の故障・事故", "韓国道路公社"], "110": ["どこにかけるか迷う時", "急ぎでない行政相談"], "1339": ["感染症が疑われる時", "韓国疾病管理庁"], "131": ["天気案内", "韓国気象庁"] },
+      jp: { "119": ["火事・救急", ""], "110": ["警察", ""], "118": ["海の事故", "海上保安庁"], "171": ["家族の安否を残す・聞く", "災害用伝言ダイヤル。1で録音、2で再生"], "#7119": ["救急車を呼ぶか迷う時", "使えない地域もあります"], "#8000": ["子どもの急な病気", "受付時間は地域で異なります"], "#9910": ["道路の異常・落下物", "道路緊急ダイヤル"], "050-3816-2787": ["外国語での案内（英・中・韓）", "JNTO 訪日外国人向け、24時間"], "+82-2-3210-0404": ["韓国籍の方の相談窓口", "韓国 領事安全コールセンター、24時間"] }
+    },
+    radio: "災害時のラジオ周波数",
+    radioInfo: { kr: ["KBS第1ラジオ（韓国）", "電池式ラジオを事前に合わせておきましょう。同じ地域でも場所により異なることがあります。", "ネットでKBSラジオを聴く"],
+                 jp: ["NHK AM", "電池式ラジオを事前に合わせておきましょう。同じ地域でも場所により異なることがあります。", "ネットでNHKラジオを聴く"] },
     cheer: "わが家の安全スコア、アップ！", allDone: "わが家の準備、完了！",
     sectionDone: { bag: "持ち出し袋の準備、完了！", stock: "備蓄品の準備、完了！", plan: "避難計画の確認、完了！" },
     tools: "非常ツール", toolsNote: "電波がなくても使えます",
@@ -611,10 +752,26 @@ const I18N = {
 };
 
 /* ───────── 기본 구성 ───────── */
-const VERSION = "v3";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
+const VERSION = "v4";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
 const KEY = "bosai-check";
 const SOON_DAYS = 30;
 // 3일분 비축 기준 (하루 기준량). 숫자를 바꾸면 권장 수량이 모두 바뀝니다
+// 점검표에서 바로 기한을 적을 수 있는 항목
+const DUE_ITEMS = ["bagFood", "bagLight", "bagAid", "stWater", "stFood", "stStove", "stFire"];
+// 일본 국토지리원 지정긴급피난장소 타일 번호와 위험 지도 종류
+const HAZARDS = { jp: { quake: 4, tsunami: 5, flood: 1, slide: 2, fire: 6 }, kr: { quake: 0, tsunami: 0, air: "air" } };
+// 걸어갈 수 있는 거리(m). 쓰나미는 먼 대피소를 찾다 바다 쪽으로 가지 않도록 짧게 둡니다
+const WALK = { quake: 5000, fire: 5000, flood: 5000, slide: 5000, air: 5000, tsunami: 2000 };
+// 비상 전화번호. # 이 들어간 번호는 아이폰에서 바로 걸 수 없어 직접 누르게 합니다 (2027-01-01 확인)
+const PHONES = {
+  kr: ["119", "112", "123", "1544-4500", "1588-2504", "110", "1339", "131"],
+  jp: ["119", "110", "118", "171", "#7119", "#8000", "#9910", "050-3816-2787", "+82-2-3210-0404"]
+};
+const RISK_LAYER = { flood: "kouzui", slide: "dosya", tsunami: "tsunami" };
+const RADIO = {
+  kr: { url: "https://radio.kbs.co.kr", unit: "MHz", list: [["서울·수도권", "ソウル首都圏", 97.3], ["제주시", "済州市", 99.1], ["서귀포", "西帰浦", 95.3], ["제주 서부", "済州西部", 103.7], ["부산", "釜山", 103.7], ["울산", "蔚山", 90.7], ["창원", "昌原", 91.7], ["대구", "大邱", 101.3], ["포항", "浦項", 95.9], ["광주", "光州", 90.5], ["전주", "全州", 96.9], ["대전", "大田", 94.7], ["청주", "清州", 89.3], ["춘천", "春川", 99.5], ["강릉", "江陵", 98.9]] },
+  jp: { url: "https://www.nhk.or.jp/radio/", unit: "kHz", list: [["도쿄", "東京", 594], ["오사카", "大阪", 666], ["나고야", "名古屋", 729], ["후쿠오카", "福岡", 612], ["삿포로", "札幌", 567], ["센다이", "仙台", 891], ["히로시마", "広島", 1071], ["마쓰야마", "松山", 963], ["구마모토", "熊本", 756], ["가고시마", "鹿児島", 576], ["오키나와", "沖縄", 549]] }
+};
 const DAYS = 3, WATER = { adult: 3, child: 2, pet: 0.5 }, MEALS = 3, TOILET = 5, BOTTLE = 2;
 const LIMIT = { adult: [1, 20], child: [0, 20], pet: [0, 20] };
 const SECTIONS = {
@@ -677,6 +834,7 @@ function fresh() {
     lang: /^ja/i.test(navigator.language || "") ? "ja" : "ko",
     checked: {},
     family: { adult: 2, child: 0, pet: 0 },
+    big: false,
     custom: { bag: [], stock: [], plan: [] },
     expiry: [
       { id: "ex1", sample: "water", date: dateAfter(21) },
@@ -778,7 +936,8 @@ function renderSections() {
           if (e.target.checked) cheer(k); else $("cheer").classList.remove("show");
         } } }),
         pic(custom ? "custom" : id),
-        el("span", {}, el("b", {}, title), !custom && amountOf(id) ? el("small", { "data-amount": id }, amountOf(id)) : note ? el("small", {}, note) : null)),
+        el("span", {}, el("b", {}, title.replace(/·/g, "\u2060·\u200b")), !custom && amountOf(id) ? el("small", { "data-amount": id }, amountOf(id)) : note ? el("small", {}, note) : null)),
+      !custom && DUE_ITEMS.includes(id) ? dueBtn(id, title) : null,
       custom ? delBtn(title, () => {
         state.custom[k] = state.custom[k].filter(c => c.id !== id); delete state.checked[id];
       }) : null);
@@ -796,6 +955,22 @@ function renderSections() {
         save(); renderSections(); renderProgress(); $("add-" + k).focus();
       } } }, input, el("button", { className: "btn line" }, t.add)));
   }));
+}
+function dueBtn(id, title) {
+  const t = L(), x = state.expiry.find(e => e.item === id), n = x ? daysLeft(x.date) : null;
+  const text = !x ? t.due : n === 0 ? t.dday : fmt(n > 0 ? t.left : t.past, { n: Math.abs(n) });
+  const input = el("input", { type: "date", min: "2000-01-01", max: "2099-12-31", value: x ? x.date : "", "aria-label": fmt(t.dueOf, { x: title }), on: {
+    click: e => { try { e.target.showPicker(); } catch {} },
+    change: e => {
+      const date = e.target.value, rest = state.expiry.filter(y => y.item !== id);
+      state.expiry = date ? [...rest, { id: "it-" + id, item: id, date }] : rest;
+      if (editing === "it-" + id) stopEdit();
+      save(); renderExpiry(); if (date) toast(t.dueSaved);
+      // 날짜 창이 떠 있는 동안 칸을 갈아 끼우지 않도록 글자와 색만 바꿉니다
+      const fresh = dueBtn(id, title); box.className = fresh.className; box.firstChild.textContent = fresh.firstChild.textContent;
+    } } });
+  const box = el("span", { className: "due " + (!x ? "" : n < 0 ? "over" : n <= SOON_DAYS ? "soon" : "ok") }, el("span", {}, text), input);
+  return box;
 }
 function delBtn(name, fn) {
   return el("button", { type: "button", className: "del", "aria-label": fmt(L().del, { x: name }), on: { click: () => withUndo(L().deleted, fn) } }, icon("x"));
@@ -821,7 +996,7 @@ function renderExpiry() {
   $("expSubmit").textContent = editing ? t.expSave : t.expAdd;
   $("expCancel").hidden = !editing;
 }
-const nameOf = x => x.sample ? L().samples[x.sample] : x.name;
+const nameOf = x => x.sample ? L().samples[x.sample] : x.item ? L().items[x.item][0] : x.name;
 function startEdit(x) {
   editing = x.id; $("expName").value = nameOf(x); $("expDate").value = x.date;
   renderExpiry(); scrollTo(0, 0);
@@ -856,6 +1031,142 @@ function renderCard() {
     el("span", {}, el("strong", {}, img.endsWith(n) ? label : n), el("small", {}, img.endsWith(n) ? L().sosCall : label)))));
 }
 
+function applySize() {
+  document.body.classList.toggle("big", state.big);
+  document.body.classList.toggle("narrow", innerWidth / (state.big ? 1.2 : 1) < 360);
+  $("sizeNormal").setAttribute("aria-pressed", !state.big); $("sizeBig").setAttribute("aria-pressed", state.big);
+}
+addEventListener("resize", applySize);
+function renderPhones() {
+  const t = L();
+  $("phonesBody").replaceChildren(el("p", { className: "status", style: "margin:0 0 10px" }, t.phoneNote),
+    ...(state.lang === "ja" ? ["jp", "kr"] : ["kr", "jp"]).flatMap(c => [el("h3", {}, t.phoneNation[c]),
+      el("div", { className: "phones" }, ...PHONES[c].map(n => {
+        const [name, note] = t.phoneList[c][n], hash = n[0] === "#";
+        return el(hash ? "div" : "a", hash ? {} : { href: "tel:" + n.replace(/-/g, "") },
+          el("span", {}, el("b", {}, name), note ? el("small", {}, note) : null, hash ? el("small", {}, t.phoneHash) : null), el("strong", {}, n));
+      }))]));
+}
+function renderRadio() {
+  const ja = state.lang === "ja";
+  $("radioBody").replaceChildren(...(ja ? ["jp", "kr"] : ["kr", "jp"]).flatMap(c => {
+    const [name, note, listen] = L().radioInfo[c], R = RADIO[c];
+    return [el("h3", {}, name), el("div", { className: "freq" }, ...R.list.map(([ko, jp, f]) => el("div", {}, el("span", {}, ja ? jp : ko), el("b", {}, R.unit === "MHz" ? f.toFixed(1) : f, el("small", {}, " " + R.unit))))),
+      el("p", { className: "status", style: "margin:0 0 12px" }, note), el("a", { className: "listen", href: R.url, target: "_blank", rel: "noopener" }, listen)];
+  }));
+}
+
+/* ───────── 가까운 대피소 ───────── */
+const SHELTER_KEY = KEY + "-shelter", RANGE = 15000;
+let shelter = null, hazard = "quake", here = null, shelterMsg = "", busy = false;
+try { shelter = JSON.parse(localStorage.getItem(SHELTER_KEY)); } catch {}
+function distance(a, b) {
+  const R = Math.PI / 180, x = (b.lon - a.lon) * R * Math.cos((a.lat + b.lat) / 2 * R), y = (b.lat - a.lat) * R;
+  return Math.hypot(x, y) * 6371000;
+}
+function direction(a, b) {
+  const x = (b.lon - a.lon) * Math.cos(a.lat * Math.PI / 180), y = b.lat - a.lat;
+  return L().dirs[Math.round((Math.atan2(x, y) * 180 / Math.PI + 360) / 45) % 8];
+}
+function countryAt({ lat, lon }) {
+  const inBox = (a, b, c, d) => lat >= a && lat <= b && lon >= c && lon <= d;
+  // 쓰시마·고토는 부산·제주와 가까워 따로 가릅니다
+  if (inBox(34, 34.8, 129.05, 129.6) || inBox(31, 33.5, 127.5, 132)) return "jp";
+  if (inBox(33, 38.7, 124, 129.75) || inBox(37, 37.7, 130.6, 132)) return "kr";
+  if (inBox(20, 46, 122.9, 154)) return "jp";
+  return "";
+}
+const getPos = () => new Promise((ok, no) => navigator.geolocation
+  ? navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lon: p.coords.longitude }), no, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 })
+  : no(new Error("none")));
+async function fetchShelters(pos) {
+  const Z = 1024, tileAt = (lat, lon) => {
+    const r = lat * Math.PI / 180;
+    return [Math.floor((lon + 180) / 360 * Z), Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Z)].join("/");
+  };
+  const dLat = RANGE / 111000, dLon = dLat / Math.cos(pos.lat * Math.PI / 180), tiles = new Set();
+  for (const a of [-dLat, 0, dLat]) for (const b of [-dLon, 0, dLon]) tiles.add(tileAt(pos.lat + a, pos.lon + b));
+  const all = new Map(), jobs = [];
+  for (const num of Object.values(HAZARDS.jp)) for (const tile of tiles) jobs.push((async () => {
+    const res = await fetch(`https://cyberjapandata.gsi.go.jp/xyz/skhb0${num}/10/${tile}.geojson`, { signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined });
+    if (res.status === 404) return [];          // 그 칸에 지정된 곳이 없음
+    if (!res.ok) throw new Error(res.status);
+    return (await res.json()).features.map(f => [num, f]);
+  })());
+  for (const [num, f] of (await Promise.all(jobs)).flat()) {
+    const [lon, lat] = f.geometry.coordinates, p = f.properties, d = distance(pos, { lat, lon });
+    if (d > RANGE) continue;
+    const key = p.name + lat + lon, x = all.get(key) || { name: p.name, addr: p.address || "", note: p.remarks || "", lat, lon, d, for: [] };
+    if (!x.for.includes(num)) x.for.push(num);
+    all.set(key, x);
+  }
+  // 재난마다 가까운 12곳만 남깁니다
+  const keep = new Set(), sorted = [...all.values()].sort((a, b) => a.d - b.d);
+  for (const num of Object.values(HAZARDS.jp)) sorted.filter(x => x.for.includes(num)).slice(0, 12).forEach(x => keep.add(x));
+  return [...keep].map(({ d, ...x }) => x);
+}
+// 한국 민방위 대피소: 정부 공개 파일을 0.25도 칸으로 나눠 앱과 함께 올려 둔 것
+async function fetchKrShelters(pos) {
+  const cells = new Set(), dLat = WALK.air / 111000, dLon = dLat / Math.cos(pos.lat * Math.PI / 180);
+  for (const a of [-dLat, dLat]) for (const b of [-dLon, dLon]) cells.add(Math.floor((pos.lat + a) * 4) + "_" + Math.floor((pos.lon + b) * 4));
+  const rows = await Promise.all([...cells].map(async c => {
+    const res = await fetch(`kr/${c}.json?${VERSION}`);
+    if (res.status === 404) return [];
+    if (!res.ok) throw new Error(res.status);
+    return res.json();
+  }));
+  return rows.flat().map(([name, addr, lat, lon, cap, up]) => ({ name, addr, lat, lon, cap, up, for: ["air"] }))
+    .sort((a, b) => distance(pos, a) - distance(pos, b)).slice(0, 40);
+}
+async function findShelters() {
+  if (busy) return;
+  busy = true; shelterMsg = ""; renderShelter();
+  try {
+    here = await getPos();
+    const country = countryAt(here);
+    if (!country) shelterMsg = "abroad";
+    else try { shelter = { country, ...here, at: Date.now(), list: await (country === "kr" ? fetchKrShelters : fetchShelters)(here) }; }
+    catch { shelterMsg = !shelter || shelter.country !== country ? "noNetNone" : distance(here, shelter) > RANGE ? "farAway" : "noNet"; }
+    if (!shelterMsg) {
+      try { localStorage.setItem(SHELTER_KEY, JSON.stringify(shelter)); } catch { toast(L().saveFail); }
+      if (country === "kr" && hazard !== "air") shelterMsg = "inKr";
+    }
+  } catch { shelterMsg = "noPos"; }
+  busy = false; renderShelter();
+}
+function renderShelter() {
+  const t = L(), country = shelter ? shelter.country : state.lang === "ja" ? "jp" : "kr";
+  if (!(hazard in HAZARDS[country])) hazard = "quake";
+  const out = [], num = HAZARDS[country][hazard], air = hazard === "air", listed = country === "jp" || air, ko = country === "kr" ? "ko" : "ja", from = here && shelter && distance(here, shelter) <= RANGE ? here : shelter;
+  const krMapUrl = "https://map.kakao.com/link/search/" + encodeURIComponent(t.krWord[hazard] || "");
+  out.push(el("div", { className: "pad" },
+    el("div", { className: "chips" }, ...Object.keys(HAZARDS[country]).map(k => el("button", { type: "button", "aria-pressed": String(k === hazard), on: { click: () => { hazard = k; renderShelter(); } } }, t.hazard[k]))),
+    el("p", { className: "advice" }, t.advice[hazard]),
+    !listed ? el("a", { className: "listen", href: krMapUrl, target: "_blank", rel: "noopener" }, fmt(t.krMap, { x: t.hazard[hazard] })) : null,
+    !listed ? el("p", { className: "status", style: "margin-bottom:12px" }, t.krHint) : null,
+    el("button", { type: "button", className: "btn " + (listed ? "green" : "line"), disabled: busy, on: { click: findShelters } }, busy ? t.finding : !listed ? t.findJp : shelter ? t.again : t.find),
+    shelterMsg ? el("p", { className: "status bad", role: "alert" }, t[shelterMsg]) : null,
+    listed && !busy ? el("p", { className: "status" }, shelter ? fmt(t.saved, { d: new Intl.DateTimeFormat(t.locale, { year: "numeric", month: "long", day: "numeric" }).format(shelter.at) }) : t.findHint) : null));
+  if (listed) {
+    if (shelter) {
+      const list = shelter.list.filter(x => x.for.includes(num)).map(x => ({ ...x, d: distance(from, x) })).filter(x => x.d <= WALK[hazard]).sort((a, b) => a.d - b.d).slice(0, 5);
+      list.forEach(x => out.push(el("div", { className: "place" },
+        el("b", { lang: ko }, x.name),
+        el("span", { className: "far" }, `${x.d < 1000 ? Math.max(10, Math.round(x.d / 10) * 10) + "m" : (x.d / 1000).toFixed(1) + "km"} · ${direction(from, x)}`),
+        el("small", { lang: ko }, x.addr),
+        x.cap ? el("small", {}, fmt(x.up ? t.capUp : t.cap, { n: x.cap.toLocaleString() })) : null,
+        x.note ? el("small", { className: "note", lang: "ja" }, x.note) : null,
+        el("div", { className: "acts" },
+          el("a", { href: country === "kr" ? `https://map.kakao.com/link/to/${encodeURIComponent(x.name.replace(/[,\/]/g, " "))},${x.lat},${x.lon}` : `https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=${x.lat},${x.lon}`, target: "_blank", rel: "noopener" }, t.route),
+          el("button", { type: "button", on: { click: () => withUndo(t.meetDone, () => { state.memo.place = [x.name, x.addr].filter(Boolean).join("\n"); }) } }, t.meet)))));
+      if (!list.length) out.push(el("p", { className: "place" }, hazard === "tsunami" ? t.noneTsunami : t.none));
+    }
+    if (air) out.push(el("a", { className: "more", href: krMapUrl, target: "_blank", rel: "noopener" }, fmt(t.krMap, { x: t.hazard.air })));
+    if (country === "jp" && RISK_LAYER[hazard]) out.push(el("a", { className: "more", href: "https://disaportal.gsi.go.jp/hazardmap/maps/index.html?layerset=" + RISK_LAYER[hazard], target: "_blank", rel: "noopener" }, t.riskMap));
+    out.push(el("p", { className: "src" }, air ? t.sourceKr : t.source));
+  }
+  $("shelter").replaceChildren(...out);
+}
 function renderGuide() {
   const g = L().guide, list = (tag, xs) => el(tag, {}, ...xs.map(x => el("li", {}, x)));
   $("guideTitle").textContent = g.title;
@@ -876,7 +1187,7 @@ function renderAll() {
   document.querySelectorAll("[data-aria]").forEach(n => n.setAttribute("aria-label", t[n.dataset.aria]));
   document.querySelectorAll("[data-lang]").forEach(n => n.setAttribute("aria-pressed", n.dataset.lang === state.lang));
   $("ver").textContent = VERSION;
-  renderSections(); renderProgress(); renderExpiry(); renderCard(); showOffline(); renderPhotos(); renderAlarm(); renderGuide();
+  renderSections(); renderProgress(); renderExpiry(); renderCard(); showOffline(); renderPhotos(); renderAlarm(); renderGuide(); renderPhones(); renderRadio(); renderShelter(); applySize();
 }
 function showTab(name) {
   tab = name;
@@ -1056,6 +1367,8 @@ $("openSettings").onclick = () => { showOffline(); $("settings").showModal(); };
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => {
   state.lang = b.dataset.lang; if (editing) stopEdit(); save(); renderAll();
 });
+$("sizeNormal").onclick = () => { state.big = false; save(); applySize(); };
+$("sizeBig").onclick = () => { state.big = true; save(); applySize(); };
 $("openReset").onclick = () => $("resetDlg").showModal();
 $("resetChecks").onclick = () => { $("resetDlg").close(); withUndo(L().resetDone, () => { state.checked = {}; }); };
 $("resetAll").onclick = () => { $("resetDlg").close(); withUndo(L().resetDone, () => { state.checked = {}; state.custom = fresh().custom; }); };
@@ -1064,9 +1377,10 @@ $("expForm").onsubmit = e => {
   const name = $("expName").value.trim(), date = $("expDate").value;
   if (!name) { $("expName").value = ""; $("expName").focus(); return; }
   if (!date) return;
-  if (editing) state.expiry = state.expiry.map(x => x.id === editing ? { id: x.id, name, date } : x);
+  // 점검표와 이어진 물건은 이름을 그대로 두면 날짜만 바꿉니다
+  if (editing) state.expiry = state.expiry.map(x => x.id !== editing ? x : x.item && name === nameOf(x) ? { ...x, date } : { id: uid(), name, date });
   else state.expiry.push({ id: uid(), name, date });
-  stopEdit(); save(); renderExpiry(); document.activeElement.blur();
+  stopEdit(); save(); renderExpiry(); renderSections(); document.activeElement.blur();
 };
 $("expCancel").onclick = () => { stopEdit(); renderExpiry(); };
 $("addContact").onclick = () => {
