@@ -95,6 +95,7 @@ h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
 .tool-pics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .tool-pics button{border-radius:11px;overflow:hidden;background:#fff;color:#2A241B;font-weight:800;line-height:1.3;text-align:center;word-break:keep-all;display:flex;flex-direction:column}
 .tool-pics img{display:block;width:100%;height:74px;object-fit:cover;flex:none}
+@media (min-width:520px){.tool-pics img{height:132px}}
 #toolQuake img{object-position:50% 72%}
 #toolCpr img{object-position:50% 84%}
 .tool-pics span{flex:1;display:grid;place-items:center;width:100%;min-height:44px;padding:6px 6px 7px}
@@ -122,7 +123,11 @@ h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
 #quakeSteps .q-note{padding:14px 16px;font-size:16px;line-height:1.6}
 #quakeSteps .q-note p{grid-column:auto}
 #quakeSteps .q-note p + p{margin-top:8px}
+#quakeSteps .q-adult{padding:12px 16px;background:#FBE9E6;border-color:#E9BDB5;color:#8E2419;font-size:17px;line-height:1.5;font-weight:700}
+.paper{margin:0;padding:0 16px 16px;font-size:15px;line-height:1.5;color:var(--muted);word-break:keep-all}
+.paper:lang(ja){word-break:normal}
 #quakeSteps .q-warn{grid-column:1/-1;margin-top:10px;padding:10px 12px;border-radius:10px;background:#FBE9E6;color:#8E2419;font-weight:700}
+#quakeSteps .q-first{margin:0 0 12px}
 #alarm{
   max-width:none;width:100%;height:100%;max-height:none;margin:0;border-radius:0;background:var(--orange);color:#2A241B;
   padding:calc(var(--top) + 24px) calc(20px + var(--right)) calc(var(--bottom) + 24px) calc(20px + var(--left));
@@ -462,6 +467,7 @@ body.big .sos small{font-size:16px}
         <div class="card-head"><h2 data-t="contacts"></h2></div>
         <div id="contacts"></div>
         <div class="add"><button class="btn line block" id="addContact" data-t="addContact"></button></div>
+        <p class="paper" data-t="paper"></p>
       </div>
       <div class="card">
         <div class="card-head"><h2 id="l-place" data-t="place"></h2></div>
@@ -585,7 +591,7 @@ const I18N = {
       bagFood: ["생수·보존식", "3일분"],
       bagLight: ["휴대용 라디오·손전등", "여분 건전지 포함"],
       bagPower: ["보조배터리"],
-      bagAid: ["구급약품·마스크"],
+      bagAid: ["구급약품·마스크", "늘 먹는 약도 함께"],
       bagWarm: ["담요·핫팩"],
       bagGlove: ["장갑·호루라기"],
       bagCash: ["현금·신분증 사본"],
@@ -608,7 +614,7 @@ const I18N = {
     hazard: { quake: "지진", tsunami: "쓰나미", flood: "홍수", slide: "산사태", fire: "큰 화재", air: "공습" },
     advice: {
       quake: "흔들림이 멈춘 뒤, 건물에서 떨어진 넓은 곳으로 가세요.",
-      tsunami: "기다리지 말고 바로 바다에서 먼 높은 곳으로 가세요.",
+      tsunami: "기다리지 말고 바로 바다에서 먼 높은 곳으로 가세요. 경보가 풀릴 때까지 돌아가지 마세요.",
       flood: "물이 차기 전에 움직이세요. 지하와 강가는 피하세요.",
       slide: "산비탈과 계곡에서 먼 곳으로 미리 피하세요.",
       fire: "연기를 피해 바람이 불어오는 쪽으로, 넓은 곳으로 가세요.",
@@ -618,7 +624,7 @@ const I18N = {
     saved: "{d} 저장 · 인터넷이 끊겨도 이 목록이 보입니다.",
     findHint: "미리 한 번 찾아 두면 인터넷이 끊겨도 볼 수 있습니다. 위치는 대피소를 찾는 데만 씁니다.",
     none: "걸어갈 만한 거리에 이 재난용으로 공개된 곳이 없습니다. 위 안내대로 움직이세요.",
-    noneTsunami: "2km 안에 공개된 쓰나미 대피소가 없습니다. 멀리 있는 대피소를 찾아 바다 쪽으로 가지 마세요. 가장 가까운 높은 곳이나 튼튼한 건물 위층으로 가세요.",
+    noneTsunami: "가까운 곳에 공개된 쓰나미 대피소가 없습니다. 멀리 있는 대피소를 찾아 바다 쪽으로 가지 마세요. 가장 가까운 높은 곳이나 튼튼한 건물 위층으로 가세요.",
     noPos: "위치를 알 수 없습니다. 휴대폰 설정에서 위치 사용을 허용해 주세요.",
     noNet: "새로 받지 못했습니다. 저장해 둔 목록을 보여 드립니다.",
     noNetNone: "인터넷 연결이 필요합니다. 연결된 뒤 다시 눌러 주세요.",
@@ -647,10 +653,11 @@ const I18N = {
     quakeBtn: "지진이 나면",
     quake: [
       ["탁자 아래로", "탁자 다리를 꼭 잡고, 멈출 때까지 기다리세요. 탁자가 없으면 가방이나 방석으로 머리를 보호하세요."],
-      ["멈추면 가스·전기 끄기", "가스 밸브를 잠그고 전기 차단기를 내리세요."],
-      ["문을 열고 계단으로", "엘리베이터는 타지 마세요."],
+      ["멈추면 가스·전기 끄기", "주변이 안전할 때만 가스 밸브를 잠그고 전기 차단기를 내리세요."],
+      ["문을 열고 계단으로", "급히 뛰어나가지 말고, 떨어지는 유리와 간판을 살피며 나가세요. 엘리베이터는 타지 마세요."],
       ["머리 보호하고 넓은 곳으로", "건물과 담장에서 떨어져 공원이나 운동장으로 가세요."]
     ],
+    quakeNote: ["밖으로 나온 뒤에도 여진이 올 수 있습니다. 재난문자와 라디오 안내를 확인하고, 안전하다고 할 때까지 건물에 다시 들어가지 마세요.", "운전 중이라면 비상등을 켜고 천천히 속도를 줄여 길가에 세우세요. 한국은 오른쪽, 일본은 왼쪽입니다. 차를 두고 대피할 때는 시동을 끄고, 열쇠는 차 안에 두고, 문은 잠그지 마세요."],
     cprBtn: "사람이 쓰러지면", cprCall: "119 전화 걸기", cprCallName: "화재·구조",
     cprHand: "손바닥 뒤꿈치만 대고, 손가락은 떼세요.",
     cpr: [
@@ -658,9 +665,10 @@ const I18N = {
       ["119와 심장충격기 부탁하기", "한 사람을 콕 집어 부탁하세요. 혼자라면 스피커폰으로 직접 신고하고 안내를 따르세요."],
       ["숨 쉬는지 10초 안에 보기", "얼굴과 가슴을 보세요. 숨이 없거나 헐떡이면 바로 가슴압박을 시작하세요. 맥박은 찾지 않아도 됩니다."],
       ["가슴을 강하고 빠르게 누르기", "단단한 바닥에 눕히세요. 가슴뼈 아래쪽 절반에 두 손을 포개고, 팔을 곧게 펴 수직으로 누르세요. 1분에 100~120번, 약 5cm 깊이입니다. 누른 뒤에는 가슴이 다시 올라오게 하세요."],
-      ["구급대가 올 때까지 계속", "심장충격기가 오면 켜고 안내 음성을 따르세요. 움직이고 숨이 돌아오면 옆으로 눕히고 지켜보세요."]
+      ["구급대가 올 때까지 계속", "심장충격기가 오면 켜고 안내 음성을 따르세요. 정상적으로 숨을 쉬면 옆으로 눕히고 지켜보세요."]
     ],
-    cprNote: ["어른 기준입니다. 인공호흡을 배웠다면 30번 누르고 2번 불어넣기를 반복하세요. 모르면 가슴만 계속 누르세요.", "물에 빠진 사람은 인공호흡도 중요합니다. 119 안내를 따르세요."],
+    cprAdult: "어른 기준입니다. 아이와 아기는 누르는 깊이와 방법이 다르니 119 안내를 따르세요.",
+    cprNote: ["인공호흡을 배웠다면 30번 누르고 2번 불어넣기를 반복하세요. 모르면 가슴만 계속 누르세요.", "물에 빠진 사람은 인공호흡도 중요합니다. 119 안내를 따르세요."],
     light: "손전등", whistle: "SOS 호루라기",
     lightOn: "손전등 켜기", lightOff: "손전등 끄기", whistleOn: "호루라기 켜기", whistleOff: "호루라기 멈추기",
     torchWait: "뒤쪽 불빛을 켜는 중입니다. 카메라를 물으면 ‘허용’을 눌러 주세요. 사진은 찍지 않습니다.",
@@ -695,10 +703,10 @@ const I18N = {
         "엘리베이터 안이라면 모든 층을 누르고, 먼저 열리는 층에서 내리세요."
       ],
       goTitle: "대피 기본 수칙 (흔들림이 멈춘 뒤)",
-      go: ["가스 밸브 잠그기", "누전 차단기 내리기", "문을 열어 나갈 길 만들기", "엘리베이터 대신 계단 이용", "머리 보호하며 지정 대피소로 이동"],
+      go: ["안전할 때만 가스 밸브 잠그기", "누전 차단기 내리기", "문을 열어 나갈 길 만들기", "엘리베이터 대신 계단 이용", "머리 보호하며 지정 대피소로 이동"],
       warn: [
         "불이 번지거나 가스 냄새가 나면 차단기와 스위치를 만지지 말고 바로 나가세요.",
-        "바닷가에서 크게 흔들렸다면 바로 높은 곳으로 가세요."
+        "바닷가에서 크게 또는 오래 흔들렸다면 바로 높은 곳으로 가세요. 쓰나미는 여러 번 옵니다. 경보가 풀릴 때까지 돌아가지 마세요."
       ]
     },
     addPh: "직접 추가", add: "추가",
@@ -710,6 +718,7 @@ const I18N = {
     expEmpty: "비축품 이름과 날짜를 넣으면 남은 일수가 여기에 나옵니다.",
     example: "예시", samples: { water: "생수 2L 6병", rice: "즉석밥 10개" },
     dday: "D-Day", left: "D-{n}", past: "D+{n}", soon: "곧 교체", over: "교체 필요",
+    paper: "휴대폰이 꺼지면 볼 수 없습니다. 종이에도 적어 비상용 배낭에 넣어 두세요.",
     contacts: "가족 비상 연락처", name: "이름", phone: "전화번호", addContact: "연락처 추가", call: "{x} 전화 걸기",
     place: "만남의 장소(대피소)", placePh: "예: ○○초등학교 운동장 정문 앞",
     shutoff: "가스·전기 차단 위치", gas: "가스 밸브", gasPh: "예: 싱크대 아래 오른쪽",
@@ -737,7 +746,7 @@ const I18N = {
       bagFood: ["飲料水・保存食", "3日分"],
       bagLight: ["携帯ラジオ・懐中電灯", "予備の乾電池も"],
       bagPower: ["モバイルバッテリー"],
-      bagAid: ["救急用品・マスク"],
+      bagAid: ["救急用品・マスク", "いつもの薬も一緒に"],
       bagWarm: ["毛布・カイロ"],
       bagGlove: ["手袋・ホイッスル"],
       bagCash: ["現金・身分証のコピー"],
@@ -760,7 +769,7 @@ const I18N = {
     hazard: { quake: "地震", tsunami: "津波", flood: "洪水", slide: "土砂災害", fire: "大規模火災", air: "空襲" },
     advice: {
       quake: "揺れが収まったら、建物から離れた広い場所へ。",
-      tsunami: "待たずに、すぐ海から\u200b離れた高い所へ。",
+      tsunami: "待たずに、すぐ海から\u200b離れた高い所へ。警報が解除されるまで戻らないでください。",
       flood: "水が来る前に移動を。地下と川の近くは避けてください。",
       slide: "斜面や谷から離れた場所へ、早めに避難を。",
       fire: "煙を避け、風上の広い場所へ。",
@@ -770,7 +779,7 @@ const I18N = {
     saved: "{d}に保存・ネットがなくてもこの一覧を見られます。",
     findHint: "一度探しておけば、ネットがなくても見られます。位置情報は避難場所を探すためだけに使います。",
     none: "歩いて行ける距離に、この災害用に公開された場所がありません。上の案内に従って行動してください。",
-    noneTsunami: "2km以内に公開された津波の避難場所がありません。遠くの避難場所を探して海の方へ向かわないでください。いちばん近い高台か、頑丈な建物の上の階へ。",
+    noneTsunami: "近くに公開された津波の避難場所がありません。遠くの避難場所を探して海の方へ向かわないでください。いちばん近い高台か、頑丈な建物の上の階へ。",
     noPos: "位置がわかりません。スマホの設定で位置情報を許可してください。",
     noNet: "新しく取得できませんでした。保存済みの一覧を表示します。",
     noNetNone: "インターネット接続が必要です。つながったらもう一度押してください。",
@@ -799,10 +808,11 @@ const I18N = {
     quakeBtn: "地震が起きたら",
     quake: [
       ["机の下へ", "机の脚をしっかり持ち、揺れが収まるまで待ちましょう。机がなければ、かばんやクッションで頭を守ってください。"],
-      ["収まったらガス・電気を止める", "ガスの元栓を閉め、ブレーカーを落としてください。"],
-      ["ドアを開けて階段で", "エレベーターは使わないでください。"],
+      ["収まったらガス・電気を止める", "周りが安全な時だけ、ガスの元栓を閉め、ブレーカーを落としてください。"],
+      ["ドアを開けて階段で", "あわてて飛び出さず、ガラスや看板の落下に気をつけて外へ。エレベーターは使わないでください。"],
       ["頭を守って広い場所へ", "建物や塀から離れ、公園や校庭へ避難しましょう。"]
     ],
+    quakeNote: ["外に出た後も余震が来ることがあります。緊急速報やラジオを確認し、安全が確かめられるまで建物に戻らないでください。", "運転中なら、ハザードランプをつけてゆっくり減速し、道路の端に止めます。日本は左側、韓国は右側です。車を置いて避難する時は、エンジンを止め、鍵は車内に置き、ドアはロックしないでください。"],
     cprBtn: "人が倒れたら", cprCall: "119番に電話する", cprCallName: "火事・救急",
     cprHand: "手のひらの付け根だけ当て、指は浮かす",
     cpr: [
@@ -812,7 +822,8 @@ const I18N = {
       ["胸を強く、速く押す", "固い床に寝かせます。胸の真ん中（胸骨の下半分）に両手を重ね、ひじを伸ばして真上から押しましょう。1分間に100〜120回、深さは約5cmです。押すたびに胸が元の高さに戻るようにします。"],
       ["救急隊が来るまで続ける", "AEDが届いたら電源を入れ、音声に従ってください。普段どおりの呼吸が戻ったら、横向きに寝かせて見守りましょう。"]
     ],
-    cprNote: ["大人の場合です。人工呼吸の訓練を受けた人は、30回押して2回吹き込むことを繰り返してください。できない時は、胸だけを押し続けましょう。", "おぼれた人には人工呼吸も大切です。119番の指示に従ってください。"],
+    cprAdult: "大人の場合です。子どもや赤ちゃんは押す深さや方法が違うため、119番の指示に従ってください。",
+    cprNote: ["人工呼吸の訓練を受けた人は、30回押して2回吹き込むことを繰り返してください。できない時は、胸だけを押し続けましょう。", "おぼれた人には人工呼吸も大切です。119番の指示に従ってください。"],
     light: "ライト", whistle: "SOS ホイッスル",
     lightOn: "ライトをつける", lightOff: "ライトを消す", whistleOn: "笛を鳴らす", whistleOff: "笛を止める",
     torchWait: "背面のライトをつけています。カメラの確認が出たら「許可」を押してください。撮影はしません。",
@@ -852,7 +863,7 @@ const I18N = {
       go: ["揺れが収まったら火の元を確認", "ブレーカーを落とす", "ドアを開けて出口を確保", "エレベーターは使わず階段で避難"],
       warn: [
         "火が燃え広がっている時やガスのにおいがする時は、ブレーカーやスイッチに触れず、すぐに外へ避難してください。",
-        "海の近くで強い揺れを感じたら、すぐに高い所へ避難してください。"
+        "海の近くで強い揺れや長い揺れを感じたら、すぐに高い所へ避難してください。津波は何度も来ます。警報が解除されるまで戻らないでください。"
       ]
     },
     addPh: "項目を追加", add: "追加",
@@ -864,6 +875,7 @@ const I18N = {
     expEmpty: "備蓄品の名前と日付を入れると、残り日数がここに表示されます。",
     example: "例", samples: { water: "飲料水 2L 6本", rice: "パックごはん 10個" },
     dday: "今日まで", left: "あと{n}日", past: "{n}日超過", soon: "まもなく交換", over: "要交換",
+    paper: "スマホの電源が切れると見られません。紙にも書いて、持ち出し袋に入れておきましょう。",
     contacts: "家族の緊急連絡先", name: "名前", phone: "電話番号", addContact: "連絡先を追加", call: "{x}に電話する",
     place: "集合場所（避難所）", placePh: "例：○○小学校の正門前",
     shutoff: "ガス・電気を止める場所", gas: "ガスの元栓", gasPh: "例：流し台の下、右側",
@@ -880,7 +892,7 @@ const I18N = {
 };
 
 /* ───────── 기본 구성 ───────── */
-const VERSION = "v10";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
+const VERSION = "v11";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
 const KEY = "bosai-check";
 const SOON_DAYS = 30;
 // 3일분 비축 기준 (하루 기준량). 숫자를 바꾸면 권장 수량이 모두 바뀝니다
@@ -1313,11 +1325,13 @@ function renderQuake() {
   const more = cpr ? {
     1: [el("a", { className: "q-call", href: "tel:119", "data-num": "119", "data-name": t.cprCallName }, t.cprCall)],
     3: [pic("cprHand", "q-hand"), el("p", {}, t.cprHand)]
-  } : { 1: [el("p", { className: "q-warn" }, t.guide.warn[0])], 3: [el("p", { className: "q-warn" }, t.guide.warn[1])] };
+  } : { 3: [el("p", { className: "q-warn" }, t.guide.warn[1])] };
+  const first = cpr ? {} : { 1: [el("p", { className: "q-warn q-first" }, t.guide.warn[0])] };   // 가스 냄새 경고는 끄라는 말보다 먼저
   $("quakeTitle").textContent = cpr ? t.cprBtn : t.quakeBtn;
   $("quakeSteps").replaceChildren(...(cpr ? t.cpr : t.quake).map(([title, text], i) => el("li", {}, pic(stepKind + (i + 1)),
-    el("div", { className: "q-text" }, el("b", {}, String(i + 1)), el("h3", {}, title), el("p", {}, text), ...(more[i] || [])))));
-  if (cpr) $("quakeSteps").append(el("li", { className: "q-note" }, ...t.cprNote.map(x => el("p", {}, x))));
+    el("div", { className: "q-text" }, ...(first[i] || []), el("b", {}, String(i + 1)), el("h3", {}, title), el("p", {}, text), ...(more[i] || [])))));
+  $("quakeSteps").append(el("li", { className: "q-note" }, ...(cpr ? t.cprNote : t.quakeNote).map(x => el("p", {}, x))));
+  if (cpr) $("quakeSteps").prepend(el("li", { className: "q-adult" }, t.cprAdult));
 }
 function openSteps(kind) { stepKind = kind; renderQuake(); $("quake").showModal(); $("quake").scrollTop = 0; }
 function renderGuide() {
@@ -1325,8 +1339,8 @@ function renderGuide() {
   $("guideTitle").textContent = g.title;
   $("guideBody").replaceChildren(
     el("h3", {}, g.shakeTitle), list("ul", g.shake),
-    el("h3", {}, g.goTitle), list("ol", g.go),
     el("div", { className: "warn" }, ...g.warn.map(x => el("p", {}, x))),
+    el("h3", {}, g.goTitle), list("ol", g.go),
     el("h3", {}, g.netTitle), list("ul", g.net),
     el("div", { className: "ssid" }, el("small", {}, g.ssidNote), el("b", {}, g.ssid)), list("ul", g.after));
 }
