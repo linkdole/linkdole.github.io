@@ -17,5 +17,13 @@ export async function openRearCamera() {
   }
 }
 
-export const hasTorch = (track) => Boolean(track?.getCapabilities?.().torch);
+/** 플래시를 켤 수 있는지. 안드로이드는 카메라가 열리고 잠시 뒤에야 알려 주는 기기가 있어 2초까지 다시 묻는다. */
+export async function hasTorch(track) {
+  for (let i = 0; i < 9; i++) {
+    if (track.readyState !== 'live') return false;
+    if (track.getCapabilities?.().torch) return true;
+    await new Promise((done) => setTimeout(done, 250));
+  }
+  return false;
+}
 export const setTorch = (track, on) => track.applyConstraints({ advanced: [{ torch: on }] });

@@ -16,17 +16,18 @@ export default function NetworkScreen({ progress, onNext }) {
   const { net, hints, steps, toggleNet, toggleHint, finishNet } = progress;
   const picked = NAME_HINTS.filter((h) => hints.includes(h.id));
   const strong = picked.some((h) => h.group === 'camera');
+  const [found, setFound] = useState(null); // 읽어 온 이름 중 'camera' | 'smart' | null
 
   return (
     <div className="flex h-full flex-col">
       <div className="min-h-0 flex-1">
-        <ScrollScreen className="pb-10">
+        <ScrollScreen className="pb-20">
           <ScreenTitle title={t('Wi-Fi 확인')} sub={t('주변 신호 이름에서 낯선 기기를 찾아봅니다.')} />
           <div className="mt-4">
             <ExpertTip>{t('방에 들어오면 신호 이름부터 훑어보세요. 뜻밖의 힌트가 되기도 합니다.')}</ExpertTip>
           </div>
 
-          {canScan() && <NearbyScan />}
+          {canScan() && <NearbyScan found={found} onFound={setFound} />}
 
           <ul className="mt-4 space-y-2.5">
             {CHECKS.map(({ id, icon: Icon, name, how }) => {
@@ -91,20 +92,7 @@ export default function NetworkScreen({ progress, onNext }) {
               {t('그 외 CAM-, IPC-, GW_, ESP_ 등으로 시작하는 낯선 영문+숫자 조합도 주의하세요.')}
             </p>
             <div className="fold" data-open={picked.length > 0} role="status">
-              <div className="overflow-hidden">
-                {picked.length > 0 && (
-                  <div className="mt-3 rounded-xl border border-warn/30 bg-warn/10 p-3.5 text-[15px] leading-relaxed text-slate-100">
-                    <p className="font-bold text-amber-200">
-                      {strong ? t('카메라에 자주 붙는 이름이에요.') : t('스마트 전구나 콘센트도 같은 이름을 씁니다.')}
-                    </p>
-                    <p className="mt-1">
-                      {strong
-                        ? t('옆방이나 현관 CCTV일 수도 있습니다. 숙소에 카메라가 어디 있는지 물어보고, 다음 단계에서 렌즈 반사를 꼼꼼히 확인하세요.')
-                        : t('이 이름만으로 카메라라고 보기는 어렵습니다. 방 안에 스마트 가전이 있는지 먼저 살펴보세요.')}
-                    </p>
-                  </div>
-                )}
-              </div>
+              <div className="overflow-hidden">{picked.length > 0 && <NameAdvice strong={strong} />}</div>
             </div>
           </section>
 
@@ -139,10 +127,23 @@ export default function NetworkScreen({ progress, onNext }) {
             className="btn-3d flex min-h-15 w-full items-center justify-center gap-2 rounded-2xl text-[17px] font-extrabold text-[#04261b]"
           >
             <Check size={21} strokeWidth={3} />
-            {picked.length ? t('이름 확인함 (1단계 완료)') : t('특이사항 없음 (1단계 완료)')}
+            {picked.length || found ? t('이름 확인함 (1단계 완료)') : t('특이사항 없음 (1단계 완료)')}
           </button>
         )}
       </div>
+    </div>
+  );
+}
+
+function NameAdvice({ strong }) {
+  return (
+    <div className="mt-3 rounded-xl border border-warn/30 bg-warn/10 p-3.5 text-[15px] leading-relaxed text-slate-100">
+      <p className="font-bold text-amber-200">{strong ? t('카메라에 자주 붙는 이름이에요.') : t('스마트 전구나 콘센트도 같은 이름을 씁니다.')}</p>
+      <p className="mt-1">
+        {strong
+          ? t('옆방이나 현관 CCTV일 수도 있습니다. 숙소에 카메라가 어디 있는지 물어보고, 다음 단계에서 렌즈 반사를 꼼꼼히 확인하세요.')
+          : t('이 이름만으로 카메라라고 보기는 어렵습니다. 방 안에 스마트 가전이 있는지 먼저 살펴보세요.')}
+      </p>
     </div>
   );
 }
@@ -161,12 +162,15 @@ const SCAN_FAILED = {
 };
 
 /** 앱에서 스캔 기능이 등록됐을 때만 나온다. (platform/nearbyScan.js) */
-function NearbyScan() {
+function NearbyScan({ found, onFound }) {
   const [state, setState] = useState({ status: 'idle', items: [], errors: [] });
   const run = async () => {
     tap();
     setState({ status: 'busy', items: [], errors: [] });
-    setState({ status: 'done', ...(await scanNearby()) });
+    const result = await scanNearby();
+    const groups = result.items.map((d) => classifyName(d.name));
+    onFound(['camera', 'smart'].find((g) => groups.includes(g)) ?? null);
+    setState({ status: 'done', ...result });
   };
   const busy = state.status === 'busy';
   const both = scanKinds().includes('wifi');
@@ -216,6 +220,7 @@ function NearbyScan() {
             })}
           </ul>
         )}
+        {state.status === 'done' && found && <NameAdvice strong={found === 'camera'} />}
       </div>
     </section>
   );

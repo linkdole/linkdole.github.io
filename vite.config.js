@@ -14,6 +14,7 @@ const storeOnly = {
     for (const f of ['sw.js', 'manifest.webmanifest', 'manifest.ja.webmanifest', 'ja', 'og.jpg', 'og-ja.jpg', 'privacy.html', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'])
       rmSync(`dist/${f}`, { recursive: true, force: true });
     cpSync('native/fonts', 'dist/fonts', { recursive: true });
+    cpSync('native/old-webview.html', 'dist/old-webview.html');
   },
 };
 

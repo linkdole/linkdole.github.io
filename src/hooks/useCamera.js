@@ -42,8 +42,9 @@ export function useCamera() {
       const video = videoRef.current;
       video.srcObject = stream;
       await video.play().catch(() => {});
-      setTorchReady(hasTorch(track));
       setStatus('live');
+      const torch = await hasTorch(track);
+      if (streamRef.current === stream) setTorchReady(torch);
     } catch (err) {
       if (!wanted.current) return;
       setError(err.kind ?? 'unsupported');

@@ -1,4 +1,4 @@
-import { ShieldCheck } from 'lucide-react';
+import { ListChecks } from 'lucide-react';
 import Sheet from './Sheet.jsx';
 import SuspectGuide from './SuspectGuide.jsx';
 import { t } from '../i18n.js';
@@ -10,10 +10,10 @@ export default function ResultSheet({ progress, onClose, onContinue }) {
     <Sheet label={t('빠른 점검 결과')} onClose={onClose}>
       <div className="flex items-center gap-4">
         <span className="grid size-14 shrink-0 animate-pop place-items-center rounded-2xl bg-mint text-ink">
-          <ShieldCheck size={30} strokeWidth={2.3} />
+          <ListChecks size={30} strokeWidth={2.3} />
         </span>
         <div>
-          <h2 className="text-[22px] leading-tight font-bold text-white">{t('빠른 점검을 마쳤어요')}</h2>
+          <h2 className="text-[22px] leading-tight font-bold text-white">{progress.stepsDone === 3 ? t('빠른 점검을 마쳤어요') : t('아직 살펴볼 곳이 남아 있어요')}</h2>
           <p className="mt-1 text-[15px] text-slate-300">
             {t('{total}곳 중 {n}곳을 확인했습니다.', { total, n: count })}
             {!steps.net && ` ${t('Wi-Fi 확인은 아직 남아 있어요.')}`}

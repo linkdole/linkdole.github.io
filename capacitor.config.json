@@ -3,6 +3,8 @@
   "appName": "안심체크 3분",
   "webDir": "dist",
   "backgroundColor": "#0B1120",
+  "android": { "minWebViewVersion": 111 },
+  "server": { "errorPath": "old-webview.html" },
   "ios": { "contentInset": "never", "scheme": "App" },
   "plugins": { "SystemBars": { "style": "DARK" } }
 }

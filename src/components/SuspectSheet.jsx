@@ -1,6 +1,6 @@
 import { Camera, DoorOpen, Phone } from 'lucide-react';
 import { t } from '../i18n.js';
-import { police } from './SuspectGuide.jsx';
+import { POLICE } from './SuspectGuide.jsx';
 import Sheet from './Sheet.jsx';
 
 const STEPS = [
@@ -10,7 +10,7 @@ const STEPS = [
     desc: t('지금 상태 그대로, 어디에 있는지 보이게 한 장, 가까이에서 한 장이면 충분합니다.'),
   },
   { icon: DoorOpen, title: t('가방을 챙겨 밖으로 나오기'), desc: t('서두르지 않으셔도 됩니다. 로비처럼 사람이 있는 곳으로 가세요.') },
-  { icon: Phone, title: t('112에 신고하기'), desc: t('숙소 주소와 방 번호, 찍은 사진이 있다고 알려 주세요. 일본에서는 110입니다.') },
+  { icon: Phone, title: t('경찰에 신고하기'), desc: t('숙소 주소와 방 번호, 찍은 사진이 있다고 알려 주세요. 지금 있는 나라의 번호를 누르세요.') },
 ];
 
 export default function SuspectSheet({ onClose }) {
@@ -35,17 +35,23 @@ export default function SuspectSheet({ onClose }) {
         ))}
       </ol>
       <div className="mt-6 flex gap-3">
-        <button
-          type="button"
-          onClick={onClose}
-          className="press min-h-13 flex-1 rounded-2xl border border-white/15 bg-white/6 font-semibold text-white"
-        >
-          {t('닫기')}
-        </button>
-        <a href={`tel:${police}`} className="press flex min-h-13 flex-1 items-center justify-center gap-2 rounded-2xl bg-mint font-bold text-ink">
-          <Phone size={18} strokeWidth={2.6} /> {t('{n} 전화하기', { n: police })}
-        </a>
+        {POLICE.map(({ number, country }) => (
+          <a
+            key={number}
+            href={`tel:${number}`}
+            className="press flex min-h-13 flex-1 items-center justify-center gap-2 rounded-2xl bg-mint text-[17px] font-bold text-ink"
+          >
+            <Phone size={18} strokeWidth={2.6} /> {country} {number}
+          </a>
+        ))}
       </div>
+      <button
+        type="button"
+        onClick={onClose}
+        className="press mt-3 min-h-13 w-full rounded-2xl border border-white/15 bg-white/6 font-semibold text-white"
+      >
+        {t('닫기')}
+      </button>
     </Sheet>
   );
 }

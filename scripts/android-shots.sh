@@ -19,6 +19,13 @@ js "(()=>{const v=document.querySelector('video'),t=v.srcObject?.getVideoTracks(
 press '플래시'; sleep 2; shot 5-torch
 adb shell input keyevent BACK; sleep 2; shot 6-back; js "document.querySelector('nav [aria-current]').innerText"
 open_app ja; shot 7-ja
+# 전화 단추가 전화 앱을 여는지 (걸지는 않는다)
+press 'あやしい物'; sleep 1; js "document.querySelector('[role=dialog] a[href=\"tel:112\"]').click()"; sleep 4; shot 8-dial
+adb shell dumpsys activity activities | grep -m3 -E "topResumedActivity|ResumedActivity" | tee -a shots/result.txt
+# 휴대폰 글씨를 크게 쓰는 분
+adb shell settings put system font_scale 1.3; open_app ko; shot 9-big-home; js "document.querySelectorAll('nav button')[1].click()"; sleep 1; shot 9-big-net
+js "document.querySelectorAll('nav button')[3].click()"; sleep 1; shot 9-big-list
+adb shell dumpsys package $P | grep -E "android.permission|targetSdk|versionName" | sort -u | tee -a shots/result.txt
 adb shell dumpsys activity exit-info $P > shots/exit.txt; adb logcat -b crash -d > shots/crash.txt
 adb logcat -d | grep -E "AndroidRuntime|Capacitor|chromium" | grep -vE "[DI] AndroidRuntime|Loading app|Handling local|Registering" | tail -80 > shots/log.txt
 exit 0
