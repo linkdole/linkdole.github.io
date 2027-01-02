@@ -1,10 +1,10 @@
-import { Bus, Coffee, Mountain, Navigation, Plane, Wifi, type LucideIcon } from 'lucide-react'
+import { Bus, Coffee, Mountain, Navigation, Plane, Trees, Wifi, type LucideIcon } from 'lucide-react'
 import { spotName, type Category, type WifiSpot } from '../data/jejuWifi'
 import { useI18n } from '../i18n/I18nContext'
 import { fill } from '../i18n/translations'
 import { directionsUrl, formatDistance } from '../utils/distance'
 
-const ICONS: Record<Category, LucideIcon> = { port: Plane, tour: Mountain, bus: Bus, cafe: Coffee }
+const ICONS: Record<Category, LucideIcon> = { port: Plane, tour: Mountain, bus: Bus, cafe: Coffee, public: Trees }
 
 interface SpotProps {
   spot: WifiSpot
@@ -49,10 +49,7 @@ export function SpotCard({ spot, meters, highlight }: SpotProps & { highlight: s
               </p>
             ))
           ) : (
-            <>
-              <p className="text-lg leading-snug font-bold">{t.nearby.askCounter}</p>
-              <p className="mt-0.5 text-[15px] leading-snug text-stone">{t.nearby.askHint}</p>
-            </>
+            <p className="text-lg leading-snug font-bold">{t.nearby.likely}</p>
           )}
         </div>
 
@@ -100,7 +97,7 @@ export function SpotRow({ spot, meters }: SpotProps) {
         <div className="flex min-w-0 items-start gap-2">
           <Wifi className="mt-0.5 size-4.5 shrink-0" strokeWidth={2.5} aria-label={t.nearby.network} />
           <div className="min-w-0 text-[15px] leading-snug font-semibold break-words">
-            {spot.ssids.length > 0 ? spot.ssids.map((ssid) => <p key={ssid}>{ssid}</p>) : <p>{t.nearby.askCounter}</p>}
+            {spot.ssids.length > 0 ? spot.ssids.map((ssid) => <p key={ssid}>{ssid}</p>) : <p>{t.nearby.likely}</p>}
           </div>
         </div>
         <a

@@ -27,16 +27,15 @@
     "closest": "가장 가까운 곳",
     "closestTo": "{place}에서 가장 가까운 곳",
     "network": "와이파이 이름",
-    "askCounter": "카운터에 문의",
-    "askHint": "매장마다 와이파이가 달라요. 영수증에 적혀 있는 경우가 많아요.",
     "directions": "길찾기",
     "directionsTo": "Google 지도로 {place} 길찾기",
     "here": "바로 여기",
     "showMore": "{n}곳 더 보기",
     "empty": "이 분류에는 아직 장소가 없어요.",
-    "sample": "초기 버전이라 샘플 {n}곳을 담았어요. 와이파이 이름은 현장과 다를 수 있어요.",
     "category": "분류",
-    "others": "다른 무료 와이파이"
+    "others": "다른 무료 와이파이",
+    "likely": "Jeju Free Wifi로 추정",
+    "sourceNote": "공공데이터에 등록된 제주 무료 와이파이 {n}곳입니다({year}년 기준). 그사이 바뀐 곳이 있을 수 있어요. 자료에 이름이 없는 곳은 ‘추정’으로 적었어요."
   },
   "bases": {
     "airport": "제주공항",
@@ -48,7 +47,8 @@
     "port": "공항/항만",
     "tour": "관광지",
     "bus": "버스/정류장",
-    "cafe": "카페/편의점"
+    "cafe": "카페/편의점",
+    "public": "공원/공공시설"
   },
   "guide": {
     "title": "와이파이 연결하기",

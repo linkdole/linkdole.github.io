@@ -27,16 +27,15 @@
     "closest": "Closest to you",
     "closestTo": "Closest to {place}",
     "network": "Wi-Fi name",
-    "askCounter": "Ask at the counter",
-    "askHint": "Shops set their own network. It is often printed on the receipt.",
     "directions": "Directions",
     "directionsTo": "Directions to {place} in Google Maps",
     "here": "Right here",
     "showMore": "Show {n} more",
     "empty": "No spots in this category yet.",
-    "sample": "Early version with {n} sample spots. Network names may differ on site.",
     "category": "Category",
-    "others": "More free Wi-Fi"
+    "others": "More free Wi-Fi",
+    "likely": "Likely Jeju Free Wifi",
+    "sourceNote": "{n} places from Korea’s official public Wi-Fi data ({year}). Some may have changed since. “Likely” means the data doesn’t give a network name."
   },
   "bases": {
     "airport": "Jeju Airport",
@@ -48,7 +47,8 @@
     "port": "Airport & ports",
     "tour": "Sights",
     "bus": "Bus",
-    "cafe": "Cafés & stores"
+    "cafe": "Cafés & stores",
+    "public": "Parks & public"
   },
   "guide": {
     "title": "Get connected",

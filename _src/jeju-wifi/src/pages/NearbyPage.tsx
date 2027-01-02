@@ -126,9 +126,12 @@ export function NearbyPage({ geo, offline }: { geo: Geo; offline: OfflineStatus 
         </button>
       )}
 
-      {wifiData.isSample && (
-        <p className="mt-5 text-[15px] text-stone">{fill(t.nearby.sample, { n: wifiData.spots.length })}</p>
-      )}
+      <p className="mt-5 text-[15px] text-stone">
+        {fill(t.nearby.sourceNote, {
+          n: wifiData.spots.length.toLocaleString('en-US'),
+          year: wifiData.updatedAt.slice(0, 4),
+        })}
+      </p>
     </>
   )
 }

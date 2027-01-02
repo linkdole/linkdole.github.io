@@ -27,8 +27,8 @@ npm run preview  # 오프라인 기능까지 확인
 npm run data -- 받은파일.csv
 ```
 
-제주 지역만 골라 `src/data/jejuWifi.json`을 새로 만듭니다. EUC-KR·UTF-8 모두 읽습니다.
-장소 이름은 한국어만 들어 있으므로 외국어 이름은 JSON의 `name`에 따로 추가해야 합니다.
+제주 지역만 골라 보호·복지·의료 시설과 좌표가 틀린 줄을 빼고, 같은 장소를 묶어 `src/data/jejuWifi.json`을 새로 만듭니다(파이썬 3 필요).
+외국어 이름은 `scripts/place-names.json`에서 가져오고, 없는 이름은 로마자로 적습니다.
 
 ## 자주 고치는 곳
 
@@ -53,6 +53,7 @@ src/
 ├─ data/                  jejuWifi.ts(형식), jejuWifi.json(목록), bases.ts(기준 위치)
 ├─ utils/                 distance.ts(Haversine), clipboard.ts
 └─ config/links.ts        외부 링크
-scripts/csv-to-json.mjs   공공데이터 CSV 변환
+scripts/build_data.py     공공데이터 CSV 변환
+scripts/place-names.json  주요 장소 외국어 이름
 .github/workflows/        자동 배포
 ```

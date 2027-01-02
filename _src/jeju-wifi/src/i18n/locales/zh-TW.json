@@ -27,16 +27,15 @@
     "closest": "離您最近",
     "closestTo": "離{place}最近",
     "network": "Wi-Fi 名稱",
-    "askCounter": "請詢問店員",
-    "askHint": "各店家的 Wi-Fi 不同，通常會印在收據上。",
     "directions": "路線",
     "directionsTo": "在 Google 地圖查看前往{place}的路線",
     "here": "就在這裡",
     "showMore": "再顯示 {n} 個",
     "empty": "此分類目前沒有地點。",
-    "sample": "初期版本，目前收錄 {n} 個範例地點。Wi-Fi 名稱可能與現場不同。",
     "category": "分類",
-    "others": "更多免費 Wi-Fi"
+    "others": "更多免費 Wi-Fi",
+    "likely": "可能是 Jeju Free Wifi",
+    "sourceNote": "來自韓國官方公共 Wi-Fi 資料的 {n} 個地點（{year} 年）。部分地點之後可能有變動。「可能是」表示資料中沒有 Wi-Fi 名稱。"
   },
   "bases": {
     "airport": "濟州機場",
@@ -48,7 +47,8 @@
     "port": "機場/港口",
     "tour": "景點",
     "bus": "公車",
-    "cafe": "咖啡廳/超商"
+    "cafe": "咖啡廳/超商",
+    "public": "公園/公共設施"
   },
   "guide": {
     "title": "如何連上 Wi-Fi",

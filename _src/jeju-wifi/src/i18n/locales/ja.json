@@ -27,16 +27,15 @@
     "closest": "一番近い場所",
     "closestTo": "{place}から一番近い場所",
     "network": "Wi-Fi名",
-    "askCounter": "レジで確認",
-    "askHint": "店舗ごとにWi-Fiが異なります。レシートに書かれていることも多いです。",
     "directions": "道順",
     "directionsTo": "{place}への道順をGoogleマップで見る",
     "here": "すぐそば",
     "showMore": "あと{n}件を表示",
     "empty": "このカテゴリーの場所はまだありません。",
-    "sample": "初期版のため、サンプル{n}か所を掲載しています。Wi-Fi名は現地と異なる場合があります。",
     "category": "カテゴリー",
-    "others": "ほかの無料Wi-Fi"
+    "others": "ほかの無料Wi-Fi",
+    "likely": "おそらく Jeju Free Wifi",
+    "sourceNote": "韓国の公共データに登録された無料Wi-Fi {n}か所です（{year}年時点）。その後変わった場所もあります。「おそらく」は、データにWi-Fi名がない場所です。"
   },
   "bases": {
     "airport": "済州空港",
@@ -48,7 +47,8 @@
     "port": "空港・港",
     "tour": "観光地",
     "bus": "バス",
-    "cafe": "カフェ・コンビニ"
+    "cafe": "カフェ・コンビニ",
+    "public": "公園・公共施設"
   },
   "guide": {
     "title": "Wi-Fiのつなぎ方",
