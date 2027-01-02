@@ -21,10 +21,10 @@ npm run preview  # 오프라인 기능까지 확인
 
 ## 실제 공공데이터로 교체
 
-[전국무료와이파이표준데이터](https://www.data.go.kr/data/15013116/standard.do) CSV를 받은 뒤:
+[전국무료와이파이표준데이터](https://www.data.go.kr/data/15013116/standard.do) CSV와 제주공공와이파이 누리집(https://wifi.jeju.go.kr)의 `AP_INFO.xlsx`를 받은 뒤:
 
 ```bash
-npm run data -- 받은파일.csv
+npm run data -- 표준데이터.csv AP_INFO.xlsx
 ```
 
 제주 지역만 골라 보호·복지·의료 시설과 좌표가 틀린 줄을 빼고, 같은 장소를 묶어 `src/data/jejuWifi.json`을 새로 만듭니다(파이썬 3 필요).
