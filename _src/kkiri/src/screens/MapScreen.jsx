@@ -196,9 +196,7 @@ export default function MapScreen({
   const why = hiddenWhy(mine, now);
   const ride = tooFast(mine, now);
   // 신호에 잠깐 선 것은 계속 달리는 것으로 본다
-  const drove = useRef(0);
-  if (mine?.status === 'vehicle' && now - mine.updatedAt < 30_000) drove.current = now;
-  const cruise = now - drove.current < 60_000;
+  const cruise = Boolean(mine?.inCar);
   // 새로 차를 타고 나서면, 멀리 보던 화면(컵 보기·모두 보기)은 끝난 것이다. 다시 나를 따라간다
   useEffect(() => { if (cruise) restUntil.current = 0; }, [cruise]);
   const told = useRef(0);

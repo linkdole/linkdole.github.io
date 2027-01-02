@@ -27,7 +27,8 @@ function walking(hist, bar) {
 }
 
 const RODE_MS = 120_000; // 방금까지 차를 탔으면 신호등에서 다시 출발할 때 바로 믿는다
-const rodeJustNow = (prev, now) => Boolean(prev && prev.rode) && now - prev.rode < RODE_MS;
+const AGAIN_MS = 30 * 60_000; // 오래 섰던 차도 위성이 또렷하고 걷기보다 빠르면(9km/h) 다시 출발한 것으로 본다. 건물 안에서 잘못 잡히는 속도는 5km/h 를 넘지 않는다
+const rodeJustNow = (prev, now, kmh, acc) => Boolean(prev && prev.rode) && now - prev.rode < (kmh >= 9 && acc <= 20 ? AGAIN_MS : RODE_MS);
 
 /**
  * 폰이 말하는 속도가 진짜인지, 실제로 옮겨 간 거리로 확인한다.
@@ -47,7 +48,7 @@ function truly(prev, old, fix, kmh, hist) {
   if (now - near.t > 12_000) return distanceM(near, fix) > Math.max(10, acc) && (!fast || gone(near, fix, Math.min(20, (now - near.t) / 1000)));
   const back = list.find((h) => now - h.t <= (fast ? 13_000 : 22_000)) || near;
   const mid = list.reduce((m, h) => (Math.abs(h.t - (back.t + now) / 2) < Math.abs(m.t - (back.t + now) / 2) ? h : m), near);
-  if (kmh >= 8 && acc <= 30 && rodeJustNow(prev, now) && distanceM(near, fix) >= Math.max(5, acc * 0.4) && gone(near, fix, (now - near.t) / 1000)) return true;
+  if (kmh >= 8 && acc <= 30 && rodeJustNow(prev, now, kmh, acc) && distanceM(near, fix) >= Math.max(5, acc * 0.4) && gone(near, fix, (now - near.t) / 1000)) return true;
   if (back === mid || (!fast && now - back.t < 9000)) return false;
   if (!fast && walking(hist, Math.max(20, acc * 1.2))) return true; // 하늘이 좁은 골목: 1분 동안 꾸준히 나아갔다
   const total = distanceM(back, fix);
@@ -87,7 +88,7 @@ function settle(prev, fix, speedKmh, hist) {
   const long = prev && now - (prev.since || now) > 90_000;
   if (!prev || (speedKmh >= 1.5 && walking(hist, Math.max(25, usual * (long ? 2.6 : 1.6))))) return start;
   // 신호에 섰다가 출발하는 차: 붙잡아 두면 수십 m 뒤에 한 번에 건너뛰므로, 움직이기 시작하면 바로 놓아 준다
-  if (speedKmh >= 5 && acc <= 30 && rodeJustNow(prev, now) && distanceM(prev, fix) >= Math.max(5, acc * 0.4)) return start;
+  if (speedKmh >= 5 && acc <= 30 && rodeJustNow(prev, now, speedKmh, acc) && distanceM(prev, fix) >= Math.max(5, acc * 0.4)) return start;
   const since = prev.since === undefined ? now : prev.since;
   const held = Boolean(prev.show) || now - since >= HOLD_MS;
   const d = distanceM(prev, fix);

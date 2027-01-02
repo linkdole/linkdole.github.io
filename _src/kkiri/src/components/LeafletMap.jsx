@@ -26,7 +26,7 @@ import BaseMap from './BaseMap.jsx';
 import Compass from './Compass.jsx';
 import { activeMood } from './Mood.jsx';
 import Monsters from './Monsters.jsx';
-import { carHtml, carOf, carUp, inCars, sharedCar } from '../services/cars.js';
+import { carHtml, carOf, carUp, sharedCar } from '../services/cars.js';
 import SatLayer from './SatLayer.jsx';
 import SpotPicker from './SpotPicker.jsx';
 import { isPhoto } from './ui.jsx';
@@ -205,9 +205,6 @@ function Members({ homes, meId, members, locations, now, selectedId, nearId, sos
   const before = useRef([]);
   const rides = useMemo(() => rideGroups(locations, now, before.current), [locations, now]);
   useEffect(() => { before.current = rides; }, [rides]);
-  const rode = useRef({});
-  const driving = useMemo(() => inCars(rode.current, locations, now), [locations, now]);
-  useEffect(() => { rode.current = driving; }, [driving]);
   // 펼쳐 둔 묶음. 한 사람을 고르거나 지도를 누르거나 8초가 지나면 다시 모인다
   const [opened, setOpened] = useState([]);
   useMapEvents({ click: () => setOpened([]) });
@@ -228,7 +225,7 @@ function Members({ homes, meId, members, locations, now, selectedId, nearId, sos
     const stale = isStale(loc, now);
     // 달리는 사람은 차를 탄다. 멀리서 볼 때, 펼쳐서 고를 때, SOS 때는 얼굴 그대로
     const riders = [m, ...((ride && stack) || [])];
-    const car = far || (stack && !ride) || (ride && !stack) || !riders.some((x) => driving[x.id]) || riders.some((x) => sosIds.includes(x.id)) ? null : sharedCar(riders);
+    const car = far || (stack && !ride) || (ride && !stack) || !riders.some((x) => locations[x.id]?.inCar) || riders.some((x) => sosIds.includes(x.id)) ? null : sharedCar(riders);
     return (
       <MemberMarker key={m.id} me={m.id === meId} car={car} trail={pickTrail(m, ride && stack ? stack.length + 1 : 1, homes)} far={far} stack={stack} ride={Boolean(ride)} member={m} loc={loc} stale={stale} shift={shift} selected={selectedId === m.id} near={nearId === m.id}
         sos={sosIds.includes(m.id)} bubble={bubbles[m.id] && { ...bubbles[m.id], late: now - bubbles[m.id].at >= 60_000 ? ago(bubbles[m.id].at, now) : '' }} mood={far ? null : activeMood(m, now)} onSign={onSign && (() => onSign(m.id))} onSelect={() => (stack ? open([m, ...stack], ride) : onSelect?.(m.id))} />
