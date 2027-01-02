@@ -3,7 +3,10 @@ import { useEffect, useRef } from 'react';
 import { useMap, useMapEvents } from 'react-leaflet';
 import { startCompass, turn } from '../services/compass.js';
 
-export const CRUISE = 16.5; // 달릴 때의 지도 크기 (대표님이 고른 화면에서 잰 값)
+// 달릴 때의 지도 크기. 달리면서 두 손가락으로 바꾼 크기를 폰이 기억한다. 너무 멀리 본 것은 잠깐 둘러본 것으로 친다
+const [CRUISE, CRUISE_KEY] = [17, 'kkiri.cruise'];
+export const keepCruise = (zoom) => { if (zoom >= 16) try { localStorage.setItem(CRUISE_KEY, String(Math.min(18.5, zoom))); } catch { /* 기억하지 못해도 된다 */ } };
+export function cruiseZoom() { try { const z = Number(localStorage.getItem(CRUISE_KEY)); return z >= 16 && z <= 18.5 ? z : CRUISE; } catch { return CRUISE; } }
 
 /**
  * 내 위치 단추의 동작.  aim: 'off' | 'me'(따라가기) | 'compass'(보는 방향이 위로 오게 지도를 돌린다)
@@ -53,13 +56,25 @@ export default function Compass({ aim, me, cruise, chase, chaseId, offsetY, setA
     if (!cruising) return undefined;
     const t = setTimeout(() => {
       const { me: at, offsetY: low, compass } = live.current;
-      if (!at || Math.abs(map.getZoom() - CRUISE) < 0.1) return;
-      if (compass) { map.setView([at.lat, at.lng], CRUISE, { animate: true }); return; }
+      const size = cruiseZoom();
+      if (!at || Math.abs(map.getZoom() - size) < 0.1) return;
+      if (compass) { map.setView([at.lat, at.lng], size, { animate: true }); return; }
       map.flying = performance.now() + 1000;
-      map.flyTo(map.unproject(map.project([at.lat, at.lng], CRUISE).add([0, low / 2 - 40]), CRUISE), CRUISE, { duration: 0.9 });
+      map.flyTo(map.unproject(map.project([at.lat, at.lng], size).add([0, low / 2 - 40]), size), size, { duration: 0.9 });
     }, Math.max(0, (map.flying || 0) - performance.now()) + 50);
     return () => clearTimeout(t);
   }, [cruising, map]);
+  // 달리는 동안 손가락으로 바꾼 크기만 기억한다. 지도가 스스로 바꾼 크기는 아니다
+  useEffect(() => {
+    if (!cruise || chase) return undefined;
+    const box = map.getContainer();
+    let pinched = false;
+    const touch = (e) => { if (e.touches.length > 1) pinched = true; };
+    const end = () => { if (pinched) keepCruise(map.getZoom()); pinched = false; };
+    box.addEventListener('touchstart', touch, { passive: true });
+    map.on('zoomend', end);
+    return () => { box.removeEventListener('touchstart', touch); map.off('zoomend', end); };
+  }, [cruise, Boolean(chase), map]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!on) return undefined;

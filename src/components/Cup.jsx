@@ -13,11 +13,11 @@ const nearest = (me, got, now) => me && cupsAround(me, now).find((x) => !got.inc
  * 지도 왼쪽 위의 컵과 작은 나침반. 바늘이 가장 가까운 컵 쪽을 가리키고, 누르면 프리퀀시가 열린다. 잡을 컵이 없으면 모은 칸을 보여 준다.
  * 방향 센서가 켜지면 폰을 돌리는 대로 돈다. 아이폰은 사람이 눌러야 센서를 내주므로 컵을 누를 때 함께 켠다. 켜기 전 바늘은 지도와 같은 방향이다
  */
-export function CupChip({ me, cup, hunt, now, tone, onOpen }) {
+export function CupChip({ me, cup, hunt, ride, now, tone, onOpen }) {
   const c = hunt && cup.mine.rest ? nearest(me, cup.mine.got, now) : null;
   const on = Boolean(c);
   const live = useRef({});
-  live.current = { me, to: c ? bearing(me, c) : 0 };
+  live.current = { me, ride, to: c ? bearing(me, c) : 0 };
   const [dial, needle] = [useRef(null), useRef(null)];
   const run = useRef({});
   const start = useCallback(async () => {
@@ -34,8 +34,8 @@ export function CupChip({ me, cup, hunt, now, tone, onOpen }) {
     r.gone = false;
     start();
     const t = setInterval(() => {
-      // 센서가 없으면 지도가 돈 만큼만 따라 돈다
-      const want = r.stop && r.want != null ? r.want : parseFloat(document.querySelector('.spinning')?.style.getPropertyValue('--spin')) || 0;
+      // 센서가 없거나 차 안이면(쇠 때문에 나침반이 틀어진다) 지도가 돈 만큼만 따라 돈다
+      const want = !live.current.ride && r.stop && r.want != null ? r.want : parseFloat(document.querySelector('.spinning')?.style.getPropertyValue('--spin')) || 0;
       r.now = r.now == null ? want : r.now + turn(r.now, want) * 0.35;
       dial.current?.setAttribute('transform', `rotate(${(-r.now).toFixed(1)})`);
       needle.current?.setAttribute('transform', `rotate(${(live.current.to - r.now).toFixed(1)})`);
