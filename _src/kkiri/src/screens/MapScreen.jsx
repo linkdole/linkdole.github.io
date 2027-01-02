@@ -11,7 +11,7 @@ import { raidState, todo } from '../services/play.js';
 import { besideMe, hiddenWhy, isNewYear, miss, readMon, reachOf, ruleOf, tooFast } from '../services/monsters.js';
 import { familyQuiz, pickQuiz } from '../services/quiz.js';
 import BossQuiz from '../components/BossQuiz.jsx';
-import { CRUISE } from '../components/Compass.jsx';
+import { cruiseZoom } from '../components/Compass.jsx';
 import { FIXED, SECTION } from '../services/pins.js';
 import { encode } from '../services/sectionMath.js';
 import { findSection } from '../services/sectionRoute.js';
@@ -139,7 +139,7 @@ export default function MapScreen({
       fitted.current = true;
       // 차로 이동하는 중에 열었으면 나를 따라가는 화면으로 시작한다
       const me = locations[uid];
-      if (!focus && me?.status === 'vehicle' && now - me.updatedAt < 60_000) { aimKey.current = 'next'; setAim('me'); setFocus({ lat: me.lat, lng: me.lng, zoom: CRUISE }); }
+      if (!focus && me?.status === 'vehicle' && now - me.updatedAt < 60_000) { aimKey.current = 'next'; setAim('me'); setFocus({ lat: me.lat, lng: me.lng, zoom: cruiseZoom() }); }
       else if (!focus) { aimKey.current = 'next'; goAll(); }
     }
   });
@@ -171,7 +171,7 @@ export default function MapScreen({
     else { setAim('off'); restUntil.current = focus?.stay ? Infinity : Math.max(restUntil.current, Date.now() + 20_000); }   // stay: 한눈에 보기는 다시 부를 때까지 그대로 둔다
   }, [focus?.key, selected, Boolean(draft), view.scratch]); // eslint-disable-line react-hooks/exhaustive-deps
   // 다른 화면에서 [지도]로 돌아온 경우: 날아가지 않고 처음부터 내 자리에서 연다. 느린 폰에서는 날아가는 동안 얼굴이 떨려 보인다
-  const [start] = useState(() => { const me = goMe && locations[uid]; return me ? { lat: me.lat, lng: me.lng, zoom: me.status === 'vehicle' ? CRUISE : 16 } : null; });
+  const [start] = useState(() => { const me = goMe && locations[uid]; return me ? { lat: me.lat, lng: me.lng, zoom: me.status === 'vehicle' ? cruiseZoom() : 16 } : null; });
   const born = useRef(Date.now());
   // 아래 [지도] 단추: 내 자리로. (위의 '따라가기를 멈춘다'보다 뒤에 있어야 한다)
   useEffect(() => {
@@ -183,7 +183,7 @@ export default function MapScreen({
     restUntil.current = 0;
     aimKey.current = 'next';
     const instant = Boolean(start) && Date.now() - born.current < 1000;
-    setTimeout(() => setFocus({ lat: me.lat, lng: me.lng, zoom: me.status === 'vehicle' ? CRUISE : 16, instant }), 60);   // 열려 있던 창이 닫힌 높이에 맞춘다
+    setTimeout(() => setFocus({ lat: me.lat, lng: me.lng, zoom: me.status === 'vehicle' ? cruiseZoom() : 16, instant }), 60);   // 열려 있던 창이 닫힌 높이에 맞춘다
     setAim('me');
   }, [goMe]); // eslint-disable-line react-hooks/exhaustive-deps
   // 차로 이동하는 동안에는 나침반을 켜지 않아도 지도가 나를 따라온다
@@ -215,7 +215,7 @@ export default function MapScreen({
   useEffect(() => {
     if (aim !== 'off' || selected || watched || draft || view.scratch || mine?.status !== 'vehicle' || Date.now() - mine.updatedAt > 30_000 || Date.now() < restUntil.current) return;
     aimKey.current = 'next';
-    setFocus({ lat: mine.lat, lng: mine.lng, zoom: CRUISE });
+    setFocus({ lat: mine.lat, lng: mine.lng, zoom: cruiseZoom() });
     setAim('me');
   }, [mine?.lat, mine?.lng, now]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -277,7 +277,7 @@ export default function MapScreen({
             <WeatherChip at={locations[uid] || live.map((m) => locations[m.id])[0]} now={now} className={shadow} />
             </div>
             {!draft && !view.scratch && <DayChip members={members} now={now} onOpen={onDays} className={shadow} />}
-            {!draft && !view.scratch && cup && <CupChip me={mine} cup={cup} hunt={mons && !why && !ride} now={now} tone={sat ? 'night' : mode} onOpen={onCupBoard} />}
+            {!draft && !view.scratch && cup && <CupChip me={mine} cup={cup} hunt={mons && !why} ride={ride} now={now} tone={sat ? 'night' : mode} onOpen={onCupBoard} />}
             {!draft && cams && <CameraAhead loc={locations[uid]} now={now} traps={traps} className={shadow} />}
             {!draft && banner}
             <UpdateNote />

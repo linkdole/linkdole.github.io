@@ -26,7 +26,7 @@ import { useWalk } from './hooks/useWalk.js';
 import { useWakeLock } from './hooks/useWakeLock.js';
 import HistoryScreen from './screens/HistoryScreen.jsx';
 import Curtain, { Wait } from './components/Curtain.jsx';
-import { CRUISE } from './components/Compass.jsx';
+import { cruiseZoom } from './components/Compass.jsx';
 import MapScreen from './screens/MapScreen.jsx';
 import PlacesScreen, { peopleAt } from './screens/PlacesScreen.jsx';
 import SettingsScreen from './screens/SettingsScreen.jsx';
@@ -275,7 +275,7 @@ function Main({ store, uid }) {
 }
 
 // 가족을 눌러 보러 갈 때의 크기: 골목과 건물이 보이게 가까이(더 가까이 보고 있었으면 그대로). 차로 달리는 중이면 길이 보이게
-const closeUp = (loc) => (loc.status === 'vehicle' ? { zoom: CRUISE } : { near: 18 });
+const closeUp = (loc) => (loc.status === 'vehicle' ? { zoom: cruiseZoom() } : { near: 18 });
 
 function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, onPick, onForm, toast, sosList, jump, onForgetVisited, onMeet, onCity, arrival, push, onFaces, opening, startInvite, onInvited }) {
   const [tab, setTab] = useState('map');
