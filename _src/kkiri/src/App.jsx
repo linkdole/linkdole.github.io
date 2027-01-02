@@ -745,7 +745,7 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
       <YangNews gid={gid} members={members} uid={uid} mon={mon} now={now} quiet={daysOpen || !locations[uid] || locations[uid].status === 'vehicle' || rare || cupGot || prizes.length > 0} />
       {cup && <CupNews gid={gid} cup={cup} uid={uid} quiet={daysOpen || !locations[uid] || locations[uid].status === 'vehicle' || rare || cupGot || prizes.length > 0} />}
       {cupGot && <CupGot got={cupGot} onBoard={() => { setCupGot(null); setCupBoard(true); }} onClose={() => setCupGot(null)} />}
-      {cup && cupBoard && <CupBoard cup={cup} uid={uid} me={locations[uid]} now={now} onGive={giveCup} onFind={mons && ((c) => { setCupBoard(false); setSelected(null); setTab('map'); const at = locations[uid]; setFocus({ stay: true, bounds: [[at.lat, at.lng], [c.lat, c.lng]] }); })} onClose={() => setCupBoard(false)} />}
+      {cup && cupBoard && <CupBoard cup={cup} uid={uid} me={locations[uid]} now={now} onGive={giveCup} onFind={mons && ((c) => { setCupBoard(false); setSelected(null); setTab('map'); const at = locations[uid]; setFocus({ bounds: [[at.lat, at.lng], [c.lat, c.lng]] }); })} onClose={() => setCupBoard(false)} />}
       <DayParty gid={gid} members={members} now={now} quiet={daysOpen || !locations[uid] || locations[uid].status === 'vehicle'} />
       {arrival && <CityCard key={arrival.id} member={members.find((m) => m.id === arrival.uid)} {...arrival} />}
       <BottomNav tab={tab} onTab={setTab} onMap={showMe} />
