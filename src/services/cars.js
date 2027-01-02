@@ -19,8 +19,11 @@ export const CAR_TABS = [
   { id: 'fun', label: '재미있는 차', cars: CARS.slice(24) },
 ];
 
-const JAM_MS = 60_000; // 길이 막혀 걷는 속도로 갈 때
-const STOP_MS = 180_000; // 신호·주유
+const STOP_MS = 180_000; // 신호나 막힌 길에 서 있는 동안
+const PARK_MS = 60_000; // 집처럼 등록한 장소 안에 섰을 때는 도착한 것이다
+const WALK_M = 30; // 걷는 속도로 차에서 이만큼 멀어지면 내린 것이다
+const AGAIN_MS = 30 * 60_000; // 조금 전까지 차를 탄 사람이
+const AGAIN_KMH = 9; // 걷기보다 빨라지면 달리는 속도가 되기 전이라도 다시 차에 탄 것이다
 
 /** 고른 차 번호. 안 골랐으면 사람마다 하나씩 정해 주고, 0(얼굴 그대로)이면 null */
 export function carOf(member) {
@@ -38,25 +41,44 @@ export function sharedCar(list) {
   return own ? carOf(own) : null;
 }
 
-/** 지금 차에 타고 있는 사람: { id: { t, lat, lng } }. 신호에 잠깐 서거나 길이 막혀도 내린 것으로 보지 않는다 */
-export function inCars(before, locations, now) {
-  const out = {};
+/**
+ * 최근에 꾸준히 나아간 빠르기(km/h). 천천히 갈 때는 폰의 속도가 '정지'로 눌려 오므로 자리로 잰다.
+ * 앞뒤 절반이 고르게 나아갔을 때만 믿어, 한 번에 껑충 뛴 자리는 거른다. 모르면 0
+ */
+function pace(path, ms) {
+  const last = path[path.length - 1];
+  const list = path.filter((p) => last.t - p.t <= ms);
+  const [a, m] = [list[0], list[Math.floor(list.length / 2)]];
+  if (list.length < 4 || last.t - a.t < ms * 0.65) return 0; // 폰은 1~2초마다 자리를 준다
+  const v = (p, q) => (distanceM(p, q) / (q.t - p.t)) * 3600;
+  const all = v(a, last);
+  return v(a, m) > all * 0.4 && v(m, last) > all * 0.4 ? all : 0;
+}
+/**
+ * 차에 탄 사람을 기억한다 (순수 함수): { id: { t, lat, lng: 차가 마지막으로 달린 때와 자리, out?: 내렸다, path: 최근 자리 } }
+ * 지도에서 차로 그릴지, 지도가 따라갈지, 집이나 옆 사람 자리로 모을지를 모두 이것 하나로 정한다
+ */
+export function trackCars(before, locations, now) {
+  const all = {};
   for (const [id, l] of Object.entries(locations)) {
     const was = before[id];
-    if (l.status === 'vehicle') out[id] = { t: l.updatedAt, lat: l.lat, lng: l.lng };
-    else if (was && !l.settled && now - was.t < (l.status === 'walk' ? JAM_MS : STOP_MS) && distanceM(was, l) < 150) out[id] = was;
+    if (!l) { if (was) all[id] = was; continue; }
+    if (l.status === 'vehicle') { all[id] = { t: l.updatedAt, lat: l.lat, lng: l.lng, path: [] }; continue; }
+    if (!was || now - was.t > AGAIN_MS) continue;
+    const seen = l.fixAt ?? l.updatedAt;
+    const path = (was.path || []).filter((p) => seen - p.t <= 25_000);
+    if (seen > (path[path.length - 1]?.t || 0)) path.push({ t: seen, lat: l.lat, lng: l.lng });
+    const kmh = l.speedKmh || 0;
+    if (Math.max(kmh, pace(path, 8000)) >= AGAIN_KMH) { all[id] = { t: Math.max(was.t, seen), lat: l.lat, lng: l.lng, path }; continue; }
+    const far = distanceM(was, l);
+    const slow = pace(path, 20_000);
+    const walks = l.status === 'walk' || (slow >= 2.5 && slow < 7.5);
+    const off = now - was.t >= (l.place ? PARK_MS : STOP_MS) || far >= 150 || (walks && far >= WALK_M);
+    all[id] = { ...was, path, ...((was.out || off) && { out: true }) };
   }
-  return out;
+  return all;
 }
-
-const PARK_MS = 60_000; // 차가 선 뒤 이만큼 지나야 내린 것으로 본다
-/** 마지막으로 차로 달린 때: { id: ms } */
-export function lastDrive(before, locations) {
-  const out = { ...before };
-  for (const [id, l] of Object.entries(locations)) if (l.status === 'vehicle') out[id] = Math.max(out[id] || 0, l.updatedAt);
-  return out;
-}
-export const justDrove = (drove, now) => Object.keys(drove).filter((id) => now - drove[id] < PARK_MS);
+export const inCar = (cars) => Object.keys(cars).filter((id) => !cars[id].out);
 
 /** 지붕 위에 나란히 앉는 얼굴 자리(px). 앞에 앉은 사람부터 뒤로 */
 export function seats(car, count) {

@@ -49,7 +49,7 @@ import { addFix } from './services/roadLimit.js';
 import { talking } from './services/talk.js';
 import { nextStop, stopOld } from './services/stopped.js';
 import { gatherAtPlaces, gatherNear, together } from './services/insights.js';
-import { justDrove, lastDrive } from './services/cars.js';
+import { inCar, trackCars } from './services/cars.js';
 import { addDay, dropDay } from './services/days.js';
 import { meeting } from './services/meeting.js';
 import { setFamilySections } from './services/section.js';
@@ -350,12 +350,13 @@ function GroupView({ store, uid, group, groups, gpsError, onRetryGps, onSwitch, 
     const t = setTimeout(() => wake0((n) => n + 1), untilStop + 50);
     return () => clearTimeout(t);
   });
-  // 차로 가다 잠깐 선 사람은 집이나 옆 사람 자리로 끌어다 놓지 않는다
-  const drove = useRef({});
+  // 차로 가다 잠깐 선 사람은 차에 탄 그대로 두고, 집이나 옆 사람 자리로 끌어다 놓지 않는다
+  const cars = useRef({});
   const going = stopOld(heardLocations, Date.now());
-  drove.current = lastDrive(drove.current, going);
-  const inCar = justDrove(drove.current, Date.now());
-  const locations = gatherNear(gatherAtPlaces(going, places, inCar), now, [...sosList.map((x) => x.id), ...inCar]);
+  cars.current = trackCars(cars.current, going, Date.now());
+  const riding = inCar(cars.current);
+  for (const id of riding) if (going[id]) going[id] = { ...going[id], inCar: true };
+  const locations = gatherNear(gatherAtPlaces(going, places, riding), now, [...sosList.map((x) => x.id), ...riding]);
   for (const x of sosList) {
     const loc = locations[x.id];
     if (x.lat != null && (!loc || (x.locAt || x.at) > loc.updatedAt)) {
