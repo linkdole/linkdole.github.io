@@ -1,4 +1,4 @@
-// 그림 파일: public/icons/<이름>.png (256×256, 흰 스티커 테두리 포함)
+// 그림 파일: public/icons/<이름>.png (384×384, 흰 스티커 테두리와 그림자 포함)
 export const INDUSTRIES = [
   { id: 'cake', name: '케이크·디저트', icons: ['cake', 'slice', 'cupcake', 'candle', 'gift'], says: ['케이크 예약하기', '오늘의 디저트', 'OPEN!'] },
   { id: 'cafe', name: '카페·베이커리', icons: ['coffee', 'croissant', 'iced', 'bread'], says: ['메뉴 보기', '갓 구운 빵', 'COFFEE TIME'] },
@@ -55,8 +55,9 @@ export const PLACES = [
   { id: 'top', name: '위' },
   { id: 'inside', name: 'QR 안' },
 ]
-export const AMOUNTS = [
-  { id: 'low', name: '조금', ratio: 0.3, max: 2, minV: 4 },
-  { id: 'mid', name: '적당히', ratio: 0.52, max: 5, minV: 5 },
-  { id: 'high', name: '듬뿍', ratio: 0.68, max: 10, minV: 6 },
+// 큰 스티커를 어디에 둘지. sides: 문구 양옆, center: QR 가운데
+export const LAYOUTS = [
+  { id: 'three', name: '3개', sides: true, center: true },
+  { id: 'sides', name: '양옆 2개', sides: true, center: false },
+  { id: 'center', name: '가운데만', sides: false, center: true },
 ]

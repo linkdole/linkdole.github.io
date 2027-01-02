@@ -4,7 +4,8 @@ import { supported, lineOptions, letter, fit } from './lettering.js'
 
 const M = 20 // QR 한 칸의 크기
 const QUIET = 4 // 표준 여백 4칸
-const RING = 5.6 // 장식 띠 두께(칸)
+const EDGE = 2.2 // 바깥 바탕 두께(칸)
+const GAP = 1 // QR 판과 글씨 사이
 const TEXT_RATIO = 0.7 // 가려도 되는 최대치: 묶음별 복원 한도의 70%
 
 const icons = {}
@@ -65,7 +66,7 @@ function finder(x, y, ink, shape) {
   return `<rect x="${x + M / 2}" y="${y + M / 2}" width="${6 * M}" height="${6 * M}" rx="${r}" fill="none" stroke="${ink.ink}" stroke-width="${M}"/><rect x="${x + 2 * M}" y="${y + 2 * M}" width="${3 * M}" height="${3 * M}" rx="${r2}" fill="${ink.accent}"/>`
 }
 
-export function buildArt({ text, says, lettering, fonts, theme, ink, emojis, pictures, amount, place, shape, seed }) {
+export function buildArt({ text, says, lettering, fonts, theme, ink, emojis, pictures, layout, place, shape, seed }) {
   const notes = []
   const base = makeQr(text)
   const clean = says.trim() && fonts ? supported(says.trim(), fonts) : { text: '', bad: [] }
@@ -114,98 +115,78 @@ export function buildArt({ text, says, lettering, fonts, theme, ink, emojis, pic
       notes.push('문구가 길어 QR 안에 넣으면 스캔이 어려워, 아래로 옮겼습니다.')
     }
   }
-  // 그림이 들어갈 자리를 위해 칸 수를 조금 늘린다
-  if (!budget) { if (emojis.length && qr.version < amount.minV) qr = makeQr(text, amount.minV); budget = makeBudget(qr) }
+  const hasArt = emojis.length > 0
+  const wantCenter = hasArt && layout.center && !inside
+  // 가운데 스티커가 들어갈 여유를 위해 최소 5버전(37칸)
+  if (!budget) { if (wantCenter && qr.version < 5) qr = makeQr(text, 5); budget = makeBudget(qr) }
 
   const n = qr.n
-  const panelSize = n + QUIET * 2
-  const W = panelSize + RING * 2
+  const panel = n + QUIET * 2
+  const W = panel + EDGE * 2
   const r0 = seeded(seed)
   const defs = new Map()
   const sticker = (e, cx, cy, size, rot) => {
     if (!defs.has(e)) defs.set(e, `e${defs.size}`)
-    const s = f1(size * M), id = defs.get(e)
-    return `<g transform="translate(${f1(cx * M)} ${f1(cy * M)}) rotate(${f1(rot)}) scale(${Math.round(s / 2.56) / 100})"><use href="#${id}" xlink:href="#${id}"/></g>`
+    const id = defs.get(e)
+    return `<g transform="translate(${f1(cx * M)} ${f1(cy * M)}) rotate(${f1(rot)}) scale(${Math.round((size * M) / 0.384) / 1000})"><use href="#${id}" xlink:href="#${id}"/></g>`
   }
   let bag = []
   const draw = () => { if (!bag.length) bag = mix(emojis, r0); return bag.pop() }
 
-  // 1) QR 데이터 칸 일부를 이모티콘으로 바꾸기
-  const inQr = []
-  if (emojis.length) {
-    const ratio = Math.max(amount.ratio, inside ? Math.min(TEXT_RATIO, budget.worst() + amount.ratio * 0.3) : 0)
-    for (const size of [6, 5, 4, 3]) {
-      const spots = []
-      for (let r = 0; r + size <= n; r++) for (let c = 0; c + size <= n; c++) spots.push([r, c])
-      const cap = size === 6 ? Math.ceil(amount.max / 5) : size === 5 ? Math.ceil(amount.max / 2) : amount.max
-      for (const [r, c] of mix(spots, r0)) {
-        if (inQr.length >= cap) break
-        if (budget.take(r, c, size, size, ratio, 1)) inQr.push([r, c, size])
-      }
+  // 1) 가운데 스티커: 모서리 위치 탐색 무늬와 타이밍 무늬를 피해, 복원 한도의 절반 안에서 가장 크게
+  let center = null
+  if (wantCenter) {
+    const free = (r, c) => r > 8 && c > 8 && r < n - 9 && c < n - 9
+    for (let size = Math.round(n * 0.27) | 1; size >= 5 && !center; size -= 2) {
+      const at = (n - size) / 2
+      if (budget.take(at, at, size, size, 0.5, free)) center = size
     }
   }
 
-  // 2) 바깥 글씨 자리
-  let textH = 0, textArt = null
+  // 2) 글씨 줄: 문구가 가운데, 큰 스티커가 양옆
+  const big = W * 0.215
+  const beside = hasArt && layout.sides
+  // 문구가 QR 안에 있거나 없을 때는 스티커만 한 줄로 둔다
+  const row = where === 'inside' || where === 'none' ? (hasArt ? (beside ? (layout.center && !center ? 3 : 2) : center ? 0 : 1) : 0) : 0
+  let textArt = null, stripH = 0
   if (where === 'top' || where === 'bottom') {
-    const maxW = (W - 3) * M, maxH = n * 0.3 * M
+    const maxW = (W - 2.4 - (beside ? big * 2 - 1 : 0)) * M, maxH = (beside ? big * 1.02 : n * 0.28) * M
     for (const lines of lineOptions(words)) {
       const art = letter(lines, lettering.kind, fonts, onField, seeded(seed ^ 0x51ed))
       const s = Math.min(maxW / (art.box[2] - art.box[0]), maxH / (art.box[3] - art.box[1]))
-      if (!textArt || s > textArt.s * 1.15) textArt = { art, s }
+      if (!textArt || s > textArt.s * 1.12) textArt = { art, s, maxW }
     }
     const a = textArt.art.box
-    textH = Math.max(RING, ((a[3] - a[1]) * textArt.s) / M)
-  }
-  const topH = where === 'top' ? textH + 2 : RING
-  const botH = where === 'bottom' ? textH + 2 : RING
-  const H = topH + panelSize + botH
-  const px = RING, py = topH
-
+    stripH = Math.max(beside ? big : 0, ((a[3] - a[1]) * textArt.s) / M)
+  } else if (row) stripH = big
+  const strip = stripH ? stripH + GAP + EDGE : EDGE
+  const topH = where === 'top' ? strip : EDGE
+  const botH = where === 'top' ? EDGE : strip
+  const H = topH + panel + botH
   const out = [`<rect width="${f1(W * M)}" height="${f1(H * M)}" fill="${theme.field}"/>`]
 
-  // 3) 주변 장식
-  const deco = (cx, cy, i) => {
-    const jx = (r0() - 0.5) * 1, jy = (r0() - 0.5) * 1
-    const plain = !emojis.length || (amount.id === 'low' ? i % 3 !== 0 : amount.id === 'mid' ? i % 3 === 2 : false)
-    if (plain) {
-      const s = 0.45 + r0() * 0.4, x = f1((cx + jx) * M), y = f1((cy + jy) * M), c = theme.paint, a = f1(r0() * 90)
-      return r0() < 0.5
-        ? `<circle cx="${x}" cy="${y}" r="${f1(s * M)}" fill="${c}"/>`
-        : `<path d="M-${f1(s * 1.5 * M)} 0H${f1(s * 1.5 * M)}M0 -${f1(s * 1.5 * M)}V${f1(s * 1.5 * M)}" transform="translate(${x} ${y}) rotate(${a})" stroke="${c}" stroke-width="${f1(M * 0.5)}" stroke-linecap="round"/>`
-    }
-    return sticker(draw(), cx + jx * 0.5, cy + jy * 0.5, 4.5 + r0() * 0.8, (r0() - 0.5) * 44)
-  }
-  let k = Math.floor(r0() * 3)
-  const sideTop = where === 'top' ? py + 1.5 : RING / 2
-  const sideBot = where === 'bottom' ? py + panelSize - 1.5 : H - RING / 2
-  const count = Math.max(3, Math.round((sideBot - sideTop) / 6))
-  for (let i = 0; i <= count; i++) {
-    const y = sideTop + ((sideBot - sideTop) * i) / count
-    out.push(deco(RING / 2, y, k++), deco(W - RING / 2, y, k++))
-  }
-  const cols = Math.round((W - RING) / 6)
-  for (let i = 1; i < cols; i++) {
-    const x = RING / 2 + ((W - RING) * i) / cols
-    if (where !== 'top') out.push(deco(x, RING / 2, k++))
-    if (where !== 'bottom') out.push(deco(x, H - RING / 2, k++))
-  }
-  if (textArt) {
-    const y = where === 'top' ? 1 : py + panelSize + 1
-    const t = fit(textArt.art, 1.5 * M, y * M, (W - 3) * M, textH * M)
-    const side = (W * M - t.w) / 2 / M
-    if (side > 5.5) out.push(deco(side / 2 + 0.3, y + textH / 2, 0), deco(W - side / 2 - 0.3, y + textH / 2, 0))
-    out.push(t.svg)
-  }
-
-  // 4) QR 판 + 여백 4칸
-  out.push(`<rect x="${f1(px * M)}" y="${f1(py * M)}" width="${panelSize * M}" height="${panelSize * M}" rx="${M * 2.2}" fill="${theme.panel}"/>`)
-  const qx = px + QUIET, qy = py + QUIET
-  out.push(`<g transform="translate(${f1(qx * M)} ${f1(qy * M)})"><path fill="${ink.ink}" d="${modulesPath(qr, budget.covered, shape)}"/>${finder(0, 0, ink, shape)}${finder((n - 7) * M, 0, ink, shape)}${finder(0, (n - 7) * M, ink, shape)}${
+  // 3) QR 판 + 여백 4칸
+  out.push(`<rect x="${f1(EDGE * M)}" y="${f1(topH * M)}" width="${panel * M}" height="${panel * M}" rx="${M * 2.2}" fill="${theme.panel}"/>`)
+  const tilt = (max) => (r0() < 0.5 ? -1 : 1) * (0.35 + r0() * 0.65) * max
+  out.push(`<g transform="translate(${f1((EDGE + QUIET) * M)} ${f1((topH + QUIET) * M)})"><path fill="${ink.ink}" d="${modulesPath(qr, budget.covered, shape)}"/>${finder(0, 0, ink, shape)}${finder((n - 7) * M, 0, ink, shape)}${finder(0, (n - 7) * M, ink, shape)}${
     inside ? fit(inside.art, (inside.c + 0.2) * M, (inside.r + 0.2) * M, (inside.w - 0.4) * M, (inside.h - 0.4) * M).svg : ''}${
-    inQr.map(([r, c, s]) => sticker(draw(), c + s / 2, r + s / 2, s, (r0() - 0.5) * 30)).join('')}</g>`)
+    center ? sticker(draw(), n / 2, n / 2, center * 1.04, tilt(9)) : ''}</g>`)
 
-  const defsSvg = [...defs].map(([e, id]) => `<image id="${id}" x="-128" y="-128" width="256" height="256" href="${pictures[e]}" xlink:href="${pictures[e]}"/>`).join('')
+  // 4) 문구와 양옆 스티커
+  const mid = (where === 'top' ? EDGE : topH + panel + GAP) + stripH / 2
+  if (textArt) {
+    const t = fit(textArt.art, (W * M - textArt.maxW) / 2, (mid - stripH / 2) * M, textArt.maxW, stripH * M)
+    if (beside) {
+      // 짧은 문구면 스티커를 글씨 쪽으로 당겨 한 덩어리로 보이게 한다
+      const x = Math.max(big / 2 + 0.5, Math.min(W * 0.24, (W - t.w / M) / 2 - big / 2 + 0.3))
+      const t1 = 5 + r0() * 11, t2 = 5 + r0() * 11
+      out.push(sticker(draw(), x, mid + (r0() - 0.5) * 0.8, big * (0.95 + r0() * 0.07), -t1), sticker(draw(), W - x, mid + (r0() - 0.5) * 0.8, big * (0.95 + r0() * 0.07), t2))
+    }
+    out.push(t.svg)
+  } else for (let i = 0; i < row; i++)
+    out.push(sticker(draw(), W / 2 + (i - (row - 1) / 2) * big * 1.15, mid, big, tilt(13)))
+
+  const defsSvg = [...defs].map(([e, id]) => `<image id="${id}" x="-192" y="-192" width="384" height="384" href="${pictures[e]}" xlink:href="${pictures[e]}"/>`).join('')
   const body = `<defs>${defsSvg}</defs>${out.join('')}`
   const w = f1(W * M), h = f1(H * M)
   const wrap = (size) => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" ${size}>${body}</svg>`

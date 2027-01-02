@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { INDUSTRIES, LETTERS, THEMES, INKS, ICON_NAMES, SHAPES, PLACES, AMOUNTS } from './presets.js'
+import { INDUSTRIES, LETTERS, THEMES, INKS, ICON_NAMES, SHAPES, PLACES, LAYOUTS } from './presets.js'
 import { loadFont } from './lettering.js'
 import { buildArt, loadIcon } from './art.js'
 import { scanCheck, pngBlob, save } from './output.js'
 
-const VERSION = 'v1'
+const VERSION = 'v2'
 const KEY = 'art-qr'
-const START = { link: '', says: '케이크 예약하기', industry: 'cake', off: [], lettering: 'graffiti', theme: 'berry', ink: 'berry', place: 'bottom', amount: 'mid', shape: 'flow', seed: 7 }
+const START = { link: '', says: '케이크 예약하기', industry: 'cake', off: [], lettering: 'graffiti', theme: 'berry', ink: 'berry', place: 'bottom', layout: 'three', shape: 'flow', seed: 7 }
 const byId = (list, id) => list.find((x) => x.id === id) ?? list[0]
 const newSeed = () => Math.floor(Math.random() * 1e9)
 
@@ -94,13 +94,13 @@ export default function App({ saved }) {
         return
       }
       const content = text || 'https://example.com'
-      const make = (seed, amount) => buildArt({ text: content, says: s.says, lettering, fonts, theme, ink, emojis, pictures, amount, place: s.place, shape: s.shape, seed })
+      const make = (seed, layout) => buildArt({ text: content, says: s.says, lettering, fonts, theme, ink, emojis, pictures, layout, place: s.place, shape: s.shape, seed })
       try {
         // 읽히지 않는 배치가 나오면 다른 배치로, 그래도 안 되면 그림을 줄여 다시 시도
-        const plans = [[0, s.amount], [1, s.amount], [2, s.amount], [3, 'low'], [4, 'low']]
+        const plans = [[0, s.layout], [1, s.layout], [2, s.layout], [3, 'sides'], [4, 'sides']]
         let last
-        for (const [add, amount] of plans) {
-          const a = make(s.seed + add, byId(AMOUNTS, amount))
+        for (const [add, layout] of plans) {
+          const a = make(s.seed + add, byId(LAYOUTS, layout))
           if (dead) return
           if (!last) { last = a; setArt(a) }
           const ok = await scanCheck(a, content)
@@ -135,7 +135,7 @@ export default function App({ saved }) {
 
   const status = state === 'error'
     ? ['bg-danger', problem === 'long' ? '내용이 너무 깁니다. 짧은 링크로 줄여 주세요.' : problem === 'font' ? '글씨체나 그림을 불러오지 못했습니다.' : '그리지 못했습니다. 내용을 바꿔 보세요.']
-    : state === 'weak' ? ['bg-danger', '스캔 확인 안 됨. 다시 섞거나 그림을 줄여 주세요.']
+    : state === 'weak' ? ['bg-danger', '스캔 확인 안 됨. 다시 섞거나 가운데 스티커를 빼 주세요.']
       : state === 'work' ? ['bg-brand', '스캔 확인 중']
         : sample ? ['bg-brand', '예시 QR입니다. 링크를 넣어 주세요.']
           : ['bg-leaf', '스캔 확인 완료']
@@ -187,7 +187,7 @@ export default function App({ saved }) {
                   onClick={() => set({ industry: x.id, off: [], ...(INDUSTRIES.some((i) => i.says.includes(s.says)) ? { says: x.says[0] } : {}) })}><Pic name={x.icons[0]} className="size-8 shrink-0" />{x.name}</button>
               ))}
             </div>
-            <p className="mt-3 mb-1.5 text-[13px] font-semibold text-muted">넣을 그림 (누르면 빼고 넣기)</p>
+            <p className="mt-3 mb-1.5 text-[13px] font-semibold text-muted">넣을 스티커 (누르면 빼고 넣기)</p>
             <div className="grid grid-cols-5 gap-1.5" role="group" aria-label="사용할 그림">
               {industry.icons.map((e) => {
                 const on = !s.off.includes(e)
@@ -231,7 +231,7 @@ export default function App({ saved }) {
 
           <Card title="모양">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              <Choices label="그림 양" list={AMOUNTS} value={s.amount} onChange={(amount) => set({ amount })} />
+              <Choices label="스티커 배치" list={LAYOUTS} value={s.layout} onChange={(layout) => set({ layout })} />
               <Choices label="QR 점 모양" list={SHAPES} value={s.shape} onChange={(shape) => set({ shape })} />
             </div>
           </Card>
