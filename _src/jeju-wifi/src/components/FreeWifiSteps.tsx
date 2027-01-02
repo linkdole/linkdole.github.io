@@ -79,7 +79,7 @@ function ButtonPicture({ meaning }: { meaning: string }) {
         <span lang="ko" className="rounded-lg bg-tang px-6 py-2.5 text-lg font-bold ring-4 ring-tang-soft">
           이용하기
         </span>
-        <span className="text-base text-stone">= {meaning}</span>
+        {meaning && <span className="text-base text-stone">= {meaning}</span>}
       </div>
     </Screen>
   )

@@ -3,7 +3,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { BillboardAd } from '../components/BillboardAd'
 import { Chip } from '../components/Chip'
 import { OfflineBadge } from '../components/OfflineBadge'
-import { SpotCard } from '../components/SpotCard'
+import { SpotCard, SpotRow } from '../components/SpotCard'
 import { BASES, BASE_IDS, type BaseId } from '../data/bases'
 import { CATEGORIES, wifiData, type Category } from '../data/jejuWifi'
 import type { Geo } from '../hooks/useGeolocation'
@@ -107,9 +107,10 @@ export function NearbyPage({ geo, offline }: { geo: Geo; offline: OfflineStatus 
           </ul>
           {/* 가장 가까운 곳을 먼저 보여 준 다음, 나머지 목록 앞에 광고판을 둡니다. */}
           <BillboardAd />
-          <ul className="space-y-3">
+          {spots.length > 1 && <h2 className="mb-3 text-xl font-bold">{t.nearby.others}</h2>}
+          <ul className="space-y-2.5">
             {spots.slice(1, limit).map(({ spot, meters }) => (
-              <SpotCard key={spot.id} spot={spot} meters={meters} />
+              <SpotRow key={spot.id} spot={spot} meters={meters} />
             ))}
           </ul>
         </>

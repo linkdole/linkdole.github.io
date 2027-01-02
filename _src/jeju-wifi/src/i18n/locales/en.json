@@ -35,7 +35,8 @@
     "showMore": "Show {n} more",
     "empty": "No spots in this category yet.",
     "sample": "Early version with {n} sample spots. Network names may differ on site.",
-    "category": "Category"
+    "category": "Category",
+    "others": "More free Wi-Fi"
   },
   "bases": {
     "airport": "Jeju Airport",

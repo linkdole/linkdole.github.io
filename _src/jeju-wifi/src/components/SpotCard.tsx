@@ -1,4 +1,4 @@
-import { Bus, Coffee, Mountain, Plane, Navigation, type LucideIcon } from 'lucide-react'
+import { Bus, Coffee, Mountain, Navigation, Plane, Wifi, type LucideIcon } from 'lucide-react'
 import { spotName, type Category, type WifiSpot } from '../data/jejuWifi'
 import { useI18n } from '../i18n/I18nContext'
 import { fill } from '../i18n/translations'
@@ -6,49 +6,41 @@ import { directionsUrl, formatDistance } from '../utils/distance'
 
 const ICONS: Record<Category, LucideIcon> = { port: Plane, tour: Mountain, bus: Bus, cafe: Coffee }
 
-interface SpotCardProps {
+interface SpotProps {
   spot: WifiSpot
   meters: number
-  /** 값이 있으면 가장 가까운 곳으로 크게 강조합니다. */
-  highlight?: string
 }
 
-export function SpotCard({ spot, meters, highlight }: SpotCardProps) {
+/** 가장 가까운 한 곳을 크게 보여 주는 카드 */
+export function SpotCard({ spot, meters, highlight }: SpotProps & { highlight: string }) {
   const { t, lang } = useI18n()
   const name = spotName(spot, lang)
   const Icon = ICONS[spot.category]
-  const big = Boolean(highlight)
 
   return (
-    <li
-      className={`relative overflow-hidden rounded-3xl p-5 ${big ? 'bg-tang' : 'border border-line bg-white'}`}
-    >
-      {big && <OreumWaves />}
+    <li className="relative overflow-hidden rounded-3xl bg-tang p-5">
+      <OreumWaves />
       <div className="relative">
-        {highlight && <p className="mb-2 text-base font-semibold">{highlight}</p>}
-        <h3 className={`leading-tight font-bold ${big ? 'text-[26px]' : 'text-xl'}`}>{name}</h3>
+        <p className="mb-2 text-base font-semibold">{highlight}</p>
+        <h3 className="text-[26px] leading-tight font-bold">{name}</h3>
         {/* 택시 기사나 주민에게 보여 줄 수 있도록 한국어 이름을 함께 둡니다. */}
         {name !== spot.name.ko && (
-          <p lang="ko" className={`mt-1 text-[15px] ${big ? '' : 'text-stone'}`}>
+          <p lang="ko" className="mt-1 text-[15px]">
             {spot.name.ko}
           </p>
         )}
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <p
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[15px] leading-tight font-semibold ${
-              big ? 'bg-cream/90' : 'bg-sand'
-            }`}
-          >
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-cream/90 px-3 py-1 text-[15px] leading-tight font-semibold whitespace-nowrap">
             <Icon className="size-4" strokeWidth={2.25} aria-hidden="true" />
             {t.categories[spot.category]}
           </p>
-          <p className={`shrink-0 font-bold whitespace-nowrap ${big ? 'text-[26px] leading-none' : 'text-xl text-tang-deep'}`}>
+          <p className="shrink-0 text-[26px] leading-none font-bold whitespace-nowrap">
             {formatDistance(meters, t.nearby.here)}
           </p>
         </div>
 
-        <div className={`mt-3 rounded-2xl px-4 py-3 ${big ? 'bg-cream' : 'bg-sand/60'}`}>
+        <div className="mt-3 rounded-2xl bg-cream px-4 py-3">
           <p className="text-sm text-stone">{t.nearby.network}</p>
           {spot.ssids.length > 0 ? (
             spot.ssids.map((ssid) => (
@@ -69,11 +61,56 @@ export function SpotCard({ spot, meters, highlight }: SpotCardProps) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={fill(t.nearby.directionsTo, { place: name })}
-          className={`mt-3 flex h-13 items-center justify-center gap-2 rounded-2xl text-lg font-bold transition-transform active:scale-[0.98] ${
-            big ? 'bg-basalt text-cream' : 'bg-tang text-basalt'
-          }`}
+          className="mt-3 flex h-13 items-center justify-center gap-2 rounded-2xl bg-basalt text-lg font-bold text-cream transition-transform active:scale-[0.98]"
         >
           <Navigation className="size-5" strokeWidth={2.5} aria-hidden="true" />
+          {t.nearby.directions}
+        </a>
+      </div>
+    </li>
+  )
+}
+
+/** 나머지 장소를 한눈에 훑어보는 작은 카드 */
+export function SpotRow({ spot, meters }: SpotProps) {
+  const { t, lang } = useI18n()
+  const name = spotName(spot, lang)
+  const Icon = ICONS[spot.category]
+
+  return (
+    <li className="rounded-2xl border border-line bg-white p-3.5">
+      <div className="flex gap-3">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-tang-soft text-tang-deep">
+          <Icon className="size-5.5" strokeWidth={2.25} aria-hidden="true" />
+        </span>
+        <div className="min-w-0 grow">
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="min-w-0 text-lg leading-tight font-bold [overflow-wrap:anywhere]">{name}</h3>
+            <p className="shrink-0 leading-tight font-bold whitespace-nowrap text-tang-deep">
+              {formatDistance(meters, t.nearby.here)}
+            </p>
+          </div>
+          <p className="mt-0.5 text-sm leading-snug text-stone">
+            {t.categories[spot.category]}
+            {name !== spot.name.ko && <span lang="ko"> · {spot.name.ko}</span>}
+          </p>
+        </div>
+      </div>
+      <div className="mt-2.5 flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-2">
+          <Wifi className="mt-0.5 size-4.5 shrink-0" strokeWidth={2.5} aria-label={t.nearby.network} />
+          <div className="min-w-0 text-[15px] leading-snug font-semibold break-words">
+            {spot.ssids.length > 0 ? spot.ssids.map((ssid) => <p key={ssid}>{ssid}</p>) : <p>{t.nearby.askCounter}</p>}
+          </div>
+        </div>
+        <a
+          href={directionsUrl(spot)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={fill(t.nearby.directionsTo, { place: name })}
+          className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-tang px-3.5 text-base font-bold whitespace-nowrap transition-transform active:scale-[0.97]"
+        >
+          <Navigation className="size-4.5" strokeWidth={2.5} aria-hidden="true" />
           {t.nearby.directions}
         </a>
       </div>

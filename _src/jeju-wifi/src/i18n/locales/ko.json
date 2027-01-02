@@ -1,0 +1,130 @@
+{
+  "app": {
+    "name": "Jeju Wi-Fi",
+    "language": "언어",
+    "top": "맨 위로"
+  },
+  "tabs": {
+    "nearby": "주변",
+    "guide": "연결법",
+    "more": "더보기"
+  },
+  "offline": {
+    "ready": "오프라인 사용 가능",
+    "saving": "오프라인용으로 저장 중…",
+    "offline": "오프라인: 저장된 목록을 보여 드려요"
+  },
+  "nearby": {
+    "title": "내 주변 무료 와이파이",
+    "useMyLocation": "내 위치 사용",
+    "refresh": "내 위치 새로고침",
+    "locating": "위치를 찾는 중…",
+    "from": "거리 기준",
+    "myLocation": "내 위치",
+    "denied": "위치 사용이 꺼져 있어요. 아래에서 기준 위치를 고르거나, 브라우저 설정에서 위치를 허용해 주세요.",
+    "unavailable": "위치를 찾지 못했어요. 실외에서 다시 시도하거나, 아래에서 기준 위치를 골라 주세요.",
+    "tooFar": "제주 밖에 계신 것 같아요. 제주공항 기준으로 거리를 보여 드려요.",
+    "closest": "가장 가까운 곳",
+    "closestTo": "{place}에서 가장 가까운 곳",
+    "network": "와이파이 이름",
+    "askCounter": "카운터에 문의",
+    "askHint": "매장마다 와이파이가 달라요. 영수증에 적혀 있는 경우가 많아요.",
+    "directions": "길찾기",
+    "directionsTo": "Google 지도로 {place} 길찾기",
+    "here": "바로 여기",
+    "showMore": "{n}곳 더 보기",
+    "empty": "이 분류에는 아직 장소가 없어요.",
+    "sample": "초기 버전이라 샘플 {n}곳을 담았어요. 와이파이 이름은 현장과 다를 수 있어요.",
+    "category": "분류",
+    "others": "다른 무료 와이파이"
+  },
+  "bases": {
+    "airport": "제주공항",
+    "seogwipo": "서귀포시청",
+    "jungmun": "중문관광단지"
+  },
+  "categories": {
+    "all": "전체",
+    "port": "공항/항만",
+    "tour": "관광지",
+    "bus": "버스/정류장",
+    "cafe": "카페/편의점"
+  },
+  "guide": {
+    "title": "와이파이 연결하기",
+    "intro": "휴대폰 와이파이 목록을 열어 보세요. 어떤 이름이 보이나요?",
+    "freeTitle": "Public WiFi Free 또는 Jeju Free Wifi",
+    "freeTag": "비밀번호 없음",
+    "freeSteps": [
+      "와이파이 설정에서 이 이름을 선택하세요.",
+      "인터넷 브라우저를 열면 접속 화면이 나와요.",
+      "‘이용하기’ 버튼을 누르세요."
+    ],
+    "freeButtonMeaning": "",
+    "freeNote": "약관 동의나 간단한 정보 입력을 요청하는 곳도 있어요.",
+    "secureTitle": "Public WiFi Secure",
+    "secureTag": "암호화되어 더 안전",
+    "secureIntro": "이 이름을 선택하고, 두 칸에 같은 단어를 넣으세요.",
+    "id": "아이디",
+    "password": "비밀번호",
+    "copy": "복사",
+    "copied": "‘{value}’를 복사했어요",
+    "copyFailed": "복사하지 못했어요. ‘{value}’를 직접 입력해 주세요.",
+    "copyId": "아이디 복사",
+    "copyPassword": "비밀번호 복사",
+    "iphone": "아이폰",
+    "iphoneStep": "둘 다 입력하고 ‘연결’을 누른 뒤, 인증서가 나오면 ‘신뢰’를 누르세요.",
+    "android": "안드로이드",
+    "androidStep": "EAP 방식: PEAP, CA 인증서: 인증 안 함, ID와 비밀번호: wifi. 이 항목이 없는 휴대폰은 Public WiFi Free를 쓰세요.",
+    "tipsTitle": "이동 중에는",
+    "airportTitle": "제주공항 도착장",
+    "airportBody": "공항을 나서기 전에 Jeju_Airport Free Wi-Fi에 연결하세요. 신호가 좋을 때 숙소 주소와 버스 노선을 저장해 두면 편해요.",
+    "busTitle": "시내버스 안",
+    "busBody": "이름에 ‘Bus’와 노선 번호가 들어간 와이파이를 찾으세요. Free와 Secure가 둘 다 보이면, Secure는 아이디와 비밀번호가 모두 wifi예요.",
+    "warningTitle": "중요한 정보는 공공 와이파이에서 입력하지 마세요",
+    "warningBody": "인터넷 뱅킹, 카드 결제, 여권번호 입력은 피하세요. 꼭 필요하면 모바일 데이터를 쓰세요.",
+    "faqTitle": "자주 묻는 질문",
+    "faq": [
+      {
+        "q": "와이파이는 연결됐는데 인터넷이 안 돼요.",
+        "a": [
+          "브라우저에서 neverssl.com을 열어 보세요. 대부분 접속 화면이 나와요.",
+          "VPN을 쓰고 있다면 접속이 끝날 때까지 꺼 두세요.",
+          "이 네트워크 지우기를 한 뒤 다시 연결하세요.",
+          "건물이나 와이파이 표시 가까이로 가세요. 멀어질수록 신호가 약해요."
+        ]
+      },
+      {
+        "q": "자꾸 끊겨요.",
+        "a": [
+          "와이파이를 껐다 켠 뒤 다시 선택하세요. 일정 시간이 지나면 끊기고 접속 화면이 다시 나오는 곳도 있어요."
+        ]
+      }
+    ]
+  },
+  "more": {
+    "title": "여행에 필요한 것",
+    "dataTitle": "어디서나 인터넷",
+    "esimTitle": "eSIM·USIM",
+    "esimBody": "공공 와이파이가 닿지 않는 등산로와 해안도로에서도 쓸 수 있는 데이터예요.",
+    "vpnTitle": "VPN",
+    "vpnBody": "공공 와이파이에서 주고받는 내용을 지켜 줘요.",
+    "comingSoon": "준비 중",
+    "partnerNote": "제휴 링크로, 수수료를 받을 수 있어요.",
+    "appsTitle": "제주 여행 자매 앱",
+    "toiletTitle": "장실: 화장실 찾기",
+    "toiletBody": "전국 공중화장실",
+    "weatherTitle": "제주 실시간 날씨",
+    "weatherBody": "권역별 날씨와 실시간 카메라",
+    "installTitle": "홈 화면에 추가하기",
+    "installBody": "아이폰: 공유 버튼 → 홈 화면에 추가. 안드로이드: 브라우저 메뉴 → 앱 설치. 추가하면 데이터 없이도 열려요.",
+    "privacy": "위치는 휴대폰 안에서만 쓰고 수집하지 않아요."
+  },
+  "ad": {
+    "title": "급할 땐?",
+    "accent": "장실!",
+    "body": "내 주변 화장실 찾기",
+    "action": "바로가기",
+    "label": "우리 앱"
+  }
+}

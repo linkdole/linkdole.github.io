@@ -15,8 +15,8 @@ export function TopButton() {
 
   if (!visible) return null
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-10 mx-auto flex max-w-md justify-end px-4">
-      {/* 오름처럼 위가 둥근 모양 */}
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-10 mx-auto flex max-w-md justify-center">
+      {/* 오름처럼 위가 둥근 모양. 오른쪽 길찾기 버튼을 가리지 않게 가운데 둡니다. */}
       <button
         type="button"
         aria-label={t.app.top}

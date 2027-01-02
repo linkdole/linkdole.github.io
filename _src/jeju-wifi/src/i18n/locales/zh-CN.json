@@ -35,7 +35,8 @@
     "showMore": "再显示 {n} 个",
     "empty": "该分类暂无地点。",
     "sample": "初期版本，目前收录 {n} 个示例地点。Wi-Fi 名称可能与现场不同。",
-    "category": "分类"
+    "category": "分类",
+    "others": "更多免费 Wi-Fi"
   },
   "bases": {
     "airport": "济州机场",

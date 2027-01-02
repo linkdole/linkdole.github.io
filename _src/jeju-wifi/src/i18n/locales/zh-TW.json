@@ -35,7 +35,8 @@
     "showMore": "再顯示 {n} 個",
     "empty": "此分類目前沒有地點。",
     "sample": "初期版本，目前收錄 {n} 個範例地點。Wi-Fi 名稱可能與現場不同。",
-    "category": "分類"
+    "category": "分類",
+    "others": "更多免費 Wi-Fi"
   },
   "bases": {
     "airport": "濟州機場",
