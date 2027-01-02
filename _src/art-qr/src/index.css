@@ -1,0 +1,22 @@
+@import "tailwindcss";
+@font-face { font-family: Gaegu; src: url(/fonts/gaegu.woff); font-display: swap }
+@font-face { font-family: HiMelody; src: url(/fonts/himelody.woff); font-display: swap }
+@font-face { font-family: Dokdo; src: url(/fonts/dokdo.woff); font-display: swap }
+@font-face { font-family: Bagel; src: url(/fonts/bagel.woff); font-display: swap }
+@theme {
+  --color-paper: #F4F1EA;
+  --color-ink: #2B201A;
+  --color-muted: #6E6058;
+  --color-line: #E2DBCD;
+  --color-brand: #E8641B;
+  --color-tint: #FFE9D6;
+  --color-leaf: #3F8F2E;
+  --color-danger: #B3261E;
+  --font-sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-title: Bagel, "IBM Plex Sans KR", system-ui, sans-serif;
+}
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); color-scheme: light; word-break: keep-all }
+button { cursor: pointer }
+button:disabled { cursor: not-allowed }
+:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
