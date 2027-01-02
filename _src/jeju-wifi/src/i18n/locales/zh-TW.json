@@ -35,7 +35,7 @@
     "category": "分類",
     "others": "更多免費 Wi-Fi",
     "likely": "可能是 Jeju Free Wifi",
-    "sourceNote": "來自韓國官方公共 Wi-Fi 資料的 {n} 個地點（{year} 年）。部分地點之後可能有變動。「可能是」表示資料中沒有 Wi-Fi 名稱。"
+    "sourceNote": "共 {n} 個地點，由濟州公共 Wi-Fi 官方名單與韓國公共資料核對而成（{year} 年 1 月）。部分地點之後可能有變動。「可能是」表示不在官方名單中的西歸浦市設施。"
   },
   "bases": {
     "airport": "濟州機場",
@@ -53,15 +53,14 @@
   "guide": {
     "title": "如何連上 Wi-Fi",
     "intro": "打開手機的 Wi-Fi 清單，您看到的是哪個名稱？",
-    "freeTitle": "Public WiFi Free / Jeju Free Wifi",
+    "freeTitle": "Jeju Free Wifi",
     "freeTag": "免密碼",
     "freeSteps": [
-      "在 Wi-Fi 設定中選擇該網路。",
-      "開啟瀏覽器，會出現登入頁面。",
-      "點選「이용하기」按鈕，意思是「使用」。"
+      "選擇「Jeju Free Wifi」。",
+      "開啟瀏覽器，依頁面指示登記使用資訊。",
+      "看完濟州宣傳頁面後，即可上網。"
     ],
-    "freeButtonMeaning": "使用",
-    "freeNote": "部分網路還會要求同意條款或填寫簡單資料。",
+    "freeNote": "如果只看到 Public WiFi Free，請選擇它，並在登入頁面點選「이용하기」（使用）。",
     "secureTitle": "Public WiFi Secure",
     "secureTag": "加密，更安全",
     "secureIntro": "選擇該網路，在兩個欄位輸入相同的單字。",

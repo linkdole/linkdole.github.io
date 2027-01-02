@@ -1,383 +1,2474 @@
 {
-  "제주국제공항": ["Jeju International Airport", "済州国際空港", "济州国际机场", "濟州國際機場"],
-  "제주항국제여객터미널": ["Jeju Port International Terminal", "済州港 国際旅客ターミナル", "济州港国际客运码头", "濟州港國際客運碼頭"],
-  "제주항연안여객터미널": ["Jeju Port Ferry Terminal", "済州港 沿岸旅客ターミナル", "济州港沿岸客运码头", "濟州港沿岸客運碼頭"],
-  "크루즈 여객터미널": ["Cruise Terminal", "クルーズターミナル", "邮轮码头", "郵輪碼頭"],
-  "성산포 여객터미널": ["Seongsanpo Ferry Terminal", "城山浦旅客ターミナル", "城山浦客运码头", "城山浦客運碼頭"],
-  "성산포항 종합여객터미널 장흥대합실": ["Seongsanpo Port Terminal (Jangheung lounge)", "城山浦港 総合旅客ターミナル（長興待合室）", "城山浦港综合客运码头（长兴候船室）", "城山浦港綜合客運碼頭（長興候船室）"],
-  "성산항 터미널": ["Seongsan Port Terminal", "城山港ターミナル", "城山港码头", "城山港碼頭"],
-  "성산포항": ["Seongsanpo Port", "城山浦港", "城山浦港", "城山浦港"],
-  "우도여객터미널": ["Udo Ferry Terminal", "牛島旅客ターミナル", "牛岛客运码头", "牛島客運碼頭"],
-  "모슬포항 터미널": ["Moseulpo Port Terminal", "摹瑟浦港ターミナル", "摹瑟浦港码头", "摹瑟浦港碼頭"],
-  "모슬포 남항 여객선 터미널": ["Moseulpo South Port Ferry Terminal", "摹瑟浦南港 旅客船ターミナル", "摹瑟浦南港客运码头", "摹瑟浦南港客運碼頭"],
-  "추자항 여객선대합실": ["Chuja Port Ferry Lounge", "楸子港 旅客船待合室", "楸子港候船室", "楸子港候船室"],
-  "신양항 여객선대합실": ["Sinyang Port Ferry Lounge", "新陽港 旅客船待合室", "新阳港候船室", "新陽港候船室"],
-  "운진항": ["Unjin Port (ferries to Gapado and Marado)", "雲津港（加波島・馬羅島行き）", "云津港（往加波岛、马罗岛）", "雲津港（往加波島、馬羅島）"],
-  "제주버스터미널": ["Jeju Bus Terminal", "済州バスターミナル", "济州巴士客运站", "濟州巴士客運站"],
-  "서귀포시외버스터미널": ["Seogwipo Intercity Bus Terminal", "西帰浦市外バスターミナル", "西归浦市外巴士客运站", "西歸浦市外巴士客運站"],
-  "제주월드컵경기장 서귀포버스터미널": ["Jeju World Cup Stadium / Seogwipo Bus Terminal", "済州ワールドカップ競技場・西帰浦バスターミナル", "济州世界杯体育场/西归浦巴士客运站", "濟州世界盃體育場/西歸浦巴士客運站"],
-  "제주월드컵경기장": ["Jeju World Cup Stadium", "済州ワールドカップ競技場", "济州世界杯体育场", "濟州世界盃體育場"],
-  "제주국제컨벤션센터": ["ICC Jeju", "済州国際コンベンションセンター", "济州国际会议中心", "濟州國際會議中心"],
-  "성산일출봉": ["Seongsan Ilchulbong (Sunrise Peak)", "城山日出峰", "城山日出峰", "城山日出峰"],
-  "섭지코지": ["Seopjikoji", "ソプチコジ", "涉地可支", "涉地可支"],
-  "광치기해변": ["Gwangchigi Beach", "クァンチギ海岸", "广峙其海滩", "廣峙其海灘"],
-  "우도봉": ["Udobong Peak", "牛島峰", "牛岛峰", "牛島峰"],
-  "우도등대": ["Udo Lighthouse", "牛島灯台", "牛岛灯塔", "牛島燈塔"],
-  "우도등대 입구": ["Udo Lighthouse Entrance", "牛島灯台 入口", "牛岛灯塔入口", "牛島燈塔入口"],
-  "우도 망루등대": ["Udo Watchtower Lighthouse", "牛島 望楼灯台", "牛岛望楼灯塔", "牛島望樓燈塔"],
-  "우도비양도": ["Biyangdo (Udo)", "飛揚島（牛島）", "飞扬岛（牛岛）", "飛揚島（牛島）"],
-  "우도 검멀레해변": ["Geommeolle Beach (Udo)", "コムモルレ海岸（牛島）", "黑沙滩（牛岛）", "黑沙灘（牛島）"],
-  "서빈백사해수욕장": ["Seobin Baeksa Beach (Udo)", "西浜白沙 海水浴場（牛島）", "西滨白沙海水浴场（牛岛）", "西濱白沙海水浴場（牛島）"],
-  "하고수동해수욕장": ["Hagosudong Beach (Udo)", "下古水洞海水浴場（牛島）", "下古水洞海水浴场（牛岛）", "下古水洞海水浴場（牛島）"],
-  "우도해변공연장": ["Udo Beach Stage", "牛島 海辺公演場", "牛岛海边公演场", "牛島海邊公演場"],
-  "우도해안도로": ["Udo Coastal Road", "牛島海岸道路", "牛岛海岸公路", "牛島海岸公路"],
-  "백록담": ["Baengnokdam (Hallasan summit)", "白鹿潭（漢拏山頂上）", "白鹿潭（汉拿山顶）", "白鹿潭（漢拿山頂）"],
-  "윗세오름대피소": ["Witse Oreum Shelter (Hallasan)", "ウィッセオルム避難所（漢拏山）", "威势岳避难所（汉拿山）", "威勢岳避難所（漢拿山）"],
-  "진달래밭대피소": ["Jindallaebat Shelter (Hallasan)", "チンダルレバッ避難所（漢拏山）", "杜鹃花田避难所（汉拿山）", "杜鵑花田避難所（漢拿山）"],
-  "성판악탐방안내소": ["Seongpanak Visitor Center (Hallasan)", "城板岳 探訪案内所（漢拏山）", "城板岳游客中心（汉拿山）", "城板岳遊客中心（漢拿山）"],
-  "어리목": ["Eorimok (Hallasan)", "オリモク（漢拏山）", "御里牧（汉拿山）", "御里牧（漢拿山）"],
-  "어리목탐방로입구": ["Eorimok Trail Entrance (Hallasan)", "オリモク探訪路 入口（漢拏山）", "御里牧登山口（汉拿山）", "御里牧登山口（漢拿山）"],
-  "영실매표소": ["Yeongsil Ticket Office (Hallasan)", "霊室 チケット売場（漢拏山）", "灵室售票处（汉拿山）", "靈室售票處（漢拿山）"],
-  "영실휴게소": ["Yeongsil Rest Area (Hallasan)", "霊室 休憩所（漢拏山）", "灵室休息站（汉拿山）", "靈室休息站（漢拿山）"],
-  "영실 제2주차장": ["Yeongsil Parking Lot 2 (Hallasan)", "霊室 第2駐車場（漢拏山）", "灵室第2停车场（汉拿山）", "靈室第2停車場（漢拿山）"],
-  "돈내코 한라산 탐방안내소": ["Donnaeko Visitor Center (Hallasan)", "トンネコ 探訪案内所（漢拏山）", "敦乃克游客中心（汉拿山）", "敦乃克遊客中心（漢拿山）"],
-  "관음사(야영장)": ["Gwaneumsa Campground (Hallasan)", "観音寺 キャンプ場（漢拏山）", "观音寺露营地（汉拿山）", "觀音寺露營地（漢拿山）"],
-  "산악박물관(관음사)": ["Mountain Museum (Gwaneumsa)", "山岳博物館（観音寺）", "山岳博物馆（观音寺）", "山岳博物館（觀音寺）"],
-  "1100고지 휴게소": ["1100 Highland Rest Area", "1100高地 休憩所", "1100高地休息站", "1100高地休息站"],
-  "1100도로 거린사슴전망대": ["Georin Saseum Observatory (1100 Road)", "コリンサスム展望台（1100道路）", "巨麟鹿观景台（1100公路）", "巨麟鹿觀景臺（1100公路）"],
-  "중문관광단지": ["Jungmun Tourist Complex", "中文観光団地", "中文旅游区", "中文旅遊區"],
-  "중문·색달해변": ["Jungmun Saekdal Beach", "中文穡達海岸", "中文穑达海滩", "中文穡達海灘"],
-  "천제연폭포": ["Cheonjeyeon Falls", "天帝淵瀑布", "天帝渊瀑布", "天帝淵瀑布"],
-  "천지연폭포": ["Cheonjiyeon Falls", "天地淵瀑布", "天地渊瀑布", "天地淵瀑布"],
-  "정방폭포": ["Jeongbang Falls", "正房瀑布", "正房瀑布", "正房瀑布"],
-  "엉또폭포": ["Eongtto Falls", "オント瀑布", "翁都瀑布", "翁都瀑布"],
-  "주상절리": ["Jusangjeolli Cliff", "柱状節理", "柱状节理带", "柱狀節理帶"],
-  "주상절리대": ["Jusangjeolli Cliff", "柱状節理帯", "柱状节理带", "柱狀節理帶"],
-  "외돌개": ["Oedolgae Rock", "ウェドルゲ", "独立岩（外石介）", "獨立岩（外石介）"],
-  "새연교": ["Saeyeongyo Bridge", "セヨン橋", "新缘桥", "新緣橋"],
-  "황우지해안": ["Hwangwooji Coast", "ファンウジ海岸", "黄牛地海岸", "黃牛地海岸"],
-  "하효 쇠소깍 해변": ["Soesokkak (Hahyo Beach)", "牛沼河口（下孝海岸）", "牛沼河口（下孝海滩）", "牛沼河口（下孝海灘）"],
-  "쇠소깍 입구": ["Soesokkak Entrance", "牛沼河口 入口", "牛沼河口入口", "牛沼河口入口"],
-  "큰엉(남원관광지구)": ["Keuneong Coast (Namwon)", "クンオン海岸（南元）", "大岩洞海岸（南元）", "大岩洞海岸（南元）"],
-  "돈내코": ["Donnaeko Valley", "トンネコ渓谷", "敦乃克溪谷", "敦乃克溪谷"],
-  "안덕계곡": ["Andeok Valley", "安徳渓谷", "安德溪谷", "安德溪谷"],
-  "산방산": ["Sanbangsan", "山房山", "山房山", "山房山"],
-  "송악산": ["Songaksan", "松岳山", "松岳山", "松岳山"],
-  "수월봉": ["Suwolbong Peak", "水月峰", "水月峰", "水月峰"],
-  "용두암": ["Yongduam (Dragon Head Rock)", "龍頭岩", "龙头岩", "龍頭岩"],
-  "삼성혈": ["Samseonghyeol Shrine", "三姓穴", "三姓穴", "三姓穴"],
-  "제주목관아": ["Jeju Mokgwana (old government office)", "済州牧官衙", "济州牧官衙", "濟州牧官衙"],
-  "성읍민속마을": ["Seongeup Folk Village", "城邑民俗村", "城邑民俗村", "城邑民俗村"],
-  "제주민속촌": ["Jeju Folk Village", "済州民俗村", "济州民俗村", "濟州民俗村"],
-  "만장굴": ["Manjanggul Lava Tube", "万丈窟", "万丈窟", "萬丈窟"],
-  "비자림": ["Bijarim Forest", "榧子林", "榧子林", "榧子林"],
-  "사려니숲길": ["Saryeoni Forest Path", "サリョニの森", "思连伊林荫路", "思連伊林蔭路"],
-  "절물자연휴양림": ["Jeolmul Recreational Forest", "チョルムル自然休養林", "寺水自然休养林", "寺水自然休養林"],
-  "교래자연휴양림": ["Gyorae Recreational Forest", "橋来自然休養林", "桥来自然休养林", "橋來自然休養林"],
-  "붉은오름자연휴양림": ["Bulgeun Oreum Recreational Forest", "プルグンオルム自然休養林", "红岳自然休养林", "紅岳自然休養林"],
-  "서귀포자연휴양림": ["Seogwipo Recreational Forest", "西帰浦自然休養林", "西归浦自然休养林", "西歸浦自然休養林"],
-  "서귀포 치유의 숲": ["Seogwipo Healing Forest", "西帰浦 癒しの森", "西归浦治愈森林", "西歸浦治癒森林"],
-  "한라생태숲": ["Halla Eco Forest", "漢拏生態の森", "汉拿生态林", "漢拿生態林"],
-  "한라수목원": ["Halla Arboretum", "漢拏樹木園", "汉拿树木园", "漢拿樹木園"],
-  "선흘곶자왈 생태숲": ["Seonheul Gotjawal Eco Forest", "善屹コッチャワル 生態の森", "善屹曲幽林生态林", "善屹曲幽林生態林"],
-  "제주 곶자왈 도립공원": ["Jeju Gotjawal Provincial Park", "済州コッチャワル道立公園", "济州曲幽林道立公园", "濟州曲幽林道立公園"],
-  "환상숲": ["Hwansang Forest", "ファンサンの森", "幻想林", "幻想林"],
-  "새별오름": ["Saebyeol Oreum", "セビョルオルム", "晓星岳", "曉星岳"],
-  "다랑쉬오름(월랑봉)": ["Darangshi Oreum", "タランシオルム（月郎峰）", "月郎峰", "月郎峰"],
-  "금악오름": ["Geumak Oreum", "今岳オルム", "今岳", "今岳"],
-  "저지오름": ["Jeoji Oreum", "楮旨オルム", "楮旨岳", "楮旨岳"],
-  "노꼬메오름": ["Nokkome Oreum", "ノッコメオルム", "鹿高岳", "鹿高岳"],
-  "바리메오름": ["Barime Oreum", "パリメオルム", "钵岳", "缽岳"],
-  "궷물오름": ["Gwenmul Oreum", "クェンムルオルム", "泉岳", "泉岳"],
-  "솔오름 전망대": ["Sol Oreum Observatory", "ソルオルム展望台", "松岳观景台（Sol Oreum）", "松岳觀景臺（Sol Oreum）"],
-  "함덕해수욕장": ["Hamdeok Beach", "咸徳海水浴場", "咸德海水浴场", "鹹德海水浴場"],
-  "협재해수욕장": ["Hyeopjae Beach", "挟才海水浴場", "挟才海水浴场", "挾才海水浴場"],
-  "금능해수욕장": ["Geumneung Beach", "金陵海水浴場", "金陵海水浴场", "金陵海水浴場"],
-  "곽지해수욕장": ["Gwakji Beach", "郭支海水浴場", "郭支海水浴场", "郭支海水浴場"],
-  "이호테우해수욕장": ["Iho Tewoo Beach", "梨湖テウ海水浴場", "梨湖海水浴场", "梨湖海水浴場"],
-  "삼양검은모래해변": ["Samyang Black Sand Beach", "三陽 黒砂海岸", "三阳黑沙滩", "三陽黑沙灘"],
-  "김녕 성세기 해변": ["Gimnyeong Beach", "金寧海岸", "金宁海滩", "金寧海灘"],
-  "월정리 해변": ["Woljeongri Beach", "月汀里海岸", "月汀里海滩", "月汀里海灘"],
-  "세화 해변": ["Sehwa Beach", "細花海岸", "细花海滩", "細花海灘"],
-  "평대해수욕장": ["Pyeongdae Beach", "坪岱海水浴場", "坪岱海水浴场", "坪岱海水浴場"],
-  "하도 해변": ["Hado Beach", "下道海岸", "下道海滩", "下道海灘"],
-  "종달리해변": ["Jongdalri Beach", "終達里海岸", "终达里海滩", "終達里海灘"],
-  "종달리수국길": ["Jongdalri Hydrangea Road", "終達里 アジサイ道", "终达里绣球花路", "終達里繡球花路"],
-  "표선 해비치 해변": ["Pyoseon Haevichi Beach", "表善ヘビチ海岸", "表善海滩", "表善海灘"],
-  "화순 금모래해변": ["Hwasun Golden Sand Beach", "和順 金砂海岸", "和顺金沙滩", "和順金沙灘"],
-  "화순금모래해변": ["Hwasun Golden Sand Beach", "和順 金砂海岸", "和顺金沙滩", "和順金沙灘"],
-  "하모해수욕장": ["Hamo Beach", "下摹海水浴場", "下摹海水浴场", "下摹海水浴場"],
-  "사계 해변": ["Sagye Beach", "沙渓海岸", "沙溪海滩", "沙溪海灘"],
-  "사계 해안도로": ["Sagye Coastal Road", "沙渓海岸道路", "沙溪海岸公路", "沙溪海岸公路"],
-  "형제해안도로": ["Hyeongje Coastal Road", "兄弟海岸道路", "兄弟海岸公路", "兄弟海岸公路"],
-  "한담해변": ["Handam Beach", "ハンダム海岸", "汉潭海滩", "漢潭海灘"],
-  "판포해변(포구)": ["Panpo Beach (harbor)", "板浦海岸（入り江）", "板浦海滩（渔港）", "板浦海灘（漁港）"],
-  "애월해안로": ["Aewol Coastal Road", "涯月海岸路", "涯月海岸路", "涯月海岸路"],
-  "신창풍차해안도로": ["Sinchang Windmill Coastal Road", "新昌風車海岸道路", "新昌风车海岸公路", "新昌風車海岸公路"],
-  "엉알해안": ["Eongal Coast", "オンアル海岸", "翁阿尔海岸", "翁阿爾海岸"],
-  "자구리해안": ["Jaguri Coast", "チャグリ海岸", "紫鸠里海岸", "紫鳩里海岸"],
-  "논짓물": ["Nonjinmul", "ノンジンムル", "农吉水", "農吉水"],
-  "제주동문시장": ["Dongmun Market", "東門市場", "东门市场", "東門市場"],
-  "제주서문시장": ["Seomun Market", "西門市場", "西门市场", "西門市場"],
-  "서문시장": ["Seomun Market", "西門市場", "西门市场", "西門市場"],
-  "서귀포매일올레시장": ["Seogwipo Maeil Olle Market", "西帰浦毎日オルレ市場", "西归浦每日偶来市场", "西歸浦每日偶來市場"],
-  "제주민속오일장": ["Jeju Five-Day Folk Market", "済州民俗五日市場", "济州民俗五日市集", "濟州民俗五日市集"],
-  "서귀포향토오일시장": ["Seogwipo Five-Day Market", "西帰浦郷土五日市場", "西归浦乡土五日市集", "西歸浦鄉土五日市集"],
-  "중문오일시장": ["Jungmun Five-Day Market", "中文五日市場", "中文五日市集", "中文五日市集"],
-  "고성오일시장": ["Goseong Five-Day Market", "古城五日市場", "古城五日市集", "古城五日市集"],
-  "모슬포중앙시장": ["Moseulpo Jungang Market", "摹瑟浦中央市場", "摹瑟浦中央市场", "摹瑟浦中央市場"],
-  "흑돼지 거리": ["Black Pork Street", "黒豚通り", "黑猪肉街", "黑豬肉街"],
-  "국수문화거리": ["Noodle Culture Street", "麺文化通り", "面条文化街", "麵條文化街"],
-  "아랑조을거리": ["Arangjoeul Food Street", "アランジョウル通り", "阿郎乔乙美食街", "阿郎喬乙美食街"],
-  "칠십리 음식 특화거리": ["Chilsimni Food Street", "七十里 グルメ通り", "七十里美食街", "七十里美食街"],
-  "교래닭특화거리": ["Gyorae Chicken Street", "橋来 鶏料理通り", "桥来鸡肉美食街", "橋來雞肉美食街"],
-  "서부두 명품회집거리": ["Seobudu Raw Fish Street", "西埠頭 刺身通り", "西码头生鱼片街", "西碼頭生魚片街"],
-  "누웨모루거리(구 바오젠거리)": ["Nuwemaru Street (former Baojian Street)", "ヌウェモル通り（旧バオジェン通り）", "Nuwemaru 街（原宝健路）", "Nuwemaru 街（原寶健路）"],
-  "칠성로 쇼핑거리": ["Chilseong-ro Shopping Street", "七星路ショッピング街", "七星路购物街", "七星路購物街"],
-  "지하상가": ["Underground Shopping Center", "地下商店街", "地下商业街", "地下商業街"],
-  "탑동 테마거리": ["Tapdong Theme Street", "塔洞テーマ通り", "塔洞主题街", "塔洞主題街"],
-  "탐라문화광장": ["Tamna Culture Plaza", "耽羅文化広場", "耽罗文化广场", "耽羅文化廣場"],
-  "산지천거리": ["Sanjicheon Stream Street", "山地川通り", "山地川街", "山地川街"],
-  "용담해안 카페촌거리": ["Yongdam Seaside Café Street", "龍潭海岸カフェ通り", "龙潭海岸咖啡街", "龍潭海岸咖啡街"],
-  "이중섭거리": ["Lee Jung-seop Street", "李仲燮通り", "李仲燮街", "李仲燮街"],
-  "이중섭미술관": ["Lee Jung-seop Art Museum", "李仲燮美術館", "李仲燮美术馆", "李仲燮美術館"],
-  "국립제주박물관": ["Jeju National Museum", "国立済州博物館", "国立济州博物馆", "國立濟州博物館"],
-  "민속자연사박물관": ["Folklore & Natural History Museum", "民俗自然史博物館", "民俗自然史博物馆", "民俗自然史博物館"],
-  "해녀박물관": ["Haenyeo Museum", "海女博物館", "海女博物馆", "海女博物館"],
-  "제주돌문화공원": ["Jeju Stone Park", "済州石文化公園", "济州石文化公园", "濟州石文化公園"],
-  "제주4?3평화공원": ["Jeju April 3 Peace Park", "済州4・3平和公園", "济州4·3和平公园", "濟州4·3和平公園"],
-  "너븐숭이4.3기념관": ["Neobeunsungi April 3 Memorial Hall", "ノブンスンイ4・3記念館", "Neobeunsungi 4·3纪念馆", "Neobeunsungi 4·3紀念館"],
-  "제주세계자연유산센터": ["Jeju World Natural Heritage Center", "済州世界自然遺産センター", "济州世界自然遗产中心", "濟州世界自然遺產中心"],
-  "제주도립미술관": ["Jeju Museum of Art", "済州道立美術館", "济州道立美术馆", "濟州道立美術館"],
-  "현대미술관": ["Jeju Museum of Contemporary Art", "済州現代美術館", "济州现代美术馆", "濟州現代美術館"],
-  "기당미술관": ["Gidang Art Museum", "奇堂美術館", "奇堂美术馆", "奇堂美術館"],
-  "왈종미술관": ["Walart Museum", "ワルジョン美術館", "日钟美术馆", "日鍾美術館"],
-  "본태박물관": ["Bonte Museum", "本態博物館", "本态博物馆", "本態博物館"],
-  "서귀포감귤박물관": ["Seogwipo Citrus Museum", "西帰浦柑橘博物館", "西归浦柑橘博物馆", "西歸浦柑橘博物館"],
-  "감귤청소년쉼터(감귤박물관)": ["Citrus Museum", "柑橘博物館", "柑橘博物馆", "柑橘博物館"],
-  "세계자동차박물관": ["World Automobile Museum", "世界自動車博物館", "世界汽车博物馆", "世界汽車博物館"],
-  "세계자동차제주박물관": ["World Automobile & Piano Museum", "世界自動車済州博物館", "世界汽车济州博物馆", "世界汽車濟州博物館"],
-  "초콜릿박물관": ["Chocolate Museum", "チョコレート博物館", "巧克力博物馆", "巧克力博物館"],
-  "테디베어뮤지엄": ["Teddy Bear Museum", "テディベアミュージアム", "泰迪熊博物馆", "泰迪熊博物館"],
-  "제주유리박물관": ["Jeju Glass Museum", "済州ガラス博物館", "济州玻璃博物馆", "濟州玻璃博物館"],
-  "유리의성": ["Glass Castle", "ガラスの城", "玻璃之城", "玻璃之城"],
-  "아프리카박물관": ["Africa Museum", "アフリカ博物館", "非洲博物馆", "非洲博物館"],
-  "믿거나말거나박물관": ["Ripley’s Believe It or Not! Museum", "リプリーズ・ビリーブ・イット・オア・ノット博物館", "信不信由你博物馆", "信不信由你博物館"],
-  "제주해양동물박물관": ["Jeju Marine Animal Museum", "済州海洋動物博物館", "济州海洋动物博物馆", "濟州海洋動物博物館"],
-  "전쟁역사박물관 (구,평화박물관)": ["War History Museum (former Peace Museum)", "戦争歴史博物館（旧・平和博物館）", "战争历史博物馆（原和平博物馆）", "戰爭歷史博物館（原和平博物館）"],
-  "제주추사관": ["Chusa Memorial Hall", "済州秋史館", "济州秋史馆", "濟州秋史館"],
-  "추사적거지": ["Chusa’s Place of Exile", "秋史謫居地", "秋史谪居地", "秋史謫居地"],
-  "김만덕객주": ["Kim Man-deok Inn", "金万徳客主", "金万德客栈", "金萬德客棧"],
-  "서복전시관": ["Seobok Exhibition Hall", "徐福展示館", "徐福展示馆", "徐福展示館"],
-  "항파두리 항몽유적지": ["Hangpaduri Anti-Mongol Historic Site", "缸坡頭里 抗蒙遺跡地", "缸坡头里抗蒙遗址", "缸坡頭里抗蒙遺址"],
-  "항몽유적지": ["Anti-Mongol Historic Site", "抗蒙遺跡地", "抗蒙遗址", "抗蒙遺址"],
-  "삼양동선사유적": ["Samyang-dong Prehistoric Site", "三陽洞 先史遺跡", "三阳洞史前遗址", "三陽洞史前遺址"],
-  "제주별빛누리공원": ["Jeju Starlight World Park", "済州ピョルビッヌリ公園（天文台）", "济州星光世界公园", "濟州星光世界公園"],
-  "서귀포천문과학문화관": ["Seogwipo Astronomical Science Center", "西帰浦天文科学文化館", "西归浦天文科学文化馆", "西歸浦天文科學文化館"],
-  "아쿠아플라넷": ["Aqua Planet Jeju", "アクアプラネット済州", "济州 Aqua Planet 水族馆", "濟州 Aqua Planet 水族館"],
-  "에코랜드테마파크": ["Ecoland Theme Park", "エコランドテーマパーク", "Ecoland 主题公园", "Ecoland 主題公園"],
-  "카멜리아힐": ["Camellia Hill", "カメリアヒル", "山茶花之丘", "山茶花之丘"],
-  "한림공원": ["Hallim Park", "翰林公園", "翰林公园", "翰林公園"],
-  "휴애리생활공원": ["Hueree Natural Park", "ヒュエリ自然生活公園", "休爱里自然生活公园", "休愛里自然生活公園"],
-  "휴애리 자연생활공원": ["Hueree Natural Park", "ヒュエリ自然生活公園", "休爱里自然生活公园", "休愛里自然生活公園"],
-  "김녕미로공원": ["Gimnyeong Maze Park", "金寧迷路公園", "金宁迷宫公园", "金寧迷宮公園"],
-  "메이즈랜드": ["Maze Land", "メイズランド", "迷宫乐园", "迷宮樂園"],
-  "생각하는정원": ["Spirited Garden", "思索の苑", "思索之苑", "思索之苑"],
-  "방림원": ["Banglimwon Botanic Garden", "芳林園", "芳林园", "芳林園"],
-  "일출랜드": ["Ilchul Land", "日出ランド", "日出乐园", "日出樂園"],
-  "소인국테마파크": ["Soingook Theme Park", "小人国テーマパーク", "小人国主题公园", "小人國主題公園"],
-  "제주허브동산": ["Jeju Herb Garden", "済州ハーブ園", "济州香草园", "濟州香草園"],
-  "헬로키티 아일랜드": ["Hello Kitty Island", "ハローキティアイランド", "凯蒂猫岛", "凱蒂貓島"],
-  "무민랜드": ["Moomin Land", "ムーミンランド", "姆明乐园", "姆明樂園"],
-  "신비의도로(도깨비도로)": ["Mysterious Road", "神秘の道路（お化け道路）", "神秘道路（怪坡）", "神秘道路（怪坡）"],
-  "제주레일바이크": ["Jeju Rail Bike", "済州レールバイク", "济州铁道自行车", "濟州鐵道腳踏車"],
-  "제주러브랜드": ["Jeju Loveland", "済州ラブランド", "济州 Loveland", "濟州 Loveland"],
-  "이상한나라의 앨리스": ["Alice in Wonderland", "不思議の国のアリス", "爱丽丝梦游仙境", "愛麗絲夢遊仙境"],
-  "북촌돌하르방공원": ["Bukchon Dolharubang Park", "北村トルハルバン公園", "北村石头爷爷公园", "北村石頭爺爺公園"],
-  "제주 마방목지": ["Jeju Horse Pasture", "済州馬放牧地", "济州牧马场", "濟州牧馬場"],
-  "혼인지": ["Honinji Pond", "婚姻池", "婚姻池", "婚姻池"],
-  "월령선인장 군락지": ["Wollyeong Cactus Colony", "月令 サボテン群落地", "月令仙人掌群落", "月令仙人掌群落"],
-  "제주환상자전거길": ["Jeju Fantasy Bicycle Path", "済州幻想自転車道", "济州环岛自行车道", "濟州環島腳踏車道"],
-  "제주국제평화센터": ["Jeju International Peace Center", "済州国際平和センター", "济州国际和平中心", "濟州國際和平中心"],
-  "서귀포예술의전당": ["Seogwipo Arts Center", "西帰浦芸術の殿堂", "西归浦艺术殿堂", "西歸浦藝術殿堂"],
-  "해변공연장": ["Seaside Stage", "海辺公演場", "海边公演场", "海邊公演場"],
-  "신천리 벽화마을": ["Sincheon-ri Mural Village", "新川里 壁画村", "新川里壁画村", "新川里壁畫村"],
-  "저지리 예술인 마을": ["Jeoji Artists’ Village", "楮旨里 芸術人村", "楮旨艺术家村", "楮旨藝術家村"],
-  "솔동산 문화의 거리": ["Soldongsan Culture Street", "ソルドンサン文化通り", "松园文化街", "松園文化街"],
-  "작가의산책길": ["Artists’ Walk", "作家の散歩道", "作家散步路", "作家散步路"],
-  "수목원테마파크": ["Arboretum Theme Park", "樹木園テーマパーク", "树木园主题公园", "樹木園主題公園"],
-  "칠십리공원": ["Chilsimni Park", "七十里公園", "七十里公园", "七十里公園"],
-  "칠십리야외공연장": ["Chilsimni Outdoor Stage", "七十里 野外公演場", "七十里露天公演场", "七十里露天公演場"],
-  "노루생태관찰원": ["Roe Deer Park", "ノロジカ生態観察園", "狍子生态观察园", "狍子生態觀察園"],
-  "녹산로 유채꽃길": ["Noksan-ro Canola Flower Road", "鹿山路 菜の花道", "鹿山路油菜花路", "鹿山路油菜花路"],
-  "제주시청": ["Jeju City Hall", "済州市庁", "济州市政府", "濟州市政府"],
-  "제주도청": ["Jeju Provincial Office", "済州道庁", "济州道政府", "濟州道政府"],
-  "서귀포시청": ["Seogwipo City Hall", "西帰浦市庁", "西归浦市政府", "西歸浦市政府"],
-  "중앙로터리": ["Jungang Rotary", "中央ロータリー", "中央环岛", "中央環島"],
-  "동문로터리": ["Dongmun Rotary", "東門ロータリー", "东门环岛", "東門環島"],
-  "제주대학교": ["Jeju National University", "済州大学校", "济州大学", "濟州大學"],
-  "제주대학교병원": ["Jeju National University Hospital", "済州大学校病院", "济州大学医院", "濟州大學醫院"],
-  "한라병원": ["Halla Hospital", "漢拏病院", "汉拿医院", "漢拿醫院"],
-  "노형오거리": ["Nohyeong Ogeori (5-way junction)", "老衡五差路", "老衡五岔路口", "老衡五岔路口"],
-  "성산항": ["Seongsan Port", "城山港", "城山港", "城山港"],
-  "천진항": ["Cheonjin Port (Udo)", "天津港（牛島）", "天津港（牛岛）", "天津港（牛島）"],
-  "하우목동항": ["Haumokdong Port (Udo)", "下牛目洞港（牛島）", "下牛目洞港（牛岛）", "下牛目洞港（牛島）"],
-  "감귤향기힐링파크": ["Citrus Healing Park", "", "", ""],
-  "갓전시관": ["Gat (Traditional Hat) Exhibition Hall", "", "", ""],
-  "건강과성박물관": ["Museum of Sex & Health", "", "", ""],
-  "그리스신화박물관": ["Greek Mythology Museum", "", "", ""],
-  "금능석물원": ["Geumneung Stone Garden", "", "", ""],
-  "김석린 진사 생가": ["Kim Seok-rin Birth House", "", "", ""],
-  "남생이못 습지생태 관찰원": ["Namsaengimot Wetland", "", "", ""],
-  "녹차미로공원": ["Green Tea Maze Park", "", "", ""],
-  "논짓물담수욕장": ["Nonjinmul Freshwater Pool", "", "", ""],
-  "다빈치박물관": ["Da Vinci Museum", "", "", ""],
-  "다이나믹메이즈": ["Dynamic Maze", "", "", ""],
-  "대유ATV수렵사격랜드(대유산업)": ["Daeyu ATV & Shooting Land", "", "", ""],
-  "대정향교": ["Daejeong Hyanggyo (Confucian school)", "", "", ""],
-  "더마파크": ["The Ma Park (horse shows)", "", "", ""],
-  "돌고래하우스 캠핑장": ["Dolphin House Campground", "", "", ""],
-  "돌빛나예술학교": ["Dolbitna Art School", "", "", ""],
-  "마라해양도립공원": ["Mara Marine Provincial Park", "", "", ""],
-  "머체왓숲길영농조합": ["Meochewat Forest Path", "", "", ""],
-  "모구리야영장": ["Moguri Campground", "", "", ""],
-  "무오법정사": ["Muo Beopjeongsa Temple Site", "", "", ""],
-  "문주란 자생지": ["Crinum Lily Habitat", "", "", ""],
-  "문화예술마을 저지리 농어촌체험마을": ["Jeoji-ri Culture & Art Village", "", "", ""],
-  "문화예술의 거리": ["Culture & Art Street", "", "", ""],
-  "문화의 거리": ["Culture Street", "", "", ""],
-  "발자국화석지관리사무소": ["Fossil Footprint Site Office", "", "", ""],
-  "백년초박물관": ["Cactus (Baengnyeoncho) Museum", "", "", ""],
-  "베니스랜드": ["Venice Land", "", "", ""],
-  "블루마운틴커피테마파크": ["Blue Mountain Coffee Theme Park", "", "", ""],
-  "비블리아성서식물원": ["Biblia Bible Botanic Garden", "", "", ""],
-  "비오토피아 두손미술관": ["Biotopia Two Hands Art Museum", "", "", ""],
-  "빅볼랜드": ["Big Ball Land", "", "", ""],
-  "산방산관광지 청소년야외쉼터": ["Sanbangsan Outdoor Rest Area", "", "", ""],
-  "삼성혈 문화의 거리": ["Samseonghyeol Culture Street", "", "", ""],
-  "상효원": ["Sanghyowon Garden", "", "", ""],
-  "서문가구거리": ["Seomun Furniture Street", "", "", ""],
-  "석굴암(천왕사 숲길)": ["Seokguram Trail (Cheonwangsa)", "", "", ""],
-  "선녀와나무꾼 테마공원": ["Fairy & Woodcutter Theme Park", "", "", ""],
-  "성김대건신부표착기념관": ["St. Kim Dae-geon Landing Memorial Hall", "", "", ""],
-  "성산.오조 지질트레일": ["Seongsan-Ojo Geo Trail", "", "", ""],
-  "성산일출봉농협 신산지점": ["Seongsan Nonghyup Sinsan Branch", "", "", ""],
-  "세계성문화박물관": ["World Eros Museum", "", "", ""],
-  "세계술박물관": ["World Liquor Museum", "", "", ""],
-  "세리월드_동화속미로공원": ["Seri World Maze Park", "", "", ""],
-  "소암현중화기념관": ["Soam Memorial Hall", "", "", ""],
-  "솜반내(솜반천)": ["Sombannae Stream", "", "", ""],
-  "송악카트체험장": ["Songak Go-Karts", "", "", ""],
-  "쇠와꽃 승마장": ["Soewakkot Horse Riding", "", "", ""],
-  "쉼터마을 유수암리 농어촌체험마을": ["Yusuam-ri Farm Village", "", "", ""],
-  "시민복지타운광장": ["Citizens’ Welfare Town Plaza", "", "", ""],
-  "신재생에너지관": ["Renewable Energy Hall", "", "", ""],
-  "신풍리 농어촌체험 휴양마을": ["Sinpung-ri Farm Village", "", "", ""],
-  "알프스얼음보석궁전": ["Alps Ice Palace", "", "", ""],
-  "어라운드폴리": ["Around Follie", "", "", ""],
-  "에코촌 유스호스텔": ["Ecochon Youth Hostel", "", "", ""],
-  "영화의거리": ["Movie Street", "", "", ""],
-  "영화의거리->산지천": ["Movie Street to Sanjicheon Stream", "", "", ""],
-  "예래생태체험관": ["Yerae Eco Center", "", "", ""],
-  "오름어린이 공원": ["Oreum Children’s Park", "", "", ""],
-  "오션파크": ["Ocean Park", "", "", ""],
-  "우도한반도여 입구해변": ["Hanbandoyeo Beach (Udo)", "", "", ""],
-  "우도 한반도여": ["Hanbandoyeo Rock (Udo)", "", "", ""],
-  "이승악 탐방휴게소": ["Iseungak Trail Rest Area", "", "", ""],
-  "자연사랑갤러리": ["Jayeonsarang Gallery", "", "", ""],
-  "전흘항구": ["Jeonheul Port (Udo)", "", "", ""],
-  "주흥항구": ["Juheung Port (Udo)", "", "", ""],
-  "제주고산리유적안내센타": ["Gosan-ri Site Visitor Center", "", "", ""],
-  "제주공룡랜드": ["Jeju Dinosaur Land", "", "", ""],
-  "제주공룡휴게소박물관": ["Jeju Dinosaur Museum", "", "", ""],
-  "제주교육박물관": ["Jeju Education Museum", "", "", ""],
-  "제주국제예술센터": ["Jeju International Art Center", "", "", ""],
-  "제주다원": ["Jeju Dawon Tea Garden", "", "", ""],
-  "제주도예촌": ["Jeju Pottery Village", "", "", ""],
-  "제주돌마을공원": ["Jeju Stone Village Park", "", "", ""],
-  "제주돌하르방캠핑장": ["Jeju Dolhareubang Campground", "", "", ""],
-  "제주서커스월드": ["Jeju Circus World", "", "", ""],
-  "제주센트럴파크": ["Jeju Central Park", "", "", ""],
-  "제주아트랜드": ["Jeju Art Land", "", "", ""],
-  "제주옹기박물관": ["Jeju Onggi (Pottery) Museum", "", "", ""],
-  "제주유채꽃축제장": ["Canola Flower Festival Grounds", "", "", ""],
-  "제주장미불빛축제": ["Jeju Rose Light Festival", "", "", ""],
-  "제주제트": ["Jeju Jet", "", "", ""],
-  "제주쥬티클럽": ["Jeju Jutti Club", "", "", ""],
-  "제주한란전시관": ["Jeju Orchid Exhibition Hall", "", "", ""],
-  "조안베어박물관": ["Joanne Bear Museum", "", "", ""],
-  "추자도 여행자센터&쉼터": ["Chujado Travelers’ Center", "", "", ""],
-  "추자도 대서리 문화공연장": ["Chujado Culture Stage", "", "", ""],
-  "토이파크": ["Toy Park", "", "", ""],
-  "파더스가든": ["Father’s Garden", "", "", ""],
-  "포니벨리": ["Pony Valley", "", "", ""],
-  "플레이스 캠프 제주": ["Playce Camp Jeju", "", "", ""],
-  "피규어뮤지엄 제주": ["Figure Museum Jeju", "", "", ""],
-  "한국야구명예전당": ["Korean Baseball Hall of Fame", "", "", ""],
-  "한림중앙상가": ["Hallim Shopping Street", "", "", ""],
-  "한우명품관": ["Hanwoo Beef House", "", "", ""],
-  "항일기념관": ["Anti-Japanese Resistance Memorial Hall", "", "", ""],
-  "해안마을회관": ["Haean Village Hall", "", "", ""],
-  "햇살정원 제주캠핑장": ["Sunshine Garden Campground", "", "", ""],
-  "헌마공신 김만일기념관": ["Kim Man-il Memorial Hall", "", "", ""],
-  "화산석테마공원": ["Volcanic Stone Theme Park", "", "", ""],
-  "화조원": ["Hwajowon Bird & Flower Park", "", "", ""],
-  "힐링카약파크비체올린": ["Viche Olle Healing Kayak Park", "", "", ""],
-  "롯데리아(성산일출봉)": ["Lotteria (Seongsan Ilchulbong)", "", "", ""],
-  "비석거리": ["Biseokgeori", "", "", ""],
-  "함덕비석거리": ["Hamdeok Biseokgeori", "", "", ""],
-  "제주지방법원": ["Jeju District Court", "", "", ""],
-  "메종글래드 제주": ["Maison Glad Jeju Hotel", "", "", ""],
-  "라마다 프라자 제주호텔": ["Ramada Plaza Jeju Hotel", "", "", ""],
-  "제주 썬호텔": ["Jeju Sun Hotel", "", "", ""],
-  "켄싱턴리조트 악근천": ["Kensington Resort / Akgeuncheon", "", "", ""],
-  "탄산온천": ["Carbonated Hot Spring", "", "", ""],
-  "제주해변공연장": ["Jeju Seaside Stage", "", "", ""],
-  "서귀포시 구 버스터미널": ["Former Seogwipo Bus Terminal", "", "", ""],
-  "매일올레시장 7번입구": ["Maeil Olle Market Gate 7", "", "", ""],
-  "제일교 동문시장입구": ["Dongmun Market Entrance (Jeilgyo)", "", "", ""],
-  "동문로터리, 동문시장": ["Dongmun Rotary / Dongmun Market", "", "", ""],
-  "중문관광단지입구": ["Jungmun Tourist Complex Entrance", "", "", ""],
-  "성산일출봉입구": ["Seongsan Ilchulbong Entrance", "", "", ""],
-  "제주민속촌(가상정류소)": ["Jeju Folk Village", "", "", ""],
-  "제주도청 신제주로터리": ["Provincial Office / Sinjeju Rotary", "", "", ""],
-  "삼무공원사거리/롯데시티호텔": ["Sammu Park / Lotte City Hotel", "", "", ""],
-  "중앙로(국민은행)": ["Jungang-ro (KB Bank)", "", "", ""],
-  "중앙로(동문시장)": ["Jungang-ro (Dongmun Market)", "", "", ""],
-  "중앙로(중앙성당)": ["Jungang-ro (Catholic Cathedral)", "", "", ""],
-  "중앙로(현대약국)": ["Jungang-ro (Hyundai Pharmacy)", "", "", ""],
-  "용담레포츠공원": ["Yongdam Leisure Sports Park", "", "", ""],
-  "사계항": ["Sagye Port", "", "", ""],
-  "하효항": ["Hahyo Port", "", "", ""],
-  "서귀포 관광극장": ["Seogwipo Tourist Theater", "", "", ""],
-  "서귀포농업기술센터": ["Seogwipo Agricultural Technology Center", "", "", ""],
-  "월드컵경기장": ["Jeju World Cup Stadium", "", "", ""],
-  "약천사 GS25": ["GS25 Yakcheonsa Temple", "", "", ""],
-  "GS25 중문사거리점": ["GS25 Jungmun Intersection", "", "", ""],
-  "GS25 서광점": ["GS25 Seogwang", "", "", ""],
-  "산천단": ["Sancheondan", "", "", ""],
-  "명도암 마을회관": ["Myeongdoam Village Hall", "", "", ""],
-  "제주절물자연휴양림": ["Jeolmul Recreational Forest", "", "", ""],
-  "제주삼양동유적": ["Samyang-dong Prehistoric Site", "", "", ""],
-  "성읍랜드": ["Seongeup Land", "", "", ""],
-  "강정천": ["Gangjeongcheon Stream", "", "", ""],
-  "국제대학교": ["Jeju International University", "", "", ""],
-  "제주국제대학교": ["Jeju International University", "", "", ""],
-  "칠십리 청소년 야외공연장": ["Chilsimni Youth Outdoor Stage", "", "", ""],
-  "아로마리조트제주유스호텔": ["Aroma Resort Jeju Youth Hotel", "", "", ""],
-  "제주대학교 병원": ["Jeju National University Hospital", "", "", ""],
-  "제주대학교 입구": ["Jeju National University Entrance", "", "", ""],
-  "제주대학교입구": ["Jeju National University Entrance", "", "", ""],
-  "서귀서부청소년쉼터(서부도서관)": ["Seogwipo Seobu Library", "", "", ""],
-  "서귀포 삼매봉 청소년 쉼터(도서관)": ["Sammaebong Library", "", "", ""],
-  "서귀포시 동부청소년쉼터(동부도서관)": ["Seogwipo Dongbu Library", "", "", ""],
-  "성산일출도서관(청소년야외쉼터)": ["Seongsan Ilchul Library", "", "", ""],
-  "안덕 청소년야외쉼터(안덕도서관)": ["Andeok Library", "", "", ""],
-  "표선청소년야외쉼터(표선도서관)": ["Pyoseon Library", "", "", ""],
-  "제주도 교육청": ["Jeju Office of Education", "", "", ""],
-  "제주도의회": ["Jeju Provincial Council", "", "", ""],
-  "제주도청 2청사 후문 공영주차장": ["Provincial Office Annex Public Parking", "", "", ""],
-  "서귀포시청 1청사 1층 지하주차장": ["Seogwipo City Hall Parking", "", "", ""],
-  "제주공항 입구 공영주차장": ["Jeju Airport Entrance Parking", "済州空港入口 公営駐車場", "济州机场入口公营停车场", "濟州機場入口公營停車場"],
-  "선반천지킴이휴게소": ["Seonbancheon Stream Rest Area", "", "", ""]
+ "제주국제공항": [
+  "Jeju International Airport",
+  "済州国際空港",
+  "济州国际机场",
+  "濟州國際機場"
+ ],
+ "제주항국제여객터미널": [
+  "Jeju Port International Terminal",
+  "済州港 国際旅客ターミナル",
+  "济州港国际客运码头",
+  "濟州港國際客運碼頭"
+ ],
+ "제주항연안여객터미널": [
+  "Jeju Port Ferry Terminal",
+  "済州港 沿岸旅客ターミナル",
+  "济州港沿岸客运码头",
+  "濟州港沿岸客運碼頭"
+ ],
+ "크루즈 여객터미널": [
+  "Cruise Terminal",
+  "クルーズターミナル",
+  "邮轮码头",
+  "郵輪碼頭"
+ ],
+ "성산포 여객터미널": [
+  "Seongsanpo Ferry Terminal",
+  "城山浦旅客ターミナル",
+  "城山浦客运码头",
+  "城山浦客運碼頭"
+ ],
+ "성산포항 종합여객터미널 장흥대합실": [
+  "Seongsanpo Port Terminal (Jangheung lounge)",
+  "城山浦港 総合旅客ターミナル（長興待合室）",
+  "城山浦港综合客运码头（长兴候船室）",
+  "城山浦港綜合客運碼頭（長興候船室）"
+ ],
+ "성산항 터미널": [
+  "Seongsan Port Terminal",
+  "城山港ターミナル",
+  "城山港码头",
+  "城山港碼頭"
+ ],
+ "성산포항": [
+  "Seongsanpo Port",
+  "城山浦港",
+  "城山浦港",
+  "城山浦港"
+ ],
+ "우도여객터미널": [
+  "Udo Ferry Terminal",
+  "牛島旅客ターミナル",
+  "牛岛客运码头",
+  "牛島客運碼頭"
+ ],
+ "모슬포항 터미널": [
+  "Moseulpo Port Terminal",
+  "摹瑟浦港ターミナル",
+  "摹瑟浦港码头",
+  "摹瑟浦港碼頭"
+ ],
+ "모슬포 남항 여객선 터미널": [
+  "Moseulpo South Port Ferry Terminal",
+  "摹瑟浦南港 旅客船ターミナル",
+  "摹瑟浦南港客运码头",
+  "摹瑟浦南港客運碼頭"
+ ],
+ "추자항 여객선대합실": [
+  "Chuja Port Ferry Lounge",
+  "楸子港 旅客船待合室",
+  "楸子港候船室",
+  "楸子港候船室"
+ ],
+ "신양항 여객선대합실": [
+  "Sinyang Port Ferry Lounge",
+  "新陽港 旅客船待合室",
+  "新阳港候船室",
+  "新陽港候船室"
+ ],
+ "운진항": [
+  "Unjin Port (ferries to Gapado and Marado)",
+  "雲津港（加波島・馬羅島行き）",
+  "云津港（往加波岛、马罗岛）",
+  "雲津港（往加波島、馬羅島）"
+ ],
+ "제주버스터미널": [
+  "Jeju Bus Terminal",
+  "済州バスターミナル",
+  "济州巴士客运站",
+  "濟州巴士客運站"
+ ],
+ "서귀포시외버스터미널": [
+  "Seogwipo Intercity Bus Terminal",
+  "西帰浦市外バスターミナル",
+  "西归浦市外巴士客运站",
+  "西歸浦市外巴士客運站"
+ ],
+ "제주월드컵경기장 서귀포버스터미널": [
+  "Jeju World Cup Stadium / Seogwipo Bus Terminal",
+  "済州ワールドカップ競技場・西帰浦バスターミナル",
+  "济州世界杯体育场/西归浦巴士客运站",
+  "濟州世界盃體育場/西歸浦巴士客運站"
+ ],
+ "제주월드컵경기장": [
+  "Jeju World Cup Stadium",
+  "済州ワールドカップ競技場",
+  "济州世界杯体育场",
+  "濟州世界盃體育場"
+ ],
+ "제주국제컨벤션센터": [
+  "ICC Jeju",
+  "済州国際コンベンションセンター",
+  "济州国际会议中心",
+  "濟州國際會議中心"
+ ],
+ "성산일출봉": [
+  "Seongsan Ilchulbong (Sunrise Peak)",
+  "城山日出峰",
+  "城山日出峰",
+  "城山日出峰"
+ ],
+ "섭지코지": [
+  "Seopjikoji",
+  "ソプチコジ",
+  "涉地可支",
+  "涉地可支"
+ ],
+ "광치기해변": [
+  "Gwangchigi Beach",
+  "クァンチギ海岸",
+  "广峙其海滩",
+  "廣峙其海灘"
+ ],
+ "우도봉": [
+  "Udobong Peak",
+  "牛島峰",
+  "牛岛峰",
+  "牛島峰"
+ ],
+ "우도등대": [
+  "Udo Lighthouse",
+  "牛島灯台",
+  "牛岛灯塔",
+  "牛島燈塔"
+ ],
+ "우도등대 입구": [
+  "Udo Lighthouse Entrance",
+  "牛島灯台 入口",
+  "牛岛灯塔入口",
+  "牛島燈塔入口"
+ ],
+ "우도 망루등대": [
+  "Udo Watchtower Lighthouse",
+  "牛島 望楼灯台",
+  "牛岛望楼灯塔",
+  "牛島望樓燈塔"
+ ],
+ "우도비양도": [
+  "Biyangdo (Udo)",
+  "飛揚島（牛島）",
+  "飞扬岛（牛岛）",
+  "飛揚島（牛島）"
+ ],
+ "우도 검멀레해변": [
+  "Geommeolle Beach (Udo)",
+  "コムモルレ海岸（牛島）",
+  "黑沙滩（牛岛）",
+  "黑沙灘（牛島）"
+ ],
+ "서빈백사해수욕장": [
+  "Seobin Baeksa Beach (Udo)",
+  "西浜白沙 海水浴場（牛島）",
+  "西滨白沙海水浴场（牛岛）",
+  "西濱白沙海水浴場（牛島）"
+ ],
+ "하고수동해수욕장": [
+  "Hagosudong Beach (Udo)",
+  "下古水洞海水浴場（牛島）",
+  "下古水洞海水浴场（牛岛）",
+  "下古水洞海水浴場（牛島）"
+ ],
+ "우도해변공연장": [
+  "Udo Beach Stage",
+  "牛島 海辺公演場",
+  "牛岛海边公演场",
+  "牛島海邊公演場"
+ ],
+ "우도해안도로": [
+  "Udo Coastal Road",
+  "牛島海岸道路",
+  "牛岛海岸公路",
+  "牛島海岸公路"
+ ],
+ "백록담": [
+  "Baengnokdam (Hallasan summit)",
+  "白鹿潭（漢拏山頂上）",
+  "白鹿潭（汉拿山顶）",
+  "白鹿潭（漢拿山頂）"
+ ],
+ "윗세오름대피소": [
+  "Witse Oreum Shelter (Hallasan)",
+  "ウィッセオルム避難所（漢拏山）",
+  "威势岳避难所（汉拿山）",
+  "威勢岳避難所（漢拿山）"
+ ],
+ "진달래밭대피소": [
+  "Jindallaebat Shelter (Hallasan)",
+  "チンダルレバッ避難所（漢拏山）",
+  "杜鹃花田避难所（汉拿山）",
+  "杜鵑花田避難所（漢拿山）"
+ ],
+ "성판악탐방안내소": [
+  "Seongpanak Visitor Center (Hallasan)",
+  "城板岳 探訪案内所（漢拏山）",
+  "城板岳游客中心（汉拿山）",
+  "城板岳遊客中心（漢拿山）"
+ ],
+ "어리목": [
+  "Eorimok (Hallasan)",
+  "オリモク（漢拏山）",
+  "御里牧（汉拿山）",
+  "御里牧（漢拿山）"
+ ],
+ "어리목탐방로입구": [
+  "Eorimok Trail Entrance (Hallasan)",
+  "オリモク探訪路 入口（漢拏山）",
+  "御里牧登山口（汉拿山）",
+  "御里牧登山口（漢拿山）"
+ ],
+ "영실매표소": [
+  "Yeongsil Ticket Office (Hallasan)",
+  "霊室 チケット売場（漢拏山）",
+  "灵室售票处（汉拿山）",
+  "靈室售票處（漢拿山）"
+ ],
+ "영실휴게소": [
+  "Yeongsil Rest Area (Hallasan)",
+  "霊室 休憩所（漢拏山）",
+  "灵室休息站（汉拿山）",
+  "靈室休息站（漢拿山）"
+ ],
+ "영실 제2주차장": [
+  "Yeongsil Parking Lot 2 (Hallasan)",
+  "霊室 第2駐車場（漢拏山）",
+  "灵室第2停车场（汉拿山）",
+  "靈室第2停車場（漢拿山）"
+ ],
+ "돈내코 한라산 탐방안내소": [
+  "Donnaeko Visitor Center (Hallasan)",
+  "トンネコ 探訪案内所（漢拏山）",
+  "敦乃克游客中心（汉拿山）",
+  "敦乃克遊客中心（漢拿山）"
+ ],
+ "관음사(야영장)": [
+  "Gwaneumsa Campground (Hallasan)",
+  "観音寺 キャンプ場（漢拏山）",
+  "观音寺露营地（汉拿山）",
+  "觀音寺露營地（漢拿山）"
+ ],
+ "산악박물관(관음사)": [
+  "Mountain Museum (Gwaneumsa)",
+  "山岳博物館（観音寺）",
+  "山岳博物馆（观音寺）",
+  "山岳博物館（觀音寺）"
+ ],
+ "1100고지 휴게소": [
+  "1100 Highland Rest Area",
+  "1100高地 休憩所",
+  "1100高地休息站",
+  "1100高地休息站"
+ ],
+ "1100도로 거린사슴전망대": [
+  "Georin Saseum Observatory (1100 Road)",
+  "コリンサスム展望台（1100道路）",
+  "巨麟鹿观景台（1100公路）",
+  "巨麟鹿觀景臺（1100公路）"
+ ],
+ "중문관광단지": [
+  "Jungmun Tourist Complex",
+  "中文観光団地",
+  "中文旅游区",
+  "中文旅遊區"
+ ],
+ "중문·색달해변": [
+  "Jungmun Saekdal Beach",
+  "中文穡達海岸",
+  "中文穑达海滩",
+  "中文穡達海灘"
+ ],
+ "천제연폭포": [
+  "Cheonjeyeon Falls",
+  "天帝淵瀑布",
+  "天帝渊瀑布",
+  "天帝淵瀑布"
+ ],
+ "천지연폭포": [
+  "Cheonjiyeon Falls",
+  "天地淵瀑布",
+  "天地渊瀑布",
+  "天地淵瀑布"
+ ],
+ "정방폭포": [
+  "Jeongbang Falls",
+  "正房瀑布",
+  "正房瀑布",
+  "正房瀑布"
+ ],
+ "엉또폭포": [
+  "Eongtto Falls",
+  "オント瀑布",
+  "翁都瀑布",
+  "翁都瀑布"
+ ],
+ "주상절리": [
+  "Jusangjeolli Cliff",
+  "柱状節理",
+  "柱状节理带",
+  "柱狀節理帶"
+ ],
+ "주상절리대": [
+  "Jusangjeolli Cliff",
+  "柱状節理帯",
+  "柱状节理带",
+  "柱狀節理帶"
+ ],
+ "외돌개": [
+  "Oedolgae Rock",
+  "ウェドルゲ",
+  "独立岩（外石介）",
+  "獨立岩（外石介）"
+ ],
+ "새연교": [
+  "Saeyeongyo Bridge",
+  "セヨン橋",
+  "新缘桥",
+  "新緣橋"
+ ],
+ "황우지해안": [
+  "Hwangwooji Coast",
+  "ファンウジ海岸",
+  "黄牛地海岸",
+  "黃牛地海岸"
+ ],
+ "하효 쇠소깍 해변": [
+  "Soesokkak (Hahyo Beach)",
+  "牛沼河口（下孝海岸）",
+  "牛沼河口（下孝海滩）",
+  "牛沼河口（下孝海灘）"
+ ],
+ "쇠소깍 입구": [
+  "Soesokkak Entrance",
+  "牛沼河口 入口",
+  "牛沼河口入口",
+  "牛沼河口入口"
+ ],
+ "큰엉(남원관광지구)": [
+  "Keuneong Coast (Namwon)",
+  "クンオン海岸（南元）",
+  "大岩洞海岸（南元）",
+  "大岩洞海岸（南元）"
+ ],
+ "돈내코": [
+  "Donnaeko Valley",
+  "トンネコ渓谷",
+  "敦乃克溪谷",
+  "敦乃克溪谷"
+ ],
+ "안덕계곡": [
+  "Andeok Valley",
+  "安徳渓谷",
+  "安德溪谷",
+  "安德溪谷"
+ ],
+ "산방산": [
+  "Sanbangsan",
+  "山房山",
+  "山房山",
+  "山房山"
+ ],
+ "송악산": [
+  "Songaksan",
+  "松岳山",
+  "松岳山",
+  "松岳山"
+ ],
+ "수월봉": [
+  "Suwolbong Peak",
+  "水月峰",
+  "水月峰",
+  "水月峰"
+ ],
+ "용두암": [
+  "Yongduam (Dragon Head Rock)",
+  "龍頭岩",
+  "龙头岩",
+  "龍頭岩"
+ ],
+ "삼성혈": [
+  "Samseonghyeol Shrine",
+  "三姓穴",
+  "三姓穴",
+  "三姓穴"
+ ],
+ "제주목관아": [
+  "Jeju Mokgwana (old government office)",
+  "済州牧官衙",
+  "济州牧官衙",
+  "濟州牧官衙"
+ ],
+ "성읍민속마을": [
+  "Seongeup Folk Village",
+  "城邑民俗村",
+  "城邑民俗村",
+  "城邑民俗村"
+ ],
+ "제주민속촌": [
+  "Jeju Folk Village",
+  "済州民俗村",
+  "济州民俗村",
+  "濟州民俗村"
+ ],
+ "만장굴": [
+  "Manjanggul Lava Tube",
+  "万丈窟",
+  "万丈窟",
+  "萬丈窟"
+ ],
+ "비자림": [
+  "Bijarim Forest",
+  "榧子林",
+  "榧子林",
+  "榧子林"
+ ],
+ "사려니숲길": [
+  "Saryeoni Forest Path",
+  "サリョニの森",
+  "思连伊林荫路",
+  "思連伊林蔭路"
+ ],
+ "절물자연휴양림": [
+  "Jeolmul Recreational Forest",
+  "チョルムル自然休養林",
+  "寺水自然休养林",
+  "寺水自然休養林"
+ ],
+ "교래자연휴양림": [
+  "Gyorae Recreational Forest",
+  "橋来自然休養林",
+  "桥来自然休养林",
+  "橋來自然休養林"
+ ],
+ "붉은오름자연휴양림": [
+  "Bulgeun Oreum Recreational Forest",
+  "プルグンオルム自然休養林",
+  "红岳自然休养林",
+  "紅岳自然休養林"
+ ],
+ "서귀포자연휴양림": [
+  "Seogwipo Recreational Forest",
+  "西帰浦自然休養林",
+  "西归浦自然休养林",
+  "西歸浦自然休養林"
+ ],
+ "서귀포 치유의 숲": [
+  "Seogwipo Healing Forest",
+  "西帰浦 癒しの森",
+  "西归浦治愈森林",
+  "西歸浦治癒森林"
+ ],
+ "한라생태숲": [
+  "Halla Eco Forest",
+  "漢拏生態の森",
+  "汉拿生态林",
+  "漢拿生態林"
+ ],
+ "한라수목원": [
+  "Halla Arboretum",
+  "漢拏樹木園",
+  "汉拿树木园",
+  "漢拿樹木園"
+ ],
+ "선흘곶자왈 생태숲": [
+  "Seonheul Gotjawal Eco Forest",
+  "善屹コッチャワル 生態の森",
+  "善屹曲幽林生态林",
+  "善屹曲幽林生態林"
+ ],
+ "제주 곶자왈 도립공원": [
+  "Jeju Gotjawal Provincial Park",
+  "済州コッチャワル道立公園",
+  "济州曲幽林道立公园",
+  "濟州曲幽林道立公園"
+ ],
+ "환상숲": [
+  "Hwansang Forest",
+  "ファンサンの森",
+  "幻想林",
+  "幻想林"
+ ],
+ "새별오름": [
+  "Saebyeol Oreum",
+  "セビョルオルム",
+  "晓星岳",
+  "曉星岳"
+ ],
+ "다랑쉬오름(월랑봉)": [
+  "Darangshi Oreum",
+  "タランシオルム（月郎峰）",
+  "月郎峰",
+  "月郎峰"
+ ],
+ "금악오름": [
+  "Geumak Oreum",
+  "今岳オルム",
+  "今岳",
+  "今岳"
+ ],
+ "저지오름": [
+  "Jeoji Oreum",
+  "楮旨オルム",
+  "楮旨岳",
+  "楮旨岳"
+ ],
+ "노꼬메오름": [
+  "Nokkome Oreum",
+  "ノッコメオルム",
+  "鹿高岳",
+  "鹿高岳"
+ ],
+ "바리메오름": [
+  "Barime Oreum",
+  "パリメオルム",
+  "钵岳",
+  "缽岳"
+ ],
+ "궷물오름": [
+  "Gwenmul Oreum",
+  "クェンムルオルム",
+  "泉岳",
+  "泉岳"
+ ],
+ "솔오름 전망대": [
+  "Sol Oreum Observatory",
+  "ソルオルム展望台",
+  "松岳观景台（Sol Oreum）",
+  "松岳觀景臺（Sol Oreum）"
+ ],
+ "함덕해수욕장": [
+  "Hamdeok Beach",
+  "咸徳海水浴場",
+  "咸德海水浴场",
+  "鹹德海水浴場"
+ ],
+ "협재해수욕장": [
+  "Hyeopjae Beach",
+  "挟才海水浴場",
+  "挟才海水浴场",
+  "挾才海水浴場"
+ ],
+ "금능해수욕장": [
+  "Geumneung Beach",
+  "金陵海水浴場",
+  "金陵海水浴场",
+  "金陵海水浴場"
+ ],
+ "곽지해수욕장": [
+  "Gwakji Beach",
+  "郭支海水浴場",
+  "郭支海水浴场",
+  "郭支海水浴場"
+ ],
+ "이호테우해수욕장": [
+  "Iho Tewoo Beach",
+  "梨湖テウ海水浴場",
+  "梨湖海水浴场",
+  "梨湖海水浴場"
+ ],
+ "삼양검은모래해변": [
+  "Samyang Black Sand Beach",
+  "三陽 黒砂海岸",
+  "三阳黑沙滩",
+  "三陽黑沙灘"
+ ],
+ "김녕 성세기 해변": [
+  "Gimnyeong Beach",
+  "金寧海岸",
+  "金宁海滩",
+  "金寧海灘"
+ ],
+ "월정리 해변": [
+  "Woljeongri Beach",
+  "月汀里海岸",
+  "月汀里海滩",
+  "月汀里海灘"
+ ],
+ "세화 해변": [
+  "Sehwa Beach",
+  "細花海岸",
+  "细花海滩",
+  "細花海灘"
+ ],
+ "평대해수욕장": [
+  "Pyeongdae Beach",
+  "坪岱海水浴場",
+  "坪岱海水浴场",
+  "坪岱海水浴場"
+ ],
+ "하도 해변": [
+  "Hado Beach",
+  "下道海岸",
+  "下道海滩",
+  "下道海灘"
+ ],
+ "종달리해변": [
+  "Jongdalri Beach",
+  "終達里海岸",
+  "终达里海滩",
+  "終達里海灘"
+ ],
+ "종달리수국길": [
+  "Jongdalri Hydrangea Road",
+  "終達里 アジサイ道",
+  "终达里绣球花路",
+  "終達里繡球花路"
+ ],
+ "표선 해비치 해변": [
+  "Pyoseon Haevichi Beach",
+  "表善ヘビチ海岸",
+  "表善海滩",
+  "表善海灘"
+ ],
+ "화순 금모래해변": [
+  "Hwasun Golden Sand Beach",
+  "和順 金砂海岸",
+  "和顺金沙滩",
+  "和順金沙灘"
+ ],
+ "화순금모래해변": [
+  "Hwasun Golden Sand Beach",
+  "和順 金砂海岸",
+  "和顺金沙滩",
+  "和順金沙灘"
+ ],
+ "하모해수욕장": [
+  "Hamo Beach",
+  "下摹海水浴場",
+  "下摹海水浴场",
+  "下摹海水浴場"
+ ],
+ "사계 해변": [
+  "Sagye Beach",
+  "沙渓海岸",
+  "沙溪海滩",
+  "沙溪海灘"
+ ],
+ "사계 해안도로": [
+  "Sagye Coastal Road",
+  "沙渓海岸道路",
+  "沙溪海岸公路",
+  "沙溪海岸公路"
+ ],
+ "형제해안도로": [
+  "Hyeongje Coastal Road",
+  "兄弟海岸道路",
+  "兄弟海岸公路",
+  "兄弟海岸公路"
+ ],
+ "한담해변": [
+  "Handam Beach",
+  "ハンダム海岸",
+  "汉潭海滩",
+  "漢潭海灘"
+ ],
+ "판포해변(포구)": [
+  "Panpo Beach (harbor)",
+  "板浦海岸（入り江）",
+  "板浦海滩（渔港）",
+  "板浦海灘（漁港）"
+ ],
+ "애월해안로": [
+  "Aewol Coastal Road",
+  "涯月海岸路",
+  "涯月海岸路",
+  "涯月海岸路"
+ ],
+ "신창풍차해안도로": [
+  "Sinchang Windmill Coastal Road",
+  "新昌風車海岸道路",
+  "新昌风车海岸公路",
+  "新昌風車海岸公路"
+ ],
+ "엉알해안": [
+  "Eongal Coast",
+  "オンアル海岸",
+  "翁阿尔海岸",
+  "翁阿爾海岸"
+ ],
+ "자구리해안": [
+  "Jaguri Coast",
+  "チャグリ海岸",
+  "紫鸠里海岸",
+  "紫鳩里海岸"
+ ],
+ "논짓물": [
+  "Nonjinmul",
+  "ノンジンムル",
+  "农吉水",
+  "農吉水"
+ ],
+ "제주동문시장": [
+  "Dongmun Market",
+  "東門市場",
+  "东门市场",
+  "東門市場"
+ ],
+ "제주서문시장": [
+  "Seomun Market",
+  "西門市場",
+  "西门市场",
+  "西門市場"
+ ],
+ "서문시장": [
+  "Seomun Market",
+  "西門市場",
+  "西门市场",
+  "西門市場"
+ ],
+ "서귀포매일올레시장": [
+  "Seogwipo Maeil Olle Market",
+  "西帰浦毎日オルレ市場",
+  "西归浦每日偶来市场",
+  "西歸浦每日偶來市場"
+ ],
+ "제주민속오일장": [
+  "Jeju Five-Day Folk Market",
+  "済州民俗五日市場",
+  "济州民俗五日市集",
+  "濟州民俗五日市集"
+ ],
+ "서귀포향토오일시장": [
+  "Seogwipo Five-Day Market",
+  "西帰浦郷土五日市場",
+  "西归浦乡土五日市集",
+  "西歸浦鄉土五日市集"
+ ],
+ "중문오일시장": [
+  "Jungmun Five-Day Market",
+  "中文五日市場",
+  "中文五日市集",
+  "中文五日市集"
+ ],
+ "고성오일시장": [
+  "Goseong Five-Day Market",
+  "古城五日市場",
+  "古城五日市集",
+  "古城五日市集"
+ ],
+ "모슬포중앙시장": [
+  "Moseulpo Jungang Market",
+  "摹瑟浦中央市場",
+  "摹瑟浦中央市场",
+  "摹瑟浦中央市場"
+ ],
+ "흑돼지 거리": [
+  "Black Pork Street",
+  "黒豚通り",
+  "黑猪肉街",
+  "黑豬肉街"
+ ],
+ "국수문화거리": [
+  "Noodle Culture Street",
+  "麺文化通り",
+  "面条文化街",
+  "麵條文化街"
+ ],
+ "아랑조을거리": [
+  "Arangjoeul Food Street",
+  "アランジョウル通り",
+  "阿郎乔乙美食街",
+  "阿郎喬乙美食街"
+ ],
+ "칠십리 음식 특화거리": [
+  "Chilsimni Food Street",
+  "七十里 グルメ通り",
+  "七十里美食街",
+  "七十里美食街"
+ ],
+ "교래닭특화거리": [
+  "Gyorae Chicken Street",
+  "橋来 鶏料理通り",
+  "桥来鸡肉美食街",
+  "橋來雞肉美食街"
+ ],
+ "서부두 명품회집거리": [
+  "Seobudu Raw Fish Street",
+  "西埠頭 刺身通り",
+  "西码头生鱼片街",
+  "西碼頭生魚片街"
+ ],
+ "누웨모루거리(구 바오젠거리)": [
+  "Nuwemaru Street (former Baojian Street)",
+  "ヌウェモル通り（旧バオジェン通り）",
+  "Nuwemaru 街（原宝健路）",
+  "Nuwemaru 街（原寶健路）"
+ ],
+ "칠성로 쇼핑거리": [
+  "Chilseong-ro Shopping Street",
+  "七星路ショッピング街",
+  "七星路购物街",
+  "七星路購物街"
+ ],
+ "지하상가": [
+  "Underground Shopping Center",
+  "地下商店街",
+  "地下商业街",
+  "地下商業街"
+ ],
+ "탑동 테마거리": [
+  "Tapdong Theme Street",
+  "塔洞テーマ通り",
+  "塔洞主题街",
+  "塔洞主題街"
+ ],
+ "탐라문화광장": [
+  "Tamna Culture Plaza",
+  "耽羅文化広場",
+  "耽罗文化广场",
+  "耽羅文化廣場"
+ ],
+ "산지천거리": [
+  "Sanjicheon Stream Street",
+  "山地川通り",
+  "山地川街",
+  "山地川街"
+ ],
+ "용담해안 카페촌거리": [
+  "Yongdam Seaside Café Street",
+  "龍潭海岸カフェ通り",
+  "龙潭海岸咖啡街",
+  "龍潭海岸咖啡街"
+ ],
+ "이중섭거리": [
+  "Lee Jung-seop Street",
+  "李仲燮通り",
+  "李仲燮街",
+  "李仲燮街"
+ ],
+ "이중섭미술관": [
+  "Lee Jung-seop Art Museum",
+  "李仲燮美術館",
+  "李仲燮美术馆",
+  "李仲燮美術館"
+ ],
+ "국립제주박물관": [
+  "Jeju National Museum",
+  "国立済州博物館",
+  "国立济州博物馆",
+  "國立濟州博物館"
+ ],
+ "민속자연사박물관": [
+  "Folklore & Natural History Museum",
+  "民俗自然史博物館",
+  "民俗自然史博物馆",
+  "民俗自然史博物館"
+ ],
+ "해녀박물관": [
+  "Haenyeo Museum",
+  "海女博物館",
+  "海女博物馆",
+  "海女博物館"
+ ],
+ "제주돌문화공원": [
+  "Jeju Stone Park",
+  "済州石文化公園",
+  "济州石文化公园",
+  "濟州石文化公園"
+ ],
+ "제주4?3평화공원": [
+  "Jeju April 3 Peace Park",
+  "済州4・3平和公園",
+  "济州4·3和平公园",
+  "濟州4·3和平公園"
+ ],
+ "너븐숭이4.3기념관": [
+  "Neobeunsungi April 3 Memorial Hall",
+  "ノブンスンイ4・3記念館",
+  "Neobeunsungi 4·3纪念馆",
+  "Neobeunsungi 4·3紀念館"
+ ],
+ "제주세계자연유산센터": [
+  "Jeju World Natural Heritage Center",
+  "済州世界自然遺産センター",
+  "济州世界自然遗产中心",
+  "濟州世界自然遺產中心"
+ ],
+ "제주도립미술관": [
+  "Jeju Museum of Art",
+  "済州道立美術館",
+  "济州道立美术馆",
+  "濟州道立美術館"
+ ],
+ "현대미술관": [
+  "Jeju Museum of Contemporary Art",
+  "済州現代美術館",
+  "济州现代美术馆",
+  "濟州現代美術館"
+ ],
+ "기당미술관": [
+  "Gidang Art Museum",
+  "奇堂美術館",
+  "奇堂美术馆",
+  "奇堂美術館"
+ ],
+ "왈종미술관": [
+  "Walart Museum",
+  "ワルジョン美術館",
+  "日钟美术馆",
+  "日鍾美術館"
+ ],
+ "본태박물관": [
+  "Bonte Museum",
+  "本態博物館",
+  "本态博物馆",
+  "本態博物館"
+ ],
+ "서귀포감귤박물관": [
+  "Seogwipo Citrus Museum",
+  "西帰浦柑橘博物館",
+  "西归浦柑橘博物馆",
+  "西歸浦柑橘博物館"
+ ],
+ "감귤청소년쉼터(감귤박물관)": [
+  "Citrus Museum",
+  "柑橘博物館",
+  "柑橘博物馆",
+  "柑橘博物館"
+ ],
+ "세계자동차박물관": [
+  "World Automobile Museum",
+  "世界自動車博物館",
+  "世界汽车博物馆",
+  "世界汽車博物館"
+ ],
+ "세계자동차제주박물관": [
+  "World Automobile & Piano Museum",
+  "世界自動車済州博物館",
+  "世界汽车济州博物馆",
+  "世界汽車濟州博物館"
+ ],
+ "초콜릿박물관": [
+  "Chocolate Museum",
+  "チョコレート博物館",
+  "巧克力博物馆",
+  "巧克力博物館"
+ ],
+ "테디베어뮤지엄": [
+  "Teddy Bear Museum",
+  "テディベアミュージアム",
+  "泰迪熊博物馆",
+  "泰迪熊博物館"
+ ],
+ "제주유리박물관": [
+  "Jeju Glass Museum",
+  "済州ガラス博物館",
+  "济州玻璃博物馆",
+  "濟州玻璃博物館"
+ ],
+ "유리의성": [
+  "Glass Castle",
+  "ガラスの城",
+  "玻璃之城",
+  "玻璃之城"
+ ],
+ "아프리카박물관": [
+  "Africa Museum",
+  "アフリカ博物館",
+  "非洲博物馆",
+  "非洲博物館"
+ ],
+ "믿거나말거나박물관": [
+  "Ripley’s Believe It or Not! Museum",
+  "リプリーズ・ビリーブ・イット・オア・ノット博物館",
+  "信不信由你博物馆",
+  "信不信由你博物館"
+ ],
+ "제주해양동물박물관": [
+  "Jeju Marine Animal Museum",
+  "済州海洋動物博物館",
+  "济州海洋动物博物馆",
+  "濟州海洋動物博物館"
+ ],
+ "전쟁역사박물관 (구,평화박물관)": [
+  "War History Museum (former Peace Museum)",
+  "戦争歴史博物館（旧・平和博物館）",
+  "战争历史博物馆（原和平博物馆）",
+  "戰爭歷史博物館（原和平博物館）"
+ ],
+ "제주추사관": [
+  "Chusa Memorial Hall",
+  "済州秋史館",
+  "济州秋史馆",
+  "濟州秋史館"
+ ],
+ "추사적거지": [
+  "Chusa’s Place of Exile",
+  "秋史謫居地",
+  "秋史谪居地",
+  "秋史謫居地"
+ ],
+ "김만덕객주": [
+  "Kim Man-deok Inn",
+  "金万徳客主",
+  "金万德客栈",
+  "金萬德客棧"
+ ],
+ "서복전시관": [
+  "Seobok Exhibition Hall",
+  "徐福展示館",
+  "徐福展示馆",
+  "徐福展示館"
+ ],
+ "항파두리 항몽유적지": [
+  "Hangpaduri Anti-Mongol Historic Site",
+  "缸坡頭里 抗蒙遺跡地",
+  "缸坡头里抗蒙遗址",
+  "缸坡頭里抗蒙遺址"
+ ],
+ "항몽유적지": [
+  "Anti-Mongol Historic Site",
+  "抗蒙遺跡地",
+  "抗蒙遗址",
+  "抗蒙遺址"
+ ],
+ "삼양동선사유적": [
+  "Samyang-dong Prehistoric Site",
+  "三陽洞 先史遺跡",
+  "三阳洞史前遗址",
+  "三陽洞史前遺址"
+ ],
+ "제주별빛누리공원": [
+  "Jeju Starlight World Park",
+  "済州ピョルビッヌリ公園（天文台）",
+  "济州星光世界公园",
+  "濟州星光世界公園"
+ ],
+ "서귀포천문과학문화관": [
+  "Seogwipo Astronomical Science Center",
+  "西帰浦天文科学文化館",
+  "西归浦天文科学文化馆",
+  "西歸浦天文科學文化館"
+ ],
+ "아쿠아플라넷": [
+  "Aqua Planet Jeju",
+  "アクアプラネット済州",
+  "济州 Aqua Planet 水族馆",
+  "濟州 Aqua Planet 水族館"
+ ],
+ "에코랜드테마파크": [
+  "Ecoland Theme Park",
+  "エコランドテーマパーク",
+  "Ecoland 主题公园",
+  "Ecoland 主題公園"
+ ],
+ "카멜리아힐": [
+  "Camellia Hill",
+  "カメリアヒル",
+  "山茶花之丘",
+  "山茶花之丘"
+ ],
+ "한림공원": [
+  "Hallim Park",
+  "翰林公園",
+  "翰林公园",
+  "翰林公園"
+ ],
+ "휴애리생활공원": [
+  "Hueree Natural Park",
+  "ヒュエリ自然生活公園",
+  "休爱里自然生活公园",
+  "休愛里自然生活公園"
+ ],
+ "휴애리 자연생활공원": [
+  "Hueree Natural Park",
+  "ヒュエリ自然生活公園",
+  "休爱里自然生活公园",
+  "休愛里自然生活公園"
+ ],
+ "김녕미로공원": [
+  "Gimnyeong Maze Park",
+  "金寧迷路公園",
+  "金宁迷宫公园",
+  "金寧迷宮公園"
+ ],
+ "메이즈랜드": [
+  "Maze Land",
+  "メイズランド",
+  "迷宫乐园",
+  "迷宮樂園"
+ ],
+ "생각하는정원": [
+  "Spirited Garden",
+  "思索の苑",
+  "思索之苑",
+  "思索之苑"
+ ],
+ "방림원": [
+  "Banglimwon Botanic Garden",
+  "芳林園",
+  "芳林园",
+  "芳林園"
+ ],
+ "일출랜드": [
+  "Ilchul Land",
+  "日出ランド",
+  "日出乐园",
+  "日出樂園"
+ ],
+ "소인국테마파크": [
+  "Soingook Theme Park",
+  "小人国テーマパーク",
+  "小人国主题公园",
+  "小人國主題公園"
+ ],
+ "제주허브동산": [
+  "Jeju Herb Garden",
+  "済州ハーブ園",
+  "济州香草园",
+  "濟州香草園"
+ ],
+ "헬로키티 아일랜드": [
+  "Hello Kitty Island",
+  "ハローキティアイランド",
+  "凯蒂猫岛",
+  "凱蒂貓島"
+ ],
+ "무민랜드": [
+  "Moomin Land",
+  "ムーミンランド",
+  "姆明乐园",
+  "姆明樂園"
+ ],
+ "신비의도로(도깨비도로)": [
+  "Mysterious Road",
+  "神秘の道路（お化け道路）",
+  "神秘道路（怪坡）",
+  "神秘道路（怪坡）"
+ ],
+ "제주레일바이크": [
+  "Jeju Rail Bike",
+  "済州レールバイク",
+  "济州铁道自行车",
+  "濟州鐵道腳踏車"
+ ],
+ "제주러브랜드": [
+  "Jeju Loveland",
+  "済州ラブランド",
+  "济州 Loveland",
+  "濟州 Loveland"
+ ],
+ "이상한나라의 앨리스": [
+  "Alice in Wonderland",
+  "不思議の国のアリス",
+  "爱丽丝梦游仙境",
+  "愛麗絲夢遊仙境"
+ ],
+ "북촌돌하르방공원": [
+  "Bukchon Dolharubang Park",
+  "北村トルハルバン公園",
+  "北村石头爷爷公园",
+  "北村石頭爺爺公園"
+ ],
+ "제주 마방목지": [
+  "Jeju Horse Pasture",
+  "済州馬放牧地",
+  "济州牧马场",
+  "濟州牧馬場"
+ ],
+ "혼인지": [
+  "Honinji Pond",
+  "婚姻池",
+  "婚姻池",
+  "婚姻池"
+ ],
+ "월령선인장 군락지": [
+  "Wollyeong Cactus Colony",
+  "月令 サボテン群落地",
+  "月令仙人掌群落",
+  "月令仙人掌群落"
+ ],
+ "제주환상자전거길": [
+  "Jeju Fantasy Bicycle Path",
+  "済州幻想自転車道",
+  "济州环岛自行车道",
+  "濟州環島腳踏車道"
+ ],
+ "제주국제평화센터": [
+  "Jeju International Peace Center",
+  "済州国際平和センター",
+  "济州国际和平中心",
+  "濟州國際和平中心"
+ ],
+ "서귀포예술의전당": [
+  "Seogwipo Arts Center",
+  "西帰浦芸術の殿堂",
+  "西归浦艺术殿堂",
+  "西歸浦藝術殿堂"
+ ],
+ "해변공연장": [
+  "Seaside Stage",
+  "海辺公演場",
+  "海边公演场",
+  "海邊公演場"
+ ],
+ "신천리 벽화마을": [
+  "Sincheon-ri Mural Village",
+  "新川里 壁画村",
+  "新川里壁画村",
+  "新川里壁畫村"
+ ],
+ "저지리 예술인 마을": [
+  "Jeoji Artists’ Village",
+  "楮旨里 芸術人村",
+  "楮旨艺术家村",
+  "楮旨藝術家村"
+ ],
+ "솔동산 문화의 거리": [
+  "Soldongsan Culture Street",
+  "ソルドンサン文化通り",
+  "松园文化街",
+  "松園文化街"
+ ],
+ "작가의산책길": [
+  "Artists’ Walk",
+  "作家の散歩道",
+  "作家散步路",
+  "作家散步路"
+ ],
+ "수목원테마파크": [
+  "Arboretum Theme Park",
+  "樹木園テーマパーク",
+  "树木园主题公园",
+  "樹木園主題公園"
+ ],
+ "칠십리공원": [
+  "Chilsimni Park",
+  "七十里公園",
+  "七十里公园",
+  "七十里公園"
+ ],
+ "칠십리야외공연장": [
+  "Chilsimni Outdoor Stage",
+  "七十里 野外公演場",
+  "七十里露天公演场",
+  "七十里露天公演場"
+ ],
+ "노루생태관찰원": [
+  "Roe Deer Park",
+  "ノロジカ生態観察園",
+  "狍子生态观察园",
+  "狍子生態觀察園"
+ ],
+ "녹산로 유채꽃길": [
+  "Noksan-ro Canola Flower Road",
+  "鹿山路 菜の花道",
+  "鹿山路油菜花路",
+  "鹿山路油菜花路"
+ ],
+ "제주시청": [
+  "Jeju City Hall",
+  "済州市庁",
+  "济州市政府",
+  "濟州市政府"
+ ],
+ "제주도청": [
+  "Jeju Provincial Office",
+  "済州道庁",
+  "济州道政府",
+  "濟州道政府"
+ ],
+ "서귀포시청": [
+  "Seogwipo City Hall",
+  "西帰浦市庁",
+  "西归浦市政府",
+  "西歸浦市政府"
+ ],
+ "중앙로터리": [
+  "Jungang Rotary",
+  "中央ロータリー",
+  "中央环岛",
+  "中央環島"
+ ],
+ "동문로터리": [
+  "Dongmun Rotary",
+  "東門ロータリー",
+  "东门环岛",
+  "東門環島"
+ ],
+ "제주대학교": [
+  "Jeju National University",
+  "済州大学校",
+  "济州大学",
+  "濟州大學"
+ ],
+ "제주대학교병원": [
+  "Jeju National University Hospital",
+  "済州大学校病院",
+  "济州大学医院",
+  "濟州大學醫院"
+ ],
+ "한라병원": [
+  "Halla Hospital",
+  "漢拏病院",
+  "汉拿医院",
+  "漢拿醫院"
+ ],
+ "노형오거리": [
+  "Nohyeong Ogeori (5-way junction)",
+  "老衡五差路",
+  "老衡五岔路口",
+  "老衡五岔路口"
+ ],
+ "성산항": [
+  "Seongsan Port",
+  "城山港",
+  "城山港",
+  "城山港"
+ ],
+ "천진항": [
+  "Cheonjin Port (Udo)",
+  "天津港（牛島）",
+  "天津港（牛岛）",
+  "天津港（牛島）"
+ ],
+ "하우목동항": [
+  "Haumokdong Port (Udo)",
+  "下牛目洞港（牛島）",
+  "下牛目洞港（牛岛）",
+  "下牛目洞港（牛島）"
+ ],
+ "감귤향기힐링파크": [
+  "Citrus Healing Park",
+  "",
+  "",
+  ""
+ ],
+ "갓전시관": [
+  "Gat (Traditional Hat) Exhibition Hall",
+  "",
+  "",
+  ""
+ ],
+ "건강과성박물관": [
+  "Museum of Sex & Health",
+  "",
+  "",
+  ""
+ ],
+ "그리스신화박물관": [
+  "Greek Mythology Museum",
+  "",
+  "",
+  ""
+ ],
+ "금능석물원": [
+  "Geumneung Stone Garden",
+  "",
+  "",
+  ""
+ ],
+ "김석린 진사 생가": [
+  "Kim Seok-rin Birth House",
+  "",
+  "",
+  ""
+ ],
+ "남생이못 습지생태 관찰원": [
+  "Namsaengimot Wetland",
+  "",
+  "",
+  ""
+ ],
+ "녹차미로공원": [
+  "Green Tea Maze Park",
+  "",
+  "",
+  ""
+ ],
+ "논짓물담수욕장": [
+  "Nonjinmul Freshwater Pool",
+  "",
+  "",
+  ""
+ ],
+ "다빈치박물관": [
+  "Da Vinci Museum",
+  "",
+  "",
+  ""
+ ],
+ "다이나믹메이즈": [
+  "Dynamic Maze",
+  "",
+  "",
+  ""
+ ],
+ "대유ATV수렵사격랜드(대유산업)": [
+  "Daeyu ATV & Shooting Land",
+  "",
+  "",
+  ""
+ ],
+ "대정향교": [
+  "Daejeong Hyanggyo (Confucian school)",
+  "",
+  "",
+  ""
+ ],
+ "더마파크": [
+  "The Ma Park (horse shows)",
+  "",
+  "",
+  ""
+ ],
+ "돌고래하우스 캠핑장": [
+  "Dolphin House Campground",
+  "",
+  "",
+  ""
+ ],
+ "돌빛나예술학교": [
+  "Dolbitna Art School",
+  "",
+  "",
+  ""
+ ],
+ "마라해양도립공원": [
+  "Mara Marine Provincial Park",
+  "",
+  "",
+  ""
+ ],
+ "머체왓숲길영농조합": [
+  "Meochewat Forest Path",
+  "",
+  "",
+  ""
+ ],
+ "모구리야영장": [
+  "Moguri Campground",
+  "",
+  "",
+  ""
+ ],
+ "무오법정사": [
+  "Muo Beopjeongsa Temple Site",
+  "",
+  "",
+  ""
+ ],
+ "문주란 자생지": [
+  "Crinum Lily Habitat",
+  "",
+  "",
+  ""
+ ],
+ "문화예술마을 저지리 농어촌체험마을": [
+  "Jeoji-ri Culture & Art Village",
+  "",
+  "",
+  ""
+ ],
+ "문화예술의 거리": [
+  "Culture & Art Street",
+  "",
+  "",
+  ""
+ ],
+ "문화의 거리": [
+  "Culture Street",
+  "",
+  "",
+  ""
+ ],
+ "발자국화석지관리사무소": [
+  "Fossil Footprint Site Office",
+  "",
+  "",
+  ""
+ ],
+ "백년초박물관": [
+  "Cactus (Baengnyeoncho) Museum",
+  "",
+  "",
+  ""
+ ],
+ "베니스랜드": [
+  "Venice Land",
+  "",
+  "",
+  ""
+ ],
+ "블루마운틴커피테마파크": [
+  "Blue Mountain Coffee Theme Park",
+  "",
+  "",
+  ""
+ ],
+ "비블리아성서식물원": [
+  "Biblia Bible Botanic Garden",
+  "",
+  "",
+  ""
+ ],
+ "비오토피아 두손미술관": [
+  "Biotopia Two Hands Art Museum",
+  "",
+  "",
+  ""
+ ],
+ "빅볼랜드": [
+  "Big Ball Land",
+  "",
+  "",
+  ""
+ ],
+ "산방산관광지 청소년야외쉼터": [
+  "Sanbangsan Outdoor Rest Area",
+  "",
+  "",
+  ""
+ ],
+ "삼성혈 문화의 거리": [
+  "Samseonghyeol Culture Street",
+  "",
+  "",
+  ""
+ ],
+ "상효원": [
+  "Sanghyowon Garden",
+  "",
+  "",
+  ""
+ ],
+ "서문가구거리": [
+  "Seomun Furniture Street",
+  "",
+  "",
+  ""
+ ],
+ "석굴암(천왕사 숲길)": [
+  "Seokguram Trail (Cheonwangsa)",
+  "",
+  "",
+  ""
+ ],
+ "선녀와나무꾼 테마공원": [
+  "Fairy & Woodcutter Theme Park",
+  "",
+  "",
+  ""
+ ],
+ "성김대건신부표착기념관": [
+  "St. Kim Dae-geon Landing Memorial Hall",
+  "",
+  "",
+  ""
+ ],
+ "성산.오조 지질트레일": [
+  "Seongsan-Ojo Geo Trail",
+  "",
+  "",
+  ""
+ ],
+ "성산일출봉농협 신산지점": [
+  "Seongsan Nonghyup Sinsan Branch",
+  "",
+  "",
+  ""
+ ],
+ "세계성문화박물관": [
+  "World Eros Museum",
+  "",
+  "",
+  ""
+ ],
+ "세계술박물관": [
+  "World Liquor Museum",
+  "",
+  "",
+  ""
+ ],
+ "세리월드_동화속미로공원": [
+  "Seri World Maze Park",
+  "",
+  "",
+  ""
+ ],
+ "소암현중화기념관": [
+  "Soam Memorial Hall",
+  "",
+  "",
+  ""
+ ],
+ "솜반내(솜반천)": [
+  "Sombannae Stream",
+  "",
+  "",
+  ""
+ ],
+ "송악카트체험장": [
+  "Songak Go-Karts",
+  "",
+  "",
+  ""
+ ],
+ "쇠와꽃 승마장": [
+  "Soewakkot Horse Riding",
+  "",
+  "",
+  ""
+ ],
+ "쉼터마을 유수암리 농어촌체험마을": [
+  "Yusuam-ri Farm Village",
+  "",
+  "",
+  ""
+ ],
+ "시민복지타운광장": [
+  "Citizens’ Welfare Town Plaza",
+  "",
+  "",
+  ""
+ ],
+ "신재생에너지관": [
+  "Renewable Energy Hall",
+  "",
+  "",
+  ""
+ ],
+ "신풍리 농어촌체험 휴양마을": [
+  "Sinpung-ri Farm Village",
+  "",
+  "",
+  ""
+ ],
+ "알프스얼음보석궁전": [
+  "Alps Ice Palace",
+  "",
+  "",
+  ""
+ ],
+ "어라운드폴리": [
+  "Around Follie",
+  "",
+  "",
+  ""
+ ],
+ "에코촌 유스호스텔": [
+  "Ecochon Youth Hostel",
+  "",
+  "",
+  ""
+ ],
+ "영화의거리": [
+  "Movie Street",
+  "",
+  "",
+  ""
+ ],
+ "영화의거리->산지천": [
+  "Movie Street to Sanjicheon Stream",
+  "",
+  "",
+  ""
+ ],
+ "예래생태체험관": [
+  "Yerae Eco Center",
+  "",
+  "",
+  ""
+ ],
+ "오름어린이 공원": [
+  "Oreum Children’s Park",
+  "",
+  "",
+  ""
+ ],
+ "오션파크": [
+  "Ocean Park",
+  "",
+  "",
+  ""
+ ],
+ "우도한반도여 입구해변": [
+  "Hanbandoyeo Beach (Udo)",
+  "",
+  "",
+  ""
+ ],
+ "우도 한반도여": [
+  "Hanbandoyeo Rock (Udo)",
+  "",
+  "",
+  ""
+ ],
+ "이승악 탐방휴게소": [
+  "Iseungak Trail Rest Area",
+  "",
+  "",
+  ""
+ ],
+ "자연사랑갤러리": [
+  "Jayeonsarang Gallery",
+  "",
+  "",
+  ""
+ ],
+ "전흘항구": [
+  "Jeonheul Port (Udo)",
+  "",
+  "",
+  ""
+ ],
+ "주흥항구": [
+  "Juheung Port (Udo)",
+  "",
+  "",
+  ""
+ ],
+ "제주고산리유적안내센타": [
+  "Gosan-ri Site Visitor Center",
+  "",
+  "",
+  ""
+ ],
+ "제주공룡랜드": [
+  "Jeju Dinosaur Land",
+  "",
+  "",
+  ""
+ ],
+ "제주공룡휴게소박물관": [
+  "Jeju Dinosaur Museum",
+  "",
+  "",
+  ""
+ ],
+ "제주교육박물관": [
+  "Jeju Education Museum",
+  "",
+  "",
+  ""
+ ],
+ "제주국제예술센터": [
+  "Jeju International Art Center",
+  "",
+  "",
+  ""
+ ],
+ "제주다원": [
+  "Jeju Dawon Tea Garden",
+  "",
+  "",
+  ""
+ ],
+ "제주도예촌": [
+  "Jeju Pottery Village",
+  "",
+  "",
+  ""
+ ],
+ "제주돌마을공원": [
+  "Jeju Stone Village Park",
+  "",
+  "",
+  ""
+ ],
+ "제주돌하르방캠핑장": [
+  "Jeju Dolhareubang Campground",
+  "",
+  "",
+  ""
+ ],
+ "제주서커스월드": [
+  "Jeju Circus World",
+  "",
+  "",
+  ""
+ ],
+ "제주센트럴파크": [
+  "Jeju Central Park",
+  "",
+  "",
+  ""
+ ],
+ "제주아트랜드": [
+  "Jeju Art Land",
+  "",
+  "",
+  ""
+ ],
+ "제주옹기박물관": [
+  "Jeju Onggi (Pottery) Museum",
+  "",
+  "",
+  ""
+ ],
+ "제주유채꽃축제장": [
+  "Canola Flower Festival Grounds",
+  "",
+  "",
+  ""
+ ],
+ "제주장미불빛축제": [
+  "Jeju Rose Light Festival",
+  "",
+  "",
+  ""
+ ],
+ "제주제트": [
+  "Jeju Jet",
+  "",
+  "",
+  ""
+ ],
+ "제주쥬티클럽": [
+  "Jeju Jutti Club",
+  "",
+  "",
+  ""
+ ],
+ "제주한란전시관": [
+  "Jeju Orchid Exhibition Hall",
+  "",
+  "",
+  ""
+ ],
+ "조안베어박물관": [
+  "Joanne Bear Museum",
+  "",
+  "",
+  ""
+ ],
+ "추자도 여행자센터&쉼터": [
+  "Chujado Travelers’ Center",
+  "",
+  "",
+  ""
+ ],
+ "추자도 대서리 문화공연장": [
+  "Chujado Culture Stage",
+  "",
+  "",
+  ""
+ ],
+ "토이파크": [
+  "Toy Park",
+  "",
+  "",
+  ""
+ ],
+ "파더스가든": [
+  "Father’s Garden",
+  "",
+  "",
+  ""
+ ],
+ "포니벨리": [
+  "Pony Valley",
+  "",
+  "",
+  ""
+ ],
+ "플레이스 캠프 제주": [
+  "Playce Camp Jeju",
+  "",
+  "",
+  ""
+ ],
+ "피규어뮤지엄 제주": [
+  "Figure Museum Jeju",
+  "",
+  "",
+  ""
+ ],
+ "한국야구명예전당": [
+  "Korean Baseball Hall of Fame",
+  "",
+  "",
+  ""
+ ],
+ "한림중앙상가": [
+  "Hallim Shopping Street",
+  "",
+  "",
+  ""
+ ],
+ "한우명품관": [
+  "Hanwoo Beef House",
+  "",
+  "",
+  ""
+ ],
+ "항일기념관": [
+  "Anti-Japanese Resistance Memorial Hall",
+  "",
+  "",
+  ""
+ ],
+ "해안마을회관": [
+  "Haean Village Hall",
+  "",
+  "",
+  ""
+ ],
+ "햇살정원 제주캠핑장": [
+  "Sunshine Garden Campground",
+  "",
+  "",
+  ""
+ ],
+ "헌마공신 김만일기념관": [
+  "Kim Man-il Memorial Hall",
+  "",
+  "",
+  ""
+ ],
+ "화산석테마공원": [
+  "Volcanic Stone Theme Park",
+  "",
+  "",
+  ""
+ ],
+ "화조원": [
+  "Hwajowon Bird & Flower Park",
+  "",
+  "",
+  ""
+ ],
+ "힐링카약파크비체올린": [
+  "Viche Olle Healing Kayak Park",
+  "",
+  "",
+  ""
+ ],
+ "롯데리아(성산일출봉)": [
+  "Lotteria (Seongsan Ilchulbong)",
+  "",
+  "",
+  ""
+ ],
+ "비석거리": [
+  "Biseokgeori",
+  "",
+  "",
+  ""
+ ],
+ "함덕비석거리": [
+  "Hamdeok Biseokgeori",
+  "",
+  "",
+  ""
+ ],
+ "제주지방법원": [
+  "Jeju District Court",
+  "",
+  "",
+  ""
+ ],
+ "메종글래드 제주": [
+  "Maison Glad Jeju Hotel",
+  "",
+  "",
+  ""
+ ],
+ "라마다 프라자 제주호텔": [
+  "Ramada Plaza Jeju Hotel",
+  "",
+  "",
+  ""
+ ],
+ "제주 썬호텔": [
+  "Jeju Sun Hotel",
+  "",
+  "",
+  ""
+ ],
+ "켄싱턴리조트 악근천": [
+  "Kensington Resort / Akgeuncheon",
+  "",
+  "",
+  ""
+ ],
+ "탄산온천": [
+  "Carbonated Hot Spring",
+  "",
+  "",
+  ""
+ ],
+ "제주해변공연장": [
+  "Jeju Seaside Stage",
+  "",
+  "",
+  ""
+ ],
+ "서귀포시 구 버스터미널": [
+  "Former Seogwipo Bus Terminal",
+  "",
+  "",
+  ""
+ ],
+ "매일올레시장 7번입구": [
+  "Maeil Olle Market Gate 7",
+  "",
+  "",
+  ""
+ ],
+ "제일교 동문시장입구": [
+  "Dongmun Market Entrance (Jeilgyo)",
+  "",
+  "",
+  ""
+ ],
+ "동문로터리, 동문시장": [
+  "Dongmun Rotary / Dongmun Market",
+  "",
+  "",
+  ""
+ ],
+ "중문관광단지입구": [
+  "Jungmun Tourist Complex Entrance",
+  "",
+  "",
+  ""
+ ],
+ "성산일출봉입구": [
+  "Seongsan Ilchulbong Entrance",
+  "",
+  "",
+  ""
+ ],
+ "제주민속촌(가상정류소)": [
+  "Jeju Folk Village",
+  "",
+  "",
+  ""
+ ],
+ "제주도청 신제주로터리": [
+  "Provincial Office / Sinjeju Rotary",
+  "",
+  "",
+  ""
+ ],
+ "삼무공원사거리/롯데시티호텔": [
+  "Sammu Park / Lotte City Hotel",
+  "",
+  "",
+  ""
+ ],
+ "중앙로(국민은행)": [
+  "Jungang-ro (KB Bank)",
+  "",
+  "",
+  ""
+ ],
+ "중앙로(동문시장)": [
+  "Jungang-ro (Dongmun Market)",
+  "",
+  "",
+  ""
+ ],
+ "중앙로(중앙성당)": [
+  "Jungang-ro (Catholic Cathedral)",
+  "",
+  "",
+  ""
+ ],
+ "중앙로(현대약국)": [
+  "Jungang-ro (Hyundai Pharmacy)",
+  "",
+  "",
+  ""
+ ],
+ "용담레포츠공원": [
+  "Yongdam Leisure Sports Park",
+  "",
+  "",
+  ""
+ ],
+ "사계항": [
+  "Sagye Port",
+  "",
+  "",
+  ""
+ ],
+ "하효항": [
+  "Hahyo Port",
+  "",
+  "",
+  ""
+ ],
+ "서귀포 관광극장": [
+  "Seogwipo Tourist Theater",
+  "",
+  "",
+  ""
+ ],
+ "서귀포농업기술센터": [
+  "Seogwipo Agricultural Technology Center",
+  "",
+  "",
+  ""
+ ],
+ "월드컵경기장": [
+  "Jeju World Cup Stadium",
+  "",
+  "",
+  ""
+ ],
+ "약천사 GS25": [
+  "GS25 Yakcheonsa Temple",
+  "",
+  "",
+  ""
+ ],
+ "GS25 중문사거리점": [
+  "GS25 Jungmun Intersection",
+  "",
+  "",
+  ""
+ ],
+ "GS25 서광점": [
+  "GS25 Seogwang",
+  "",
+  "",
+  ""
+ ],
+ "산천단": [
+  "Sancheondan",
+  "",
+  "",
+  ""
+ ],
+ "명도암 마을회관": [
+  "Myeongdoam Village Hall",
+  "",
+  "",
+  ""
+ ],
+ "제주절물자연휴양림": [
+  "Jeolmul Recreational Forest",
+  "",
+  "",
+  ""
+ ],
+ "제주삼양동유적": [
+  "Samyang-dong Prehistoric Site",
+  "",
+  "",
+  ""
+ ],
+ "성읍랜드": [
+  "Seongeup Land",
+  "",
+  "",
+  ""
+ ],
+ "강정천": [
+  "Gangjeongcheon Stream",
+  "",
+  "",
+  ""
+ ],
+ "국제대학교": [
+  "Jeju International University",
+  "",
+  "",
+  ""
+ ],
+ "제주국제대학교": [
+  "Jeju International University",
+  "",
+  "",
+  ""
+ ],
+ "칠십리 청소년 야외공연장": [
+  "Chilsimni Youth Outdoor Stage",
+  "",
+  "",
+  ""
+ ],
+ "아로마리조트제주유스호텔": [
+  "Aroma Resort Jeju Youth Hotel",
+  "",
+  "",
+  ""
+ ],
+ "제주대학교 병원": [
+  "Jeju National University Hospital",
+  "",
+  "",
+  ""
+ ],
+ "제주대학교 입구": [
+  "Jeju National University Entrance",
+  "",
+  "",
+  ""
+ ],
+ "제주대학교입구": [
+  "Jeju National University Entrance",
+  "",
+  "",
+  ""
+ ],
+ "서귀서부청소년쉼터(서부도서관)": [
+  "Seogwipo Seobu Library",
+  "",
+  "",
+  ""
+ ],
+ "서귀포 삼매봉 청소년 쉼터(도서관)": [
+  "Sammaebong Library",
+  "",
+  "",
+  ""
+ ],
+ "서귀포시 동부청소년쉼터(동부도서관)": [
+  "Seogwipo Dongbu Library",
+  "",
+  "",
+  ""
+ ],
+ "성산일출도서관(청소년야외쉼터)": [
+  "Seongsan Ilchul Library",
+  "",
+  "",
+  ""
+ ],
+ "안덕 청소년야외쉼터(안덕도서관)": [
+  "Andeok Library",
+  "",
+  "",
+  ""
+ ],
+ "표선청소년야외쉼터(표선도서관)": [
+  "Pyoseon Library",
+  "",
+  "",
+  ""
+ ],
+ "제주도 교육청": [
+  "Jeju Office of Education",
+  "",
+  "",
+  ""
+ ],
+ "제주도의회": [
+  "Jeju Provincial Council",
+  "",
+  "",
+  ""
+ ],
+ "제주도청 2청사 후문 공영주차장": [
+  "Provincial Office Annex Public Parking",
+  "",
+  "",
+  ""
+ ],
+ "서귀포시청 1청사 1층 지하주차장": [
+  "Seogwipo City Hall Parking",
+  "",
+  "",
+  ""
+ ],
+ "제주공항 입구 공영주차장": [
+  "Jeju Airport Entrance Parking",
+  "済州空港入口 公営駐車場",
+  "济州机场入口公营停车场",
+  "濟州機場入口公營停車場"
+ ],
+ "선반천지킴이휴게소": [
+  "Seonbancheon Stream Rest Area",
+  "",
+  "",
+  ""
+ ],
+ "제주시민속오일시장": [
+  "Jeju Five-Day Folk Market",
+  "済州市民俗五日市場",
+  "济州市民俗五日集市",
+  "濟州市民俗五日市集"
+ ],
+ "한림민속오일시장": [
+  "Hallim Five-Day Folk Market",
+  "翰林民俗五日市場",
+  "翰林民俗五日集市",
+  "翰林民俗五日市集"
+ ],
+ "세화민속오일시장": [
+  "Sehwa Five-Day Folk Market",
+  "細花民俗五日市場",
+  "细花民俗五日集市",
+  "細花民俗五日市集"
+ ],
+ "함덕오일시장": [
+  "Hamdeok Five-Day Market",
+  "咸徳五日市場",
+  "咸德五日集市",
+  "咸德五日市集"
+ ],
+ "서문공설시장": [
+  "Seomun Public Market",
+  "西門公設市場",
+  "西门公设市场",
+  "西門公設市場"
+ ],
+ "칠성로상점가": [
+  "Chilseong-ro Shopping Street",
+  "七星路商店街",
+  "七星路商业街",
+  "七星路商店街"
+ ],
+ "중앙로상점가": [
+  "Jungang-ro Shopping Street",
+  "中央路商店街",
+  "中央路商业街",
+  "中央路商店街"
+ ],
+ "천지동 아랑조을거리": [
+  "Arangjoeul Food Street",
+  "アランジョウル通り（飲食店街）",
+  "Arangjoeul 美食街",
+  "Arangjoeul 美食街"
+ ],
+ "하도어촌계 체험마을": [
+  "Hado Fishing Village Experience",
+  "下道漁村体験村",
+  "下道渔村体验村",
+  "下道漁村體驗村"
+ ],
+ "삼각봉대피소": [
+  "Hallasan Samgakbong Shelter",
+  "漢拏山 三角峰待避所",
+  "汉拿山三角峰避难所",
+  "漢拏山三角峰避難所"
+ ],
+ "속밭대피소": [
+  "Hallasan Sokbat Shelter",
+  "漢拏山 ソクパッ待避所",
+  "汉拿山 Sokbat 避难所",
+  "漢拏山 Sokbat 避難所"
+ ],
+ "어리목 탐방객쉼터": [
+  "Eorimok Visitor Rest Area (Hallasan)",
+  "漢拏山 オリモク探訪客休憩所",
+  "汉拿山御里牧访客休息处",
+  "漢拏山御里牧訪客休息處"
+ ],
+ "천지연폭포 매표소": [
+  "Cheonjiyeon Falls Ticket Office",
+  "天地淵瀑布 チケット売り場",
+  "天地渊瀑布售票处",
+  "天地淵瀑布售票處"
+ ],
+ "곶자왈생태체험관": [
+  "Gotjawal Ecology Center",
+  "コッチャワル生態体験館",
+  "Gotjawal 生态体验馆",
+  "Gotjawal 生態體驗館"
+ ],
+ "제주에너지홍보관": [
+  "Jeju Energy Exhibition Hall",
+  "済州エネルギー広報館",
+  "济州能源宣传馆",
+  "濟州能源宣傳館"
+ ],
+ "제주시청 종합자료센터 북카페": [
+  "Jeju City Hall Book Café",
+  "済州市庁 ブックカフェ",
+  "济州市政府图书咖啡厅",
+  "濟州市政府圖書咖啡廳"
+ ],
+ "구좌읍다목적문화센터": [
+  "Gujwa-eup Multipurpose Culture Center",
+  null,
+  null,
+  null
+ ],
+ "미리내축구장": [
+  "Mirinae Soccer Field",
+  null,
+  null,
+  null
+ ],
+ "사라봉다목적체육관": [
+  "Sarabong Multipurpose Gym",
+  null,
+  null,
+  null
+ ],
+ "사라봉축구장": [
+  "Sarabong Soccer Field",
+  null,
+  null,
+  null
+ ],
+ "삼양축구장": [
+  "Samyang Soccer Field",
+  null,
+  null,
+  null
+ ],
+ "서부지구 생활밀착형 국민체육센터 (한림종합운동장 내)": [
+  "Hallim Sports Center",
+  null,
+  null,
+  null
+ ],
+ "외도1축구장": [
+  "Oedo Soccer Field 1",
+  null,
+  null,
+  null
+ ],
+ "이호축구장": [
+  "Iho Soccer Field",
+  null,
+  null,
+  null
+ ],
+ "회천축구장": [
+  "Hoecheon Soccer Field",
+  null,
+  null,
+  null
+ ],
+ "제주특별자치도체육회": [
+  "Jeju Sports Council",
+  null,
+  null,
+  null
+ ],
+ "종합경기장 애향운동장": [
+  "Jeju Sports Complex Aehyang Stadium",
+  null,
+  null,
+  null
+ ],
+ "종합경기장 인공암벽장": [
+  "Jeju Sports Complex Climbing Wall",
+  null,
+  null,
+  null
+ ],
+ "하귀휴먼시아1단지": [
+  "Hagwi Humansia Apt. 1",
+  null,
+  null,
+  null
+ ],
+ "제주여자중고등학교 제주지방해양경찰청": [
+  "Jeju Girls’ School / Coast Guard",
+  null,
+  null,
+  null
+ ],
+ "제주연안여객터미널": [
+  "Jeju Port Ferry Terminal",
+  "済州港 沿岸旅客ターミナル",
+  "济州港沿岸客运码头",
+  "濟州港沿岸客運碼頭"
+ ]
 }

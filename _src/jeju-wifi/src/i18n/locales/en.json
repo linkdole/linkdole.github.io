@@ -35,7 +35,7 @@
     "category": "Category",
     "others": "More free Wi-Fi",
     "likely": "Likely Jeju Free Wifi",
-    "sourceNote": "{n} places from Korea’s official public Wi-Fi data ({year}). Some may have changed since. “Likely” means the data doesn’t give a network name."
+    "sourceNote": "{n} places, matched from the official Jeju Public Wi-Fi list and Korean open data (January {year}). Some may have changed since. “Likely” marks Seogwipo city facilities that aren’t on the official list."
   },
   "bases": {
     "airport": "Jeju Airport",
@@ -53,15 +53,14 @@
   "guide": {
     "title": "Get connected",
     "intro": "Look at your phone’s Wi-Fi list. Which name do you see?",
-    "freeTitle": "Public WiFi Free or Jeju Free Wifi",
+    "freeTitle": "Jeju Free Wifi",
     "freeTag": "No password",
     "freeSteps": [
-      "Choose it in your Wi-Fi settings.",
-      "Open your browser. A sign-in page appears.",
-      "Tap the 이용하기 button, which means “Use”."
+      "Choose “Jeju Free Wifi”.",
+      "Open your browser and fill in the short sign-up form.",
+      "View the Jeju promotion page. Then you’re online."
     ],
-    "freeButtonMeaning": "Use",
-    "freeNote": "Some networks also ask you to agree to terms or enter basic details.",
+    "freeNote": "If you only see Public WiFi Free, choose that. On its sign-in page, tap 이용하기 (“Use”).",
     "secureTitle": "Public WiFi Secure",
     "secureTag": "Encrypted, safer",
     "secureIntro": "Choose the network, then enter the same word twice.",

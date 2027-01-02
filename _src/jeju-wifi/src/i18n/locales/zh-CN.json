@@ -35,7 +35,7 @@
     "category": "分类",
     "others": "更多免费 Wi-Fi",
     "likely": "可能是 Jeju Free Wifi",
-    "sourceNote": "来自韩国官方公共 Wi-Fi 数据的 {n} 个地点（{year} 年）。部分地点之后可能有变动。“可能是”表示数据中没有 Wi-Fi 名称。"
+    "sourceNote": "共 {n} 个地点，由济州公共 Wi-Fi 官方名单与韩国公共数据核对而成（{year} 年 1 月）。部分地点之后可能有变动。“可能是”表示不在官方名单中的西归浦市设施。"
   },
   "bases": {
     "airport": "济州机场",
@@ -53,15 +53,14 @@
   "guide": {
     "title": "如何连接 Wi-Fi",
     "intro": "打开手机的 Wi-Fi 列表，您看到的是哪个名称？",
-    "freeTitle": "Public WiFi Free / Jeju Free Wifi",
+    "freeTitle": "Jeju Free Wifi",
     "freeTag": "无需密码",
     "freeSteps": [
-      "在 Wi-Fi 设置中选择该网络。",
-      "打开浏览器，会出现登录页面。",
-      "点击“이용하기”按钮，意思是“使用”。"
+      "选择“Jeju Free Wifi”。",
+      "打开浏览器，按页面提示登记使用信息。",
+      "看完济州宣传页面后，即可上网。"
     ],
-    "freeButtonMeaning": "使用",
-    "freeNote": "部分网络还会要求同意条款或填写简单信息。",
+    "freeNote": "如果只看到 Public WiFi Free，请选择它，并在登录页面点击“이용하기”（使用）。",
     "secureTitle": "Public WiFi Secure",
     "secureTag": "加密，更安全",
     "secureIntro": "选择该网络，在两个栏位输入相同的单词。",

@@ -35,7 +35,7 @@
     "category": "カテゴリー",
     "others": "ほかの無料Wi-Fi",
     "likely": "おそらく Jeju Free Wifi",
-    "sourceNote": "韓国の公共データに登録された無料Wi-Fi {n}か所です（{year}年時点）。その後変わった場所もあります。「おそらく」は、データにWi-Fi名がない場所です。"
+    "sourceNote": "済州公共Wi-Fiの公式リストと韓国の公共データを照合した{n}か所です（{year}年1月）。その後変わった場所もあります。「おそらく」は、公式リストにない西帰浦市の施設です。"
   },
   "bases": {
     "airport": "済州空港",
@@ -53,15 +53,14 @@
   "guide": {
     "title": "Wi-Fiのつなぎ方",
     "intro": "スマホのWi-Fi一覧を見てください。どの名前がありますか？",
-    "freeTitle": "Public WiFi Free / Jeju Free Wifi",
+    "freeTitle": "Jeju Free Wifi",
     "freeTag": "パスワード不要",
     "freeSteps": [
-      "Wi-Fi設定でネットワークを選びます。",
-      "ブラウザを開くと、接続ページが表示されます。",
-      "「이용하기」ボタンを押します。「利用する」という意味です。"
+      "「Jeju Free Wifi」を選びます。",
+      "ブラウザを開き、画面の案内に沿って利用情報を登録します。",
+      "済州の広報画面を確認すると、インターネットが使えます。"
     ],
-    "freeButtonMeaning": "利用する",
-    "freeNote": "規約への同意や簡単な情報の入力を求められる場合もあります。",
+    "freeNote": "Public WiFi Free だけが表示される場合は、それを選びます。接続ページで「이용하기」（利用する）を押してください。",
     "secureTitle": "Public WiFi Secure",
     "secureTag": "暗号化で安心",
     "secureIntro": "ネットワークを選び、同じ文字を2か所に入力します。",
