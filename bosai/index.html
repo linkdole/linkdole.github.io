@@ -306,6 +306,12 @@ label.lab{display:block;font-size:15px;font-weight:700;margin:0 0 6px}
 .acts > *{flex:1;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-strong);background:#fff;font-size:15.5px;font-weight:700;text-align:center;text-decoration:none;color:var(--ink);display:grid;place-items:center;line-height:1.25}
 .more{display:block;border-top:1px solid var(--line);padding:14px;font-weight:700;color:var(--ink);text-underline-offset:4px}
 .src{border-top:1px solid var(--line);padding:11px 14px;font-size:13.5px;color:var(--muted)}
+/* 무료 와이파이 */
+.wifi-pic{width:52px;height:52px;flex:none}.wifi-pic rect{fill:var(--orange-soft)}.wifi-pic path{fill:none;stroke:#C85F0C;stroke-width:4.500;stroke-linecap:round}.wifi-pic circle{fill:#C85F0C}
+.net-name{margin:7px 0 4px;background:var(--orange-soft);border-radius:10px;padding:7px 12px}
+.net-name small{display:block;font-size:14px;color:var(--muted)}.net-name b{display:block;font-size:18px;line-height:1.35;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.net-big{margin:0 14px 12px;padding:12px 14px;text-align:center}.net-big b{font-size:22px}
+.net-steps{margin:0 14px 12px;padding-left:24px}.net-steps li{margin-bottom:6px}
 /* 라디오 */
 .freq{display:grid;grid-template-columns:repeat(2,1fr);gap:0 18px;margin:4px 0 12px}
 .freq div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--line);padding:8px 2px}
@@ -470,6 +476,10 @@ body.big .sos small{font-size:16px}
         <div class="card-head"><img class="head-pic" src="icons/pics/plShelter.webp" alt="" width="52" height="52"><h2 data-t="shelter"></h2></div>
         <div id="shelter"></div>
       </div>
+      <div class="card shelter" id="wifiCard">
+        <div class="card-head"><svg class="wifi-pic" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14"/><path d="M11 23a22 22 0 0 1 30 0M17 30a13.500 13.500 0 0 1 18 0"/><circle cx="26" cy="37" r="3.600"/></svg><h2 id="wifiTitle"></h2></div>
+        <div id="wifi"></div>
+      </div>
       <div class="card">
         <div class="card-head"><h2 data-t="contacts"></h2></div>
         <div id="contacts"></div>
@@ -617,6 +627,12 @@ const I18N = {
     callAsk: "전화할까요?", callGo: "전화 걸기", callNo: "아니요, 잘못 눌렀어요",
     toTop: "위로", sizeNormal: "보통 글씨", sizeBig: "큰 글씨",
     due: "기한 적기", dueOf: "{x} 기한", dueSaved: "유통기한 탭에도 저장했습니다",
+    wifi: { title: "가까운 무료 와이파이", titleJp: "재난 때 열리는 무료 와이파이", find: "내 주변 무료 와이파이 찾기", name: "휴대폰에서 찾을 이름", tryName: "{x}를 먼저 찾아보세요. 없으면 현장 안내문을 확인하세요.", noName: "와이파이 이름은 현장 안내문에서 확인하세요.", emName: "재난 때 찾을 와이파이 이름", emKr: "Public WiFi Emergency",
+      hint: "미리 한 번 찾아 두면 인터넷이 끊겨도 목록을 볼 수 있습니다. 위치는 가까운 곳을 찾는 데만 씁니다.",
+      none: "걸어갈 만한 거리에 공개된 무료 와이파이가 없습니다. 주민센터나 도서관, 버스터미널을 찾아보세요.",
+      power: "정전이나 고장으로 안 될 수 있습니다. 큰 통신 장애 때는 아래 이름이 따로 열릴 수 있습니다.",
+      jp: ["휴대폰 설정에서 와이파이를 켜세요.", "목록에서 00000JAPAN을 고르세요. 비밀번호는 없습니다.", "평소에는 보이지 않습니다. 큰 재난 때 통신사 등이 열어 줍니다. 안 보이면 대피소나 역, 편의점 근처에서 다시 찾아보세요."],
+      safe: "누구나 쓰는 와이파이라 비밀번호나 카드번호는 입력하지 마세요.", source: "실제 설치 상황과 다를 수 있습니다. 자료: 행정안전부 무료와이파이정보(2026년 12월), 제주특별자치도" },
     shelter: "가까운 대피소", find: "내 주변 대피소 찾기", again: "지금 위치로 다시 찾기", finding: "찾는 중입니다…",
     findJp: "일본에 계신가요? 일본 대피소 찾기", inKr: "지금 위치는 한국입니다. 위의 카카오맵 버튼을 눌러 주세요.",
     hazard: { quake: "지진", tsunami: "쓰나미", flood: "홍수", slide: "산사태", fire: "큰 화재", air: "공습" },
@@ -737,7 +753,7 @@ const I18N = {
     about: { title: "꼭 알아 두세요",
       text: ["재난콕은 개인 사업자가 만든 앱입니다. 정부나 공공기관의 앱이 아니며, 그곳을 대표하지 않습니다.", "이 앱은 의료기기가 아니며, 병을 진단하거나 치료하거나 예방하지 않습니다. 위급하면 119에 먼저 전화하고, 몸 상태는 의료진과 상의하세요.", "재난 때는 재난문자와 방송, 현장 안내를 먼저 따르세요."],
       srcTitle: "공식 자료 보기",
-      src: [["한국 대피소 자료 — 행정안전부(공공데이터포털)", "https://www.data.go.kr/data/15021098/standard.do"], ["일본 대피장소 자료 — 국토지리원", "https://www.gsi.go.jp/bousaichiri/hinanbasho.html"], ["지진 행동 요령 — 국민재난안전포털", "https://www.safekorea.go.kr/"], ["응급처치 — 소방청", "https://www.nfa.go.kr/"]],
+      src: [["한국 대피소 자료 — 행정안전부(공공데이터포털)", "https://www.data.go.kr/data/15021098/standard.do"], ["한국 무료 와이파이 자료 — 행정안전부(공공데이터포털)", "https://www.data.go.kr/data/15013116/standard.do"], ["일본 대피장소 자료 — 국토지리원", "https://www.gsi.go.jp/bousaichiri/hinanbasho.html"], ["지진 행동 요령 — 국민재난안전포털", "https://www.safekorea.go.kr/"], ["응급처치 — 소방청", "https://www.nfa.go.kr/"]],
       moreTitle: "개인정보와 문의", more: [["개인정보 처리방침", "privacy.html"], ["문의 메일 linkdole@naver.com", "mailto:linkdole@naver.com"]] },
     offlineOk: "인터넷이 끊겨도 열 수 있습니다.",
     offlineNo: "아직 오프라인 준비가 안 됐습니다. 인터넷이 될 때 한 번 더 열어 주세요.",
@@ -777,6 +793,12 @@ const I18N = {
     callAsk: "電話しますか？", callGo: "電話する", callNo: "いいえ、やめる",
     toTop: "上へ", sizeNormal: "標準の文字", sizeBig: "大きな文字",
     due: "期限を記入", dueOf: "{x}の期限", dueSaved: "期限タブにも保存しました",
+    wifi: { title: "近くの無料Wi-Fi", titleJp: "災害時に使える無料Wi-Fi", find: "近くの無料Wi-Fiを探す", name: "スマホで選ぶ名前", tryName: "まず{x}を探してください。なければ現地の案内を確認してください。", noName: "Wi-Fiの名前は現地の案内で確認してください。", emName: "災害時に選ぶWi-Fiの名前", emKr: "Public WiFi Emergency",
+      hint: "一度探しておけば、ネットがなくても一覧を見られます。位置情報は近くの場所を探すためだけに使います。",
+      none: "歩いて行ける距離に、公開された無料Wi-Fiがありません。住民センターや図書館、バスターミナルを探してください。",
+      power: "停電や故障で使えないことがあります。大きな通信障害の時は、下の名前のWi-Fiが開放されることがあります。",
+      jp: ["スマホの設定でWi-Fiをオンにします。", "一覧から00000JAPANを選びます。パスワードは不要です。", "ふだんは表示されません。大きな災害の時に通信会社などが開放します。見つからない時は、避難所や駅、コンビニの近くでもう一度探してください。"],
+      safe: "暗号化されていないため、パスワードやカード番号は入力しないでください。", source: "出典：韓国 行政安全部 無料Wi-Fi情報（2026年12月）、済州特別自治道。実際と異なることがあります。" },
     shelter: "近くの避難場所", find: "近くの避難場所を探す", again: "今の場所で探し直す", finding: "探しています…",
     findJp: "日本にいる場合：日本の避難場所を探す", inKr: "現在地は韓国です。上のカカオマップのボタンを押してください。",
     hazard: { quake: "地震", tsunami: "津波", flood: "洪水", slide: "土砂災害", fire: "大規模火災", air: "空襲" },
@@ -899,7 +921,7 @@ const I18N = {
     about: { title: "ご確認ください",
       text: ["防災チェックは個人事業者が作ったアプリです。政府や公的機関のアプリではなく、それらを代表するものでもありません。", "このアプリは医療機器ではなく、病気の診断・治療・予防はできません。緊急の時は先に119番へ電話し、体調については医療機関に相談してください。", "災害の時は、緊急速報や放送、現地の案内を優先してください。"],
       srcTitle: "公式の資料を見る",
-      src: [["日本の避難場所 — 国土地理院", "https://www.gsi.go.jp/bousaichiri/hinanbasho.html"], ["韓国の避難所 — 行政安全部（公共データポータル）", "https://www.data.go.kr/data/15021098/standard.do"], ["地震の時の行動 — 気象庁", "https://www.jma.go.jp/"], ["応急手当 — 総務省消防庁", "https://www.fdma.go.jp/"]],
+      src: [["日本の避難場所 — 国土地理院", "https://www.gsi.go.jp/bousaichiri/hinanbasho.html"], ["韓国の避難所 — 行政安全部（公共データポータル）", "https://www.data.go.kr/data/15021098/standard.do"], ["韓国の無料Wi-Fi — 行政安全部（公共データポータル）", "https://www.data.go.kr/data/15013116/standard.do"], ["地震の時の行動 — 気象庁", "https://www.jma.go.jp/"], ["応急手当 — 総務省消防庁", "https://www.fdma.go.jp/"]],
       moreTitle: "個人情報・お問い合わせ", more: [["プライバシーポリシー", "privacy.html#ja"], ["お問い合わせメール linkdole@naver.com", "mailto:linkdole@naver.com"]] },
     offlineOk: "インターネットがなくても開けます。",
     offlineNo: "オフラインの準備がまだできていません。ネットにつながる時にもう一度開いてください。",
@@ -910,7 +932,7 @@ const I18N = {
 };
 
 /* ───────── 기본 구성 ───────── */
-const VERSION = "v13";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
+const VERSION = "v14";            // 바꿀 때 sw.js 의 VERSION 도 함께 올립니다
 const KEY = "bosai-check";
 const SOON_DAYS = 30;
 // 3일분 비축 기준 (하루 기준량). 숫자를 바꾸면 권장 수량이 모두 바뀝니다
@@ -1188,7 +1210,7 @@ function renderCard() {
 }
 // 지금 있는 나라: 직접 고르거나 대피소를 찾은 위치로 정하고, 없으면 쓰는 언어를 따릅니다
 const nation = () => state.nation || (state.lang === "ja" ? "jp" : "kr");
-function setNation(c) { state.nation = c; save(); renderSos(); renderPhones(); }
+function setNation(c) { state.nation = c; save(); renderSos(); renderPhones(); renderWifi(); }
 function renderSos() {
   $("sosTitle").textContent = L().sosTitle[nation()];
   document.querySelectorAll("[data-nation]").forEach(b => { b.textContent = L().nation[b.dataset.nation]; b.setAttribute("aria-pressed", b.dataset.nation === nation()); });
@@ -1334,6 +1356,59 @@ function renderShelter() {
   }
   $("shelter").replaceChildren(...out);
 }
+// 무료 와이파이: 한국은 정부 공개 자료(0.1도 칸)로 가까운 곳을, 일본은 재난 때 열리는 이름을 보여 줍니다
+const WIFI_KEY = KEY + "-wifi", WIFI_WALK = 2000;
+let wifi = null, wifiHere = null, wifiMsg = "", wifiBusy = false;
+try { wifi = JSON.parse(localStorage.getItem(WIFI_KEY)); } catch {}
+async function findWifi() {
+  if (wifiBusy) return;
+  wifiBusy = true; wifiMsg = ""; renderWifi();
+  try {
+    const pos = wifiHere = await getPos(), country = countryAt(pos);
+    if (country && country !== nation()) setNation(country);
+    if (!country) wifiMsg = "abroad";
+    else if (country === "kr") try {
+      const cells = new Set(), dLat = WIFI_WALK / 111000, dLon = dLat / Math.cos(pos.lat * Math.PI / 180);
+      for (const a of [-dLat, dLat]) for (const b of [-dLon, dLon]) cells.add(Math.floor((pos.lat + a) * 10) + "_" + Math.floor((pos.lon + b) * 10));
+      const rows = (await Promise.all([...cells].map(async c => {
+        const res = await fetch(`wifi/${c}.json?${VERSION}`);
+        if (res.status === 404) return [];
+        if (!res.ok) throw new Error(res.status);
+        return res.json();
+      }))).flat();
+      wifi = { ...pos, at: Date.now(), list: rows.map(([name, spot, ssid, addr, lat, lon]) => ({ name, spot, ssid, addr, lat, lon })).sort((a, b) => distance(pos, a) - distance(pos, b)).slice(0, 60) };
+      try { localStorage.setItem(WIFI_KEY, JSON.stringify(wifi)); } catch { toast(L().saveFail); }
+    } catch { wifiMsg = !wifi ? "noNetNone" : distance(pos, wifi) > WIFI_WALK ? "farAway" : "noNet"; }
+  } catch { wifiMsg = "noPos"; }
+  wifiBusy = false; renderWifi();
+}
+function renderWifi() {
+  const t = L(), w = t.wifi, kr = nation() === "kr", out = [], netName = (label, name, big) => el("div", { className: "net-name" + (big ? " net-big" : "") }, el("small", {}, label), el("b", { translate: "no" }, name));
+  $("wifiTitle").textContent = kr ? w.title : w.titleJp;
+  if (kr) {
+    out.push(el("div", { className: "pad" },
+      el("button", { type: "button", className: "btn green", disabled: wifiBusy, on: { click: findWifi } }, wifiBusy ? t.finding : wifi ? t.again : w.find),
+      wifiMsg ? el("p", { className: "status bad", role: "alert" }, t[wifiMsg]) : null,
+      wifiBusy ? null : el("p", { className: "status" }, wifi ? fmt(t.saved, { d: new Intl.DateTimeFormat(t.locale, { year: "numeric", month: "long", day: "numeric" }).format(wifi.at) }) : w.hint)));
+    if (wifi) {
+      const from = wifiHere && distance(wifiHere, wifi) <= WIFI_WALK ? wifiHere : wifi;
+      const list = wifi.list.map(x => ({ ...x, d: distance(from, x) })).filter(x => x.d <= WIFI_WALK).sort((a, b) => a.d - b.d)
+        .filter((x, i, all) => all.findIndex(y => y.name === x.name && y.addr === x.addr) === i).slice(0, 5);   // 같은 건물은 한 번만
+      list.forEach(x => out.push(el("div", { className: "place" },
+        el("b", { lang: "ko" }, x.name),
+        el("span", { className: "far" }, `${x.d < 1000 ? Math.max(10, Math.round(x.d / 10) * 10) + "m" : (x.d / 1000).toFixed(1) + "km"} · ${direction(from, x)}`),
+        x.ssid[0] === "?" ? el("small", { className: "note" }, fmt(w.tryName, { x: x.ssid.slice(1) })) : x.ssid ? netName(w.name, x.ssid) : el("small", { className: "note" }, w.noName),
+        el("small", { lang: "ko" }, [x.addr, x.spot].filter(Boolean).join(" · ")),
+        el("div", { className: "acts" }, el("a", { href: `https://map.kakao.com/link/to/${encodeURIComponent(x.name.replace(/[,\/]/g, " "))},${x.lat},${x.lon}`, target: "_blank", rel: "noopener" }, t.route)))));
+      if (!list.length) out.push(el("p", { className: "place" }, w.none));
+    }
+    out.push(el("p", { className: "place" }, w.power), netName(w.emName, t.wifi.emKr, true), el("p", { className: "src" }, w.safe + " " + w.source));
+  } else out.push(
+    netName(w.emName, "00000JAPAN", true),
+    el("ol", { className: "net-steps" }, ...w.jp.map(x => el("li", {}, x))),
+    el("p", { className: "src" }, w.safe));
+  $("wifi").replaceChildren(...out);
+}
 // 그림 순서 화면: 지진(quake)과 심폐소생술(cpr)이 같은 창을 씁니다
 let stepKind = "quake";
 function renderQuake() {
@@ -1378,7 +1453,7 @@ function renderAll() {
   document.querySelectorAll("[data-aria]").forEach(n => n.setAttribute("aria-label", t[n.dataset.aria]));
   document.querySelectorAll("[data-lang]").forEach(n => n.setAttribute("aria-pressed", n.dataset.lang === state.lang));
   $("ver").textContent = VERSION;
-  renderSections(); renderProgress(); renderExpiry(); renderCard(); showOffline(); renderPhotos(); renderAlarm(); renderQuake(); renderGuide(); renderAbout(); renderPhones(); renderRadio(); renderShelter(); applySize();
+  renderSections(); renderProgress(); renderExpiry(); renderCard(); showOffline(); renderPhotos(); renderAlarm(); renderQuake(); renderGuide(); renderAbout(); renderPhones(); renderRadio(); renderShelter(); renderWifi(); applySize();
 }
 // 한 화면의 반 넘게 내려가면 '위로' 버튼이 나타납니다
 function updateTop() {

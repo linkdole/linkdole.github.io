@@ -1,6 +1,6 @@
 // 오프라인 저장. 앱 파일을 고치면 VERSION 을 올려야 휴대폰에 새 내용이 내려갑니다.
 const PREFIX = "bosai-check-";
-const VERSION = "v13";
+const VERSION = "v14";
 const CACHE = PREFIX + VERSION;
 const FILES = ["./", "index.html", "privacy.html", "manifest.json", "manifest-ja.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png",
