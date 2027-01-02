@@ -1,0 +1,78 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=kr.linkdole.kkiri/.MainActivity }
+── 저절로 업데이트: 0.1 → 19.3
+restarting adbd as root
+Starting: Intent { cmp=kr.linkdole.kkiri/.MainActivity }
+Warning: Activity not started, its current task has been brought to the front
+통과 받기
+01-02 11:22:01.884  3319  3924 I kkiri   : 새 화면 19.3 받음 (6개 내려받음)
+Starting: Intent { cmp=kr.linkdole.kkiri/.MainActivity }
+Warning: Activity not started, its current task has been brought to the front
+통과 다시 볼 때 바뀜
+Starting: Intent { cmp=kr.linkdole.kkiri/.MainActivity }
+assets
+btn
+cars
+cup
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="bin">5.0-1-1798888908998</string>
+<string name="trial">19.3</string></map>
+Starting: Intent { cmp=kr.linkdole.kkiri/.MainActivity }
+통과 망가진 화면 되돌리기
+adbd is already running as root
+/home/runner/work/_temp/p.xml: 1 file pushed, 0 skipped. 8.7 MB/s (613 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+total 40
+-rw-rw---- 1 u0_a192 u0_a192 358 2027-01-02 11:21 AwOriginVisitLoggerPrefs.xml
+-rw-rw---- 1 u0_a192 u0_a192 220 2027-01-02 11:23 CapWebViewSettings.xml
+-rw-rw---- 1 u0_a192 u0_a192 127 2027-01-02 11:21 WebViewChromiumPrefs.xml
+-rw-rw---- 1 u0_a192 u0_a192 173 2027-01-02 11:23 kkiri.live.xml
+-rw-rw---- 1 u0_a192 u0_a192 613 2027-01-02 11:23 kkiri.tracker.xml
+── 폰을 껐다 켠다
+통과 home (26초)
+{"위치": {"rest": false, "accuracy": 5, "place": {"id": "home", "since": 1798889073723}, "speedKmh": 0, "updatedAt": 1798889073723, "heading": null, "charging": true, "battery": 100, "status": "still", "lat": 33.4996, "lng": 126.5311983}, "알림": [], "경로 점": 1, "칸": 1}
+  * ServiceRecord{b26cb59 u0 kr.linkdole.kkiri/.tracker.TrackerService}
+    isForeground=true foregroundId=4711 types=00000008 foregroundNoti=Notification(channel=kkiri.location shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0xff6f4f7f vis=PRIVATE)
+통과 rest (3초)
+{"위치": {"place": {"since": 1798889073723, "id": "home"}, "charging": true, "lat": 33.4996, "updatedAt": 1798889280194, "rest": true, "accuracy": 5, "status": "still", "speedKmh": 0, "lng": 126.5311983, "heading": null, "battery": 100}, "알림": [], "경로 점": 1, "칸": 1}
+── 북쪽으로 약 2km 이동
+통과 left (175초)
+{"위치": {"status": "still", "lat": 33.5131, "place": null, "lng": 126.5311983, "battery": 100, "speedKmh": 0, "accuracy": 5, "charging": true, "rest": false, "heading": null, "updatedAt": 1798889766591}, "알림": ["msg", "leave"], "경로 점": 2, "칸": 2}
+통과 son (52초)
+{"위치": {"updatedAt": 1798889818748, "lng": 126.5311983, "lat": 33.5175174, "status": "still", "speedKmh": 0, "battery": 100, "heading": null, "accuracy": 5, "place": {"id": "son", "since": 1798889818748}, "charging": true, "rest": false}, "알림": ["msg", "leave", "arrive"], "경로 점": 5, "칸": 4}
+── 집으로 돌아옴
+통과 back (224초)
+{"위치": {"status": "still", "lat": 33.4998449, "rest": false, "charging": true, "updatedAt": 1798890159800, "battery": 100, "speedKmh": 0, "lng": 126.5311983, "heading": null, "accuracy": 5, "place": {"id": "home", "since": 1798890159800}}, "알림": ["msg", "leave", "arrive", "leave", "msg", "arrive"], "경로 점": 19, "칸": 11}
+── 다른 가족이 한마디와 SOS 를 보냄
+통과 알림: 저녁 뭐 먹어
+통과 알림: 긴급 호출
+      last location=Location[fused 33.499600,126.531198 hAcc=5.0 et=+20m49s775ms alt=0.0 vAcc=0.5 vel=4.3735952E-11 sAcc=0.5]
+      last location=null
+      stationary throttled=false (not idle) (not stationary)
+      last location=Location[fused 33.499600,126.531198 hAcc=5.0 et=+20m49s775ms alt=0.0 vAcc=0.5 vel=4.3735952E-11 sAcc=0.5]
+      stationary throttled=false (not idle) (not stationary)
+      service: ProviderRequest[@+10s0ms, HIGH_ACCURACY, WorkSource{10192 kr.linkdole.kkiri}]
+        10131/com.google.android.gms[fused_location_provider]/11390B0A Request[@+10s0ms HIGH_ACCURACY, hiddenFromAppOps, WorkSource{10192 kr.linkdole.kkiri}]
+      last location=Location[gps 33.499600,126.531198 hAcc=5.0 et=+20m49s775ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+      stationary throttled=false (not idle) (not stationary)
+    01-02 11:24:30.043: gps provider +registration 10131/com.google.android.gms[fused_location_provider]/11390B0A -> Request[@+10s0ms HIGH_ACCURACY, hiddenFromAppOps, WorkSource{10192 kr.linkdole.kkiri}]
+    01-02 11:24:30.043: gps provider request = ProviderRequest[@+10s0ms, HIGH_ACCURACY, WorkSource{10192 kr.linkdole.kkiri}]
+    01-02 11:30:00.378: gps provider +registration 10131/com.google.android.gms[fused_location_provider]/11390B0A -> Request[@0 HIGH_ACCURACY, hiddenFromAppOps, WorkSource{10192 kr.linkdole.kkiri}]
+    01-02 11:30:00.379: gps provider request = ProviderRequest[@0, HIGH_ACCURACY, WorkSource{10192 kr.linkdole.kkiri}]
+    01-02 11:36:00.441: gps provider +registration 10131/com.google.android.gms[fused_location_provider]/11390B0A -> Request[@0 HIGH_ACCURACY, hiddenFromAppOps, WorkSource{10192 kr.linkdole.kkiri}]
+    01-02 11:36:00.441: gps provider request = ProviderRequest[@0, HIGH_ACCURACY, WorkSource{10192 kr.linkdole.kkiri}]
+    01-02 11:36:04.760: gps provider +registration 10131/com.google.android.gms[fused_location_provider]/11390B0A -> Request[@+10s0ms HIGH_ACCURACY, hiddenFromAppOps, WorkSource{10192 kr.linkdole.kkiri}]
+    01-02 11:36:04.760: gps provider request = ProviderRequest[@+10s0ms, HIGH_ACCURACY, WorkSource{10192 kr.linkdole.kkiri}]
+--------- beginning of main
+01-02 11:24:30.020  3484  3553 I kkiri   : 상태 activefalse
+01-02 11:24:31.238  3484  3553 I kkiri   : 장소 2곳으로 새로 받음
+01-02 11:28:00.196  3484  3553 I kkiri   : 상태 restfalse
+01-02 11:30:04.705  3484  3484 I kkiri   : 잠깐 확인: 0초 전 값, 오차 5m
+01-02 11:36:04.742  3484  3484 I kkiri   : 잠깐 확인: 0초 전 값, 오차 5m
+01-02 11:36:04.748  3484  3553 I kkiri   : 상태 activefalse
+시험 그룹과 시험 계정을 지웠음
