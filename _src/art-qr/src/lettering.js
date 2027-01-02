@@ -36,15 +36,17 @@ export function lineOptions(text) {
 
 // 1em = 100 좌표계로 글씨 층(layer)들을 만든다
 export function letter(lines, kind, fonts, colors, rand) {
-  const wobble = { hand: [5, 5], graffiti: [9, 8], marker: [4, 5] }[kind]
-  const track = { hand: 1, graffiti: 3, marker: 4 }[kind]
-  const lineGap = { hand: 92, graffiti: 112, marker: 104 }[kind]
-  const tilt = (kind === 'graffiti' ? span(rand, -7, -1) : span(rand, -4, 4)) * (lines.join('').length > 9 ? 0.55 : 1) * Math.PI / 180
+  const wobble = { crayon: [2.5, 2], hand: [5, 5], graffiti: [9, 8], marker: [4, 5] }[kind]
+  const track = { crayon: 2, hand: 1, graffiti: 3, marker: 4 }[kind]
+  const lineGap = { crayon: 98, hand: 92, graffiti: 112, marker: 104 }[kind]
+  const tilt = (kind === 'graffiti' ? span(rand, -7, -1) : span(rand, -4, 4) * (kind === 'crayon' ? 0.4 : 1)) * (lines.join('').length > 9 ? 0.55 : 1) * Math.PI / 180
   const T = ([x, y]) => [x * Math.cos(tilt) - y * Math.sin(tilt), x * Math.sin(tilt) + y * Math.cos(tilt)]
   let box = [1e9, 1e9, -1e9, -1e9]
   const grow = ([x, y]) => { box = [Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x), Math.max(box[3], y)] }
   const shapes = []
   const lows = []
+  const wordOf = []
+  let word = 0
 
   const rows = lines.map((line) => {
     let x = 0
@@ -62,9 +64,10 @@ export function letter(lines, kind, fonts, colors, rand) {
   const widest = Math.max(...rows.map((r) => r.width))
 
   rows.forEach((row, li) => {
+    if (li) word++
     const ox = (widest - row.width) / 2
     for (const it of row.glyphs) {
-      if (!it) continue
+      if (!it) { word++; continue }
       const a = span(rand, -wobble[0], wobble[0]) * Math.PI / 180
       const dy = span(rand, -wobble[1], wobble[1])
       const cx = it.adv / 2, cy = -36
@@ -82,7 +85,7 @@ export function letter(lines, kind, fonts, colors, rand) {
         else if (c.type === 'C') d += `C${put(c.x1, c.y1)} ${put(c.x2, c.y2)} ${put(c.x, c.y)}`
         else d += `${c.type}${put(c.x, c.y)}`
       }
-      if (d) { shapes.push(d); if (li === rows.length - 1) lows.push(low) }
+      if (d) { shapes.push(d); wordOf.push(word); if (li === rows.length - 1) lows.push(low) }
     }
   })
 
@@ -104,6 +107,12 @@ export function letter(lines, kind, fonts, colors, rand) {
     }
     layer(colors.hand, colors.hand, 2.5)
     out.push(`<path d="${d}" fill="none" stroke="${colors.mark}" stroke-width="5" stroke-linecap="round"/>`)
+    pad = 5
+  } else if (kind === 'crayon') {
+    // 단어마다 색이 바뀌는 크레용 글씨 + 종이 결
+    const half = (i) => colors.words[wordOf[i] % colors.words.length]
+    const g = (paint, sw) => `<g stroke-linejoin="round" stroke-width="${sw}">${shapes.map((d, i) => `<path d="${d}" fill="${paint(i)}" stroke="${paint(i)}"/>`).join('')}</g>`
+    out.push(g(half, 1), g(() => 'url(#grain)', 1))
     pad = 5
   } else if (kind === 'graffiti') {
     // 흘러내린 페인트

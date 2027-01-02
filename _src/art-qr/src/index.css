@@ -1,22 +1,25 @@
 @import "tailwindcss";
-@font-face { font-family: Gaegu; src: url(/fonts/gaegu.woff); font-display: swap }
-@font-face { font-family: HiMelody; src: url(/fonts/himelody.woff); font-display: swap }
-@font-face { font-family: Dokdo; src: url(/fonts/dokdo.woff); font-display: swap }
-@font-face { font-family: Bagel; src: url(/fonts/bagel.woff); font-display: swap }
 @theme {
-  --color-paper: #F4F1EA;
-  --color-ink: #2B201A;
-  --color-muted: #6E6058;
-  --color-line: #E2DBCD;
-  --color-brand: #E8641B;
-  --color-tint: #FFE9D6;
-  --color-leaf: #3F8F2E;
+  --color-cream: #FBF7EC;
+  --color-ink: #1F1A17;
+  --color-muted: #6F6660;
+  --color-line: #DDD2C2;
+  --color-chip: #ECE5D8;
+  --color-rose: #E58A8A;
+  --color-blush: #FCE4E3;
+  --color-honey: #FBD063;
+  --color-mint: #D6EFDB;
+  --color-leaf: #17713A;
   --color-danger: #B3261E;
   --font-sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
-  --font-title: Bagel, "IBM Plex Sans KR", system-ui, sans-serif;
 }
-body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); color-scheme: light; word-break: keep-all }
+html { background: var(--color-cream) }
+body { margin: 0; min-height: 100vh; background: linear-gradient(160deg, #FFF8E4, var(--color-cream) 35%, #FDEDE9); color: var(--color-ink); font-family: var(--font-sans); color-scheme: light; word-break: keep-all; -webkit-tap-highlight-color: transparent }
 button { cursor: pointer }
-button:disabled { cursor: not-allowed }
+button:disabled { cursor: default }
 :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px }
+.row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity }
+.row::-webkit-scrollbar { display: none }
+.row > * { flex: none; scroll-snap-align: start; scroll-margin-left: 20px }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
+input:focus-visible { outline: none }

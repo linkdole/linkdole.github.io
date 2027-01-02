@@ -48,32 +48,3 @@ export function makeQr(text, version) {
     blockOf,
   }
 }
-
-export function makeBudget(qr) {
-  const hit = new Set()
-  const used = new Array(qr.blocks).fill(0)
-  const covered = new Set()
-  return {
-    covered,
-    worst: () => Math.max(...used) / qr.fixable,
-    // (r,c)부터 h×w 칸을 가려도 되면 가리고 true
-    // free(r,c): 기능 무늬지만 예외로 가려도 되는 칸(가운데 보조 정렬 무늬)
-    take(r, c, h, w, ratio, free) {
-      if (r < 0 || c < 0 || r + h > qr.n || c + w > qr.n) return false
-      const fresh = new Set()
-      for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) {
-        // 위치 탐색·타이밍·형식 정보 칸은 절대 가리지 않는다
-        if (qr.reserved(y, x) && !free?.(y, x)) return false
-        const cw = qr.word(y, x)
-        if (cw >= 0 && !hit.has(cw)) fresh.add(cw)
-      }
-      const next = used.slice()
-      for (const cw of fresh) next[qr.blockOf(cw)]++
-      if (next.some((u) => u > qr.fixable * ratio)) return false
-      next.forEach((u, i) => { used[i] = u })
-      fresh.forEach((cw) => hit.add(cw))
-      for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) covered.add(y * qr.n + x)
-      return true
-    },
-  }
-}
