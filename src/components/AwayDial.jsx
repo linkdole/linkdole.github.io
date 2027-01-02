@@ -8,6 +8,20 @@ import { Avatar } from './ui.jsx';
 const TICKS = Array.from({ length: 12 }, (_, i) => i);
 const mins = (n) => (n < 60 ? `${n}분` : `${Math.floor(n / 60)}시간${n % 60 ? ` ${n % 60}분` : ''}`);
 
+/** 눈금판과 물방울 바늘. 사람 창과 지도 위 컵 나침반이 함께 쓴다 */
+export function DialFace({ ring, needle, color }) {
+  return (
+    <svg viewBox="-50 -50 100 100" className="size-full" aria-hidden="true">
+      <g ref={ring}>
+        {TICKS.map((i) => <line key={i} x1="0" x2="0" y1={i % 3 ? -41 : -43} y2={i % 3 ? -36 : -33} transform={`rotate(${i * 30})`} stroke={i === 0 ? '#c0392b' : i % 3 ? '#bdb6c1' : '#2b2331'} strokeWidth="4" strokeLinecap="round" />)}
+      </g>
+      <g ref={needle}>
+        <path className="away-needle" d="M0-23C9-16 17-1 16 9 15 17 7 16 0 10-7 16-15 17-16 9-17-1-9-16 0-23Z" fill={color} />
+      </g>
+    </svg>
+  );
+}
+
 /**
  * 나와의 거리 + 나침반. 폰을 돌리면 눈금판이 북쪽을 지키고, 바늘은 늘 그 사람 쪽을 가리킨다 (대표님 시안).
  * 아이폰은 사람이 눌러야 방향 센서를 내주므로, 안 되면 '눌러서 켜기'를 보여 준다. 켜기 전 바늘은 지도와 같은 방향(위가 북쪽)이다.
@@ -62,14 +76,7 @@ export default function AwayDial({ me, self, member, loc, away, eta, toast }) {
       </span>
       {ways.length > 0 && <span className="flex shrink-0 flex-col gap-0.5 text-[13px] leading-[18px] font-bold">{ways.map(([Icon, n, how]) => <span key={how} aria-label={`${how} 약 ${n}분`} className="flex items-center gap-1 whitespace-nowrap"><Icon size={15} className="text-muted" />{mins(n)}</span>)}</span>}
       <span className="away-dial relative grid size-[78px] shrink-0 place-items-center rounded-full">
-        <svg viewBox="-50 -50 100 100" className="size-full" aria-hidden="true">
-          <g ref={ring}>
-            {TICKS.map((i) => <line key={i} x1="0" x2="0" y1={i % 3 ? -41 : -43} y2={i % 3 ? -36 : -33} transform={`rotate(${i * 30})`} stroke={i === 0 ? '#c0392b' : i % 3 ? '#bdb6c1' : '#2b2331'} strokeWidth="4" strokeLinecap="round" />)}
-          </g>
-          <g ref={needle}>
-            <path className="away-needle" d="M0-23C9-16 17-1 16 9 15 17 7 16 0 10-7 16-15 17-16 9-17-1-9-16 0-23Z" fill={member.color} />
-          </g>
-        </svg>
+        <DialFace ring={ring} needle={needle} color={member.color} />
         {!on && <span className="absolute -bottom-1 rounded-full bg-ink px-2 text-[11px] leading-[18px] font-bold whitespace-nowrap text-white">눌러서 켜기</span>}
       </span>
     </button>

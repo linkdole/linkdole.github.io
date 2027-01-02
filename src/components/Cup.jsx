@@ -1,9 +1,10 @@
-import { ArrowUp, Coffee, CupSoda, Gift, MapPin } from 'lucide-react';
+import { ArrowUp, Gift } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { startCompass, turn } from '../services/compass.js';
 import { bearing } from '../services/geo.js';
 import { distanceLabel } from '../services/time.js';
 import { cupKind, cupsAround, cupWinner, GIFTS, giftsDue, GOAL, nextGift, PRIZE } from '../services/cups.js';
+import { DialFace } from './AwayDial.jsx';
 import Party from './Party.jsx';
 import { Avatar, Button, Sheet } from './ui.jsx';
 
@@ -44,14 +45,10 @@ export function CupChip({ me, cup, hunt, ride, now, tone, onOpen }) {
   }, [on, start]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <button type="button" onClick={() => { if (on) start(); onOpen(); }} aria-label={`커피컵 프리퀀시, ${cup.mine.n}칸${c ? `. 가장 가까운 컵까지 ${distanceLabel(c.m)}` : ''}`} className="pointer-events-auto flex items-center gap-1 pl-1 active:scale-95">
-      <span className="flex w-[52px] flex-col items-center">
+      <span className="flex w-[60px] flex-col items-center">
         <Art k={c?.cup || 1} className="cup-pin relative z-10 h-[50px]" />
         {c && (
-          <svg viewBox="-50 -50 100 100" className="cup-dial mt-0.5 size-[52px]" aria-hidden="true">
-            <circle r="47" fill="#fff" stroke="#4d385b" strokeWidth="5" />
-            <g ref={dial}>{[0, 90, 180, 270].map((d) => <line key={d} y1="-41" y2={d ? -35 : -31} transform={`rotate(${d})`} stroke={d ? '#8a8090' : '#c0392b'} strokeWidth={d ? 4 : 6} strokeLinecap="round" />)}</g>
-            <g ref={needle}><path d="M0-34L20 23L0 11L-20 23Z" fill="#d9691f" stroke="#d9691f" strokeWidth="5" strokeLinejoin="round" /></g>
-          </svg>
+          <span className="away-dial cup-dial mt-1 block size-[60px] rounded-full"><DialFace ring={dial} needle={needle} color="#d9691f" /></span>
         )}
       </span>
       <span className={`town pr-2 ${tone}`} style={{ fontSize: 24, lineHeight: '32px', WebkitTextStrokeWidth: 5 }}>{c ? distanceLabel(c.m) : `${cup.mine.n}칸`}</span>
@@ -60,13 +57,16 @@ export function CupChip({ me, cup, hunt, ride, now, tone, onOpen }) {
 }
 const say = (n) => { const next = nextGift(n); return next ? next[0] === GOAL ? `${GOAL - n}칸 더 모으면 프리퀀시 완성` : `${next[0] - n}칸 더 모으면 ${next[1]}!` : '17칸을 다 채웠습니다'; };
 
+const Pal = ({ id, className }) => <img src={`./cup/${id}.webp`} alt="" className={`pointer-events-none absolute z-10 ${className}`} />;
+const Mug = () => <svg viewBox="0 0 24 20" className="absolute right-2.5 bottom-2 w-[17px] opacity-45" aria-hidden="true"><path d="M2 3h15v9a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5z" fill="#c9935f" /><path d="M17 5.5h1.5a3.3 3.3 0 0 1 0 6.6H17" fill="none" stroke="#c9935f" strokeWidth="2.2" /></svg>;
 function Cell({ i, k }) {
-  return <li className={`grid place-items-center rounded-[16px] font-number text-[22px] ${i < 12 ? 'h-[82px]' : 'h-[62px]'} ${k ? 'bg-[#fffaf0] shadow-sm' : 'border-2 border-dashed border-[#c98e55] bg-white/55 text-[#9a5f2b]'}`}>{k ? <Art k={k} className={i < 12 ? 'h-[70px]' : 'h-[52px]'} /> : i + 1}<span className="sr-only">{k ? `${i + 1}칸, ${cupKind(k).name}` : '칸 비어 있음'}</span></li>;
+  const big = i < 12;
+  return <li className={`cup-cell relative grid place-items-center rounded-[18px] font-number ${big ? 'h-[86px] text-[24px]' : 'h-[66px] text-[22px]'} ${k ? 'on' : 'text-[#98562d]'}`}>{k ? <Art k={k} className={big ? 'h-[72px]' : 'h-[54px]'} /> : <>{i + 1}<Mug /></>}<span className="sr-only">{k ? `${i + 1}칸, ${cupKind(k).name}` : '칸 비어 있음'}</span></li>;
 }
 function Prize({ at, name, n, gave }) {
-  const Icon = at === 12 ? CupSoda : Coffee;
-  return <li className={`flex h-[82px] flex-col items-center justify-center rounded-[16px] text-center text-[13px] leading-[17px] font-bold text-white ${n >= at ? 'bg-[#2f7a20]' : 'bg-[#7a4a2c]'}`}><Icon size={27} className="mb-1" aria-hidden="true" />{name}<span className="font-semibold">{gave ? '받음' : n >= at ? '받을 차례' : `${at - n}칸 남음`}</span></li>;
+  return <li className={`cup-prize flex h-[86px] flex-col items-center justify-center rounded-[18px] text-center text-[14px] leading-[17px] font-bold text-white ${n >= at ? 'won' : ''}`}><img src={at === 12 ? './cup/juice.webp' : cupKind(at === 6 ? 2 : 1).art} alt="" className="mb-1 h-[36px]" />{name}<span>{gave ? '받음' : n >= at ? '받을 차례' : `${at - n}칸 남음`}</span></li>;
 }
+const Voucher = () => <svg viewBox="0 0 60 40" className="w-[54px] shrink-0 max-[379px]:hidden" aria-hidden="true"><rect x="1" y="1" width="58" height="38" rx="6" fill="#6b4a86" /><rect x="4.5" y="4.5" width="51" height="31" rx="3.5" fill="none" stroke="#ffd28a" strokeWidth="1.2" /><path d="M15 1h5v38h-5z" fill="#f2b85c" /><path d="M17.5 14c-3-7-11-6-9-1 1 3 6 3 9 1zm0 0c3-7 11-6 9-1-1 3-6 3-9 1zm0 0-5 8m5-8 5 8" fill="#ffd28a" stroke="#d99434" strokeWidth="1.2" strokeLinejoin="round" /><text x="41" y="26" textAnchor="middle" fontSize="14" fontWeight="800" fill="#ffd28a">5만</text></svg>;
 
 /** 모음판 내용. 한 줄에 세 칸이라 줄을 채울 때마다 선물이 있다 */
 function Board({ cup, uid, onGive }) {
@@ -75,13 +75,22 @@ function Board({ cup, uid, onGive }) {
   const wait = due.filter((g) => !g.gave);
   return (
     <>
-      <p className="text-[16px] leading-6 font-bold"><span className="font-number text-[26px] font-normal text-accent-deep">{n}</span>칸 / {GOAL}칸<span className="ml-2 text-[15px] font-semibold">{say(n)}</span></p>
-      <ol className="mt-2.5 grid grid-cols-[1fr_1fr_1fr_92px] gap-[7px]">
+      <div className="relative flex min-h-[48px] items-center pr-[70px]">
+        <p className="text-[16px] leading-6 font-bold"><span className="font-number text-[28px] font-normal text-accent-deep">{n}</span>칸 / {GOAL}칸 <span className="ml-1 inline-block text-[15px]">{say(n)}</span></p>
+        <Pal id="cat" className="right-[12px] bottom-0 h-[46px]" />
+      </div>
+      <div className="relative">
+      <Pal id="dad" className="top-[152px] -left-3.5 h-[90px]" />
+      <Pal id="mom" className="top-[175px] -right-3.5 h-[74px]" />
+      <Pal id="son" className="top-[335px] -left-3.5 h-[80px]" />
+      <Pal id="girl" className="right-[45px] -bottom-2 h-[50px]" />
+      <ol className="grid grid-cols-[1fr_1fr_1fr_92px] gap-[7px]">
         {GIFTS.map(([at, name], row) => [0, 1, 2].map((c) => <Cell key={row * 3 + c} i={row * 3 + c} k={mine.cells[row * 3 + c]} />).concat(<Prize key={`g${at}`} {...{ at, name, n }} gave={event.gave[uid]?.includes?.(at)} />))}
       </ol>
       <ol className="mt-[7px] grid grid-cols-5 gap-[7px]">{[12, 13, 14, 15, 16].map((i) => <Cell key={i} i={i} k={mine.cells[i]} />)}</ol>
-      <p className="mt-2 flex min-h-[58px] items-center justify-between gap-3 rounded-[18px] bg-deep px-4 py-2 text-[15px] leading-5 font-bold text-white">{best ? <><span className="flex items-center gap-2"><Avatar member={best.m} size={34} />{best.m.nickname}, 가장 먼저 완성!</span></> : <span>가장 먼저 {GOAL}칸을<br />채운 한 사람</span>}<span className="shrink-0 font-number text-[24px] font-normal text-[#ffd28a]">{PRIZE}</span></p>
-      {n < GOAL && <p className="mt-2 text-[14px] leading-5 font-semibold">{mine.rest ? '동네를 걸으면 컵이 나옵니다. 하루에 두 칸까지 모읍니다.' : '오늘 몫은 다 모았습니다. 내일 또 나옵니다.'}</p>}
+      </div>
+      <p className="cup-bar mt-2 flex min-h-[62px] items-center justify-between gap-2 rounded-[18px] px-4 py-2 text-[15px] leading-5 font-bold text-white">{best ? <><span className="flex items-center gap-2"><Avatar member={best.m} size={34} />{best.m.nickname}, 가장 먼저 완성!</span></> : <span>가장 먼저 {GOAL}칸을<br />채운 한 사람</span>}<span className="flex shrink-0 items-center gap-2 font-number text-[23px] font-normal text-[#ffd28a]">{PRIZE}<Voucher /></span></p>
+      {n < GOAL && <p className="mt-2 text-[14px] leading-5 font-semibold">{mine.rest ? '동네를 걸으면 컵이 나옵니다. 하루에 두 칸까지 모읍니다.' : '오늘 몫은 다 모았습니다. 내일 또 나옵니다.'}<img src="./cup/shoe.webp" alt="" className="ml-1 inline-block h-[19px] align-[-3px]" /></p>}
       <ol className="mt-3 space-y-2">
         {rank.map((r) => <li key={r.m.id} className="flex items-center gap-2.5 text-[15px] font-bold"><Avatar member={r.m} size={36} /><span className="w-[72px] truncate">{r.m.nickname}</span><span className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/70"><span className="block h-full rounded-full bg-accent" style={{ width: `${(r.n / GOAL) * 100}%` }} /></span><span className="w-11 text-right"><span className="font-number text-[19px] font-normal">{r.n}</span>칸</span></li>)}
       </ol>
@@ -98,8 +107,8 @@ export function CupBoard({ cup, uid, me, now, onGive, onFind, onClose }) {
   const c = onFind && cup.mine.rest && nearest(me, cup.mine.got, now);
   return (
     <Sheet title="커피컵 프리퀀시" icon="./cup/link.webp" onClose={onClose} tall>
-      <div className="cup-warm -mx-1 rounded-sheet p-3.5 text-[#3a2117]">
-        {c && <button type="button" onClick={() => onFind(c)} className="mb-3 flex h-14 w-full items-center justify-center gap-2 rounded-[16px] bg-accent-deep text-[17px] font-bold text-white"><MapPin size={21} aria-hidden="true" />지도에서 컵 보기, {distanceLabel(c.m)}</button>}
+      <div className="cup-warm -mx-1 overflow-hidden rounded-sheet p-3.5 text-[#3a2117]">
+        {c && <button type="button" onClick={() => onFind(c)} className="mb-3 cup-find flex h-[58px] w-full items-center justify-center gap-2 rounded-[18px] text-[18px] font-bold text-white"><img src="./cup/pin.webp" alt="" className="h-[32px]" />지도에서 컵 보기, {distanceLabel(c.m)}</button>}
         <Board {...{ cup, uid, onGive }} />
         <h4 className="mt-4 text-[17px] font-extrabold">이렇게 모아요</h4>
         <div className="mt-2 grid grid-cols-2 gap-2">{[1, 2].map((k) => <p key={k} className="flex items-center gap-2.5 rounded-[16px] bg-white/70 p-2.5 text-[15px] leading-5 font-bold"><Art k={k} className="h-[54px]" /><span>{cupKind(k).name}<br />{k}칸{k === 2 && ', 귀해요'}</span></p>)}</div>
@@ -113,7 +122,7 @@ export function CupBoard({ cup, uid, me, now, onGive, onFind, onClose }) {
 export function CupCard({ cup, uid, onGive }) {
   const [open, setOpen] = useState(false);
   return (
-    <section className="cup-warm mb-3 rounded-sheet p-3.5 text-[#3a2117]">
+    <section className="cup-warm mb-3 overflow-hidden rounded-sheet p-3.5 text-[#3a2117]">
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-[64px] w-full items-center gap-3 text-left">
         <Art k={1} className="h-[62px]" />
         <span className="min-w-0 flex-1"><span className="block text-[21px] leading-7 font-extrabold">커피컵을 잡아라</span><span className="block text-[15px] leading-5 font-semibold">{cup.mine.n}칸 모음. {say(cup.mine.n)}</span></span>

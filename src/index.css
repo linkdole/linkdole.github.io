@@ -578,3 +578,12 @@ button > .em.pic { vertical-align: middle; display: block; }
 .wait.curtain.off { opacity: 0; pointer-events: none; }
 .cup-pin { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 3px 4px rgb(30 20 35 / 0.5)); }
 .cup-dial { filter: drop-shadow(0 2px 4px rgb(30 20 35 / 0.45)); }
+/* 커피컵 프리퀀시 (대표님 시안). 칸은 안쪽에 바느질처럼 점선을 두르고, 단추와 선물은 도톰하게 */
+.cup-cell { background: linear-gradient(#fffaf0, #fff1d8); box-shadow: 0 2px 5px rgb(150 90 30 / 0.2), inset 0 1px 0 #fff; }
+.cup-cell:not(.on)::before { content: ''; position: absolute; inset: 4px; border: 2px dashed #dcae7c; border-radius: 14px; }
+.cup-cell.on { background: #fff; box-shadow: 0 2px 6px rgb(150 90 30 / 0.28), inset 0 0 0 2px #f0a45a; }
+.cup-prize, .cup-find, .cup-bar { box-shadow: 0 3px 6px rgb(110 55 15 / 0.28), inset 0 2px 2px rgb(255 255 255 / 0.22), inset 0 -4px 6px rgb(60 20 0 / 0.22); }
+.cup-prize { background: linear-gradient(#9c5a35, #884a28); }
+.cup-prize.won { background: linear-gradient(#35832a, #28701d); }
+.cup-find { background: linear-gradient(#b5591c, #a24b12); }
+.cup-bar { background: linear-gradient(#563f66, #463253); }
