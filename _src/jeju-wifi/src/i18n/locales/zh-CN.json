@@ -1,0 +1,133 @@
+{
+  "app": {
+    "name": "Jeju Wi-Fi",
+    "language": "语言",
+    "top": "回到顶部"
+  },
+  "tabs": {
+    "nearby": "附近",
+    "guide": "连接方法",
+    "more": "工具"
+  },
+  "offline": {
+    "ready": "可离线使用",
+    "saving": "正在保存离线内容…",
+    "offline": "离线中：显示已保存的列表"
+  },
+  "nearby": {
+    "title": "附近的免费 Wi-Fi",
+    "useMyLocation": "使用我的位置",
+    "refresh": "刷新位置",
+    "locating": "正在定位…",
+    "from": "距离起点",
+    "myLocation": "我的位置",
+    "denied": "定位权限已关闭。请在下方选择起点，或在浏览器设置中允许定位。",
+    "unavailable": "无法获取您的位置。请到室外重试，或在下方选择起点。",
+    "tooFar": "您似乎不在济州岛，现按济州机场计算距离。",
+    "closest": "离您最近",
+    "closestTo": "离{place}最近",
+    "network": "Wi-Fi 名称",
+    "askCounter": "请询问店员",
+    "askHint": "各店铺的 Wi-Fi 不同，通常会印在小票上。",
+    "directions": "路线",
+    "directionsTo": "在 Google 地图中查看前往{place}的路线",
+    "here": "就在这里",
+    "showMore": "再显示 {n} 个",
+    "empty": "该分类暂无地点。",
+    "sample": "初期版本，目前收录 {n} 个示例地点。Wi-Fi 名称可能与现场不同。",
+    "category": "分类"
+  },
+  "bases": {
+    "airport": "济州机场",
+    "seogwipo": "西归浦市政府",
+    "jungmun": "中文旅游区"
+  },
+  "categories": {
+    "all": "全部",
+    "port": "机场/港口",
+    "tour": "景点",
+    "bus": "巴士",
+    "cafe": "咖啡店/便利店"
+  },
+  "guide": {
+    "title": "如何连接 Wi-Fi",
+    "intro": "打开手机的 Wi-Fi 列表，您看到的是哪个名称？",
+    "freeTitle": "Public WiFi Free / Jeju Free Wifi",
+    "freeTag": "无需密码",
+    "freeSteps": [
+      "在 Wi-Fi 设置中选择该网络。",
+      "打开浏览器，会出现登录页面。",
+      "点击“이용하기”按钮，意思是“使用”。"
+    ],
+    "freeButtonMeaning": "使用",
+    "freeNote": "部分网络还会要求同意条款或填写简单信息。",
+    "secureTitle": "Public WiFi Secure",
+    "secureTag": "加密，更安全",
+    "secureIntro": "选择该网络，在两个栏位输入相同的单词。",
+    "id": "用户名",
+    "password": "密码",
+    "copy": "复制",
+    "copied": "已复制“{value}”",
+    "copyFailed": "复制失败，请手动输入“{value}”。",
+    "copyId": "复制用户名",
+    "copyPassword": "复制密码",
+    "iphone": "iPhone",
+    "iphoneStep": "输入用户名和密码后点“加入”，出现证书时点“信任”。",
+    "android": "安卓",
+    "androidStep": "EAP 方法：PEAP；CA 证书：不验证；身份和密码：wifi。如果手机没有这些选项，请改用 Public WiFi Free。",
+    "tipsTitle": "途中小贴士",
+    "airportTitle": "济州机场到达大厅",
+    "airportBody": "离开航站楼前先连接 Jeju_Airport Free Wi-Fi，趁信号好保存酒店地址和巴士路线。",
+    "busTitle": "市内巴士上",
+    "busBody": "寻找名称中带有“Bus”和线路号码的网络。如果同时有 Free 和 Secure，Secure 的用户名和密码都是 wifi。",
+    "warningTitle": "请勿在公共 Wi-Fi 上输入重要信息",
+    "warningBody": "请避免使用网上银行、刷卡支付或输入护照号码。需要时请改用手机流量。",
+    "faqTitle": "常见问题",
+    "faq": [
+      {
+        "q": "Wi-Fi 已连接，但无法上网怎么办？",
+        "a": [
+          "用浏览器打开 neverssl.com，通常会弹出登录页面。",
+          "如果开着 VPN，请先关闭，登录完成后再打开。",
+          "忽略此网络，然后重新连接。",
+          "靠近建筑物或 Wi-Fi 标志，边缘位置信号较弱。"
+        ]
+      },
+      {
+        "q": "登录页面只有韩文怎么办？",
+        "a": [
+          "点击最大的按钮，通常是 이용하기（使用）、동의（同意）或 접속（连接）。"
+        ]
+      },
+      {
+        "q": "总是断线怎么办？",
+        "a": [
+          "关闭再打开 Wi-Fi，重新选择网络。有些网络使用一段时间后会断开，需要再次登录。"
+        ]
+      }
+    ]
+  },
+  "more": {
+    "title": "旅行工具",
+    "dataTitle": "随时随地上网",
+    "esimTitle": "eSIM / USIM",
+    "esimBody": "登山路线和海岸公路等没有公共 Wi-Fi 的地方也能上网。",
+    "vpnTitle": "VPN",
+    "vpnBody": "在公共网络上保护您传输的内容。",
+    "comingSoon": "即将推出",
+    "partnerNote": "合作链接，我们可能会获得佣金。",
+    "appsTitle": "更多济州旅行应用",
+    "toiletTitle": "找厕所",
+    "toiletBody": "韩国全国公共厕所",
+    "weatherTitle": "济州实时天气",
+    "weatherBody": "各区域天气与实时摄像头",
+    "installTitle": "添加到主屏幕",
+    "installBody": "iPhone：点“分享”→“添加到主屏幕”。安卓：浏览器菜单 →“安装应用”。之后没有网络也能打开。",
+    "privacy": "位置信息只在您的手机上使用，我们不会收集。"
+  },
+  "ad": {
+    "label": "我们的找厕所应用",
+    "title": "急着找厕所？",
+    "action": "立即查找"
+  }
+}

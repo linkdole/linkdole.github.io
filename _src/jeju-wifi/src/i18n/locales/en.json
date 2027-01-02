@@ -1,0 +1,133 @@
+{
+  "app": {
+    "name": "Jeju Wi-Fi",
+    "language": "Language",
+    "top": "Back to top"
+  },
+  "tabs": {
+    "nearby": "Nearby",
+    "guide": "Connect",
+    "more": "More"
+  },
+  "offline": {
+    "ready": "Offline ready",
+    "saving": "Saving for offline…",
+    "offline": "Offline: showing the saved list"
+  },
+  "nearby": {
+    "title": "Free Wi-Fi near you",
+    "useMyLocation": "Use my location",
+    "refresh": "Refresh location",
+    "locating": "Finding you…",
+    "from": "Distances from",
+    "myLocation": "My location",
+    "denied": "Location is turned off for this app. Pick a starting point below, or allow location in your browser settings.",
+    "unavailable": "We couldn’t find your position. Try again outdoors, or pick a starting point below.",
+    "tooFar": "You seem to be outside Jeju, so we’re measuring from Jeju Airport.",
+    "closest": "Closest to you",
+    "closestTo": "Closest to {place}",
+    "network": "Wi-Fi name",
+    "askCounter": "Ask at the counter",
+    "askHint": "Shops set their own network. It is often printed on the receipt.",
+    "directions": "Directions",
+    "directionsTo": "Directions to {place} in Google Maps",
+    "here": "Right here",
+    "showMore": "Show {n} more",
+    "empty": "No spots in this category yet.",
+    "sample": "Early version with {n} sample spots. Network names may differ on site.",
+    "category": "Category"
+  },
+  "bases": {
+    "airport": "Jeju Airport",
+    "seogwipo": "Seogwipo City Hall",
+    "jungmun": "Jungmun Resort"
+  },
+  "categories": {
+    "all": "All",
+    "port": "Airport & ports",
+    "tour": "Sights",
+    "bus": "Bus",
+    "cafe": "Cafés & stores"
+  },
+  "guide": {
+    "title": "Get connected",
+    "intro": "Look at your phone’s Wi-Fi list. Which name do you see?",
+    "freeTitle": "Public WiFi Free or Jeju Free Wifi",
+    "freeTag": "No password",
+    "freeSteps": [
+      "Choose it in your Wi-Fi settings.",
+      "Open your browser. A sign-in page appears.",
+      "Tap the 이용하기 button, which means “Use”."
+    ],
+    "freeButtonMeaning": "Use",
+    "freeNote": "Some networks also ask you to agree to terms or enter basic details.",
+    "secureTitle": "Public WiFi Secure",
+    "secureTag": "Encrypted, safer",
+    "secureIntro": "Choose the network, then enter the same word twice.",
+    "id": "ID",
+    "password": "Password",
+    "copy": "Copy",
+    "copied": "Copied “{value}”",
+    "copyFailed": "Couldn’t copy. Please type “{value}”.",
+    "copyId": "Copy ID",
+    "copyPassword": "Copy password",
+    "iphone": "iPhone",
+    "iphoneStep": "Enter both, tap Join, then tap Trust when a certificate appears.",
+    "android": "Android",
+    "androidStep": "EAP method: PEAP. CA certificate: Don’t validate. Identity and password: wifi. If your phone doesn’t offer this, use Public WiFi Free.",
+    "tipsTitle": "On the move",
+    "airportTitle": "At Jeju Airport arrivals",
+    "airportBody": "Connect to Jeju_Airport Free Wi-Fi before you leave the terminal. Save your hotel address and bus route while the signal is strong.",
+    "busTitle": "On city buses",
+    "busBody": "Look for a network with “Bus” and your route number in its name. If you see both Free and Secure, Secure uses ID wifi and password wifi.",
+    "warningTitle": "Keep private things off public Wi-Fi",
+    "warningBody": "Avoid online banking, card payments and entering your passport number. Use mobile data for those.",
+    "faqTitle": "Common questions",
+    "faq": [
+      {
+        "q": "I’m connected, but the internet doesn’t work.",
+        "a": [
+          "Open your browser and go to neverssl.com. This usually brings up the sign-in page.",
+          "Turn off your VPN until you have signed in, then turn it back on.",
+          "Forget the network, then connect again.",
+          "Move closer to the building or the Wi-Fi sign. The signal is weak at the edges."
+        ]
+      },
+      {
+        "q": "The sign-in page is only in Korean.",
+        "a": [
+          "Tap the large button, usually 이용하기 (Use), 동의 (Agree) or 접속 (Connect)."
+        ]
+      },
+      {
+        "q": "It keeps disconnecting.",
+        "a": [
+          "Turn Wi-Fi off and on, then choose the network again. Some networks end a session after a while and ask you to sign in once more."
+        ]
+      }
+    ]
+  },
+  "more": {
+    "title": "For your trip",
+    "dataTitle": "Stay online everywhere",
+    "esimTitle": "eSIM or USIM",
+    "esimBody": "Data for hiking trails and coastal roads where public Wi-Fi doesn’t reach.",
+    "vpnTitle": "VPN",
+    "vpnBody": "Protects what you send on open networks.",
+    "comingSoon": "Coming soon",
+    "partnerNote": "Partner link. We may earn a commission.",
+    "appsTitle": "More Jeju helpers",
+    "toiletTitle": "Toilet finder",
+    "toiletBody": "Public toilets across Korea",
+    "weatherTitle": "Jeju live weather",
+    "weatherBody": "Weather and live cameras by area",
+    "installTitle": "Keep it on your home screen",
+    "installBody": "iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Install app. It then opens without data.",
+    "privacy": "Your location stays on your phone. We don’t collect it."
+  },
+  "ad": {
+    "label": "Our toilet app",
+    "title": "Need a toilet?",
+    "action": "Find one"
+  }
+}

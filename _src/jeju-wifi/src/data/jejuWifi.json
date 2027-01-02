@@ -1,0 +1,22 @@
+{
+  "isSample": true,
+  "source": "MVP sample",
+  "updatedAt": "2027-01-02",
+  "spots": [
+    {"id": "jeju-airport", "category": "port", "name": {"ko": "제주국제공항", "en": "Jeju International Airport", "ja": "済州国際空港", "zh-CN": "济州国际机场", "zh-TW": "濟州國際機場"}, "ssids": ["Jeju_Airport Free Wi-Fi", "Jeju Free Wifi"], "lat": 33.507, "lng": 126.4929},
+    {"id": "jeju-ferry", "category": "port", "name": {"ko": "제주항 연안여객터미널", "en": "Jeju Port Ferry Terminal", "ja": "済州港 沿岸旅客ターミナル", "zh-CN": "济州港沿岸客运码头", "zh-TW": "濟州港沿岸客運碼頭"}, "ssids": ["Public WiFi Free", "Public WiFi Secure"], "lat": 33.5196, "lng": 126.5351},
+    {"id": "jeju-cruise", "category": "port", "name": {"ko": "제주항 국제여객터미널", "en": "Jeju Port International Terminal", "ja": "済州港 国際旅客ターミナル", "zh-CN": "济州港国际客运码头", "zh-TW": "濟州港國際客運碼頭"}, "ssids": ["Public WiFi Free", "Public WiFi Secure"], "lat": 33.5262, "lng": 126.5437},
+    {"id": "jeju-bus-terminal", "category": "bus", "name": {"ko": "제주시외버스터미널", "en": "Jeju Intercity Bus Terminal", "ja": "済州市外バスターミナル", "zh-CN": "济州市外巴士客运站", "zh-TW": "濟州市外巴士客運站"}, "ssids": ["Jeju Free Wifi", "Public WiFi Free"], "lat": 33.499754, "lng": 126.515143},
+    {"id": "seogwipo-bus-terminal", "category": "bus", "name": {"ko": "서귀포버스터미널", "en": "Seogwipo Bus Terminal", "ja": "西帰浦バスターミナル", "zh-CN": "西归浦巴士客运站", "zh-TW": "西歸浦巴士客運站"}, "ssids": ["Jeju Free Wifi", "Public WiFi Free"], "lat": 33.2489, "lng": 126.5087},
+    {"id": "seongsan-ilchulbong", "category": "tour", "name": {"ko": "성산일출봉", "en": "Seongsan Ilchulbong (Sunrise Peak)", "ja": "城山日出峰", "zh-CN": "城山日出峰", "zh-TW": "城山日出峰"}, "ssids": ["Jeju Free Wifi"], "lat": 33.462038, "lng": 126.935277},
+    {"id": "seogwipo-olle-market", "category": "tour", "name": {"ko": "서귀포매일올레시장", "en": "Seogwipo Maeil Olle Market", "ja": "西帰浦毎日オルレ市場", "zh-CN": "西归浦每日偶来市场", "zh-TW": "西歸浦每日偶來市場"}, "ssids": ["Jeju Free Wifi", "Public WiFi Free"], "lat": 33.250169, "lng": 126.563411},
+    {"id": "jungmun", "category": "tour", "name": {"ko": "중문관광단지", "en": "Jungmun Tourist Complex", "ja": "中文観光団地", "zh-CN": "中文旅游区", "zh-TW": "中文觀光園區"}, "ssids": ["Jeju Free Wifi"], "lat": 33.2519, "lng": 126.4139},
+    {"id": "jusangjeolli", "category": "tour", "name": {"ko": "대포주상절리", "en": "Jusangjeolli Cliff", "ja": "大浦柱状節理帯", "zh-CN": "大浦柱状节理带", "zh-TW": "大浦柱狀節理帶"}, "ssids": ["Jeju Free Wifi"], "lat": 33.237893, "lng": 126.425586},
+    {"id": "hamdeok-beach", "category": "tour", "name": {"ko": "함덕해수욕장", "en": "Hamdeok Beach", "ja": "咸徳海水浴場", "zh-CN": "咸德海水浴场", "zh-TW": "咸德海水浴場"}, "ssids": ["Jeju Free Wifi"], "lat": 33.54344, "lng": 126.670044},
+    {"id": "hallasan-eorimok", "category": "tour", "name": {"ko": "한라산 어리목 탐방안내소", "en": "Hallasan Eorimok Visitor Center", "ja": "漢拏山 オリモク探訪案内所", "zh-CN": "汉拿山御里牧游客中心", "zh-TW": "漢拏山御里牧遊客中心"}, "ssids": ["Jeju Free Wifi"], "lat": 33.393002, "lng": 126.495307},
+    {"id": "hyeopjae-beach", "category": "tour", "name": {"ko": "협재해수욕장", "en": "Hyeopjae Beach", "ja": "挟才海水浴場", "zh-CN": "挟才海水浴场", "zh-TW": "挾才海水浴場"}, "ssids": ["Jeju Free Wifi"], "lat": 33.3939, "lng": 126.2396},
+    {"id": "dongmun-market", "category": "tour", "name": {"ko": "동문재래시장", "en": "Dongmun Traditional Market", "ja": "東門在来市場", "zh-CN": "东门传统市场", "zh-TW": "東門傳統市場"}, "ssids": ["Jeju Free Wifi", "Public WiFi Free"], "lat": 33.51159, "lng": 126.526018},
+    {"id": "gs25-jungmun", "category": "cafe", "name": {"ko": "GS25 중문버자야점", "en": "GS25 Jungmun Berjaya", "ja": "GS25 中文ベルジャヤ店", "zh-CN": "GS25 中文店（Berjaya）", "zh-TW": "GS25 中文店（Berjaya）"}, "ssids": [], "lat": 33.256594, "lng": 126.401888},
+    {"id": "7eleven-yusuam", "category": "cafe", "name": {"ko": "세븐일레븐 유수암점 (파스쿠찌)", "en": "7-Eleven Yusuam (Pascucci café)", "ja": "セブンイレブン 流水岩店（パスクッチ併設）", "zh-CN": "7-Eleven 流水岩店（Pascucci 咖啡）", "zh-TW": "7-Eleven 流水岩店（Pascucci 咖啡）"}, "ssids": [], "lat": 33.423666, "lng": 126.407969}
+  ]
+}

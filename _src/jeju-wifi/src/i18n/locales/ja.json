@@ -1,0 +1,133 @@
+{
+  "app": {
+    "name": "Jeju Wi-Fi",
+    "language": "言語",
+    "top": "一番上へ"
+  },
+  "tabs": {
+    "nearby": "周辺",
+    "guide": "つなぎ方",
+    "more": "便利ツール"
+  },
+  "offline": {
+    "ready": "オフライン対応",
+    "saving": "オフライン用に保存中…",
+    "offline": "オフライン：保存済みリストを表示中"
+  },
+  "nearby": {
+    "title": "近くの無料Wi-Fi",
+    "useMyLocation": "現在地を使う",
+    "refresh": "現在地を更新",
+    "locating": "現在地を確認中…",
+    "from": "距離の基準",
+    "myLocation": "現在地",
+    "denied": "位置情報がオフになっています。下から基準の場所を選ぶか、ブラウザの設定で位置情報を許可してください。",
+    "unavailable": "現在地を取得できませんでした。屋外でもう一度試すか、下から基準の場所を選んでください。",
+    "tooFar": "済州島の外にいるようです。済州空港からの距離を表示しています。",
+    "closest": "一番近い場所",
+    "closestTo": "{place}から一番近い場所",
+    "network": "Wi-Fi名",
+    "askCounter": "レジで確認",
+    "askHint": "店舗ごとにWi-Fiが異なります。レシートに書かれていることも多いです。",
+    "directions": "道順",
+    "directionsTo": "{place}への道順をGoogleマップで見る",
+    "here": "すぐそば",
+    "showMore": "あと{n}件を表示",
+    "empty": "このカテゴリーの場所はまだありません。",
+    "sample": "初期版のため、サンプル{n}か所を掲載しています。Wi-Fi名は現地と異なる場合があります。",
+    "category": "カテゴリー"
+  },
+  "bases": {
+    "airport": "済州空港",
+    "seogwipo": "西帰浦市庁",
+    "jungmun": "中文観光団地"
+  },
+  "categories": {
+    "all": "すべて",
+    "port": "空港・港",
+    "tour": "観光地",
+    "bus": "バス",
+    "cafe": "カフェ・コンビニ"
+  },
+  "guide": {
+    "title": "Wi-Fiのつなぎ方",
+    "intro": "スマホのWi-Fi一覧を見てください。どの名前がありますか？",
+    "freeTitle": "Public WiFi Free / Jeju Free Wifi",
+    "freeTag": "パスワード不要",
+    "freeSteps": [
+      "Wi-Fi設定でネットワークを選びます。",
+      "ブラウザを開くと、接続ページが表示されます。",
+      "「이용하기」ボタンを押します。「利用する」という意味です。"
+    ],
+    "freeButtonMeaning": "利用する",
+    "freeNote": "規約への同意や簡単な情報の入力を求められる場合もあります。",
+    "secureTitle": "Public WiFi Secure",
+    "secureTag": "暗号化で安心",
+    "secureIntro": "ネットワークを選び、同じ文字を2か所に入力します。",
+    "id": "ID",
+    "password": "パスワード",
+    "copy": "コピー",
+    "copied": "「{value}」をコピーしました",
+    "copyFailed": "コピーできませんでした。「{value}」と入力してください。",
+    "copyId": "IDをコピー",
+    "copyPassword": "パスワードをコピー",
+    "iphone": "iPhone",
+    "iphoneStep": "両方を入力して「接続」を押し、証明書が表示されたら「信頼」を押します。",
+    "android": "Android",
+    "androidStep": "EAP方式：PEAP、CA証明書：検証しない、IDとパスワード：wifi。この項目がない機種では Public WiFi Free を使ってください。",
+    "tipsTitle": "移動中のコツ",
+    "airportTitle": "済州空港の到着ロビー",
+    "airportBody": "ターミナルを出る前に Jeju_Airport Free Wi-Fi に接続しましょう。電波が良いうちにホテルの住所とバス路線を保存しておくと安心です。",
+    "busTitle": "市内バスの車内",
+    "busBody": "名前に「Bus」と路線番号が入ったネットワークを探してください。FreeとSecureの両方がある場合、SecureはID・パスワードともに wifi です。",
+    "warningTitle": "大切な情報は公共Wi-Fiで入力しない",
+    "warningBody": "ネットバンキング、カード決済、パスポート番号の入力は避けましょう。必要なときはモバイルデータ通信を使ってください。",
+    "faqTitle": "よくある質問",
+    "faq": [
+      {
+        "q": "Wi-Fiにつながったのに、インターネットが使えません。",
+        "a": [
+          "ブラウザで neverssl.com を開いてください。多くの場合、接続ページが表示されます。",
+          "VPNを使っている場合は、接続が終わるまでオフにしてください。",
+          "ネットワーク設定を一度削除して、もう一度接続してください。",
+          "建物やWi-Fiの表示に近づいてください。離れると電波が弱くなります。"
+        ]
+      },
+      {
+        "q": "接続ページが韓国語だけです。",
+        "a": [
+          "大きなボタンを押してください。多くは 이용하기（利用する）、동의（同意）、접속（接続）です。"
+        ]
+      },
+      {
+        "q": "何度も切れてしまいます。",
+        "a": [
+          "Wi-Fiを一度オフにしてからオンにし、もう一度選んでください。一定時間で切れて、再度接続ページが出るネットワークもあります。"
+        ]
+      }
+    ]
+  },
+  "more": {
+    "title": "旅に役立つツール",
+    "dataTitle": "どこでもつながるために",
+    "esimTitle": "eSIM・USIM",
+    "esimBody": "公共Wi-Fiが届かない登山道や海岸道路でも使えるデータ通信。",
+    "vpnTitle": "VPN",
+    "vpnBody": "公共Wi-Fiでの通信内容を守ります。",
+    "comingSoon": "準備中",
+    "partnerNote": "提携リンクです。当アプリが手数料を受け取る場合があります。",
+    "appsTitle": "済州旅行の姉妹アプリ",
+    "toiletTitle": "トイレ検索",
+    "toiletBody": "韓国全国の公衆トイレ",
+    "weatherTitle": "済州ライブ天気",
+    "weatherBody": "エリア別の天気とライブカメラ",
+    "installTitle": "ホーム画面に追加",
+    "installBody": "iPhone：共有ボタン →「ホーム画面に追加」。Android：ブラウザのメニュー →「アプリをインストール」。通信なしでも開けます。",
+    "privacy": "位置情報はスマホの中だけで使い、収集しません。"
+  },
+  "ad": {
+    "label": "姉妹アプリ",
+    "title": "トイレはどこ？",
+    "action": "探す"
+  }
+}

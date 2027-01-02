@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Familjen Grotesk';
+  src: url('./familjen-grotesk.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@theme {
+  --color-cream: #fffdf9;
+  --color-sand: #f8efe2;
+  --color-line: #eadfce;
+  --color-basalt: #2b2420;
+  --color-stone: #6b5f55;
+  --color-tang: #f97316;
+  --color-tang-deep: #b93c08;
+  --color-tang-soft: #ffe8d2;
+  --color-moss: #3c6632;
+  --color-moss-soft: #e6efd9;
+  --font-sans: 'Familjen Grotesk', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+}
+
+:lang(ja) {
+  --font-sans: 'Familjen Grotesk', 'Hiragino Sans', 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
+}
+:lang(zh-CN) {
+  --font-sans: 'Familjen Grotesk', 'PingFang SC', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, sans-serif;
+}
+:lang(zh-TW) {
+  --font-sans: 'Familjen Grotesk', 'PingFang TC', 'Noto Sans TC', 'Noto Sans CJK TC', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-sand);
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--color-basalt);
+    overflow-x: clip;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  :lang(ja), :lang(zh-CN), :lang(zh-TW) { line-break: strict; }
+  button, select { cursor: pointer; }
+  :focus-visible {
+    outline: 3px solid var(--color-basalt);
+    outline-offset: 2px;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* 광고판 움직임 (기기에서 '동작 줄이기'를 켜면 위 규칙으로 모두 멈춥니다) */
+@keyframes ad-float {
+  50% { transform: translateY(-7px) rotate(2deg); }
+}
+@keyframes ad-shadow {
+  50% { transform: scaleX(0.82); opacity: 0.65; }
+}
+@keyframes ad-light {
+  to { stroke-dashoffset: -50; }
+}
+.ad-float { animation: ad-float 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.ad-shadow { animation: ad-shadow 3.2s ease-in-out infinite; }
+.ad-light { animation: ad-light 2.6s linear infinite; }
