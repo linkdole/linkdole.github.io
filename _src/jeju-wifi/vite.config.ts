@@ -37,7 +37,7 @@ export default defineConfig({
       },
       workbox: {
         // 화면·번역·와이파이 목록·글꼴을 모두 미리 저장 → 데이터 없이도 열립니다.
-        globPatterns: ['**/*.{html,js,css,json,svg,png,woff2}'],
+        globPatterns: ['**/*.{html,js,css,json,svg,png,webp,woff2}'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,

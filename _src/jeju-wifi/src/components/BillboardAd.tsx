@@ -1,12 +1,19 @@
 import { ArrowRight } from 'lucide-react'
+import building from '../assets/billboard.webp'
+import tangerine from '../assets/tangerine.webp'
 import { SISTER_APPS } from '../config/links'
 import { useI18n } from '../i18n/I18nContext'
-import { Mascot } from './Mascot'
+
+// 건물 그림(849×714) 위의 위아래 조명 줄을 따라가는 선
+const LIGHTS = [
+  'M0 161L50 151L100 138L150 125L200 111L250 98L300 87L350 78L400 74L449 74L499 78L549 86L599 97L649 110L699 124L749 138L799 151L849 161',
+  'M0 648L50 644L100 638L150 631L200 625L250 619L300 613L350 609L400 607L449 607L499 609L549 613L599 619L649 625L699 631L749 638L799 644L849 648',
+]
 
 /**
  * 건물 모서리를 감싼 전광판 모양의 자매 앱 광고.
- * 모서리에서 좌우 면이 꺾이고, 캐릭터는 테두리 밖(위·오른쪽)으로 튀어나옵니다.
- * 바깥 상자에 overflow-hidden을 넣으면 캐릭터가 잘리니 주의하세요.
+ * 건물·캐릭터는 그림, 글자는 번역 문구라서 언어를 바꾸면 함께 바뀝니다.
+ * 크기는 모두 화면 너비 기준(cqw, %)이라 어떤 휴대폰에서도 비율이 같습니다.
  */
 export function BillboardAd() {
   const { t } = useI18n()
@@ -16,98 +23,57 @@ export function BillboardAd() {
       href={SISTER_APPS.toilet}
       target="_blank"
       rel="noopener noreferrer"
-      className="relative mt-10 mb-5 block h-34 transition-transform active:scale-[0.98]"
+      className="@container relative -mx-5 mt-6 mb-7 block transition-transform active:scale-[0.99]"
     >
-      <CornerScreen />
-      <span className="relative flex h-full flex-col items-start justify-center pr-30 pl-6">
-        <span className="text-sm leading-tight">{t.ad.label}</span>
-        <span className="mt-0.5 text-xl leading-tight font-bold whitespace-nowrap">{t.ad.title}</span>
-        <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-basalt px-3 py-1 text-[15px] leading-tight font-bold text-cream">
-          {t.ad.action}
-          <ArrowRight className="size-4" strokeWidth={2.75} aria-hidden="true" />
-        </span>
-      </span>
+      <span className="relative block aspect-[849/620]">
+        <span className="absolute inset-x-4 -bottom-3 h-6 rounded-[50%] bg-[#6b4a2c]/35 blur-md" aria-hidden="true" />
+        <img src={building} alt="" className="absolute inset-0 size-full" />
+        <svg viewBox="0 0 849 714" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true">
+          {LIGHTS.map((d) => (
+            <path
+              key={d}
+              d={d}
+              pathLength="100"
+              fill="none"
+              stroke="#FFFDF5"
+              strokeWidth="9"
+              strokeLinecap="round"
+              strokeDasharray="10 40"
+              className="ad-light"
+            />
+          ))}
+        </svg>
 
-      <span className="pointer-events-none absolute -top-6 -right-4 h-35 w-32" aria-hidden="true">
-        {/* 화면에 비친 그림자: 캐릭터와 어긋나 있어 둘 사이가 떨어져 보입니다. 건물 위 허공에는 비치지 않게 위쪽을 자릅니다. */}
-        <span className="absolute right-0 -left-6 top-10 bottom-[-14px] overflow-hidden">
-          <Mascot className="absolute top-[-27px] left-[11px] h-35 w-32 opacity-35 blur-[5px] brightness-0" />
+        <span className="absolute top-[54%] left-[12.5%] flex -translate-y-1/2 -skew-y-6 flex-col items-start">
+          <span className="text-[8.2cqw] leading-[1.08] font-bold tracking-tight whitespace-nowrap text-[#4a2f20]">
+            {t.ad.title}
+            <br />
+            <span className="text-[#d9540a]">{t.ad.accent}</span>
+          </span>
+          <span className="mt-[1.6cqw] text-[max(13px,3.8cqw)] leading-tight whitespace-nowrap text-[#4a2f20]">
+            {t.ad.body}
+          </span>
+          <span className="mt-[2.6cqw] inline-flex items-center gap-1 rounded-full bg-tang px-[3.4cqw] py-[1.5cqw] text-[max(14px,4cqw)] leading-tight font-bold whitespace-nowrap text-basalt shadow-[0_4px_8px_rgb(185_60_8/0.3)]">
+            {t.ad.action}
+            <ArrowRight className="size-[1.1em]" strokeWidth={2.75} aria-hidden="true" />
+          </span>
         </span>
-        {/* 바닥 그림자: 캐릭터가 떠오르면 작고 옅어집니다. */}
-        <span className="ad-shadow absolute inset-x-4 -bottom-3.5 h-4 rounded-[50%] bg-[#3a1603]/60 blur-[5px]" />
-        <Mascot className="ad-float absolute inset-0 size-full" />
+
+        {/* 캐릭터: 테두리 밖(위·오른쪽)으로 나오고, 뒤쪽 그림자와 떨어져 떠 보입니다. */}
+        <span className="pointer-events-none absolute right-[0.5%] bottom-[23%] w-[54%]" aria-hidden="true">
+          <img
+            src={tangerine}
+            alt=""
+            className="absolute inset-0 size-full translate-x-[-4%] translate-y-[7%] opacity-30 blur-[6px] brightness-0"
+          />
+          <span className="ad-shadow absolute bottom-[-7%] left-[24%] h-[8%] w-[46%] rounded-[50%] bg-[#7a3a0c]/50 blur-[5px]" />
+          <img src={tangerine} alt="" className="ad-float relative block w-full" />
+        </span>
+
+        <span className="absolute right-[5%] bottom-[5.2%] skew-y-3 text-[max(12px,3.1cqw)] leading-none text-[#4a3526]">
+          {t.ad.label}
+        </span>
       </span>
     </a>
-  )
-}
-
-/** 모서리(x=232)가 보는 사람 쪽으로 나온 건물. 왼쪽 면은 밝고 오른쪽 면은 그늘집니다. */
-function CornerScreen() {
-  const left = 'M9 26L232 10V126L9 112Z'
-  const right = 'M232 10L351 28V110L232 126Z'
-  return (
-    <svg viewBox="0 0 360 136" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true">
-      <defs>
-        <linearGradient id="ad-left">
-          <stop offset="0" stopColor="#FFC58C" />
-          <stop offset=".3" stopColor="#FFE9D0" />
-          <stop offset="1" stopColor="#FFD3A4" />
-        </linearGradient>
-        <linearGradient id="ad-right">
-          <stop offset="0" stopColor="#EC7A24" />
-          <stop offset="1" stopColor="#A84608" />
-        </linearGradient>
-        <linearGradient id="ad-stone-left">
-          <stop offset="0" stopColor="#E2D3BB" />
-          <stop offset="1" stopColor="#FBF4E8" />
-        </linearGradient>
-        <linearGradient id="ad-stone-right">
-          <stop offset="0" stopColor="#CBB798" />
-          <stop offset="1" stopColor="#A9926F" />
-        </linearGradient>
-        <linearGradient id="ad-fold">
-          <stop offset="0" stopColor="#7A2F04" stopOpacity="0" />
-          <stop offset="1" stopColor="#7A2F04" stopOpacity=".38" />
-        </linearGradient>
-        <clipPath id="ad-clip">
-          <path d="M9 26L232 10L351 28V110L232 126L9 112Z" />
-        </clipPath>
-        <filter id="ad-blur" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="6" />
-        </filter>
-      </defs>
-
-      {/* 석조 테두리 */}
-      <path d="M0 18L232 1V135L0 120Z" fill="url(#ad-stone-left)" />
-      <path d="M232 1L360 20V118L232 135Z" fill="url(#ad-stone-right)" />
-
-      {/* 꺾인 화면 두 면 */}
-      <path d={left} fill="url(#ad-left)" />
-      <path d={right} fill="url(#ad-right)" />
-
-      {/* 안쪽으로 깊이 들어간 그림자 */}
-      <g clipPath="url(#ad-clip)">
-        <rect x="186" width="46" height="136" fill="url(#ad-fold)" />
-        <path
-          d="M9 26L232 10L351 28V110L232 126L9 112Z"
-          fill="none"
-          stroke="#5A2203"
-          strokeOpacity=".75"
-          strokeWidth="13"
-          filter="url(#ad-blur)"
-        />
-      </g>
-
-      {/* 모서리 선과 흐르는 조명 */}
-      <path d="M232 10V126" stroke="#FFF3E2" strokeWidth="1.5" strokeOpacity=".8" vectorEffect="non-scaling-stroke" />
-      <g fill="none" strokeWidth="3.5" strokeLinejoin="round">
-        {['M9 26L232 10L351 28', 'M9 112L232 126L351 110'].map((d) => (
-          <g key={d}>
-            <path d={d} stroke="#F97316" vectorEffect="non-scaling-stroke" />
-            <path d={d} stroke="#FFF1D6" pathLength="100" strokeDasharray="14 36" className="ad-light" />
-          </g>
-        ))}
-      </g>
-    </svg>
   )
 }

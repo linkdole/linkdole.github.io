@@ -126,8 +126,10 @@
     "privacy": "Your location stays on your phone. We don’t collect it."
   },
   "ad": {
-    "label": "Our toilet app",
-    "title": "Need a toilet?",
-    "action": "Find one"
+    "title": "Need a",
+    "accent": "toilet?",
+    "body": "Find one near you",
+    "action": "Find now",
+    "label": "Our apps"
   }
 }
